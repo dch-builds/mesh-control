@@ -80,33 +80,33 @@ public partial class MainWindow
             var offline = nodes.Where(n => !n.IsOnline).ToList();
             var reachable = nodes.Where(n => n is { IsOnline: true, HasAgent: true }).ToList();
 
-            Add($"Réveiller les machines hors ligne ({offline.Count})", offline.Count > 0, () =>
+            Add(string.Format(Strings.Main_FolderWakeOffline, offline.Count), offline.Count > 0, () =>
             {
                 if (_connection is { } connection)
                     _ = RunPowerAsync(() => connection.WakeAsync(offline.Select(n => n.Id)),
-                                      $"Signal de réveil envoyé à {Machines(offline.Count)}.");
+                                      string.Format(Strings.Main_WakeSignalSent, Machines(offline.Count)));
             });
-            Add($"Envoyer des fichiers aux machines en ligne ({reachable.Count})", reachable.Count > 0,
+            Add(string.Format(Strings.Main_FolderSendFilesOnline, reachable.Count), reachable.Count > 0,
                 () => OpenSendFiles(reachable));
             var anyUnwatched = offline.Any(n => !_watchOnline.Contains(n.Id));
             Add(anyUnwatched || offline.Count == 0
-                    ? $"Me prévenir du retour des machines hors ligne ({offline.Count})"
-                    : $"Ne plus me prévenir de leur retour ({offline.Count})",
+                    ? string.Format(Strings.Main_FolderWatchOffline, offline.Count)
+                    : string.Format(Strings.Main_FolderUnwatchOffline, offline.Count),
                 offline.Count > 0, () => SetWatched(offline, anyUnwatched));
         }
 
         if (folder.IsRealFolder)
         {
             if (menu.Items.Count > 0) menu.Items.Add(new Separator());
-            Add(folder.IsPinned ? "Désépingler" : "Épingler en haut du volet", true, () => TogglePinnedFolder(folder.Key));
-            Add("Masquer ce dossier", true, () => SetFolderHidden(folder.Key, true));
+            Add(folder.IsPinned ? Strings.Main_FolderUnpin : Strings.Main_FolderPin, true, () => TogglePinnedFolder(folder.Key));
+            Add(Strings.Main_FolderHide, true, () => SetFolderHidden(folder.Key, true));
         }
         else if (folder.Key == FolderRow.HiddenKey)
         {
             menu.Items.Add(new Separator());
             foreach (var name in HiddenFolderNames())
-                Add($"Réafficher « {name} »", true, () => SetFolderHidden(name, false));
-            Add("Tout réafficher", true, () =>
+                Add(string.Format(Strings.Main_FolderUnhide, name), true, () => SetFolderHidden(name, false));
+            Add(Strings.Main_FolderUnhideAll, true, () =>
             {
                 Settings.HiddenFolders.Clear();
                 AfterFolderLayoutChanged();
@@ -132,7 +132,7 @@ public partial class MainWindow
             // Le dossier affiché disparaît du volet : on revient à tout le parc.
             if (string.Equals(_selectedFolderKey, name, StringComparison.OrdinalIgnoreCase))
                 _selectedFolderKey = FolderRow.AllKey;
-            ShowToast($"« {name} » est masqué. Il reste accessible sous « dossiers masqués », en bas du volet.");
+            ShowToast(string.Format(Strings.Main_FolderHiddenToast, name));
         }
         AfterFolderLayoutChanged();
     }

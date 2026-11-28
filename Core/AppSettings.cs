@@ -462,7 +462,8 @@ public sealed class AppSettings
                 case "shift" or "maj": mods |= System.Windows.Input.ModifierKeys.Shift; break;
                 case "win" or "windows": mods |= System.Windows.Input.ModifierKeys.Windows; break;
                 default:
-                    // Noms francisés produits par FormatHotkey, puis repli sur le
+                    // Noms produits par FormatHotkey (en français ou en anglais, selon
+                    // la langue au moment de l'enregistrement), puis repli sur le
                     // nom interne de WPF (compatibilité avec les réglages existants).
                     if (ParseFriendlyKeyName(part) is { } friendly) key = friendly;
                     else if (Enum.TryParse<System.Windows.Input.Key>(part, ignoreCase: true, out var k))
@@ -475,9 +476,23 @@ public sealed class AppSettings
         return (mods, key.Value);
     }
 
-    /// <summary>Inverse de <c>FriendlyKeyName</c>, pour relire un raccourci enregistré.</summary>
+    /// <summary>
+    /// Inverse de <c>FriendlyKeyName</c>, pour relire un raccourci enregistré.
+    /// Accepte les noms français et anglais quelle que soit la langue en
+    /// vigueur : le réglage a pu être écrit dans l'une ou l'autre.
+    /// </summary>
     private static System.Windows.Input.Key? ParseFriendlyKeyName(string name) => name switch
     {
+        "Space" => System.Windows.Input.Key.Space,
+        "Enter" => System.Windows.Input.Key.Return,
+        "Esc" => System.Windows.Input.Key.Escape,
+        "Backspace" => System.Windows.Input.Key.Back,
+        "Del" => System.Windows.Input.Key.Delete,
+        "Ins" => System.Windows.Input.Key.Insert,
+        "Home" => System.Windows.Input.Key.Home,
+        "End" => System.Windows.Input.Key.End,
+        "PgUp" => System.Windows.Input.Key.PageUp,
+        "PgDn" => System.Windows.Input.Key.PageDown,
         "²" => System.Windows.Input.Key.OemQuotes,
         "-" => System.Windows.Input.Key.OemMinus,
         "+" => System.Windows.Input.Key.OemPlus,
@@ -514,7 +529,7 @@ public sealed class AppSettings
         var parts = new List<string>();
         if (modifiers.HasFlag(System.Windows.Input.ModifierKeys.Control)) parts.Add("Ctrl");
         if (modifiers.HasFlag(System.Windows.Input.ModifierKeys.Alt)) parts.Add("Alt");
-        if (modifiers.HasFlag(System.Windows.Input.ModifierKeys.Shift)) parts.Add("Maj");
+        if (modifiers.HasFlag(System.Windows.Input.ModifierKeys.Shift)) parts.Add(Strings.Keys_Shift);
         if (modifiers.HasFlag(System.Windows.Input.ModifierKeys.Windows)) parts.Add("Win");
         parts.Add(FriendlyKeyName(key));
         return string.Join('+', parts);
@@ -537,16 +552,16 @@ public sealed class AppSettings
         System.Windows.Input.Key.OemOpenBrackets => "[",
         System.Windows.Input.Key.OemCloseBrackets => "]",
         System.Windows.Input.Key.OemBackslash or System.Windows.Input.Key.OemPipe => "\\",
-        System.Windows.Input.Key.Space => "Espace",
-        System.Windows.Input.Key.Return => "Entrée",
-        System.Windows.Input.Key.Escape => "Échap",
-        System.Windows.Input.Key.Back => "Retour",
-        System.Windows.Input.Key.Delete => "Suppr",
-        System.Windows.Input.Key.Insert => "Inser",
-        System.Windows.Input.Key.Home => "Début",
-        System.Windows.Input.Key.End => "Fin",
-        System.Windows.Input.Key.PageUp => "Page↑",
-        System.Windows.Input.Key.PageDown => "Page↓",
+        System.Windows.Input.Key.Space => Strings.Keys_Space,
+        System.Windows.Input.Key.Return => Strings.Keys_Enter,
+        System.Windows.Input.Key.Escape => Strings.Keys_Esc,
+        System.Windows.Input.Key.Back => Strings.Keys_Backspace,
+        System.Windows.Input.Key.Delete => Strings.Keys_Del,
+        System.Windows.Input.Key.Insert => Strings.Keys_Ins,
+        System.Windows.Input.Key.Home => Strings.Keys_Home,
+        System.Windows.Input.Key.End => Strings.Keys_End,
+        System.Windows.Input.Key.PageUp => Strings.Keys_PageUp,
+        System.Windows.Input.Key.PageDown => Strings.Keys_PageDown,
         System.Windows.Input.Key.Up => "↑",
         System.Windows.Input.Key.Down => "↓",
         System.Windows.Input.Key.Left => "←",

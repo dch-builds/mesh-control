@@ -1,0 +1,215 @@
+# clé	français	anglais — fenêtre principale (WPF UI/MainWindow.xaml, Mac MainWindow.axaml), réglages, noms de touches
+Main_HeaderDefault	Contrôle à distance	Remote control
+Main_QuickSearchHintTooltip	Ouvre la recherche rapide depuis n'importe quelle application	Opens quick search from any application
+Main_QuickSearchHint	recherche rapide	quick search
+Main_SettingsTooltip	Réglages du serveur et du compte	Server and account settings
+Main_FolderFilterPlaceholder	Filtrer les dossiers	Filter folders
+Main_Clear	Effacer	Clear
+Main_FolderPaneResizeTooltip	Tirer pour élargir le volet	Drag to widen the pane
+Main_SearchPlaceholder	Rechercher par nom, adresse IP, système ou utilisateur	Search by name, IP address, system or user
+Main_ClearSearchTooltip	Effacer (Échap)	Clear (Esc)
+Main_SendFilesTooltip	Envoyer des fichiers vers une ou plusieurs machines — ou glissez-les sur une machine de la liste	Send files to one or more machines — or drop them on a machine in the list
+Main_SendFiles	Envoyer des fichiers	Send files
+Main_SendFilesEllipsis	Envoyer des fichiers…	Send files…
+Main_SortTooltip	Trier les machines	Sort machines
+Main_Name	Nom	Name
+Main_System	Système	System
+Main_SortOnlineFirst	En ligne d'abord	Online first
+Main_SortLastSeen	Dernière présence	Last seen
+Main_ShowFoldersTooltip	Afficher les dossiers à gauche	Show folders on the left
+Main_CollapseAllFolders	Replier tous les dossiers	Collapse all folders
+Main_DeselectTooltip	Désélectionner (Échap)	Deselect (Esc)
+Main_BulkWakeTooltip	Envoyer un signal Wake-on-LAN aux machines hors ligne	Send a Wake-on-LAN signal to the offline machines
+Main_RestartEllipsis	Redémarrer…	Restart…
+Main_ShutDownEllipsis	Éteindre…	Shut down…
+Main_SleepEllipsis	Mettre en veille…	Sleep…
+Main_AddToFavorites	Ajouter aux favoris	Add to favorites
+Main_BulkSendFilesTooltip	Envoyer des fichiers aux machines en ligne de la sélection	Send files to the online machines in the selection
+Main_SortByNameTooltip	Trier par nom	Sort by name
+Main_SortBySystemTooltip	Trier par système	Sort by system
+Main_SortBySeenTooltip	Trier par dernière présence (en ligne d'abord)	Sort by last seen (online first)
+Main_ColumnIpAddress	Adresse IP	IP address
+Main_ColumnUser	Utilisateur	User
+Main_ColumnSeen	Vu	Last seen
+Main_MenuTerminalTooltip	Invite de commandes / PowerShell via l'agent	Command prompt / PowerShell through the agent
+Main_MenuFilesTooltip	Parcourir et transférer des fichiers	Browse and transfer files
+Main_MenuSendFilesTooltip	Vers cette machine et d'autres, en parallèle	To this machine and others, in parallel
+Main_SshTerminal	Terminal SSH	SSH terminal
+Main_MenuSshTooltip	Nécessite SSH activé sur le serveur MeshCentral	Requires SSH to be enabled on the MeshCentral server
+Main_WakeOnLan	Réveiller (Wake-on-LAN)	Wake up (Wake-on-LAN)
+Main_NotifyWhenBack	Me prévenir à son retour	Notify me when it is back
+Main_MenuWatchTooltip	Notification Windows dès que la machine se reconnecte	Windows notification as soon as the machine reconnects
+Main_MenuWatchTooltipMac	Notification dès que la machine se reconnecte	Notification as soon as the machine reconnects
+Main_ProcessesEllipsis	Processus…	Processes…
+Main_MenuProcessesTooltip	Voir et arrêter les processus de la machine	View and end the machine's processes
+Main_OpenUrlEllipsis	Ouvrir une URL…	Open a URL…
+Main_MenuOpenUrlTooltip	Lancer le navigateur de la machine sur une adresse	Open the machine's browser at an address
+Main_ShareLinkEllipsis	Partager un lien…	Share a link…
+Main_MenuShareTooltip	Créer un lien public temporaire (et son code iframe)	Create a temporary public link (and its iframe code)
+Main_RenameEllipsis	Renommer…	Rename…
+Main_MenuRenameTooltip	Changer le nom affiché dans MeshCentral	Change the name shown in MeshCentral
+Main_CopyName	Copier le nom	Copy name
+Main_SystemInfoEllipsis	Informations système…	System information…
+Main_MenuInfoTooltip	Processeur, mémoire, disques, BIOS	Processor, memory, disks, BIOS
+Main_OpenWebPageEllipsis	Ouvrir la page web…	Open the web page…
+Main_MenuWebPageGesture	Ctrl+Maj+W	Ctrl+Shift+W
+Main_MenuWebPageTooltip	Voir cette machine dans MeshCentral	View this machine in MeshCentral
+Main_GroupHeaderTooltip	Replier ou déplier ce dossier	Collapse or expand this folder
+Main_PresenceTooltip	Dernière connexion au serveur	Last connection to the server
+Main_WatchIndicatorTooltip	Vous serez prévenu dès son retour en ligne	You will be notified as soon as it is back online
+Main_FavoriteTooltip	Épingler / retirer des favoris	Pin to / remove from favorites
+Main_EmptyNoMatch	Aucune machine ne correspond	No machine matches
+Main_ClearSearchAndFilters	Effacer la recherche et les filtres	Clear search and filters
+Main_ConnectingToServer	Connexion au serveur…	Connecting to the server…
+Main_WindowMinimize	Réduire	Minimize
+Main_WindowMaximize	Agrandir	Maximize
+Main_WindowRestore	Restaurer	Restore
+Main_FolderWakeOffline	Réveiller les machines hors ligne ({0})	Wake up offline machines ({0})
+Main_WakeSignalSent	Signal de réveil envoyé à {0}.	Wake-up signal sent to {0}.
+Main_FolderSendFilesOnline	Envoyer des fichiers aux machines en ligne ({0})	Send files to online machines ({0})
+Main_FolderWatchOffline	Me prévenir du retour des machines hors ligne ({0})	Notify me when offline machines are back ({0})
+Main_FolderUnwatchOffline	Ne plus me prévenir de leur retour ({0})	Stop notifying me when they are back ({0})
+Main_FolderPin	Épingler en haut du volet	Pin to the top of the pane
+Main_FolderUnpin	Désépingler	Unpin
+Main_FolderHide	Masquer ce dossier	Hide this folder
+Main_FolderUnhide	Réafficher « {0} »	Show “{0}” again
+Main_FolderUnhideAll	Tout réafficher	Show all again
+Main_FolderHiddenToast	« {0} » est masqué. Il reste accessible sous « dossiers masqués », en bas du volet.	“{0}” is hidden. It remains available under “hidden folders”, at the bottom of the pane.
+Login_Welcome	Bienvenue	Welcome
+Login_ServerIntro	Indiquez l'adresse de votre serveur MeshCentral pour commencer.	Enter the address of your MeshCentral server to get started.
+Login_ServerAddress	Adresse du serveur	Server address
+Login_ServerExample	Par exemple meshcentral.mondomaine.fr, ou 192.168.1.10:4430 si le serveur écoute sur un autre port.	For example meshcentral.example.com, or 192.168.1.10:4430 if the server listens on another port.
+Login_ServerSelfSigned	Le serveur utilise un certificat auto-signé	The server uses a self-signed certificate
+Login_Continue	Continuer	Continue
+Login_Title	Connexion	Sign in
+Login_ChangeServer	Changer	Change
+Login_Username	Utilisateur	Username
+Login_Password	Mot de passe	Password
+Login_TwoFactorCode	Code à deux facteurs	Two-factor code
+Login_TrustDevice	Ne plus demander de code sur ce poste	Don't ask for a code again on this computer
+Login_SendCodeEmail	Recevoir un code par courriel	Email me a code
+Login_StaySignedIn	Rester connecté sur ce poste	Stay signed in on this computer
+Login_SignIn	Se connecter	Sign in
+Settings_Title	Réglages	Settings
+Settings_CloseTooltip	Fermer (Échap)	Close (Esc)
+Settings_DesktopIntro	Valeurs appliquées à chaque nouvelle session.	Values applied to each new session.
+Settings_ImageQuality	Qualité d'image	Image quality
+Settings_QualityTroubleshoot	Dépannage — liaison très lente	Troubleshooting — very slow link
+Settings_QualityLow	Basse — réseau lent	Low — slow network
+Settings_QualityBalanced	Équilibrée	Balanced
+Settings_QualityHigh	Haute — image nette	High — sharp image
+Settings_QualityFluid	Fluide — vidéo	Fluid — video
+Settings_QualityHint	Dépannage : compression maximale, image réduite et 5 img/s au plus, pour garder la main sur une connexion faible. Fluide : 40 img/s en bonne qualité, pour suivre une vidéo.	Troubleshooting: maximum compression, reduced picture and 5 fps at most, to stay in control over a weak connection. Fluid: 40 fps in good quality, to follow a video.
+Settings_FrameRate	Fluidité	Frame rate
+Settings_FrameRate5	5 images/s	5 fps
+Settings_FrameRate10	10 images/s	10 fps
+Settings_FrameRate15	15 images/s	15 fps
+Settings_FrameRate20	20 images/s	20 fps
+Settings_FrameRate25	25 images/s	25 fps
+Settings_FrameRate30	30 images/s	30 fps
+Settings_FrameRate40	40 images/s	40 fps
+Settings_FrameRateHint	Au-delà de 30 img/s, l'agent et le réseau deviennent souvent le facteur limitant.	Above 30 fps, the agent and the network often become the limiting factor.
+Settings_Scale	Échelle de l'image	Image scale
+Settings_Scale100	100 % — taille réelle	100% — actual size
+Settings_Scale75	75 %	75%
+Settings_Scale50	50 %	50%
+Settings_Scale33	33 %	33%
+Settings_ScaleHint	L'agent encode moins de pixels : c'est le réglage le plus efficace sur les liaisons lentes. Modifiable par session dans le menu « ⋯ ».	The agent encodes fewer pixels: this is the most effective setting on slow links. Can be changed per session in the “⋯” menu.
+Settings_FitToWindow	Ajuster l'écran à la fenêtre	Fit the screen to the window
+Settings_OpenMode	Ouverture des sessions	Opening sessions
+Settings_OpenModeWindow	Fenêtre habituelle	Regular window
+Settings_OpenModeMaximized	Plein écran fenêtré (agrandie)	Windowed full screen (maximized)
+Settings_OpenModeFullScreen	Plein écran	Full screen
+Settings_OpenModeHint	En plein écran : souris en haut de l'écran pour la barre d'outils, Ctrl+Maj+F pour revenir.	In full screen: move the mouse to the top of the screen for the toolbar, Ctrl+Shift+F to go back.
+Settings_TabbedSessions	Regrouper les sessions en onglets	Group sessions in tabs
+Settings_TabbedSessionsHint	Décochez pour ouvrir chaque session dans sa propre fenêtre. S'applique aux nouvelles sessions.	Uncheck to open each session in its own window. Applies to new sessions.
+Settings_Density	Densité de la liste	List density
+Settings_DensityCompact	Compact	Compact
+Settings_DensityNormal	Normal	Normal
+Settings_DensityComfortable	Confortable	Comfortable
+Settings_DensityHint	Le mode compact affiche davantage de machines à l'écran.	Compact mode shows more machines on screen.
+Settings_DarkTheme	Thème sombre	Dark theme
+Settings_DarkThemeHint	Pour toutes les fenêtres de l'application. S'applique au prochain démarrage.	For all application windows. Applies the next time it starts.
+Settings_DarkThemePending	Le nouveau thème s'appliquera au prochain démarrage de l'application.	The new theme will apply the next time the application starts.
+Settings_QuickSearch	Recherche rapide	Quick search
+Settings_QuickSearchIntro	Ouvre une palette de recherche par-dessus vos autres applications.	Opens a search palette on top of your other applications.
+Settings_EnableGlobalShortcut	Activer le raccourci global	Enable the global shortcut
+Settings_KeyboardShortcut	Raccourci clavier	Keyboard shortcut
+Settings_HotkeyHint	Cliquez puis pressez la combinaison voulue (avec Ctrl, Alt, Maj ou Win).	Click, then press the combination you want (with Ctrl, Alt, Shift or Win).
+Settings_HotkeyHintMac	Cliquez puis pressez la combinaison voulue (avec ⌃, ⌥, ⇧ ou ⌘).	Click, then press the combination you want (with ⌃, ⌥, ⇧ or ⌘).
+Settings_HotkeyPress	Pressez la combinaison…	Press the combination…
+Settings_HotkeyInvalid	Raccourci invalide. Pressez une combinaison avec au moins un modificateur.	Invalid shortcut. Press a combination with at least one modifier.
+Settings_HotkeyNeedsModifier	Ajoutez au moins un modificateur (Ctrl, Alt, Maj ou Win) : sans cela, la touche serait capturée dans toutes les applications.	Add at least one modifier (Ctrl, Alt, Shift or Win): otherwise the key would be captured in every application.
+Settings_HotkeyNeedsModifierMac	Ajoutez au moins un modificateur (⌃, ⌥, ⇧ ou ⌘) : sans cela, la touche serait capturée dans toutes les applications.	Add at least one modifier (⌃, ⌥, ⇧ or ⌘): otherwise the key would be captured in every application.
+Settings_HotkeyKeyUnsupported	Choisissez une lettre, un chiffre, une touche de fonction ou Espace.	Choose a letter, a digit, a function key or Space.
+Settings_HotkeyUnavailable	Raccourci {0} indisponible : déjà utilisé par une autre application.	Shortcut {0} unavailable: already used by another application.
+Settings_Behavior	Comportement	Behavior
+Settings_KeepInTray	Garder l'application dans la zone de notification	Keep the application in the notification area
+Settings_KeepInTrayHint	La croix réduit l'application au lieu de la quitter.	The close button minimizes the application instead of quitting it.
+Settings_StartWithWindows	Démarrer avec Windows	Start with Windows
+Settings_StartMinimized	Démarrer réduit dans la zone de notification	Start minimized in the notification area
+Settings_KeepInMenuBar	Garder l'application dans la barre des menus	Keep the application in the menu bar
+Settings_KeepInMenuBarHint	Fermer la fenêtre garde l'application active, joignable par son icône et par le raccourci de recherche rapide.	Closing the window keeps the application running, reachable from its icon and with the quick search shortcut.
+Settings_OpenAtLogin	Ouvrir à la connexion de session	Open at login
+Settings_StartMinimizedMenuBar	Démarrer réduit dans la barre des menus	Start minimized in the menu bar
+Settings_AutoStartFailed	Impossible de modifier le démarrage automatique (accès au registre refusé). Les autres réglages sont enregistrés.	Could not change automatic startup (registry access denied). The other settings are saved.
+Settings_Server	Serveur	Server
+Settings_Address	Adresse	Address
+Settings_AllowSelfSigned	Autoriser un certificat auto-signé	Allow a self-signed certificate
+Settings_SelfSignedHint	Le certificat présenté à la première connexion est retenu ; un certificat différent sera ensuite refusé.	The certificate presented at the first connection is remembered; a different certificate will be refused afterwards.
+Settings_AddressChangeHint	Modifier l'adresse impose de se reconnecter.	Changing the address requires signing in again.
+Settings_EnterServerAddress	Renseignez l'adresse du serveur.	Enter the server address.
+Settings_ServerChanged	Le serveur a changé : reconnectez-vous.	The server has changed: sign in again.
+Settings_Account	Compte	Account
+Settings_NoAccount	Aucun compte mémorisé.	No remembered account.
+Settings_SignedInAs	Connecté en tant que « {0} »	Signed in as “{0}”
+Settings_RememberCredentials	Mémoriser les identifiants	Remember credentials
+Settings_PasswordEncryptedWindows	Le mot de passe est chiffré pour votre session Windows.	The password is encrypted for your Windows session.
+Settings_PasswordKeychainSession	Le mot de passe est conservé dans le Trousseau de votre session.	The password is kept in your session's Keychain.
+Settings_TrustDeviceButton	Autoriser ce poste sans limite	Always trust this computer
+Settings_ForgetDevice	Oublier ce poste	Forget this computer
+Settings_LoginTokenHint	Un jeton de connexion propre à ce poste remplace le code à deux facteurs et n'expire pas. Il se révoque ici, ou depuis « Mon compte » sur le serveur.	A login token specific to this computer replaces the two-factor code and does not expire. It can be revoked here, or from “My Account” on the server.
+Settings_TrustToken	Ce poste est autorisé sans limite de durée.	This computer is trusted with no time limit.
+Settings_TrustTokenNamed	Ce poste est autorisé sans limite de durée (jeton « {0} »).	This computer is trusted with no time limit (token “{0}”).
+Settings_TrustCookieUntil	Ce poste est mémorisé jusqu'au {0:d}.	This computer is remembered until {0:d}.
+Settings_TrustCookie	Ce poste est mémorisé : le code n'est pas redemandé.	This computer is remembered: the code is not asked again.
+Settings_TrustNone	Le code à deux facteurs est demandé à chaque connexion.	The two-factor code is asked at every sign-in.
+Settings_ConnectFirst	Connectez-vous d'abord au serveur.	Connect to the server first.
+Settings_AlreadyToken	Cette session est déjà ouverte avec un jeton.	This session is already open with a token.
+Settings_TokenRefused	Le serveur refuse les jetons de connexion pour ce compte.	The server refuses login tokens for this account.
+Settings_TrustDone	Ce poste est autorisé : plus aucun code à saisir.	This computer is trusted: no more codes to enter.
+Settings_Failed	Échec : {0}	Failed: {0}
+Settings_Forgotten	Ce poste est oublié.	This computer is forgotten.
+Settings_ForgottenRevoked	Ce poste est oublié, le jeton est révoqué.	This computer is forgotten, the token is revoked.
+Settings_ForgottenRevokeLater	Ce poste est oublié. Le jeton reste à révoquer depuis « Mon compte » sur le serveur.	This computer is forgotten. The token still has to be revoked from “My Account” on the server.
+Settings_SignOut	Se déconnecter	Sign out
+Settings_SignOutHint	Ferme la session et efface le mot de passe mémorisé.	Ends the session and erases the remembered password.
+Settings_SignOutConfirmTitle	Se déconnecter ?	Sign out?
+Settings_SignOutSessions_One	{0} session(s) en cours seront fermées.	{0} open session will be closed.
+Settings_SignOutSessions_Other	{0} session(s) en cours seront fermées.	{0} open sessions will be closed.
+Settings_SignOutPasswordNote	Le mot de passe mémorisé sera effacé : il faudra le ressaisir à la prochaine connexion.	The remembered password will be erased: you will have to enter it again at the next sign-in.
+Settings_SignOutTrustNote	L'autorisation de ce poste sera retirée : un code à deux facteurs sera redemandé.	This computer will no longer be trusted: a two-factor code will be asked again.
+Settings_SignedOut	Vous êtes déconnecté.	You are signed out.
+Settings_Updates	Mises à jour	Updates
+Settings_CheckUpdatesAtStartup	Rechercher les mises à jour au démarrage	Check for updates at startup
+Settings_UpdateInstallHint	L'installation ferme puis relance l'application.	Installing closes and restarts the application.
+Settings_CheckNow	Rechercher maintenant	Check now
+Settings_Diagnostics	Diagnostic	Diagnostics
+Settings_VerboseLog	Journal détaillé	Detailed log
+Settings_VerboseLogHint	Enregistre aussi les échanges de protocole. Plus volumineux.	Also records protocol exchanges. Larger files.
+Settings_OpenLogFolder	Ouvrir le dossier des journaux	Open the log folder
+Settings_LogFolder	Dossier : {0}	Folder: {0}
+Settings_RestartNowQuestion	Redémarrer maintenant ?	Restart now?
+Settings_RestartClosesWindows	Les sessions et fenêtres ouvertes seront fermées.	Open sessions and windows will be closed.
+Settings_RestartFailed	Le redémarrage a échoué : {0}\n\nRelancez l'application à la main.	The restart failed: {0}\n\nStart the application again manually.
+Keys_Shift	Maj	Shift
+Keys_Space	Espace	Space
+Keys_Enter	Entrée	Enter
+Keys_Esc	Échap	Esc
+Keys_Backspace	Retour	Backspace
+Keys_Del	Suppr	Del
+Keys_Ins	Inser	Ins
+Keys_Home	Début	Home
+Keys_End	Fin	End
+Keys_PageUp	Page↑	PgUp
+Keys_PageDown	Page↓	PgDn

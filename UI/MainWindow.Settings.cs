@@ -100,8 +100,8 @@ public partial class MainWindow
         SelfSignedCheck.IsChecked = _settings.AllowSelfSigned;
         RememberSettingCheck.IsChecked = _settings.RememberCredentials;
         AccountText.Text = string.IsNullOrEmpty(_settings.Username)
-            ? "Aucun compte mémorisé."
-            : $"Connecté en tant que « {_settings.Username} »";
+            ? Strings.Settings_NoAccount
+            : string.Format(Strings.Settings_SignedInAs, _settings.Username);
         UpdateTrustStateUi();
 
         // Diagnostic
@@ -154,7 +154,7 @@ public partial class MainWindow
         var host = HostBox.Text.Trim();
         if (string.IsNullOrEmpty(host))
         {
-            ShowSettingsFeedback("Renseignez l'adresse du serveur.", isError: true);
+            ShowSettingsFeedback(Strings.Settings_EnterServerAddress, isError: true);
             HostBox.Focus();
             return;
         }
@@ -164,7 +164,7 @@ public partial class MainWindow
         var hotkeyText = HotkeyBox.Text.Trim();
         if (QuickSearchCheck.IsChecked == true && AppSettings.ParseHotkey(hotkeyText) is null)
         {
-            ShowHotkeyWarning("Raccourci invalide. Pressez une combinaison avec au moins un modificateur.");
+            ShowHotkeyWarning(Strings.Settings_HotkeyInvalid);
             return;
         }
 
@@ -226,8 +226,7 @@ public partial class MainWindow
         if (wantAutoStart != StartupManager.IsEnabled()
             && !StartupManager.SetEnabled(wantAutoStart))
         {
-            StartupWarning.Text = "Impossible de modifier le démarrage automatique "
-                                + "(accès au registre refusé). Les autres réglages sont enregistrés.";
+            StartupWarning.Text = Strings.Settings_AutoStartFailed;
             StartupWarning.Visibility = Visibility.Visible;
         }
 
@@ -250,7 +249,7 @@ public partial class MainWindow
             Log.Info($"Reconnexion suite au changement de serveur : {host}", "Réglages");
             _connection?.Disconnect();
             ShowLogin();
-            SetStatus("Le serveur a changé : reconnectez-vous.");
+            SetStatus(Strings.Settings_ServerChanged);
         }
     }
 
@@ -285,22 +284,22 @@ public partial class MainWindow
         if (_settings.HasLoginToken)
         {
             TrustStateText.Text = string.IsNullOrEmpty(_settings.LoginTokenName)
-                ? "Ce poste est autorisé sans limite de durée."
-                : $"Ce poste est autorisé sans limite de durée (jeton « {_settings.LoginTokenName} »).";
+                ? Strings.Settings_TrustToken
+                : string.Format(Strings.Settings_TrustTokenNamed, _settings.LoginTokenName);
             TrustDeviceButton.Visibility = Visibility.Collapsed;
             ForgetDeviceButton.Visibility = Visibility.Visible;
         }
         else if (_settings.HasTwoFactorCookie)
         {
             TrustStateText.Text = _settings.TwoFactorCookieExpiry is { } until
-                ? $"Ce poste est mémorisé jusqu'au {until:dd/MM/yyyy}."
-                : "Ce poste est mémorisé : le code n'est pas redemandé.";
+                ? string.Format(Strings.Settings_TrustCookieUntil, until)
+                : Strings.Settings_TrustCookie;
             TrustDeviceButton.Visibility = canCreate ? Visibility.Visible : Visibility.Collapsed;
             ForgetDeviceButton.Visibility = Visibility.Visible;
         }
         else
         {
-            TrustStateText.Text = "Le code à deux facteurs est demandé à chaque connexion.";
+            TrustStateText.Text = Strings.Settings_TrustNone;
             TrustDeviceButton.Visibility = canCreate ? Visibility.Visible : Visibility.Collapsed;
             ForgetDeviceButton.Visibility = Visibility.Collapsed;
         }
@@ -314,12 +313,12 @@ public partial class MainWindow
     {
         if (_connection is not { State: ConnectionState.Connected })
         {
-            ShowSettingsFeedback("Connectez-vous d'abord au serveur.", isError: true);
+            ShowSettingsFeedback(Strings.Settings_ConnectFirst, isError: true);
             return;
         }
         if (!_connection.CanCreateLoginToken)
         {
-            ShowSettingsFeedback("Cette session est déjà ouverte avec un jeton.", isError: true);
+            ShowSettingsFeedback(Strings.Settings_AlreadyToken, isError: true);
             return;
         }
 
@@ -332,8 +331,7 @@ public partial class MainWindow
             var token = await _connection.CreateLoginTokenAsync(name);
             if (token is null)
             {
-                ShowSettingsFeedback(
-                    "Le serveur refuse les jetons de connexion pour ce compte.", isError: true);
+                ShowSettingsFeedback(Strings.Settings_TokenRefused, isError: true);
                 return;
             }
 
@@ -344,11 +342,11 @@ public partial class MainWindow
 
             Log.Info($"Jeton de connexion créé pour ce poste : {token.Name}", "Serveur");
             UpdateTrustStateUi();
-            ShowSettingsFeedback("Ce poste est autorisé : plus aucun code à saisir.");
+            ShowSettingsFeedback(Strings.Settings_TrustDone);
         }
         catch (Exception ex)
         {
-            ShowSettingsFeedback($"Échec : {ex.Message}", isError: true);
+            ShowSettingsFeedback(string.Format(Strings.Settings_Failed, ex.Message), isError: true);
         }
         finally
         {
@@ -371,7 +369,7 @@ public partial class MainWindow
 
         if (string.IsNullOrEmpty(tokenUser))
         {
-            ShowSettingsFeedback("Ce poste est oublié.");
+            ShowSettingsFeedback(Strings.Settings_Forgotten);
             return;
         }
 
@@ -380,12 +378,11 @@ public partial class MainWindow
         if (_connection is { State: ConnectionState.Connected }
             && await _connection.RevokeLoginTokenAsync(tokenUser))
         {
-            ShowSettingsFeedback("Ce poste est oublié, le jeton est révoqué.");
+            ShowSettingsFeedback(Strings.Settings_ForgottenRevoked);
             return;
         }
 
-        ShowSettingsFeedback("Ce poste est oublié. Le jeton reste à révoquer depuis "
-                           + "« Mon compte » sur le serveur.");
+        ShowSettingsFeedback(Strings.Settings_ForgottenRevokeLater);
     }
 
     private void ShowSettingsFeedback(string message, bool isError = false)
@@ -406,7 +403,7 @@ public partial class MainWindow
     }
 
     private void HotkeyBox_GotFocus(object sender, RoutedEventArgs e)
-        => HotkeyBox.Text = "Pressez la combinaison…";
+        => HotkeyBox.Text = Strings.Settings_HotkeyPress;
 
     private void HotkeyBox_LostFocus(object sender, RoutedEventArgs e)
     {
@@ -430,8 +427,7 @@ public partial class MainWindow
         var mods = Keyboard.Modifiers;
         if (mods == ModifierKeys.None)
         {
-            ShowHotkeyWarning("Ajoutez au moins un modificateur (Ctrl, Alt, Maj ou Win) : "
-                            + "sans cela, la touche serait capturée dans toutes les applications.");
+            ShowHotkeyWarning(Strings.Settings_HotkeyNeedsModifier);
             return;
         }
 
@@ -462,18 +458,17 @@ public partial class MainWindow
         // Se déconnecter efface aussi l'autorisation de ce poste : laisser un
         // jeton de connexion derrière soi reviendrait à garder un accès ouvert.
         var trustNote = (_settings.HasLoginToken || _settings.HasTwoFactorCookie)
-            ? " L'autorisation de ce poste sera retirée : un code à deux facteurs "
-              + "sera redemandé."
+            ? " " + Strings.Settings_SignOutTrustNote
             : "";
+        var passwordNote = Strings.Settings_SignOutPasswordNote + trustNote;
 
         var detail = openSessions > 0
-            ? $"{openSessions} session(s) en cours seront fermées.\n\n"
-              + "Le mot de passe mémorisé sera effacé : il faudra le ressaisir à la "
-              + "prochaine connexion." + trustNote
-            : "Le mot de passe mémorisé sera effacé : il faudra le ressaisir à la "
-              + "prochaine connexion." + trustNote;
+            ? string.Format(openSessions == 1 ? Strings.Settings_SignOutSessions_One
+                                              : Strings.Settings_SignOutSessions_Other, openSessions)
+              + "\n\n" + passwordNote
+            : passwordNote;
 
-        if (MessageBox.Show(detail, "Se déconnecter ?",
+        if (MessageBox.Show(detail, Strings.Settings_SignOutConfirmTitle,
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
 
@@ -533,7 +528,7 @@ public partial class MainWindow
         UpdateTrayTooltip();
 
         ShowLogin();
-        SetStatus("Vous êtes déconnecté.");
+        SetStatus(Strings.Settings_SignedOut);
     }
 
     // MARK: - Diagnostic
@@ -595,8 +590,8 @@ public partial class MainWindow
         var pending = _settings.DarkMode != Palette.IsDark;
         RestartForThemeButton.Visibility = pending ? Visibility.Visible : Visibility.Collapsed;
         DarkModeHint.Text = pending
-            ? "Le nouveau thème s'appliquera au prochain démarrage de l'application."
-            : "Pour toutes les fenêtres de l'application. S'applique au prochain démarrage.";
+            ? Strings.Settings_DarkThemePending
+            : Strings.Settings_DarkThemeHint;
     }
 
     /// <summary>
@@ -607,7 +602,7 @@ public partial class MainWindow
     private void RestartForTheme_Click(object sender, RoutedEventArgs e)
     {
         if (System.Windows.Application.Current.Windows.OfType<Window>().Any(w => w != this && w.IsVisible)
-            && MessageBox.Show("Les sessions et fenêtres ouvertes seront fermées. Redémarrer maintenant ?",
+            && MessageBox.Show(Strings.Settings_RestartClosesWindows + " " + Strings.Settings_RestartNowQuestion,
                    "Mesh Control", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
 
@@ -630,7 +625,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             Log.Warning($"Redémarrage impossible : {ex.Message}", "Réglages");
-            MessageBox.Show($"Le redémarrage a échoué : {ex.Message}\n\nRelancez l'application à la main.",
+            MessageBox.Show(string.Format(Strings.Settings_RestartFailed, ex.Message),
                 "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
@@ -692,7 +687,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             Log.Error("Ouverture du dossier des journaux impossible", ex, "Réglages");
-            ShowSettingsFeedback($"Dossier : {Log.Folder}");
+            ShowSettingsFeedback(string.Format(Strings.Settings_LogFolder, Log.Folder));
         }
     }
 }
