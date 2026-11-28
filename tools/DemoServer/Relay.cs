@@ -47,7 +47,7 @@ public static class Relay
             switch (protocol)
             {
                 case 2:
-                    await new DesktopSimulation(peer, node).RunAsync(context.RequestAborted);
+                    await new DesktopSimulation(peer, node, state.Data).RunAsync(context.RequestAborted);
                     break;
                 case 5:
                     await new FilesSimulation(peer, state.FileSystemOf(node)).RunAsync(context.RequestAborted);
@@ -83,7 +83,7 @@ public static class Relay
         };
         var user = admin
             ? node.IsWindows ? "SYSTEM" : "root"
-            : FakeFileSystem.LocalUser(node);
+            : state.Data.LocalUser(node);
 
         var shell = new FakeShell(node, state, kind, user, admin, text => peer.SendTextAsync(text),
                                   loginPrompt: protocol == 100);
@@ -120,8 +120,10 @@ public static class Relay
 /// <summary>
 /// Bureau à distance : envoie la taille d'écran puis l'image du bureau fictif
 /// en une seule tuile JPEG (encapsulée en trame « jumbo » au-delà de 64 Ko).
+/// L'image est celle de la langue des données (assets/desktop-windows-en.jpg…),
+/// sauf la console Linux, sans texte à traduire.
 /// </summary>
-public sealed class DesktopSimulation(WsPeer peer, DemoNode node)
+public sealed class DesktopSimulation(WsPeer peer, DemoNode node, DemoData data)
 {
     private const ushort AllDisplays = 0xFFFF;
 
@@ -144,12 +146,12 @@ public sealed class DesktopSimulation(WsPeer peer, DemoNode node)
 
     private (int W, int H, string Image) Screen => (node.Os, _display) switch
     {
-        (OsKind.WindowsServer, _) => (1920, 1080, "desktop-server-locked"),
+        (OsKind.WindowsServer, _) => (1920, 1080, "desktop-server-locked" + data.ImageSuffix),
         (OsKind.Linux, _) => (1280, 800, "desktop-linux-console"),
-        (OsKind.MacOS, _) => (1920, 1080, "desktop-macos"),
-        (_, AllDisplays) when MultiDisplay => (3840, 1080, "desktop-windows-all"),
-        (_, 2) when MultiDisplay => (1920, 1080, "desktop-windows-2"),
-        _ => (1920, 1080, "desktop-windows"),
+        (OsKind.MacOS, _) => (1920, 1080, "desktop-macos" + data.ImageSuffix),
+        (_, AllDisplays) when MultiDisplay => (3840, 1080, "desktop-windows-all" + data.ImageSuffix),
+        (_, 2) when MultiDisplay => (1920, 1080, "desktop-windows-2" + data.ImageSuffix),
+        _ => (1920, 1080, "desktop-windows" + data.ImageSuffix),
     };
 
     public async Task RunAsync(CancellationToken ct)

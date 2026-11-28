@@ -1,29 +1,35 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
 namespace MeshControl.DemoServer;
 
+/// <summary>Langue des données inventées (option --lang).</summary>
+public enum DemoLanguage { French, English }
+
 /// <summary>
 /// Jeu de données entièrement inventé : une petite entreprise fictive, ses
-/// groupes d'appareils, ses machines et ses techniciens.
+/// groupes d'appareils, ses machines, ses techniciens, et tout ce que ses
+/// machines affichent (fichiers, processus, sorties du terminal Windows…).
 ///
-/// Règles d'anonymisation, à respecter pour toute donnée ajoutée ici :
+/// Il existe en deux langues : <see cref="French"/> (DemoData.French.cs) et
+/// <see cref="English"/> (DemoData.English.cs). C'est la même entreprise, avec
+/// les mêmes machines dans les mêmes états (en ligne, hors ligne, en session,
+/// inactives, deux écrans) ; seuls les textes changent. Tout ce qui dépend de
+/// la langue est déclaré ici et rempli dans ces deux fichiers, le code de
+/// simulation est commun.
+///
+/// Règles d'anonymisation, à respecter pour toute donnée ajoutée, dans les
+/// deux langues :
 /// - domaines en example.com / example.net (réservés par la RFC 2606) ;
-/// - adresses IP prises dans les plages de documentation de la RFC 5737
-///   (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) ;
+/// - adresses IP publiques prises dans les plages de documentation de la
+///   RFC 5737 (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) ;
 /// - noms de personnes courants et sans lien avec une personne réelle ;
 /// - aucun nom de machine, de serveur ou de client réel.
 /// </summary>
-public static class DemoData
+public abstract class DemoData
 {
     public const string ServerName = "mesh.example.com";
-
-    /// <summary>Compte utilisé pour les captures.</summary>
-    public static readonly DemoUser Me = new("camille.martin", "Camille Martin", "camille.martin@example.com");
-
-    /// <summary>Collègues que l'on voit en session sur certaines machines.</summary>
-    public static readonly DemoUser Julien = new("julien.bernard", "Julien Bernard", "julien.bernard@example.com");
-    public static readonly DemoUser Sophie = new("sophie.laurent", "Sophie Laurent", "sophie.laurent@example.com");
 
     /// <summary>Mot de passe du compte de démonstration (fictif, sans valeur).</summary>
     public const string Password = "demo";
@@ -31,91 +37,169 @@ public static class DemoData
     /// <summary>Code à deux facteurs accepté quand le serveur l'exige (option --2fa).</summary>
     public const string TwoFactorCode = "123456";
 
+    public static DemoData French { get; } = new FrenchDemoData();
+    public static DemoData English { get; } = new EnglishDemoData();
+
+    public static DemoData For(DemoLanguage language) => language == DemoLanguage.English ? English : French;
+
+    // MARK: - Langue
+
+    public abstract DemoLanguage Language { get; }
+
+    /// <summary>Culture des dates et des nombres affichés par les machines Windows.</summary>
+    public abstract CultureInfo Culture { get; }
+
+    /// <summary>
+    /// Suffixe des images de bureau traduites : assets/desktop-windows{suffix}.jpg.
+    /// Vide pour le français, qui garde les noms d'origine.
+    /// </summary>
+    public abstract string ImageSuffix { get; }
+
+    // MARK: - Comptes, groupes et machines
+
+    /// <summary>Compte utilisé pour les captures.</summary>
+    public abstract DemoUser Me { get; }
+
+    /// <summary>Collègues que l'on voit en session sur certaines machines.</summary>
+    public abstract IReadOnlyList<DemoUser> Colleagues { get; }
+
+    public abstract List<DemoMesh> BuildMeshes();
+
+    public abstract List<DemoNode> BuildNodes();
+
+    /// <summary>Compte local fictif utilisé sur la machine.</summary>
+    public abstract string LocalUser(DemoNode node);
+
+    /// <summary>Descriptions de système envoyées par l'agent, comme les rédige Windows dans cette langue.</summary>
+    protected abstract string Windows11Desc { get; }
+    protected abstract string Windows10Desc { get; }
+    private const string WindowsServerDesc = "Microsoft Windows Server 2022 Standard - 21H2/20348";
+
     // Adresses publiques fictives (RFC 5737).
-    private const string SiegeIp = "198.51.100.17";
-    private const string AtelierIp = "198.51.100.42";
+    protected const string SiegeIp = "198.51.100.17";
+    protected const string AtelierIp = "198.51.100.42";
 
-    public static List<DemoMesh> BuildMeshes() =>
-    [
-        new("accueil", "Accueil", "Postes de l'accueil et de la salle de réunion"),
-        new("compta", "Comptabilité", "Service comptable — 2e étage"),
-        new("direction", "Direction", "Postes de la direction"),
-        new("atelier", "Atelier", "Postes de production et poste de numérisation"),
-        new("serveurs", "Serveurs", "Salle serveurs et machines virtuelles"),
-        new("teletravail", "Télétravail", "Portables des collaborateurs nomades"),
-    ];
+    // MARK: - Domaine et comptes Windows
 
-    public static List<DemoNode> BuildNodes()
-    {
-        var list = new List<DemoNode>
-        {
-            // Accueil
-            Win11("accueil", "ACCUEIL-01", SiegeIp, online: true, desc: "Poste d'accueil"),
-            Win11("accueil", "SALLE-REUNION", SiegeIp, online: false, seenMinutesAgo: 130, desc: "PC de la salle de réunion"),
+    /// <summary>Domaine NetBIOS des comptes (« EXEMPLE\compta »).</summary>
+    public abstract string Domain { get; }
 
-            // Comptabilité
-            Win11("compta", "COMPTA-01", SiegeIp, online: true, displays: 2)
-                .WithSession("kvm", Julien),
-            Win11("compta", "COMPTA-02", SiegeIp, online: true),
-            Win11("compta", "COMPTA-03", SiegeIp, online: true),
-            Win11("compta", "COMPTA-04", SiegeIp, online: false, seenMinutesAgo: 3 * 24 * 60 + 40),
-            Win11("compta", "COMPTA-05", SiegeIp, online: true),
+    /// <summary>Domaine DNS interne (suffixe DNS, systeminfo, /etc/hosts).</summary>
+    public abstract string DnsDomain { get; }
 
-            // Direction
-            Win11("direction", "DIR-PORTABLE", SiegeIp, online: true, laptop: true),
-            Mac("direction", "DIR-MACBOOK", SiegeIp, online: true),
-            Win11("direction", "DIR-ASSISTANTE", SiegeIp, online: false, seenMinutesAgo: 14 * 60),
+    /// <summary>Nom court du contrôleur de domaine (ping, /etc/hosts).</summary>
+    public abstract string DomainController { get; }
 
-            // Atelier
-            Win10("atelier", "ATELIER-PC01", AtelierIp, online: true),
-            Win10("atelier", "ATELIER-PC02", AtelierIp, online: true),
-            Win10("atelier", "ATELIER-PC03", AtelierIp, online: false, seenMinutesAgo: 45 * 24 * 60,
-                  desc: "Remplacé, à retirer du parc"),
-            Win10("atelier", "ATELIER-SCAN", AtelierIp, online: true, desc: "Poste de numérisation"),
+    /// <summary>Compte administrateur local des serveurs Windows.</summary>
+    public abstract string Administrator { get; }
 
-            // Serveurs
-            WinServer("serveurs", "SRV-AD01", "192.0.2.10", online: true, desc: "Contrôleur de domaine"),
-            WinServer("serveurs", "SRV-FICHIERS", "192.0.2.11", online: true, desc: "Partages de fichiers")
-                .WithSession("terminal", Sophie),
-            Linux("serveurs", "SRV-WEB01", "192.0.2.20", "Ubuntu 24.04.1 LTS", online: true, desc: "Intranet"),
-            Linux("serveurs", "SRV-BACKUP", "192.0.2.21", "Debian GNU/Linux 12 (bookworm)", online: true,
-                  desc: "Sauvegardes nocturnes"),
-            Linux("serveurs", "SRV-SUPERVISION", "192.0.2.22", "Ubuntu 22.04.5 LTS", online: false,
-                  seenMinutesAgo: 22, desc: "Supervision du réseau"),
+    public abstract string SystemAccount { get; }
+    public abstract string LocalServiceAccount { get; }
+    public abstract string NetworkServiceAccount { get; }
 
-            // Télétravail
-            Win11("teletravail", "PORTABLE-01", "203.0.113.54", online: true, laptop: true),
-            Win11("teletravail", "PORTABLE-02", "203.0.113.87", online: false, laptop: true, seenMinutesAgo: 26 * 60),
-            Win11("teletravail", "PORTABLE-03", "203.0.113.120", online: false, laptop: true, seenMinutesAgo: 5 * 24 * 60),
-            Win11("teletravail", "PORTABLE-04", "203.0.113.203", online: false, laptop: true,
-                  seenMinutesAgo: 62 * 24 * 60),
-            Mac("teletravail", "MACBOOK-COMMERCIAL", "203.0.113.31", online: true),
-        };
-        return list;
-    }
+    /// <summary>Compte de l'autorité NT (système, service local ou réseau) : processus de la session 0.</summary>
+    public bool IsServiceAccount(string user)
+        => user.StartsWith(SystemAccount[..SystemAccount.IndexOf('\\')], StringComparison.Ordinal);
+
+    // MARK: - Fichiers
+
+    public abstract DemoFileNames Files { get; }
+
+    // MARK: - Informations système
+
+    public abstract string OsArchitecture64 { get; }
+
+    /// <summary>Unité des tailles en clair (« 16 Go »).</summary>
+    protected abstract string GigabyteUnit { get; }
+
+    public string Gigabytes(double value) => $"{value.ToString("0.#", Culture)} {GigabyteUnit}";
+
+    /// <summary>Fabricants et modèles inventés.</summary>
+    public abstract string ServerManufacturer { get; }
+    public abstract string ServerModel { get; }
+    public abstract string PcManufacturer { get; }
+    public abstract string LaptopModel { get; }
+    public abstract string DesktopModel { get; }
+    public abstract string FirmwareVendor { get; }
+
+    /// <summary>Date du micrologiciel du Mac, au format de la langue.</summary>
+    public abstract string MacFirmwareDate { get; }
+
+    // MARK: - Divers
+
+    /// <summary>Contenu initial du presse-papiers des machines.</summary>
+    public abstract string Clipboard { get; }
+
+    /// <summary>Nom de l'invité d'un partage quand le client n'en donne pas.</summary>
+    public abstract string DefaultGuestName { get; }
+
+    /// <summary>Ligne répétée dans les fichiers téléchargés.</summary>
+    public abstract string DownloadedFileLine { get; }
+
+    /// <summary>Contenu de ~/notes.txt sur les serveurs Linux.</summary>
+    public abstract string LinuxNotes { get; }
+
+    // MARK: - Terminal Windows (cmd et PowerShell)
+
+    public abstract string CmdBanner { get; }
+    public abstract string PowerShellBanner { get; }
+    public abstract string VerOutput { get; }
+
+    /// <summary>Réponse de whoami pour le compte système.</summary>
+    public abstract string WhoAmISystem { get; }
+
+    public abstract string IpConfig(string ip);
+    public abstract string Ping(string target);
+    public abstract string GpUpdate { get; }
+    public abstract string SystemInfo(string host, string osName, DateTime bootTime);
+    public abstract string GetDate(DateTime now);
+
+    public abstract string TaskListHeader { get; }
+
+    /// <summary>Unité de la mémoire dans tasklist (« 12 288 Ko »).</summary>
+    public abstract string TaskListMemoryUnit { get; }
+
+    /// <summary>Nom affiché des services Windows, par nom de service.</summary>
+    public abstract IReadOnlyDictionary<string, string> ServiceLabels { get; }
+
+    public abstract string RestartServiceWarning(string label);
+
+    public abstract string CmdNotRecognized(string command);
+    public abstract string PsNotRecognized(string command);
+    public abstract string CmdPathNotFound { get; }
+    public abstract string PsPathNotFound(string path);
+
+    /// <summary>dir de cmd : en-tête, date d'une ligne, pied.</summary>
+    public abstract string CmdDirHeader(char drive, string directory);
+    public abstract string CmdFileNotFound { get; }
+    public abstract string CmdDirDate(DateTimeOffset date);
+    public abstract string CmdDirFooter(int files, long bytes, int directories);
+
+    /// <summary>Get-ChildItem de PowerShell : en-tête et date d'une ligne.</summary>
+    public abstract string PsDirHeader(string directory);
+    public abstract string PsDirDate(DateTimeOffset date);
 
     // MARK: - Fabriques
 
-    private static DemoNode Win11(string mesh, string name, string ip, bool online, bool laptop = false,
-                                  int seenMinutesAgo = 0, string? desc = null, int displays = 1)
-        => new(mesh, name, OsKind.Windows, "Microsoft Windows 11 Professionnel - 24H2/26100", ip, online,
-               laptop ? 2 : 1, seenMinutesAgo, desc, displays);
+    protected DemoNode Win11(string mesh, string name, string ip, bool online, bool laptop = false,
+                             int seenMinutesAgo = 0, string? desc = null, int displays = 1)
+        => new(mesh, name, OsKind.Windows, Windows11Desc, ip, online, laptop ? 2 : 1, seenMinutesAgo, desc, displays);
 
-    private static DemoNode Win10(string mesh, string name, string ip, bool online,
-                                  int seenMinutesAgo = 0, string? desc = null)
-        => new(mesh, name, OsKind.Windows, "Microsoft Windows 10 Professionnel - 22H2/19045", ip, online,
-               1, seenMinutesAgo, desc, 1);
+    protected DemoNode Win10(string mesh, string name, string ip, bool online,
+                             int seenMinutesAgo = 0, string? desc = null)
+        => new(mesh, name, OsKind.Windows, Windows10Desc, ip, online, 1, seenMinutesAgo, desc, 1);
 
-    private static DemoNode WinServer(string mesh, string name, string ip, bool online, string? desc = null)
-        => new(mesh, name, OsKind.WindowsServer, "Microsoft Windows Server 2022 Standard - 21H2/20348", ip,
-               online, 4, 0, desc, 1);
+    protected static DemoNode WinServer(string mesh, string name, string ip, bool online, string? desc = null)
+        => new(mesh, name, OsKind.WindowsServer, WindowsServerDesc, ip, online, 4, 0, desc, 1);
 
-    private static DemoNode Linux(string mesh, string name, string ip, string os, bool online,
-                                  int seenMinutesAgo = 0, string? desc = null)
+    protected static DemoNode Linux(string mesh, string name, string ip, string os, bool online,
+                                    int seenMinutesAgo = 0, string? desc = null)
         => new(mesh, name, OsKind.Linux, os, ip, online, 4, seenMinutesAgo, desc, 1) { SshPort = 22 };
 
-    private static DemoNode Mac(string mesh, string name, string ip, bool online, int seenMinutesAgo = 0)
+    protected static DemoNode Mac(string mesh, string name, string ip, bool online, int seenMinutesAgo = 0)
         => new(mesh, name, OsKind.MacOS, "macOS 15.1 Sequoia", ip, online, 2, seenMinutesAgo, null, 1);
+
+    // MARK: - Utilitaires
 
     /// <summary>
     /// Hachage stable d'une chaîne (string.GetHashCode change à chaque
@@ -142,6 +226,64 @@ public static class DemoData
         var b64 = Convert.ToBase64String(hash).Replace('+', '@').Replace('/', '$');
         return $"{kind}//{b64}";
     }
+}
+
+/// <summary>
+/// Noms des fichiers et dossiers inventés des machines (FakeFileSystem). Les
+/// dossiers que Windows, Linux et macOS nomment eux-mêmes (Program Files,
+/// Desktop, /etc…) ne changent pas d'une langue à l'autre et n'y figurent pas.
+/// </summary>
+public sealed record DemoFileNames
+{
+    // Logiciel de factures (dossier, exécutable, licence).
+    public required string InvoiceApp { get; init; }
+    public required string InvoiceExe { get; init; }
+    public required string License { get; init; }
+
+    // Postes de travail Windows.
+    public required string BackupProcedure { get; init; }
+    public required string SupplierList { get; init; }
+    public required string InvoicesFolder { get; init; }
+
+    /// <summary>Début du numéro de facture, suivi de 4 chiffres (« F-2026-0412 »).</summary>
+    public required string InvoicePrefix { get; init; }
+    public required string Templates { get; init; }
+    public required string LetterTemplate { get; init; }
+    public required string QuoteTemplate { get; init; }
+    public required string Budget { get; init; }
+    public required string MeetingMinutes { get; init; }
+    public required string PrinterDriver { get; init; }
+    public required string BankStatement { get; init; }
+
+    // Serveurs Windows.
+    public required string WorkstationInventory { get; init; }
+    public required string NightlyBackupScript { get; init; }
+    public required string ProfileCleanupScript { get; init; }
+    public required string Shares { get; init; }
+    public required string CommonShare { get; init; }
+    public required string LeaveSchedule { get; init; }
+    public required string StaffDirectory { get; init; }
+    public required string AccountingShare { get; init; }
+    public required string YearEndClose { get; init; }
+    public required string ManagementShare { get; init; }
+    public required string WorkshopShare { get; init; }
+    public required string Drawings { get; init; }
+
+    // Serveurs Linux.
+    public required string BackupScript { get; init; }
+    public required string LogRotationScript { get; init; }
+    public required string DiskCheckScript { get; init; }
+
+    /// <summary>Début du nom des archives de sauvegarde, suivi de la date (« sauvegarde-2026-11-27.tar.gz »).</summary>
+    public required string BackupArchivePrefix { get; init; }
+
+    // Mac.
+    public required string CustomerPresentation { get; init; }
+    public required string ContractTemplate { get; init; }
+    public required string PriceList { get; init; }
+    public required string Catalog { get; init; }
+
+    public string Invoice(int number) => $"{InvoicePrefix}{number:0000}";
 }
 
 public sealed record DemoUser(string Name, string RealName, string Email)

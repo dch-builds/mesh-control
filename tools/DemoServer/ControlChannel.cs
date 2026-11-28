@@ -89,17 +89,18 @@ public sealed class ControlChannel
                 : (null, false, Close("noauth-2"));
         }
 
-        if (!string.Equals(auth.User, DemoData.Me.Name, StringComparison.OrdinalIgnoreCase)
+        var me = state.Data.Me;
+        if (!string.Equals(auth.User, me.Name, StringComparison.OrdinalIgnoreCase)
             || auth.Pass != DemoData.Password)
             return (null, false, Close("noauth-2"));
 
-        if (!state.Options.RequireTwoFactor) return (DemoData.Me, false, null);
+        if (!state.Options.RequireTwoFactor) return (me, false, null);
 
         var code = auth.Token;
         if (code is not null && code.StartsWith("cookie=", StringComparison.Ordinal)
             && state.TrustedDeviceCookies.ContainsKey(code["cookie=".Length..]))
-            return (DemoData.Me, false, null);
-        if (code == DemoData.TwoFactorCode) return (DemoData.Me, false, null);
+            return (me, false, null);
+        if (code == DemoData.TwoFactorCode) return (me, false, null);
 
         var required = Close("tokenrequired");
         required["email2fa"] = true;
@@ -316,7 +317,7 @@ public sealed class ControlChannel
             {
                 string data;
                 lock (Clipboards)
-                    data = Clipboards.GetValueOrDefault(node.Id, "Facture F-2026-0412 — 1 240,00 €");
+                    data = Clipboards.GetValueOrDefault(node.Id, _state.Data.Clipboard);
                 await SendAsync(new { action = "msg", type = "getclip", sessionid = "demo", tag = 3, data });
                 break;
             }
@@ -349,7 +350,7 @@ public sealed class ControlChannel
                         action = "msg",
                         type = "console",
                         nodeid = node.Id,
-                        value = DemoSysInfo.Text(node),
+                        value = DemoSysInfo.Text(node, _state.Data),
                     });
                 break;
             }
@@ -415,7 +416,7 @@ public sealed class ControlChannel
 
         var publicId = DemoState.RandomToken(12);
         var share = new DemoShare(
-            publicId, node.Id, Str(json, "guestname") ?? "Invité",
+            publicId, node.Id, Str(json, "guestname") ?? _state.Data.DefaultGuestName,
             (int)Long("p"), start, expire,
             json.TryGetProperty("viewOnly", out var vo) && vo.ValueKind == JsonValueKind.True,
             $"https://{DemoData.ServerName}/sharing?c={DemoState.RandomToken(36)}");

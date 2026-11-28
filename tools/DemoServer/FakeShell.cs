@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace MeshControl.DemoServer;
@@ -8,11 +9,14 @@ public enum ShellKind { Cmd, PowerShell, Bash, Zsh }
 /// Interpréteur de commandes simulé : édition de ligne, quelques commandes
 /// courantes aux sorties inventées, navigation dans le système de fichiers
 /// fictif de la machine. Juste de quoi produire des captures crédibles.
+/// Les sorties de cmd et PowerShell viennent de la langue des données
+/// (DemoData) ; celles de Linux et macOS sont en anglais, comme sur un vrai serveur.
 /// </summary>
 public sealed class FakeShell
 {
     private readonly DemoNode _node;
     private readonly DemoState _state;
+    private readonly DemoData _data;
     private readonly FakeFileSystem _fs;
     private readonly Func<string, Task> _write;
     private ShellKind _kind;
@@ -35,6 +39,7 @@ public sealed class FakeShell
     {
         _node = node;
         _state = state;
+        _data = state.Data;
         _fs = state.FileSystemOf(node);
         _kind = kind;
         _user = user;
@@ -63,8 +68,8 @@ public sealed class FakeShell
 
         var banner = _kind switch
         {
-            ShellKind.Cmd => "Microsoft Windows [version 10.0.26100.2314]\r\n(c) Microsoft Corporation. Tous droits réservés.\r\n\r\n",
-            ShellKind.PowerShell => "Windows PowerShell\r\nCopyright (C) Microsoft Corporation. Tous droits réservés.\r\n\r\n",
+            ShellKind.Cmd => _data.CmdBanner,
+            ShellKind.PowerShell => _data.PowerShellBanner,
             ShellKind.Bash => Motd(),
             _ => Inv($"Last login: {DateTime.Now.AddHours(-20):ddd MMM d HH:mm:ss} on ttys000\r\n"),
         };
@@ -198,77 +203,50 @@ public sealed class FakeShell
             case "hostname":
                 return _node.Name + "\r\n" + (ps ? "" : "\r\n");
             case "whoami":
-                return (_admin ? "autorite nt\\système" : $"exemple\\{_user}") + "\r\n" + (ps ? "" : "\r\n");
+                return (_admin ? _data.WhoAmISystem : $"{_data.Domain.ToLowerInvariant()}\\{_user}") + "\r\n" + (ps ? "" : "\r\n");
             case "echo" or "write-output" or "write-host":
                 return args.Trim('"', '\'') + "\r\n" + (ps ? "" : "\r\n");
             case "ver":
-                return "\r\nMicrosoft Windows [version 10.0.26100.2314]\r\n\r\n";
+                return _data.VerOutput;
             case "ipconfig":
-                return IpConfig();
+                return _data.IpConfig(LanIp);
             case "cd" or "chdir" or "set-location" or "sl":
                 return ChangeDirectory(args) ?? (ps ? "" : "\r\n");
             case "dir" or "ls" or "gci" or "get-childitem":
                 return ps ? PsListing() : CmdListing();
             case "ping" or "test-connection":
-                return Ping(string.IsNullOrEmpty(args) ? "srv-ad01" : args.Split(' ')[^1]);
+                return _data.Ping(string.IsNullOrEmpty(args) ? _data.DomainController : args.Split(' ')[^1]);
             case "gpupdate":
-                return "Mise à jour de la stratégie...\r\n\r\n"
-                     + "La mise à jour de la stratégie d’ordinateur s’est terminée sans erreur.\r\n"
-                     + "La mise à jour de la stratégie utilisateur s’est terminée sans erreur.\r\n\r\n";
+                return _data.GpUpdate;
             case "systeminfo":
-                return SystemInfo();
+                return _data.SystemInfo(_node.Name, _node.OsDesc.Split(" - ")[0], DateTime.Now.AddHours(-26));
             case "tasklist" or "get-process" or "gps":
                 return ps ? PsProcesses() : TaskList();
             case "get-service" or "gsv":
                 return Services(args);
             case "restart-service":
-                return $"\x1b[33mAVERTISSEMENT : Attente du démarrage du service « {ServiceLabel(args)} »...\x1b[0m\r\n";
+                return _data.RestartServiceWarning(ServiceLabel(args));
             case "get-date":
-                return $"\r\n{DateTime.Now:dddd d MMMM yyyy HH:mm:ss}\r\n\r\n\r\n";
+                return _data.GetDate(DateTime.Now);
             case "powershell":
                 _kind = ShellKind.PowerShell;
-                return "Windows PowerShell\r\nCopyright (C) Microsoft Corporation. Tous droits réservés.\r\n\r\n";
+                return _data.PowerShellBanner;
             default:
-                return ps
-                    ? $"\x1b[91m{line.Split(' ')[0]} : Le terme «{line.Split(' ')[0]}» n'est pas reconnu comme nom d'applet de commande, "
-                      + "fonction, fichier de script ou programme exécutable. Vérifiez l'orthographe du nom, ou si un chemin "
-                      + "d'accès existe, vérifiez que le chemin d'accès est correct et réessayez.\x1b[0m\r\n"
-                    : $"'{line.Split(' ')[0]}' n’est pas reconnu en tant que commande interne\r\n"
-                      + "ou externe, un programme exécutable ou un fichier de commandes.\r\n\r\n";
+                var command = line.Split(' ')[0];
+                return ps ? _data.PsNotRecognized(command) : _data.CmdNotRecognized(command);
         }
     }
 
     private string LanIp => $"192.168.10.{20 + DemoData.StableHash(_node.Name) % 200}";
 
-    private string IpConfig() =>
-        "\r\nConfiguration IP de Windows\r\n\r\n\r\nCarte Ethernet Ethernet :\r\n\r\n"
-        + "   Suffixe DNS propre à la connexion. . . : exemple.local\r\n"
-        + $"   Adresse IPv4. . . . . . . . . . . . . .: {LanIp}\r\n"
-        + "   Masque de sous-réseau. . . . . . . . . : 255.255.255.0\r\n"
-        + "   Passerelle par défaut. . . . . . . . . : 192.168.10.1\r\n\r\n";
-
-    private string Ping(string target) =>
-        $"\r\nEnvoi d’une requête 'ping' sur {target} [192.168.10.10] avec 32 octets de données :\r\n"
-        + string.Concat(Enumerable.Range(0, 4).Select(i => $"Réponse de 192.168.10.10 : octets=32 temps<1ms TTL=128\r\n"))
-        + "\r\nStatistiques Ping pour 192.168.10.10:\r\n"
-        + "    Paquets : envoyés = 4, reçus = 4, perdus = 0 (perte 0%),\r\n\r\n";
-
-    private string SystemInfo() =>
-        $"\r\nNom de l’hôte:                              {_node.Name}\r\n"
-        + $"Nom du système d’exploitation:              {_node.OsDesc.Split(" - ")[0]}\r\n"
-        + "Fabricant du système d’exploitation:        Microsoft Corporation\r\n"
-        + "Configuration du système d’exploitation:    Station de travail membre\r\n"
-        + "Propriétaire enregistré:                    Service informatique\r\n"
-        + "Organisation enregistrée:                   Exemple\r\n"
-        + $"Heure de démarrage du système:              {DateTime.Now.AddHours(-26):dd/MM/yyyy, HH:mm:ss}\r\n"
-        + "Domaine:                                    exemple.local\r\n\r\n";
-
     private string TaskList()
     {
-        var sb = new StringBuilder("\r\nNom de l’image                 PID Nom de la sessio Numéro de s Utilisation\r\n"
-                                   + "========================= ======== ================ =========== ============\r\n");
+        var sb = new StringBuilder(_data.TaskListHeader);
         foreach (var p in _state.ProcessesOf(_node))
-            sb.Append($"{Trunc(p.Cmd, 25),-25} {p.Pid,8} {(p.User.Contains("AUTORITE") ? "Services" : "Console"),-16} {(p.User.Contains("AUTORITE") ? 0 : 1),11} {(8 + p.Pid % 90) * 1024:N0} Ko\r\n");
+        {
+            var service = _data.IsServiceAccount(p.User);
+            sb.Append(Local($"{Trunc(p.Cmd, 25),-25} {p.Pid,8} {(service ? "Services" : "Console"),-16} {(service ? 0 : 1),11} {(8 + p.Pid % 90) * 1024:N0} {_data.TaskListMemoryUnit}\r\n"));
+        }
         return sb.Append("\r\n").ToString();
     }
 
@@ -277,47 +255,46 @@ public sealed class FakeShell
         var sb = new StringBuilder("\r\nHandles  NPM(K)    PM(K)      WS(K)     CPU(s)     Id  SI ProcessName\r\n"
                                    + "-------  ------    -----      -----     ------     --  -- -----------\r\n");
         foreach (var p in _state.ProcessesOf(_node))
-            sb.Append($"{200 + p.Pid % 900,7} {10 + p.Pid % 40,7} {(2000 + p.Pid * 7 % 90000),8} {(4000 + p.Pid * 13 % 120000),10} {(p.Pid % 500) / 7.0,10:0.00} {p.Pid,6} {(p.User.Contains("AUTORITE") ? 0 : 1),3} {Path.GetFileNameWithoutExtension(p.Cmd)}\r\n");
+            sb.Append(Local($"{200 + p.Pid % 900,7} {10 + p.Pid % 40,7} {(2000 + p.Pid * 7 % 90000),8} {(4000 + p.Pid * 13 % 120000),10} {(p.Pid % 500) / 7.0,10:0.00} {p.Pid,6} {(_data.IsServiceAccount(p.User) ? 0 : 1),3} {Path.GetFileNameWithoutExtension(p.Cmd)}\r\n"));
         return sb.Append("\r\n").ToString();
     }
 
-    private static readonly (string Name, string Label, bool Running)[] WindowsServices =
+    /// <summary>Services Windows et leur état ; leur nom affiché dépend de la langue (DemoData.ServiceLabels).</summary>
+    private static readonly (string Name, bool Running)[] WindowsServices =
     [
-        ("BITS", "Service de transfert intelligent en arrière-plan", true),
-        ("Dhcp", "Client DHCP", true),
-        ("Dnscache", "Client DNS", true),
-        ("EventLog", "Journal d’événements Windows", true),
-        ("Mesh Agent", "Mesh Agent", true),
-        ("Spooler", "Spouleur d’impression", true),
-        ("W32Time", "Temps Windows", true),
-        ("WinRM", "Gestion à distance de Windows", false),
-        ("wuauserv", "Windows Update", true),
+        ("BITS", true),
+        ("Dhcp", true),
+        ("Dnscache", true),
+        ("EventLog", true),
+        ("Mesh Agent", true),
+        ("Spooler", true),
+        ("W32Time", true),
+        ("WinRM", false),
+        ("wuauserv", true),
     ];
 
-    private static string ServiceLabel(string name)
-        => WindowsServices.FirstOrDefault(s => s.Name.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase)).Label ?? name;
+    private string ServiceLabel(string name) => _data.ServiceLabels.GetValueOrDefault(name.Trim()) ?? name;
 
-    private static string Services(string filter)
+    private string Services(string filter)
     {
         var sb = new StringBuilder("\r\nStatus   Name               DisplayName\r\n------   ----               -----------\r\n");
         foreach (var s in WindowsServices.Where(s => filter.Length == 0 || s.Name.Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase)))
-            sb.Append($"{(s.Running ? "Running" : "Stopped"),-8} {s.Name,-18} {s.Label}\r\n");
+            sb.Append($"{(s.Running ? "Running" : "Stopped"),-8} {s.Name,-18} {ServiceLabel(s.Name)}\r\n");
         return sb.Append("\r\n").ToString();
     }
 
     private string CmdListing()
     {
         var dir = _fs.Resolve(ToFsPath(_cwd));
-        var sb = new StringBuilder($" Le volume dans le lecteur {_cwd[0]} s’appelle Système\r\n Le numéro de série du volume est 4E2A-91C7\r\n\r\n Répertoire de {_cwd}\r\n\r\n");
-        if (dir is null) return sb.Append("Fichier introuvable\r\n\r\n").ToString();
+        var sb = new StringBuilder(_data.CmdDirHeader(_cwd[0], _cwd));
+        if (dir is null) return sb.Append(_data.CmdFileNotFound).ToString();
         long total = 0;
         foreach (var e in dir.Children.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
         {
-            sb.Append($"{e.Modified:dd/MM/yyyy  HH:mm}    {(e.IsDirectory ? "<DIR>          " : $"{e.Size,14:N0} ")}{e.Name}\r\n");
+            sb.Append($"{_data.CmdDirDate(e.Modified)}    {(e.IsDirectory ? "<DIR>          " : Local($"{e.Size,14:N0} "))}{e.Name}\r\n");
             total += e.IsDirectory ? 0 : e.Size;
         }
-        sb.Append($"{dir.Children.Count(e => !e.IsDirectory),16} fichier(s)    {total,14:N0} octets\r\n");
-        sb.Append($"{dir.Children.Count(e => e.IsDirectory),16} Rép(s)  287 034 912 768 octets libres\r\n\r\n");
+        sb.Append(_data.CmdDirFooter(dir.Children.Count(e => !e.IsDirectory), total, dir.Children.Count(e => e.IsDirectory)));
         return sb.ToString();
     }
 
@@ -325,9 +302,9 @@ public sealed class FakeShell
     {
         var dir = _fs.Resolve(ToFsPath(_cwd));
         if (dir is null) return "";
-        var sb = new StringBuilder($"\r\n\r\n    Répertoire : {_cwd}\r\n\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\n");
+        var sb = new StringBuilder(_data.PsDirHeader(_cwd));
         foreach (var e in dir.Children.OrderBy(e => !e.IsDirectory).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
-            sb.Append($"{(e.IsDirectory ? "d-----" : "-a----"),-6} {e.Modified,24:dd/MM/yyyy     HH:mm} {(e.IsDirectory ? "" : e.Size.ToString()),14} {(e.IsDirectory ? $"\x1b[44;1m{e.Name}\x1b[0m" : e.Name)}\r\n");
+            sb.Append($"{(e.IsDirectory ? "d-----" : "-a----"),-6} {_data.PsDirDate(e.Modified),24} {(e.IsDirectory ? "" : e.Size.ToString(CultureInfo.InvariantCulture)),14} {(e.IsDirectory ? $"\x1b[44;1m{e.Name}\x1b[0m" : e.Name)}\r\n");
         return sb.Append("\r\n\r\n").ToString();
     }
 
@@ -416,8 +393,9 @@ public sealed class FakeShell
         return file switch
         {
             "/etc/hostname" => Host + "\r\n",
-            "notes.txt" => "- Vérifier la rotation des journaux nginx\r\n- Renouveler le certificat de l'intranet en janvier\r\n- Prévoir la mise à jour vers la version suivante\r\n",
-            "/etc/hosts" => $"127.0.0.1 localhost\r\n127.0.1.1 {Host}\r\n192.168.10.10 srv-ad01.exemple.local srv-ad01\r\n",
+            "notes.txt" => _data.LinuxNotes,
+            "/etc/hosts" => $"127.0.0.1 localhost\r\n127.0.1.1 {Host}\r\n"
+                            + $"192.168.10.10 {_data.DomainController}.{_data.DnsDomain} {_data.DomainController}\r\n",
             _ => $"cat: {file}: No such file or directory\r\n",
         };
     }
@@ -462,9 +440,7 @@ public sealed class FakeShell
             };
             if (candidate.Length == 2) candidate += "\\";
             if (_fs.Resolve(ToFsPath(candidate)) is null)
-                return _kind == ShellKind.PowerShell
-                    ? $"\x1b[91mSet-Location : Impossible de trouver le chemin d'accès « {candidate} », car il n'existe pas.\x1b[0m\r\n"
-                    : "Le chemin d’accès spécifié est introuvable.\r\n\r\n";
+                return _kind == ShellKind.PowerShell ? _data.PsPathNotFound(candidate) : _data.CmdPathNotFound;
         }
         else
         {
@@ -486,6 +462,9 @@ public sealed class FakeShell
 
     /// <summary>Dates des systèmes Unix : en anglais, comme sur un serveur réel.</summary>
     private static string Inv(FormattableString text) => FormattableString.Invariant(text);
+
+    /// <summary>Nombres des sorties Windows : dans la culture de la langue des données.</summary>
+    private string Local(FormattableString text) => text.ToString(_data.Culture);
 
     private static string ToFsPath(string windowsPath) => windowsPath.Replace('\\', '/');
 

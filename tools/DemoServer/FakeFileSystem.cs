@@ -86,37 +86,31 @@ public sealed class FakeFileSystem
 
     // MARK: - Jeux de fichiers
 
-    public static FakeFileSystem For(DemoNode node) => node.Os switch
+    /// <summary>
+    /// Arborescence d'une machine. La structure, les tailles et les dates sont
+    /// communes ; les noms des fichiers inventés viennent de la langue des
+    /// données (<see cref="DemoFileNames"/>).
+    /// </summary>
+    public static FakeFileSystem For(DemoNode node, DemoData data) => node.Os switch
     {
-        OsKind.Windows => Workstation(node),
-        OsKind.WindowsServer => WindowsServer(node),
-        OsKind.MacOS => MacOS(node),
-        _ => Linux(node),
+        OsKind.Windows => Workstation(node, data),
+        OsKind.WindowsServer => WindowsServer(data),
+        OsKind.MacOS => MacOS(node, data),
+        _ => Linux(node, data.Files),
     };
 
-    /// <summary>Compte local fictif utilisé sur la machine.</summary>
-    public static string LocalUser(DemoNode node) => node.Name switch
-    {
-        var n when n.StartsWith("COMPTA") => "compta",
-        var n when n.StartsWith("ACCUEIL") || n.StartsWith("SALLE") => "accueil",
-        var n when n.StartsWith("DIR") => "direction",
-        var n when n.StartsWith("ATELIER") => "atelier",
-        var n when n.StartsWith("PORTABLE") || n.StartsWith("MACBOOK") => "nomade",
-        _ when node.Os is OsKind.Linux => "admin",
-        _ => "Administrateur",
-    };
-
-    private static FakeFileSystem Workstation(DemoNode node)
+    private static FakeFileSystem Workstation(DemoNode node, DemoData data)
     {
         var fs = new FakeFileSystem(true);
-        var user = LocalUser(node);
+        var user = data.LocalUser(node);
+        var names = data.Files;
         var c = new FsEntry("C:", true, 512 * Go, DateTimeOffset.Now) { DriveType = "FIXED", FreeBytes = 287 * Go };
         fs.Root.Children.Add(c);
 
         c.Dir("Program Files", 40, d =>
         {
             d.Dir("Common Files", 200);
-            d.Dir("Factures Pro", 60, a => { a.File("FacturesPro.exe", 18 * Mo, 60); a.File("licence.txt", 3 * Ko, 60); });
+            d.Dir(names.InvoiceApp, 60, a => { a.File(names.InvoiceExe, 18 * Mo, 60); a.File(names.License, 3 * Ko, 60); });
             d.Dir("Mesh Agent", 90, a => { a.File("MeshAgent.exe", 3 * Mo + 412 * Ko, 12); a.File("MeshAgent.msh", 1 * Ko, 90); });
         });
         c.Dir("Program Files (x86)", 120);
@@ -128,25 +122,25 @@ public sealed class FakeFileSystem
             {
                 home.Dir("Desktop", 1, d =>
                 {
-                    d.File("Procédure de sauvegarde.pdf", 412 * Ko, 34);
-                    d.File("Liste des fournisseurs.xlsx", 58 * Ko, 3);
+                    d.File(names.BackupProcedure, 412 * Ko, 34);
+                    d.File(names.SupplierList, 58 * Ko, 3);
                 });
                 home.Dir("Documents", 0.2, d =>
                 {
-                    d.Dir("Factures 2026", 1, f =>
+                    d.Dir(names.InvoicesFolder, 1, f =>
                     {
                         for (var i = 412; i <= 423; i++)
-                            f.File($"F-2026-0{i}.pdf", (96 + i % 7 * 13) * Ko, 26 - (i - 412) * 2);
+                            f.File($"{names.Invoice(i)}.pdf", (96 + i % 7 * 13) * Ko, 26 - (i - 412) * 2);
                     });
-                    d.Dir("Modèles", 90, m => { m.File("Courrier type.docx", 34 * Ko, 90); m.File("Devis type.xlsx", 41 * Ko, 90); });
-                    d.File("Budget 2027 — prévisionnel.xlsx", 76 * Ko, 0.2);
-                    d.File("Compte rendu réunion 14-11.docx", 29 * Ko, 14);
+                    d.Dir(names.Templates, 90, m => { m.File(names.LetterTemplate, 34 * Ko, 90); m.File(names.QuoteTemplate, 41 * Ko, 90); });
+                    d.File(names.Budget, 76 * Ko, 0.2);
+                    d.File(names.MeetingMinutes, 29 * Ko, 14);
                     d.File("Notes.txt", 2 * Ko, 2);
                 });
                 home.Dir("Downloads", 2, d =>
                 {
-                    d.File("pilote-imprimante-v5.2.zip", 84 * Mo, 9);
-                    d.File("releve-bancaire-octobre.pdf", 220 * Ko, 27);
+                    d.File(names.PrinterDriver, 84 * Mo, 9);
+                    d.File(names.BankStatement, 220 * Ko, 27);
                 });
                 home.Dir("Pictures", 60);
             });
@@ -159,39 +153,40 @@ public sealed class FakeFileSystem
         return fs;
     }
 
-    private static FakeFileSystem WindowsServer(DemoNode node)
+    private static FakeFileSystem WindowsServer(DemoData data)
     {
         var fs = new FakeFileSystem(true);
+        var names = data.Files;
         var c = new FsEntry("C:", true, 128 * Go, DateTimeOffset.Now) { DriveType = "FIXED", FreeBytes = 61 * Go };
         var d = new FsEntry("D:", true, 2048 * Go, DateTimeOffset.Now) { DriveType = "FIXED", FreeBytes = 1210 * Go };
         fs.Root.Children.Add(c);
         fs.Root.Children.Add(d);
 
         c.Dir("Program Files", 50, p => p.Dir("Mesh Agent", 90, a => a.File("MeshAgent.exe", 3 * Mo + 412 * Ko, 12)));
-        c.Dir("Users", 300, u => u.Dir("Administrateur", 3, h =>
+        c.Dir("Users", 300, u => u.Dir(data.Administrator, 3, h =>
         {
             h.Dir("Desktop", 3);
-            h.Dir("Documents", 20, doc => doc.File("inventaire-postes.csv", 14 * Ko, 20));
+            h.Dir("Documents", 20, doc => doc.File(names.WorkstationInventory, 14 * Ko, 20));
         }));
         c.Dir("Windows", 10, w => w.Dir("System32", 10));
         c.Dir("Scripts", 18, s =>
         {
-            s.File("sauvegarde-nocturne.ps1", 6 * Ko, 18);
-            s.File("nettoyage-profils.ps1", 4 * Ko, 45);
+            s.File(names.NightlyBackupScript, 6 * Ko, 18);
+            s.File(names.ProfileCleanupScript, 4 * Ko, 45);
         });
 
-        d.Dir("Partages", 1, p =>
+        d.Dir(names.Shares, 1, p =>
         {
-            p.Dir("Commun", 0.5, x => { x.File("Planning des congés 2027.xlsx", 88 * Ko, 0.5); x.File("Annuaire interne.pdf", 310 * Ko, 40); });
-            p.Dir("Comptabilité", 1, x => x.Dir("Clôture 2026", 1));
-            p.Dir("Direction", 3);
-            p.Dir("Atelier", 6, x => x.Dir("Plans", 6));
+            p.Dir(names.CommonShare, 0.5, x => { x.File(names.LeaveSchedule, 88 * Ko, 0.5); x.File(names.StaffDirectory, 310 * Ko, 40); });
+            p.Dir(names.AccountingShare, 1, x => x.Dir(names.YearEndClose, 1));
+            p.Dir(names.ManagementShare, 3);
+            p.Dir(names.WorkshopShare, 6, x => x.Dir(names.Drawings, 6));
         });
         d.Dir("Archives", 120, a => { a.Dir("2024", 400); a.Dir("2025", 120); });
         return fs;
     }
 
-    private static FakeFileSystem Linux(DemoNode node)
+    private static FakeFileSystem Linux(DemoNode node, DemoFileNames names)
     {
         var fs = new FakeFileSystem(false);
         var r = fs.Root;
@@ -213,9 +208,9 @@ public sealed class FakeFileSystem
         });
         r.Dir("home", 100, h => h.Dir("admin", 1, a =>
         {
-            a.File("sauvegarde.sh", 2 * Ko + 100, 18);
+            a.File(names.BackupScript, 2 * Ko + 100, 18);
             a.File("notes.txt", 900, 6);
-            a.Dir("scripts", 30, s => { s.File("rotation-logs.sh", 1 * Ko, 30); s.File("verif-disques.sh", 1 * Ko + 500, 30); });
+            a.Dir("scripts", 30, s => { s.File(names.LogRotationScript, 1 * Ko, 30); s.File(names.DiskCheckScript, 1 * Ko + 500, 30); });
         }));
         r.Dir("opt", 60, o => o.Dir("meshagent", 12, m => m.File("meshagent", 4 * Mo + 120 * Ko, 12)));
         r.Dir("root", 10);
@@ -226,7 +221,7 @@ public sealed class FakeFileSystem
         {
             v.Dir("backups", 0.4, b =>
             {
-                for (var i = 1; i <= 7; i++) b.File($"sauvegarde-2026-11-{28 - i:00}.tar.gz", (2310 + i * 37) * Mo, i);
+                for (var i = 1; i <= 7; i++) b.File($"{names.BackupArchivePrefix}2026-11-{28 - i:00}.tar.gz", (2310 + i * 37) * Mo, i);
             });
             v.Dir("log", 0.01, l =>
             {
@@ -244,12 +239,13 @@ public sealed class FakeFileSystem
         return fs;
     }
 
-    private static FakeFileSystem MacOS(DemoNode node)
+    private static FakeFileSystem MacOS(DemoNode node, DemoData data)
     {
         var fs = new FakeFileSystem(false);
         var r = fs.Root;
-        var user = LocalUser(node);
-        r.Dir("Applications", 20, a => { a.Dir("Factures Pro.app", 60); a.Dir("Mesh Agent.app", 12); });
+        var user = data.LocalUser(node);
+        var names = data.Files;
+        r.Dir("Applications", 20, a => { a.Dir($"{names.InvoiceApp}.app", 60); a.Dir("Mesh Agent.app", 12); });
         r.Dir("Library", 30);
         r.Dir("System", 40);
         r.Dir("Users", 200, u =>
@@ -257,13 +253,13 @@ public sealed class FakeFileSystem
             u.Dir("Shared", 300);
             u.Dir(user, 1, h =>
             {
-                h.Dir("Desktop", 1, d => d.File("Présentation clients.key", 24 * Mo, 3));
+                h.Dir("Desktop", 1, d => d.File(names.CustomerPresentation, 24 * Mo, 3));
                 h.Dir("Documents", 0.5, d =>
                 {
-                    d.File("Contrat type.pages", 410 * Ko, 25);
-                    d.File("Tarifs 2027.numbers", 380 * Ko, 0.5);
+                    d.File(names.ContractTemplate, 410 * Ko, 25);
+                    d.File(names.PriceList, 380 * Ko, 0.5);
                 });
-                h.Dir("Downloads", 4, d => d.File("catalogue-2027.pdf", 7 * Mo, 4));
+                h.Dir("Downloads", 4, d => d.File(names.Catalog, 7 * Mo, 4));
             });
         });
         r.Dir("private", 100);

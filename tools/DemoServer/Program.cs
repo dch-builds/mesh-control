@@ -5,7 +5,7 @@ using MeshControl.DemoServer;
 
 // Serveur MeshCentral de démonstration — données fictives uniquement.
 //
-//   dotnet run --project tools/DemoServer -- [--port 443] [--2fa] [--network]
+//   dotnet run --project tools/DemoServer -- [--lang fr|en] [--port 443] [--2fa] [--full-admin] [--network]
 //
 // Voir tools/DemoServer/README.md.
 
@@ -16,6 +16,17 @@ for (var i = 0; i < args.Length; i++)
     {
         case "--port" when i + 1 < args.Length:
             options.Port = int.Parse(args[++i]);
+            break;
+        case "--lang" when i + 1 < args.Length:
+            switch (args[++i].ToLowerInvariant())
+            {
+                case "fr": options.Language = DemoLanguage.French; break;
+                case "en": options.Language = DemoLanguage.English; break;
+                default:
+                    Console.Error.WriteLine($"Langue inconnue : {args[i]} (attendu : fr ou en).");
+                    Environment.Exit(1);
+                    break;
+            }
             break;
         case "--2fa":
             options.RequireTwoFactor = true;
@@ -85,7 +96,7 @@ app.MapGet("/devicefile.ashx", (HttpContext context, DemoState s) =>
 
     var size = Math.Min(file.Size, 64L * 1024 * 1024);
     var content = new byte[size];
-    var line = System.Text.Encoding.UTF8.GetBytes("Fichier de démonstration Mesh Control — contenu fictif.\n");
+    var line = System.Text.Encoding.UTF8.GetBytes(s.Data.DownloadedFileLine);
     for (long i = 0; i < size; i++) content[i] = line[i % line.Length];
     return Results.File(content, "application/octet-stream", file.Name);
 });
@@ -104,7 +115,8 @@ app.MapDelete("/demo/nodes/{name}/sessions/{kind}/{user}", (string name, string 
     s.FindNode(name) is { } n ? Change(() => { n.RemoveSession(kind, $"user//{user}"); s.SessionsChanged(n); }) : Results.NotFound());
 
 Console.WriteLine($"Serveur de démonstration à l'écoute sur https://{(options.ListenOnNetwork ? "*" : "127.0.0.1")}:{options.Port}");
-Console.WriteLine($"  Compte : {DemoData.Me.Name} / {DemoData.Password}"
+Console.WriteLine($"  Données : {(state.Data.Language == DemoLanguage.English ? "anglais (--lang en)" : "français (--lang fr)")}");
+Console.WriteLine($"  Compte : {state.Data.Me.Name} / {DemoData.Password}"
                   + (options.RequireTwoFactor ? $"   (code à deux facteurs : {DemoData.TwoFactorCode})" : ""));
 Console.WriteLine($"  Certificat auto-signé : {Convert.ToHexString(certificate.GetCertHash(HashAlgorithmName.SHA256))[..16]}…");
 app.Run();
