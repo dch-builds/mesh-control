@@ -1,6 +1,7 @@
 <local:ChromeWindow xmlns="https://github.com/avaloniaui"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:local="using:MeshControl.Mac"
+                   xmlns:loc="using:MeshControl"
                    x:Class="MeshControl.Mac.MainWindow"
                    Title="Mesh Control"
                    Width="1240" Height="820" MinWidth="740" MinHeight="440"
@@ -696,6 +697,22 @@
                              Text="Pour toutes les fenêtres de l'application. S'applique au prochain démarrage." />
                   <Button x:Name="RestartForThemeButton" Classes="subtle" Content="Redémarrer maintenant"
                           HorizontalAlignment="Left" Margin="18,4,0,0" IsVisible="False"
+                          Click="RestartForTheme_Click" />
+
+                  <Border Height="1" Background="{DynamicResource SeparatorBrush}" Margin="0,14,0,14" />
+
+                  <TextBlock Text="{x:Static loc:Strings.Settings_Language}" Classes="caption" Margin="0,0,0,5" />
+                  <ComboBox x:Name="LanguageCombo" HorizontalAlignment="Stretch"
+                            SelectionChanged="LanguageCombo_SelectionChanged">
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_LanguageAuto}" Tag="" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_LanguageFrench}" Tag="fr" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_LanguageEnglish}" Tag="en" />
+                  </ComboBox>
+                  <TextBlock x:Name="LanguageHint" Classes="fieldHint"
+                             Text="{x:Static loc:Strings.Settings_LanguageHint}" />
+                  <Button x:Name="RestartForLanguageButton" Classes="subtle"
+                          Content="{x:Static loc:Strings.Common_RestartNow}"
+                          HorizontalAlignment="Left" Margin="-6,4,0,0" IsVisible="False"
                           Click="RestartForTheme_Click" />
                 </StackPanel>
               </Border>

@@ -78,6 +78,15 @@
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
+  <!-- Textes de l'interface, en français et en anglais : table commune aux
+       versions Windows et macOS (voir MeshControl.Strings). -->
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);MeshControl.Strings\**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="MeshControl.Strings\MeshControl.Strings.csproj" />
+  </ItemGroup>
+
   <!-- Mentions des composants redistribués (runtime .NET, Velopack) : leurs
        licences MIT exigent qu'elles accompagnent l'application installée. -->
   <ItemGroup>

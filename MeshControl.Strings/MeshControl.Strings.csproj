@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Textes de l'interface, communs aux versions Windows (WPF) et macOS
+       (Avalonia) : Strings.resx en français (langue neutre), Strings.en.resx
+       en anglais (assembly satellite « en »). La classe publique
+       MeshControl.Strings est générée à la compilation ; les deux interfaces
+       l'utilisent dans le code (Strings.Common_Cancel) comme dans le XAML
+       ({x:Static loc:Strings.Common_Cancel}).
+
+       Projet à part plutôt que fichiers compilés directement par l'application
+       Windows : le XAML WPF ne sait pas lire une classe générée dans son propre
+       assembly lors de sa première passe de compilation.
+
+       Ajouter des textes : tools/i18n/Add-Strings.ps1 ; vérifier :
+       tools/i18n/Test-Strings.ps1. -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MeshControl</RootNamespace>
+    <AssemblyName>MeshControl.Strings</AssemblyName>
+    <NeutralLanguage>fr</NeutralLanguage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Strings.resx">
+      <Generator>MSBuild:Compile</Generator>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>MeshControl</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <StronglyTypedManifestPrefix>MeshControl</StronglyTypedManifestPrefix>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

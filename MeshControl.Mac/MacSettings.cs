@@ -33,6 +33,9 @@ public sealed class MacSettings : ICertificatePinStore
     /// <summary>Thème sombre, lu au démarrage.</summary>
     public bool DarkMode { get; set; }
 
+    /// <summary>Langue de l'interface : « » (système), « fr » ou « en ». Lue au démarrage.</summary>
+    public string Language { get; set; } = UiLanguage.Automatic;
+
     public string? SelectedFolder { get; set; }
     public List<string> PinnedFolders { get; set; } = new();
     public List<string> HiddenFolders { get; set; } = new();

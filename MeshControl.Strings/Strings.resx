@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Table des textes de Mesh Control — langue neutre : français.
+    Commune aux interfaces Windows (WPF) et macOS (Avalonia). La traduction
+    anglaise est dans Strings.en.resx, avec exactement les mêmes clés.
+    Ajouter des textes : tools/i18n/Add-Strings.ps1 ; vérifier : tools/i18n/Test-Strings.ps1.
+  -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common_AppName" xml:space="preserve">
+    <value>Mesh Control</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Common_Copy" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Common_Desktop" xml:space="preserve">
+    <value>Bureau</value>
+  </data>
+  <data name="Common_Error" xml:space="preserve">
+    <value>Erreur</value>
+  </data>
+  <data name="Common_Files" xml:space="preserve">
+    <value>Fichiers</value>
+  </data>
+  <data name="Common_No" xml:space="preserve">
+    <value>Non</value>
+  </data>
+  <data name="Common_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Paste" xml:space="preserve">
+    <value>Coller</value>
+  </data>
+  <data name="Common_Processes" xml:space="preserve">
+    <value>Processus</value>
+  </data>
+  <data name="Common_Refresh" xml:space="preserve">
+    <value>Rafraîchir</value>
+  </data>
+  <data name="Common_RemoteDesktop" xml:space="preserve">
+    <value>Bureau à distance</value>
+  </data>
+  <data name="Common_Rename" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="Common_Restart" xml:space="preserve">
+    <value>Redémarrer</value>
+  </data>
+  <data name="Common_RestartNow" xml:space="preserve">
+    <value>Redémarrer maintenant</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Common_ShutDown" xml:space="preserve">
+    <value>Éteindre</value>
+  </data>
+  <data name="Common_Sleep" xml:space="preserve">
+    <value>Mettre en veille</value>
+  </data>
+  <data name="Common_SystemInfo" xml:space="preserve">
+    <value>Informations système</value>
+  </data>
+  <data name="Common_Terminal" xml:space="preserve">
+    <value>Terminal</value>
+  </data>
+  <data name="Common_WakeUp" xml:space="preserve">
+    <value>Réveiller</value>
+  </data>
+  <data name="Common_Yes" xml:space="preserve">
+    <value>Oui</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="Settings_LanguageAuto" xml:space="preserve">
+    <value>Automatique (langue du système)</value>
+  </data>
+  <data name="Settings_LanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Settings_LanguageFrench" xml:space="preserve">
+    <value>Français</value>
+  </data>
+  <data name="Settings_LanguageHint" xml:space="preserve">
+    <value>Pour toute l'application. S'applique au prochain démarrage.</value>
+  </data>
+  <data name="Settings_LanguagePending" xml:space="preserve">
+    <value>La nouvelle langue s'appliquera au prochain démarrage de l'application.</value>
+  </data>
+</root>

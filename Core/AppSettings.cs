@@ -69,6 +69,12 @@ public sealed class AppSettings
     public int DeviceSort { get; set; }
 
     /// <summary>
+    /// Langue de l'interface : « » pour suivre le système, « fr » ou « en ».
+    /// Lue au démarrage seulement (voir MeshControl.Strings/UiLanguage.cs).
+    /// </summary>
+    public string Language { get; set; } = UiLanguage.Automatic;
+
+    /// <summary>
     /// Thème sombre pour toute l'application. Lu au démarrage seulement (voir
     /// UI/Palette.cs) : le changer demande un redémarrage.
     /// </summary>

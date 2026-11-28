@@ -37,6 +37,38 @@ public partial class MainWindow
         VerboseLogCheck.IsChecked = Settings.VerboseLogging;
         UpdateTrustStateUi();
         UpdateThemeRestartHint();
+
+        _languageLoading = true;
+        LanguageCombo.SelectedItem = LanguageCombo.Items.OfType<ComboBoxItem>()
+            .FirstOrDefault(i => (string?)i.Tag == Settings.Language) ?? LanguageCombo.Items[0];
+        _languageLoading = false;
+        UpdateLanguageRestartHint();
+    }
+
+    // MARK: - Langue
+
+    private bool _languageLoading;
+
+    /// <summary>
+    /// Enregistrée tout de suite, comme dans la version Windows : la langue ne
+    /// change qu'au redémarrage, que l'on peut lancer d'ici même.
+    /// </summary>
+    private void LanguageCombo_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_languageLoading || RestartForLanguageButton is null
+            || LanguageCombo.SelectedItem is not ComboBoxItem { Tag: string language }) return;
+
+        Settings.Language = language;
+        Settings.Save();
+        UpdateLanguageRestartHint();
+    }
+
+    /// <summary>Propose le redémarrage tant que la langue affichée n'est pas celle choisie.</summary>
+    private void UpdateLanguageRestartHint()
+    {
+        var pending = UiLanguage.Resolve(Settings.Language) != UiLanguage.Current;
+        RestartForLanguageButton.IsVisible = pending;
+        LanguageHint.Text = pending ? Strings.Settings_LanguagePending : Strings.Settings_LanguageHint;
     }
 
     /// <summary>Vrai si le raccourci a changé et doit être réenregistré.</summary>

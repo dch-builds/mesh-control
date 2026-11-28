@@ -24,11 +24,14 @@ public partial class App : Application
     {
         VelopackApp.Build().Run();
 
+        // La langue et le thème doivent être en place avant la première
+        // fenêtre : textes et couleurs sont figés au chargement de chacune.
+        var settings = AppSettings.Load();
+        UiLanguage.Apply(settings.Language);
+
         var app = new App();
         app.InitializeComponent();
-        // Le thème doit être en place avant la première fenêtre : ses couleurs
-        // sont figées au chargement de chacune.
-        UI.Palette.Apply(app, AppSettings.Load().DarkMode);
+        UI.Palette.Apply(app, settings.DarkMode);
         app.Run();
     }
 

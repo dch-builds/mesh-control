@@ -110,6 +110,9 @@ public partial class MainWindow
         DensityCombo.SelectedIndex = Math.Clamp(_settings.ListDensity, 0, 2);
         DarkModeCheck.IsChecked = _settings.DarkMode;
         UpdateThemeRestartHint();
+        LanguageCombo.SelectedItem = LanguageCombo.Items.OfType<ComboBoxItem>()
+            .FirstOrDefault(i => (string)i.Tag == _settings.Language) ?? LanguageCombo.Items[0];
+        UpdateLanguageRestartHint();
 
         SettingsSubtitle.Text = _settings.Host;
         VersionText.Text = $"Mesh Control {App.Version}";
@@ -563,6 +566,27 @@ public partial class MainWindow
         _settings.DarkMode = DarkModeCheck.IsChecked == true;
         _settings.Save();
         UpdateThemeRestartHint();
+    }
+
+    /// <summary>
+    /// Enregistrée tout de suite, comme le thème : la langue ne change qu'au
+    /// redémarrage, que l'on peut lancer d'ici même.
+    /// </summary>
+    private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || LanguageCombo.SelectedItem is not ComboBoxItem { Tag: string language }) return;
+
+        _settings.Language = language;
+        _settings.Save();
+        UpdateLanguageRestartHint();
+    }
+
+    /// <summary>Propose le redémarrage tant que la langue affichée n'est pas celle choisie.</summary>
+    private void UpdateLanguageRestartHint()
+    {
+        var pending = UiLanguage.Resolve(_settings.Language) != UiLanguage.Current;
+        RestartForLanguageButton.Visibility = pending ? Visibility.Visible : Visibility.Collapsed;
+        LanguageHint.Text = pending ? Strings.Settings_LanguagePending : Strings.Settings_LanguageHint;
     }
 
     /// <summary>Propose le redémarrage tant que le thème affiché n'est pas celui choisi.</summary>

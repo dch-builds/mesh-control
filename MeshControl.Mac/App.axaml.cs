@@ -15,7 +15,9 @@ public partial class App : Application
 
     public override void Initialize()
     {
-        // Palette d'abord : les styles et les fenêtres y puisent leurs couleurs.
+        // Langue et palette d'abord : les fenêtres y puisent leurs textes et
+        // leurs couleurs à leur chargement.
+        UiLanguage.Apply(Settings.Language);
         Palette.Apply(this, Settings.DarkMode);
         Palette.ApplyDensity(this, Settings.ListDensity);
         AvaloniaXamlLoader.Load(this);

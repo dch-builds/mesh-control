@@ -47,6 +47,12 @@
     <Compile Include="..\SSH\TerminalEmulator.cs" Link="SSH\TerminalEmulator.cs" />
   </ItemGroup>
 
+  <!-- Textes de l'interface, en français et en anglais : la même table que
+       l'application Windows (voir MeshControl.Strings). -->
+  <ItemGroup>
+    <ProjectReference Include="..\MeshControl.Strings\MeshControl.Strings.csproj" />
+  </ItemGroup>
+
   <!-- L'application macOS réutilise les codes de touches Windows (Vk), internes. -->
   <ItemGroup>
     <InternalsVisibleTo Include="MeshControl.Mac" />
