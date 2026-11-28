@@ -4,7 +4,8 @@
         xmlns:ui="clr-namespace:MeshControl.UI"
         xmlns:ssh="clr-namespace:MeshControl.Ssh"
         xmlns:desk="clr-namespace:MeshControl.Desktop"
-        Title="Terminal SSH — Mesh Control" Height="620" Width="920"
+        xmlns:loc="clr-namespace:MeshControl;assembly=MeshControl.Strings"
+        Height="620" Width="920"
         WindowStartupLocation="CenterScreen" Background="#1B1B1F">
     <DockPanel x:Name="RootPanel">
         <!-- Barre d'outils -->
@@ -44,38 +45,38 @@
                          tapant, ou en grand dans un onglet (voir DesktopDock). -->
                     <Button x:Name="DesktopButton" Style="{StaticResource ToolButton}"
                             Click="Desktop_Click" Margin="0,0,6,0" Focusable="False"
-                            ToolTip="Bureau à distance : en vignette dans le terminal, ou dans un onglet (Ctrl+Maj+D)">
+                            ToolTip="{x:Static loc:Strings.Terminal_DesktopTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                        VerticalAlignment="Center" Margin="0,1,6,0"/>
-                            <TextBlock Text="Bureau ▾" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static loc:Strings.Terminal_DesktopButton}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource ToolButton}"
                             Click="Paste_Click" Margin="0,0,6,0" Focusable="False"
-                            ToolTip="Coller le presse-papiers dans le terminal (Ctrl+Maj+V, ou clic du milieu)">
+                            ToolTip="{x:Static loc:Strings.Ssh_PasteTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE77F;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                        VerticalAlignment="Center" Margin="0,1,6,0"/>
-                            <TextBlock Text="Coller" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static loc:Strings.Common_Paste}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource ToolButton}"
                             Click="CopyAll_Click" Margin="0,0,6,0" Focusable="False"
-                            ToolTip="Copier la sélection, ou tout le terminal à défaut (Ctrl+Maj+C)">
+                            ToolTip="{x:Static loc:Strings.Terminal_CopyTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                        VerticalAlignment="Center" Margin="0,1,6,0"/>
-                            <TextBlock Text="Copier" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static loc:Strings.Common_Copy}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource ToolButton}"
                             Click="Search_Click" Margin="0,0,6,0" Focusable="False"
-                            ToolTip="Rechercher dans l'historique (Ctrl+Maj+R)">
+                            ToolTip="{x:Static loc:Strings.Terminal_SearchTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                        VerticalAlignment="Center" Margin="0,1,6,0"/>
-                            <TextBlock Text="Rechercher" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static loc:Strings.Terminal_Search}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource ToolButton}"
@@ -83,13 +84,13 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE894;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                        VerticalAlignment="Center" Margin="0,1,6,0"/>
-                            <TextBlock Text="Effacer" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static loc:Strings.Terminal_Clear}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="FullscreenButton" Content="⛶"
                             Style="{StaticResource ToolButton}"
                             Click="Fullscreen_Click" Padding="9,5" Focusable="False"
-                            ToolTip="Plein écran (Ctrl+Maj+F)"/>
+                            ToolTip="{x:Static loc:Strings.Terminal_FullScreenTip}"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -99,21 +100,21 @@
                 BorderBrush="{StaticResource SeparatorBrush}" BorderThickness="0,0,0,1"
                 Padding="16,14" Visibility="Collapsed">
             <StackPanel>
-                <TextBlock x:Name="AuthTitle" Text="Identifiants SSH" FontSize="13"
+                <TextBlock x:Name="AuthTitle" Text="{x:Static loc:Strings.Ssh_Credentials}" FontSize="13"
                            FontWeight="SemiBold"
                            Foreground="{StaticResource TextPrimaryBrush}"
                            Margin="0,0,0,10"/>
 
                 <StackPanel Orientation="Horizontal">
                     <StackPanel x:Name="UsernameGroup" Margin="0,0,12,0">
-                        <TextBlock Text="Utilisateur" Style="{StaticResource CaptionText}"
+                        <TextBlock Text="{x:Static loc:Strings.Ssh_Username}" Style="{StaticResource CaptionText}"
                                    Margin="0,0,0,4"/>
                         <TextBox x:Name="UserBox" Width="180"
                                  KeyDown="AuthField_KeyDown"/>
                     </StackPanel>
 
                     <StackPanel Margin="0,0,12,0">
-                        <TextBlock x:Name="PasswordLabel" Text="Mot de passe"
+                        <TextBlock x:Name="PasswordLabel" Text="{x:Static loc:Strings.Ssh_Password}"
                                    Style="{StaticResource CaptionText}" Margin="0,0,0,4"/>
                         <PasswordBox x:Name="PassBox" Width="200"
                                      KeyDown="AuthField_KeyDown"/>
@@ -122,12 +123,12 @@
                     <StackPanel VerticalAlignment="Bottom" Margin="0,0,12,0">
                         <CheckBox x:Name="RememberCheck" FontSize="12"
                                   Foreground="{StaticResource TextPrimaryBrush}"
-                                  Content="Mémoriser sur le serveur"
-                                  ToolTip="Enregistre les identifiants côté MeshCentral pour les prochaines sessions"
+                                  Content="{x:Static loc:Strings.Ssh_RememberOnServer}"
+                                  ToolTip="{x:Static loc:Strings.Ssh_RememberOnServerTip}"
                                   Margin="0,0,0,7"/>
                     </StackPanel>
 
-                    <Button Content="Se connecter" Style="{StaticResource PrimaryButton}"
+                    <Button Content="{x:Static loc:Strings.Ssh_SignIn}" Style="{StaticResource PrimaryButton}"
                             Click="Authenticate_Click" VerticalAlignment="Bottom"
                             Padding="16,7" Margin="0,0,0,1"/>
                 </StackPanel>
@@ -157,7 +158,7 @@
                     CornerRadius="8" Padding="14,8"
                     VerticalAlignment="Top" HorizontalAlignment="Center"
                     Margin="0,18,0,0">
-                <TextBlock Text="Plein écran — Ctrl+Maj+F pour revenir"
+                <TextBlock Text="{x:Static loc:Strings.Terminal_FullScreenHint}"
                            Foreground="#E4E6EA" FontSize="12"/>
             </Border>
         </Grid>

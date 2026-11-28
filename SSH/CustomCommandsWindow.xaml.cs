@@ -172,14 +172,14 @@ public partial class CustomCommandsWindow : UI.ChromeWindow
         /// <summary>Libellé, ou à défaut le début de la commande.</summary>
         public string DisplayLabel => !string.IsNullOrWhiteSpace(Command.Label)
             ? Command.Label
-            : string.IsNullOrWhiteSpace(Command.Command) ? "(nouvelle commande)" : DefaultLabel(Command.Command);
+            : string.IsNullOrWhiteSpace(Command.Command) ? Strings.Terminal_NewCommandPlaceholder : DefaultLabel(Command.Command);
 
         public string ShellLabel => Command.Shell switch
         {
             CustomCommandShell.Cmd => "cmd",
             CustomCommandShell.PowerShell => "PowerShell",
             CustomCommandShell.Unix => "Linux / macOS",
-            _ => "Tous les shells",
+            _ => Strings.Terminal_AllShells,
         };
 
         /// <summary>Première ligne de la commande, raccourcie.</summary>

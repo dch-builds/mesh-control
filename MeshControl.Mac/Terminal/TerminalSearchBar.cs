@@ -59,9 +59,9 @@ public sealed class TerminalSearchBar : Border
             Margin = new Thickness(8, 0, 4, 0),
         };
 
-        _previous = SearchButton("▲", "Occurrence précédente (Maj+Entrée)", () => { _terminal?.FindPrevious(); UpdateCount(); });
-        _next = SearchButton("▼", "Occurrence suivante (Entrée)", () => { _terminal?.FindNext(); UpdateCount(); });
-        var close = SearchButton("✕", "Fermer (Échap)", Close);
+        _previous = SearchButton("▲", Strings.Terminal_SearchPreviousTip, () => { _terminal?.FindPrevious(); UpdateCount(); });
+        _next = SearchButton("▼", Strings.Terminal_SearchNextTip, () => { _terminal?.FindNext(); UpdateCount(); });
+        var close = SearchButton("✕", Strings.Terminal_SearchCloseShortTip, Close);
 
         var row = new StackPanel { Orientation = Orientation.Horizontal };
         row.Children.Add(_query);
@@ -122,7 +122,7 @@ public sealed class TerminalSearchBar : Border
         var total = _terminal.MatchCount;
         _count.Text = string.IsNullOrEmpty(_query.Text)
             ? ""
-            : total == 0 ? "Aucun résultat" : $"{_terminal.CurrentMatchNumber} / {total}";
+            : total == 0 ? Strings.Terminal_SearchNoResults : $"{_terminal.CurrentMatchNumber} / {total}";
         _previous.IsEnabled = _next.IsEnabled = total > 0;
     }
 

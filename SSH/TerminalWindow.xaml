@@ -4,6 +4,7 @@
         xmlns:ui="clr-namespace:MeshControl.UI"
         xmlns:ssh="clr-namespace:MeshControl.Ssh"
         xmlns:desk="clr-namespace:MeshControl.Desktop"
+        xmlns:loc="clr-namespace:MeshControl;assembly=MeshControl.Strings"
         Title="Terminal — Mesh Control" Height="620" Width="920"
         WindowStartupLocation="CenterScreen" Background="#1B1B1F">
     <DockPanel x:Name="RootPanel">
@@ -56,64 +57,64 @@
                          tapant, ou en grand dans un onglet (voir DesktopDock). -->
                     <Button x:Name="DesktopButton" Style="{StaticResource ToolButton}"
                             Click="Desktop_Click" Margin="0,0,6,0" Focusable="False"
-                            ToolTip="Bureau à distance : en vignette dans le terminal, ou dans un onglet (Ctrl+Maj+D)">
+                            ToolTip="{x:Static loc:Strings.Terminal_DesktopTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                        VerticalAlignment="Center" Margin="0,1,6,0"/>
-                            <TextBlock Text="Bureau ▾" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static loc:Strings.Terminal_DesktopButton}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <!-- Commandes courantes de maintenance, adaptées au shell
                          ouvert (voir QuickCommands). -->
                     <Button x:Name="CommandsButton" Style="{StaticResource ToolButton}"
                             Click="Commands_Click" Margin="0,0,6,0" Focusable="False"
-                            ToolTip="Commandes courantes : dossiers, informations, réseau, maintenance (Ctrl+Maj+K)">
+                            ToolTip="{x:Static loc:Strings.Terminal_CommandsTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE756;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                        VerticalAlignment="Center" Margin="0,1,6,0"/>
-                            <TextBlock Text="Commandes ▾" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static loc:Strings.Terminal_CommandsButton}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource ToolButton}"
                             Click="Paste_Click" Margin="0,0,6,0" Focusable="False"
-                            ToolTip="Coller le presse-papiers (Ctrl+Maj+V, ou clic du milieu)">
+                            ToolTip="{x:Static loc:Strings.Terminal_PasteTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE77F;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                        VerticalAlignment="Center" Margin="0,1,6,0"/>
-                            <TextBlock Text="Coller" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static loc:Strings.Common_Paste}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource ToolButton}"
                             Click="CopyAll_Click" Margin="0,0,6,0" Focusable="False"
-                            ToolTip="Copier la sélection, ou tout le terminal à défaut (Ctrl+Maj+C)">
+                            ToolTip="{x:Static loc:Strings.Terminal_CopyTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                        VerticalAlignment="Center" Margin="0,1,6,0"/>
-                            <TextBlock Text="Copier" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static loc:Strings.Common_Copy}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource ToolButton}"
                             Click="Search_Click" Margin="0,0,6,0" Focusable="False"
-                            ToolTip="Rechercher dans l'historique (Ctrl+Maj+R)">
+                            ToolTip="{x:Static loc:Strings.Terminal_SearchTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                        VerticalAlignment="Center" Margin="0,1,6,0"/>
-                            <TextBlock Text="Rechercher" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static loc:Strings.Terminal_Search}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="ReconnectButton" Style="{StaticResource ToolButton}"
                             Click="Reconnect_Click" Margin="0,0,6,0" Focusable="False"
-                            ToolTip="Rouvrir la session (Entrée, une fois la session fermée)">
+                            ToolTip="{x:Static loc:Strings.Terminal_ReconnectTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                        VerticalAlignment="Center" Margin="0,1,6,0"/>
-                            <TextBlock Text="Reconnecter" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static loc:Strings.Terminal_Reconnect}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="FullscreenButton" Content="⛶"
                             Style="{StaticResource ToolButton}"
                             Click="Fullscreen_Click" Padding="9,5" Focusable="False"
-                            ToolTip="Plein écran (Ctrl+Maj+F)"/>
+                            ToolTip="{x:Static loc:Strings.Terminal_FullScreenTip}"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -137,7 +138,7 @@
                     CornerRadius="8" Padding="14,8"
                     VerticalAlignment="Top" HorizontalAlignment="Center"
                     Margin="0,18,0,0">
-                <TextBlock Text="Plein écran — Ctrl+Maj+F pour revenir"
+                <TextBlock Text="{x:Static loc:Strings.Terminal_FullScreenHint}"
                            Foreground="#E4E6EA" FontSize="12"/>
             </Border>
         </Grid>

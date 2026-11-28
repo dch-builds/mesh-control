@@ -146,8 +146,7 @@ public sealed class AgentTerminalSession : IDisposable
 
         if (_receivedOutput || _stopped || State != SshSessionState.Connected) return;
         Log.Info($"{_node.Name} : aucune sortie du terminal après {SilenceHintDelay.TotalSeconds:0} s.", "Terminal");
-        EmitLocal("Aucune sortie de la machine pour l'instant. Appuyez sur Entrée pour "
-                  + "réafficher l'invite, ou changez de shell.");
+        EmitLocal(Strings.Terminal_NoOutputHint);
     }
 
     /// <summary>
@@ -243,7 +242,7 @@ public sealed class AgentTerminalSession : IDisposable
                 {
                     if (State != SshSessionState.Closed)
                     {
-                        CloseReason = "La session terminal s'est terminée.";
+                        CloseReason = Strings.Terminal_SessionEnded;
                         SetState(SshSessionState.Closed);
                     }
                     return;
@@ -318,14 +317,17 @@ public sealed class AgentTerminalSession : IDisposable
         return new string(chars, 0, count);
     }
 
-    /// <summary>Messages connus de l'agent, en français ; les autres tels quels.</summary>
+    /// <summary>
+    /// Messages connus de l'agent, dans la langue de l'interface ; les autres
+    /// tels quels. La comparaison porte sur le texte envoyé par l'agent (en
+    /// anglais, fixé par le protocole), jamais sur un texte affiché.
+    /// </summary>
     private static string TranslateConsoleMessage(string message) => message.Trim() switch
     {
-        "Waiting for user to grant access..." =>
-            "En attente de l'accord de l'utilisateur de la machine…",
-        "Denied" => "Accès refusé par l'utilisateur de la machine.",
-        "Timeout" => "L'utilisateur de la machine n'a pas répondu à temps.",
-        _ => $"Agent : {message}",
+        "Waiting for user to grant access..." => Strings.Terminal_AgentWaitingForUser,
+        "Denied" => Strings.Terminal_AgentDenied,
+        "Timeout" => Strings.Terminal_AgentTimeout,
+        _ => string.Format(Strings.Terminal_AgentMessage, message),
     };
 
     public string DrainPendingOutput()

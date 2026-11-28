@@ -69,9 +69,9 @@ internal static class TerminalPaste
 
     private static bool ConfirmMultiline(int lineCount, DependencyObject owner)
     {
-        const string caption = "Coller dans le terminal";
-        var message = $"Coller {lineCount} lignes ?\n\n"
-                      + "Le shell exécutera chaque ligne comme une commande, dès sa réception.";
+        var caption = Strings.Terminal_PasteCaption;
+        var message = string.Format(Strings.Terminal_PasteLinesQuestion, lineCount) + "\n\n"
+                      + Strings.Terminal_PasteLinesDetail;
 
         var window = Window.GetWindow(owner);
         var answer = window is not null

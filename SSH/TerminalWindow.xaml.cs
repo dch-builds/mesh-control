@@ -27,8 +27,8 @@ public partial class TerminalWindow : MeshControl.UI.ChromeWindow, MeshControl.U
 
         InitializeComponent();
 
-        TitleText.Text = $"{node.Name} — Terminal";
-        SetStatus("Connexion…", "#EFEFF4", "#8A8A8E");
+        TitleText.Text = $"{node.Name} — {Strings.Common_Terminal}";
+        SetStatus(Strings.Terminal_StatusConnecting, "#EFEFF4", "#8A8A8E");
 
         _terminal = new TerminalControl();
         _terminal.SetFontSize(AppSettings.Load().TerminalFontSize);
@@ -93,25 +93,27 @@ public partial class TerminalWindow : MeshControl.UI.ChromeWindow, MeshControl.U
         // web MeshCentral (termShellContextMenu / termShellContextMenuLinux).
         if (_node.OsFamily == OSFamily.Windows)
         {
+            // Noms des shells : ceux de MeshCentral, identiques dans toutes
+            // les langues.
             ShellCombo.Items.Add(new ComboBoxItem
             {
                 Content = "Admin Shell", Tag = ShellKind.Default,
-                ToolTip = "Invite de commandes avec les droits de l'agent (NT AUTHORITY\\SYSTEM)",
+                ToolTip = Strings.Terminal_ShellAdminTip,
             });
             ShellCombo.Items.Add(new ComboBoxItem
             {
                 Content = "Admin PowerShell", Tag = ShellKind.PowerShell,
-                ToolTip = "PowerShell avec les droits de l'agent (NT AUTHORITY\\SYSTEM)",
+                ToolTip = Strings.Terminal_ShellAdminPowerShellTip,
             });
             ShellCombo.Items.Add(new ComboBoxItem
             {
                 Content = "User Shell", Tag = ShellKind.UserShell,
-                ToolTip = "Invite de commandes dans le contexte de l'utilisateur connecté",
+                ToolTip = Strings.Terminal_ShellUserTip,
             });
             ShellCombo.Items.Add(new ComboBoxItem
             {
                 Content = "User PowerShell", Tag = ShellKind.UserPowerShell,
-                ToolTip = "PowerShell dans le contexte de l'utilisateur connecté",
+                ToolTip = Strings.Terminal_ShellUserPowerShellTip,
             });
         }
         else
@@ -119,18 +121,17 @@ public partial class TerminalWindow : MeshControl.UI.ChromeWindow, MeshControl.U
             ShellCombo.Items.Add(new ComboBoxItem
             {
                 Content = "Root Shell", Tag = ShellKind.Default,
-                ToolTip = "Shell avec les droits de l'agent (root)",
+                ToolTip = Strings.Terminal_ShellRootTip,
             });
             ShellCombo.Items.Add(new ComboBoxItem
             {
                 Content = "User Shell", Tag = ShellKind.UserShell,
-                ToolTip = "Shell dans le contexte de l'utilisateur connecté",
+                ToolTip = Strings.Terminal_ShellUserUnixTip,
             });
             ShellCombo.Items.Add(new ComboBoxItem
             {
                 Content = "Login Shell", Tag = ShellKind.LoginShell,
-                ToolTip = "Invite de connexion (login/mot de passe) dans la console, "
-                        + "comme sur une console physique",
+                ToolTip = Strings.Terminal_ShellLoginTip,
             });
         }
 
@@ -170,7 +171,7 @@ public partial class TerminalWindow : MeshControl.UI.ChromeWindow, MeshControl.U
         }
 
         var shellName = (ShellCombo.SelectedItem as ComboBoxItem)?.Content as string ?? "shell";
-        _terminal.Write($"\u001B[90m» Connexion à {_node.Name} — {shellName}…\u001B[0m\r\n");
+        _terminal.Write($"\u001B[90m» {string.Format(Strings.Terminal_ConnectingTo, _node.Name, shellName)}\u001B[0m\r\n");
         SetReconnectHighlighted(false);
 
         _session = new AgentTerminalSession(_connection, _node, SelectedShell,
@@ -192,11 +193,11 @@ public partial class TerminalWindow : MeshControl.UI.ChromeWindow, MeshControl.U
         switch (_session.State)
         {
             case SshSessionState.Connecting:
-                SetStatus("Connexion…", "#EFEFF4", "#8A8A8E");
+                SetStatus(Strings.Terminal_StatusConnecting, "#EFEFF4", "#8A8A8E");
                 break;
 
             case SshSessionState.Connected:
-                SetStatus("Connecté", "#E4F8E8", "#248A3D");
+                SetStatus(Strings.Terminal_StatusConnected, "#E4F8E8", "#248A3D");
                 var pending = _session.DrainPendingOutput();
                 if (!string.IsNullOrEmpty(pending)) _terminal.Write(pending);
                 _terminal.Focus();
@@ -204,10 +205,10 @@ public partial class TerminalWindow : MeshControl.UI.ChromeWindow, MeshControl.U
                 break;
 
             case SshSessionState.Closed:
-                SetStatus("Session fermée", "#FDE8E7", "#C0392B");
+                SetStatus(Strings.Terminal_StatusClosed, "#FDE8E7", "#C0392B");
                 if (!string.IsNullOrEmpty(_session.CloseReason))
                     _terminal.Write($"\r\n\u001B[31m*** {_session.CloseReason}\u001B[0m\r\n");
-                _terminal.Write("\u001B[90m» Appuyez sur Entrée pour vous reconnecter.\u001B[0m\r\n");
+                _terminal.Write($"\u001B[90m» {Strings.Terminal_PressEnterToReconnect}\u001B[0m\r\n");
                 SetReconnectHighlighted(true);
                 break;
         }
@@ -235,8 +236,8 @@ public partial class TerminalWindow : MeshControl.UI.ChromeWindow, MeshControl.U
     {
         var (label, isPrivileged) = SelectedShell switch
         {
-            ShellKind.UserShell or ShellKind.UserPowerShell => ("utilisateur connecté", false),
-            ShellKind.LoginShell => ("connexion manuelle", false),
+            ShellKind.UserShell or ShellKind.UserPowerShell => (Strings.Terminal_IdentityLoggedInUser, false),
+            ShellKind.LoginShell => (Strings.Terminal_IdentityManualLogin, false),
             _ => (_node.OsFamily == OSFamily.Windows ? "SYSTEM" : "root", true),
         };
 
@@ -292,7 +293,7 @@ public partial class TerminalWindow : MeshControl.UI.ChromeWindow, MeshControl.U
         var mine = CustomCommandsForShell();
         if (mine.Count > 0)
         {
-            menu.Items.Add(new MenuItem { Header = "Mes commandes", IsEnabled = false });
+            menu.Items.Add(new MenuItem { Header = Strings.Terminal_MyCommands, IsEnabled = false });
             foreach (var command in mine)
             {
                 var item = new MenuItem
@@ -337,20 +338,20 @@ public partial class TerminalWindow : MeshControl.UI.ChromeWindow, MeshControl.U
         var add = new MenuItem
         {
             Header = string.IsNullOrEmpty(selection)
-                ? "Ajouter une commande…"
-                : "Ajouter la sélection à mes commandes…",
+                ? Strings.Terminal_AddCommand
+                : Strings.Terminal_AddSelectionToMyCommands,
         };
         add.Click += (_, _) => OpenCustomCommands(selection ?? "");
         menu.Items.Add(add);
 
-        var manage = new MenuItem { Header = "Gérer mes commandes…" };
+        var manage = new MenuItem { Header = Strings.Terminal_ManageMyCommands };
         manage.Click += (_, _) => OpenCustomCommands(null);
         menu.Items.Add(manage);
 
         menu.Items.Add(new Separator());
         menu.Items.Add(new MenuItem
         {
-            Header = "« … » : commande tapée, à valider par Entrée",
+            Header = Strings.Terminal_TypedCommandLegend,
             IsEnabled = false,
         });
 
@@ -371,7 +372,7 @@ public partial class TerminalWindow : MeshControl.UI.ChromeWindow, MeshControl.U
 
         var hint = command.Run
             ? command.Note
-            : string.Join(" ", new[] { command.Note, "Tapée sans être exécutée : vérifiez-la, puis Entrée." }
+            : string.Join(" ", new[] { command.Note, Strings.Terminal_TypedNotRunHint }
                                   .Where(part => !string.IsNullOrEmpty(part)));
         if (!string.IsNullOrEmpty(hint))
         {
@@ -432,7 +433,7 @@ public partial class TerminalWindow : MeshControl.UI.ChromeWindow, MeshControl.U
     {
         if (_session?.State != SshSessionState.Connected)
         {
-            _terminal.Write("\u001B[90m» Session non connectée : la commande n'a pas été envoyée.\u001B[0m\r\n");
+            _terminal.Write($"\u001B[90m» {Strings.Terminal_CommandNotSent}\u001B[0m\r\n");
             return;
         }
 
@@ -481,8 +482,8 @@ public partial class TerminalWindow : MeshControl.UI.ChromeWindow, MeshControl.U
 
     private void OnFullscreenChanged(bool fullscreen) =>
         FullscreenButton.ToolTip = fullscreen
-            ? "Quitter le plein écran (Ctrl+Maj+F)"
-            : "Plein écran (Ctrl+Maj+F)";
+            ? Strings.Terminal_ExitFullScreenTip
+            : Strings.Terminal_FullScreenTip;
 
     /// <summary>
     /// Enregistre la taille de police choisie au zoom. Les réglages sont relus

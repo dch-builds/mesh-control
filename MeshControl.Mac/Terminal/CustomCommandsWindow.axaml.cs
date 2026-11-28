@@ -26,7 +26,7 @@ public partial class CustomCommandsWindow : ChromeWindow
     public CustomCommandsWindow(CustomCommandShell defaultShell, string? newCommand = null)
     {
         InitializeComponent();
-        Title = "Mes commandes — Mesh Control";
+        Title = Strings.Terminal_CustomCommandsTitle;
         _defaultShell = defaultShell;
 
         foreach (var command in App.Settings.CustomTerminalCommands)
@@ -168,14 +168,14 @@ public sealed class CommandEntry : INotifyPropertyChanged
     /// <summary>Libellé, ou à défaut le début de la commande.</summary>
     public string DisplayLabel => !string.IsNullOrWhiteSpace(Command.Label)
         ? Command.Label
-        : string.IsNullOrWhiteSpace(Command.Command) ? "(nouvelle commande)" : DefaultLabel(Command.Command);
+        : string.IsNullOrWhiteSpace(Command.Command) ? Strings.Terminal_NewCommandPlaceholder : DefaultLabel(Command.Command);
 
     public string ShellLabel => Command.Shell switch
     {
         CustomCommandShell.Cmd => "cmd",
         CustomCommandShell.PowerShell => "PowerShell",
         CustomCommandShell.Unix => "Linux / macOS",
-        _ => "Tous les shells",
+        _ => Strings.Terminal_AllShells,
     };
 
     /// <summary>Première ligne de la commande, raccourcie.</summary>

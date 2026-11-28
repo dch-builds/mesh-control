@@ -71,8 +71,9 @@ public static class TerminalPaste
         var lineCount = trimmed.Split('\n').Length;
         if (lineCount == 1) return trimmed;
 
-        var confirmed = await Dialogs.ConfirmAsync(owner, $"Coller {lineCount} lignes ?",
-            "Le shell exécutera chaque ligne comme une commande, dès sa réception.", "Coller");
+        var confirmed = await Dialogs.ConfirmAsync(owner,
+            string.Format(Strings.Terminal_PasteLinesQuestion, lineCount),
+            Strings.Terminal_PasteLinesDetail, Strings.Common_Paste);
         return confirmed ? normalized.Replace("\n", "\r") : null;
     }
 

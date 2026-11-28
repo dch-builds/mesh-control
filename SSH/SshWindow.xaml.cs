@@ -32,8 +32,9 @@ public partial class SshWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.ISe
         InitializeComponent();
         _uiReady = true;
 
+        Title = $"{Strings.Ssh_Terminal} — Mesh Control";
         TitleText.Text = $"{node.Name} — SSH";
-        SetStatus("Connexion…", "#EFEFF4", "#8A8A8E");
+        SetStatus(Strings.Terminal_StatusConnecting, "#EFEFF4", "#8A8A8E");
 
         // Le terminal est un contrôle dessiné à la main : on l'ajoute par code.
         _terminal = new TerminalControl();
@@ -97,22 +98,22 @@ public partial class SshWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.ISe
         switch (_session.State)
         {
             case SshSessionState.Connecting:
-                SetStatus("Connexion…", "#EFEFF4", "#8A8A8E");
+                SetStatus(Strings.Terminal_StatusConnecting, "#EFEFF4", "#8A8A8E");
                 AuthPanel.Visibility = Visibility.Collapsed;
                 break;
 
             case SshSessionState.NeedsCredentials:
-                SetStatus("Authentification requise", "#FFF4E5", "#B25E09");
+                SetStatus(Strings.Ssh_StatusAuthRequired, "#FFF4E5", "#B25E09");
                 ShowAuthPanel();
                 break;
 
             case SshSessionState.Authenticating:
-                SetStatus("Authentification…", "#EFEFF4", "#8A8A8E");
+                SetStatus(Strings.Ssh_StatusAuthenticating, "#EFEFF4", "#8A8A8E");
                 AuthPanel.Visibility = Visibility.Collapsed;
                 break;
 
             case SshSessionState.Connected:
-                SetStatus("Connecté", "#E4F8E8", "#248A3D");
+                SetStatus(Strings.Terminal_StatusConnected, "#E4F8E8", "#248A3D");
                 AuthPanel.Visibility = Visibility.Collapsed;
                 // Rejouer la sortie arrivée avant l'abonnement.
                 var pending = _session.DrainPendingOutput();
@@ -121,7 +122,7 @@ public partial class SshWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.ISe
                 break;
 
             case SshSessionState.Closed:
-                SetStatus("Session fermée", "#FDE8E7", "#C0392B");
+                SetStatus(Strings.Terminal_StatusClosed, "#FDE8E7", "#C0392B");
                 AuthPanel.Visibility = Visibility.Collapsed;
                 if (!string.IsNullOrEmpty(_session.CloseReason))
                     _terminal.Write($"\r\n\u001B[31m*** {_session.CloseReason}\u001B[0m\r\n");
@@ -136,16 +137,16 @@ public partial class SshWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.ISe
         // Cas « clé stockée » : seule la phrase de passe est demandée.
         if (_session.KeyPassOnly)
         {
-            AuthTitle.Text = "Phrase de passe de la clé SSH";
+            AuthTitle.Text = Strings.Ssh_KeyPassphraseTitle;
             UsernameGroup.Visibility = Visibility.Collapsed;
-            PasswordLabel.Text = "Phrase de passe";
+            PasswordLabel.Text = Strings.Ssh_Passphrase;
             RememberCheck.Visibility = Visibility.Collapsed;
         }
         else
         {
-            AuthTitle.Text = "Identifiants SSH";
+            AuthTitle.Text = Strings.Ssh_Credentials;
             UsernameGroup.Visibility = Visibility.Visible;
-            PasswordLabel.Text = "Mot de passe";
+            PasswordLabel.Text = Strings.Ssh_Password;
             RememberCheck.Visibility = Visibility.Visible;
         }
 
@@ -193,7 +194,7 @@ public partial class SshWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.ISe
         var user = UserBox.Text.Trim();
         if (string.IsNullOrEmpty(user))
         {
-            AuthError.Text = "Renseignez un nom d'utilisateur.";
+            AuthError.Text = Strings.Ssh_EnterUsername;
             AuthError.Visibility = Visibility.Visible;
             UserBox.Focus();
             return;
@@ -394,8 +395,8 @@ public partial class SshWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.ISe
 
     private void OnFullscreenChanged(bool fullscreen) =>
         FullscreenButton.ToolTip = fullscreen
-            ? "Quitter le plein écran (Ctrl+Maj+F)"
-            : "Plein écran (Ctrl+Maj+F)";
+            ? Strings.Terminal_ExitFullScreenTip
+            : Strings.Terminal_FullScreenTip;
 
     /// <summary>
     /// Enregistre la taille de police choisie au zoom. Les réglages sont relus

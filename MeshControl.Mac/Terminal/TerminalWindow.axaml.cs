@@ -55,12 +55,12 @@ public partial class TerminalWindow : ChromeWindow, ISessionWindow
 
         InitializeComponent();
 
-        var kind = mode == Mode.Ssh ? "Terminal SSH" : "Terminal";
+        var kind = mode == Mode.Ssh ? Strings.Ssh_Terminal : Strings.Common_Terminal;
         Title = $"{node.Name} — {kind} — Mesh Control";
         WindowTitleBar.Title = $"{kind} — Mesh Control";
-        TitleText.Text = mode == Mode.Ssh ? $"{node.Name} — SSH" : $"{node.Name} — Terminal";
+        TitleText.Text = mode == Mode.Ssh ? $"{node.Name} — SSH" : $"{node.Name} — {Strings.Common_Terminal}";
         ToolTip.SetTip(TitleText, TitleText.Text);
-        SetStatus("Connexion…", "#EFEFF4", "#8A8A8E");
+        SetStatus(Strings.Terminal_StatusConnecting, "#EFEFF4", "#8A8A8E");
 
         // Terminal par l'agent : choix du shell, commandes, reconnexion.
         // SSH : bouton Effacer, bandeau d'identifiants.
@@ -168,7 +168,7 @@ public partial class TerminalWindow : ChromeWindow, ISessionWindow
         }
 
         var shellName = (ShellCombo.SelectedItem as ComboBoxItem)?.Content as string ?? "shell";
-        _terminal.Write($"\u001B[90m» Connexion à {_node.Name} — {shellName}…\u001B[0m\r\n");
+        _terminal.Write($"\u001B[90m» {string.Format(Strings.Terminal_ConnectingTo, _node.Name, shellName)}\u001B[0m\r\n");
         SetReconnectHighlighted(false);
 
         _agent = new AgentTerminalSession(_connection, _node, SelectedShell, AvaloniaUiDispatcher.Instance);
@@ -186,22 +186,22 @@ public partial class TerminalWindow : ChromeWindow, ISessionWindow
         switch (State)
         {
             case SshSessionState.Connecting:
-                SetStatus("Connexion…", "#EFEFF4", "#8A8A8E");
+                SetStatus(Strings.Terminal_StatusConnecting, "#EFEFF4", "#8A8A8E");
                 AuthPanel.IsVisible = false;
                 break;
 
             case SshSessionState.NeedsCredentials:
-                SetStatus("Authentification requise", "#FFF4E5", "#B25E09");
+                SetStatus(Strings.Ssh_StatusAuthRequired, "#FFF4E5", "#B25E09");
                 ShowAuthPanel();
                 break;
 
             case SshSessionState.Authenticating:
-                SetStatus("Authentification…", "#EFEFF4", "#8A8A8E");
+                SetStatus(Strings.Ssh_StatusAuthenticating, "#EFEFF4", "#8A8A8E");
                 AuthPanel.IsVisible = false;
                 break;
 
             case SshSessionState.Connected:
-                SetStatus("Connecté", "#E4F8E8", "#248A3D");
+                SetStatus(Strings.Terminal_StatusConnected, "#E4F8E8", "#248A3D");
                 AuthPanel.IsVisible = false;
                 var pending = _mode == Mode.Agent ? _agent!.DrainPendingOutput() : _ssh!.DrainPendingOutput();
                 if (!string.IsNullOrEmpty(pending)) _terminal.Write(pending);
@@ -210,13 +210,13 @@ public partial class TerminalWindow : ChromeWindow, ISessionWindow
                 break;
 
             case SshSessionState.Closed:
-                SetStatus("Session fermée", "#FDE8E7", "#C0392B");
+                SetStatus(Strings.Terminal_StatusClosed, "#FDE8E7", "#C0392B");
                 AuthPanel.IsVisible = false;
                 if (!string.IsNullOrEmpty(CloseReason))
                     _terminal.Write($"\r\n\u001B[31m*** {CloseReason}\u001B[0m\r\n");
                 if (_mode == Mode.Agent)
                 {
-                    _terminal.Write("\u001B[90m» Appuyez sur Entrée pour vous reconnecter.\u001B[0m\r\n");
+                    _terminal.Write($"\u001B[90m» {Strings.Terminal_PressEnterToReconnect}\u001B[0m\r\n");
                     SetReconnectHighlighted(true);
                 }
                 break;
@@ -249,24 +249,20 @@ public partial class TerminalWindow : ChromeWindow, ISessionWindow
             return item;
         }
 
+        // Noms des shells : ceux de MeshCentral, identiques dans toutes les langues.
         ShellCombo.Items.Clear();
         if (_node.OsFamily == OSFamily.Windows)
         {
-            ShellCombo.Items.Add(Choice("Admin Shell", ShellKind.Default,
-                "Invite de commandes avec les droits de l'agent (NT AUTHORITY\\SYSTEM)"));
-            ShellCombo.Items.Add(Choice("Admin PowerShell", ShellKind.PowerShell,
-                "PowerShell avec les droits de l'agent (NT AUTHORITY\\SYSTEM)"));
-            ShellCombo.Items.Add(Choice("User Shell", ShellKind.UserShell,
-                "Invite de commandes dans le contexte de l'utilisateur connecté"));
-            ShellCombo.Items.Add(Choice("User PowerShell", ShellKind.UserPowerShell,
-                "PowerShell dans le contexte de l'utilisateur connecté"));
+            ShellCombo.Items.Add(Choice("Admin Shell", ShellKind.Default, Strings.Terminal_ShellAdminTip));
+            ShellCombo.Items.Add(Choice("Admin PowerShell", ShellKind.PowerShell, Strings.Terminal_ShellAdminPowerShellTip));
+            ShellCombo.Items.Add(Choice("User Shell", ShellKind.UserShell, Strings.Terminal_ShellUserTip));
+            ShellCombo.Items.Add(Choice("User PowerShell", ShellKind.UserPowerShell, Strings.Terminal_ShellUserPowerShellTip));
         }
         else
         {
-            ShellCombo.Items.Add(Choice("Root Shell", ShellKind.Default, "Shell avec les droits de l'agent (root)"));
-            ShellCombo.Items.Add(Choice("User Shell", ShellKind.UserShell, "Shell dans le contexte de l'utilisateur connecté"));
-            ShellCombo.Items.Add(Choice("Login Shell", ShellKind.LoginShell,
-                "Invite de connexion (login/mot de passe) dans la console, comme sur une console physique"));
+            ShellCombo.Items.Add(Choice("Root Shell", ShellKind.Default, Strings.Terminal_ShellRootTip));
+            ShellCombo.Items.Add(Choice("User Shell", ShellKind.UserShell, Strings.Terminal_ShellUserUnixTip));
+            ShellCombo.Items.Add(Choice("Login Shell", ShellKind.LoginShell, Strings.Terminal_ShellLoginTip));
         }
         ShellCombo.SelectedIndex = 0;
     }
@@ -286,8 +282,8 @@ public partial class TerminalWindow : ChromeWindow, ISessionWindow
     {
         var (label, isPrivileged) = SelectedShell switch
         {
-            ShellKind.UserShell or ShellKind.UserPowerShell => ("utilisateur connecté", false),
-            ShellKind.LoginShell => ("connexion manuelle", false),
+            ShellKind.UserShell or ShellKind.UserPowerShell => (Strings.Terminal_IdentityLoggedInUser, false),
+            ShellKind.LoginShell => (Strings.Terminal_IdentityManualLogin, false),
             _ => (_node.OsFamily == OSFamily.Windows ? "SYSTEM" : "root", true),
         };
         IdentityText.Text = $"⚡ {label}";
@@ -312,16 +308,16 @@ public partial class TerminalWindow : ChromeWindow, ISessionWindow
         AuthPanel.IsVisible = true;
         if (_ssh.KeyPassOnly)
         {
-            AuthTitle.Text = "Phrase de passe de la clé SSH";
+            AuthTitle.Text = Strings.Ssh_KeyPassphraseTitle;
             UsernameGroup.IsVisible = false;
-            PasswordLabel.Text = "Phrase de passe";
+            PasswordLabel.Text = Strings.Ssh_Passphrase;
             SshRememberCheck.IsVisible = false;
         }
         else
         {
-            AuthTitle.Text = "Identifiants SSH";
+            AuthTitle.Text = Strings.Ssh_Credentials;
             UsernameGroup.IsVisible = true;
-            PasswordLabel.Text = "Mot de passe";
+            PasswordLabel.Text = Strings.Ssh_Password;
             SshRememberCheck.IsVisible = true;
         }
 
@@ -350,7 +346,7 @@ public partial class TerminalWindow : ChromeWindow, ISessionWindow
         var user = (SshUserBox.Text ?? "").Trim();
         if (user.Length == 0)
         {
-            AuthError.Text = "Renseignez un nom d'utilisateur.";
+            AuthError.Text = Strings.Ssh_EnterUsername;
             AuthError.IsVisible = true;
             SshUserBox.Focus();
             return;
@@ -372,7 +368,7 @@ public partial class TerminalWindow : ChromeWindow, ISessionWindow
         var mine = CustomCommandsForShell();
         if (mine.Count > 0)
         {
-            flyout.Items.Add(new MenuItem { Header = "Mes commandes", IsEnabled = false });
+            flyout.Items.Add(new MenuItem { Header = Strings.Terminal_MyCommands, IsEnabled = false });
             foreach (var command in mine)
             {
                 var item = new MenuItem { Header = command.Run ? command.Label : command.Label + "…" };
@@ -408,17 +404,17 @@ public partial class TerminalWindow : ChromeWindow, ISessionWindow
         var selection = _terminal.GetSelectedText()?.Trim();
         var add = new MenuItem
         {
-            Header = string.IsNullOrEmpty(selection) ? "Ajouter une commande…" : "Ajouter la sélection à mes commandes…",
+            Header = string.IsNullOrEmpty(selection) ? Strings.Terminal_AddCommand : Strings.Terminal_AddSelectionToMyCommands,
         };
         add.Click += async (_, _) => await OpenCustomCommandsAsync(selection ?? "");
         flyout.Items.Add(add);
 
-        var manage = new MenuItem { Header = "Gérer mes commandes…" };
+        var manage = new MenuItem { Header = Strings.Terminal_ManageMyCommands };
         manage.Click += async (_, _) => await OpenCustomCommandsAsync(null);
         flyout.Items.Add(manage);
 
         flyout.Items.Add(new Separator());
-        flyout.Items.Add(new MenuItem { Header = "« … » : commande tapée, à valider par Entrée", IsEnabled = false });
+        flyout.Items.Add(new MenuItem { Header = Strings.Terminal_TypedCommandLegend, IsEnabled = false });
         flyout.Closed += (_, _) => _terminal.Focus();
 
         if (CommandsButton.IsEffectivelyVisible) flyout.ShowAt(CommandsButton);
@@ -472,7 +468,7 @@ public partial class TerminalWindow : ChromeWindow, ISessionWindow
         });
         var hint = command.Run
             ? command.Note
-            : string.Join(" ", new[] { command.Note, "Tapée sans être exécutée : vérifiez-la, puis Entrée." }
+            : string.Join(" ", new[] { command.Note, Strings.Terminal_TypedNotRunHint }
                                   .Where(part => !string.IsNullOrEmpty(part)));
         if (!string.IsNullOrEmpty(hint))
         {
@@ -491,7 +487,7 @@ public partial class TerminalWindow : ChromeWindow, ISessionWindow
     {
         if (!IsConnected)
         {
-            _terminal.Write("\u001B[90m» Session non connectée : la commande n'a pas été envoyée.\u001B[0m\r\n");
+            _terminal.Write($"\u001B[90m» {Strings.Terminal_CommandNotSent}\u001B[0m\r\n");
             return;
         }
         // Sous Linux, Ctrl+E puis Ctrl+U vident la ligne en cours.
@@ -542,7 +538,7 @@ public partial class TerminalWindow : ChromeWindow, ISessionWindow
         WindowTitleBar.IsVisible = !full && !WindowTitleBar.IsEmbedded;
         Toolbar.IsVisible = !full;
         FullscreenHint.IsVisible = full;
-        ToolTip.SetTip(FullscreenButton, full ? "Quitter le plein écran (Ctrl+Maj+F)" : "Plein écran (Ctrl+Maj+F)");
+        ToolTip.SetTip(FullscreenButton, full ? Strings.Terminal_ExitFullScreenTip : Strings.Terminal_FullScreenTip);
         if (full) DispatcherTimer.RunOnce(() => FullscreenHint.IsVisible = false, TimeSpan.FromSeconds(5));
     }
 
