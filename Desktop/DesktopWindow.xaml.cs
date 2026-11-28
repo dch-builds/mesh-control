@@ -138,6 +138,9 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         _session = new DesktopSession(connection, node, new UI.WpfUiDispatcher(Dispatcher), _framebuffer);
 
         InitializeComponent();
+        // Libellés des cadences (« 10 img/s »), selon la langue de l'interface.
+        foreach (var item in FrameRateCombo.Items.OfType<ComboBoxItem>())
+            item.Content = string.Format(Strings.Desktop_FrameRateItem, item.Tag);
         // L'arbre visuel existe : les handlers peuvent désormais y toucher.
         _uiReady = true;
         _fullscreen = new UI.SessionFullscreen(RootPanel, FullscreenHint, Toolbar, StatusBar);
@@ -237,13 +240,13 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         if (!_uiReady) return;
 
         StatusLatency.Text = _session.LatencyMs is { } ms
-            ? $"Latence {ms} ms"
-            : "Latence —";
+            ? string.Format(Strings.Desktop_Latency, ms)
+            : Strings.Desktop_LatencyNone;
 
         var kbps = _session.ThroughputKbps;
         StatusThroughput.Text = kbps >= 1024
-            ? $"Débit {kbps / 1024:0.0} Mo/s"
-            : $"Débit {kbps:0} Ko/s";
+            ? string.Format(Strings.Desktop_ThroughputMBps, kbps / 1024)
+            : string.Format(Strings.Desktop_ThroughputKBps, kbps);
 
         // À échelle réduite, ces dimensions sont celles de l'image reçue, pas
         // celles de l'écran distant : le préciser évite de croire à une
@@ -251,13 +254,14 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         StatusResolution.Text = _session.ScreenWidth > 0
             ? _session.EffectiveScalePercent == 100
                 ? $"{_session.ScreenWidth} × {_session.ScreenHeight}"
-                : $"{_session.ScreenWidth} × {_session.ScreenHeight} · {_session.EffectiveScalePercent} %"
-            : "Résolution —";
+                : string.Format(Strings.Desktop_ResolutionScaled, _session.ScreenWidth,
+                                _session.ScreenHeight, _session.EffectiveScalePercent)
+            : Strings.Desktop_ResolutionNone;
 
         var total = _session.BytesReceived;
         StatusTotal.Text = total >= 1024L * 1024
-            ? $"{total / 1024.0 / 1024.0:0.0} Mo reçus"
-            : $"{total / 1024} Ko reçus";
+            ? string.Format(Strings.Desktop_ReceivedMB, total / 1024.0 / 1024.0)
+            : string.Format(Strings.Desktop_ReceivedKB, total / 1024);
     }
 
     /// <summary>Vrai quand le flux d'images a été suspendu faute de spectateur.</summary>
@@ -344,14 +348,14 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
 
             case DesktopSessionState.Reconnecting:
                 StatusDot.Fill = (System.Windows.Media.Brush)FindResource("OfflineBrush");
-                ResolutionText.Text = "Reconnexion… "
-                    + $"(tentative {_session.ReconnectAttempt}/{_session.ReconnectAttemptsMax})";
-                StatsText.Text = "Reconnexion…";
+                ResolutionText.Text = string.Format(Strings.Desktop_ReconnectingAttempt,
+                    _session.ReconnectAttempt, _session.ReconnectAttemptsMax);
+                StatsText.Text = Strings.Desktop_Reconnecting;
                 ReconnectButton.Visibility = Visibility.Collapsed;
                 break;
 
             case DesktopSessionState.Closed:
-                StatsText.Text = "Session fermée";
+                StatsText.Text = Strings.Desktop_SessionClosed;
                 StatusDot.Fill = (System.Windows.Media.Brush)FindResource("OfflineBrush");
                 if (_session.CloseReason is { } reason)
                     ResolutionText.Text = reason;
@@ -435,8 +439,8 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
     {
         FitCheck.IsChecked = FitCheck.IsChecked != true;
         StatsText.Text = FitCheck.IsChecked == true
-            ? "Image ajustée à la fenêtre."
-            : "Image à sa taille réelle.";
+            ? Strings.Desktop_FitOn
+            : Strings.Desktop_FitOff;
     }
 
     // MARK: - Conversion coordonnées écran WPF -> pixels distants
@@ -573,7 +577,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         {
             e.Handled = true;
             CancelZoomSelection();
-            StatsText.Text = "Zoom annulé.";
+            StatsText.Text = Strings.Desktop_ZoomCanceled;
             return;
         }
 
@@ -669,7 +673,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         // « Raccourcis » l'envoie proprement, seule ou en combinaison.
         if (key is Key.LWin or Key.RWin)
         {
-            if (down) StatsText.Text = "Touche Windows : passez par le menu « Raccourcis ».";
+            if (down) StatsText.Text = Strings.Desktop_WindowsKeyHint;
             return true;
         }
 
@@ -698,8 +702,8 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         if (_session.IsTroubleshootMode) SlowLinkBanner.Visibility = Visibility.Collapsed;
         StatsText.Text = _session.Quality switch
         {
-            DesktopQuality.Troubleshoot => "Mode dépannage. « Image nette » (Ctrl+Maj+R) pour lire le texte.",
-            DesktopQuality.Fluid => "Mode fluide : 40 img/s, bonne qualité.",
+            DesktopQuality.Troubleshoot => Strings.Desktop_TroubleshootOn,
+            DesktopQuality.Fluid => Strings.Desktop_FluidOn,
             _ => "",
         };
     }
@@ -734,18 +738,18 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         FrameRateCombo.IsEnabled = !forced;
         FrameRateCombo.ToolTip = _session.Quality switch
         {
-            DesktopQuality.Troubleshoot => "Fluidité fixée par le mode dépannage",
-            DesktopQuality.Fluid => "Fluidité fixée par le mode fluide",
-            _ => "Fluidité : taux de rafraîchissement de l'écran distant",
+            DesktopQuality.Troubleshoot => Strings.Desktop_FrameRateFixedTroubleshoot,
+            DesktopQuality.Fluid => Strings.Desktop_FrameRateFixedFluid,
+            _ => Strings.Desktop_FrameRateTip,
         };
 
         var troubleshoot = _session.IsTroubleshootMode;
-        _refreshLabel = troubleshoot ? "Image nette" : "Rafraîchir";
+        _refreshLabel = troubleshoot ? Strings.Desktop_SharpImage : Strings.Common_Refresh;
         if (RefreshButton.Content is not TextBlock { Tag: "glyph" })
             RefreshButton.Content = _refreshLabel;
         RefreshButton.ToolTip = troubleshoot
-            ? "Recevoir une fois l'écran en bonne qualité, pour lire le texte (Ctrl+Maj+R)"
-            : "Redemander une image complète (Ctrl+Maj+R)";
+            ? Strings.Desktop_SharpImageTip
+            : Strings.Desktop_RefreshTip;
         ScheduleFitToolbar();
     }
 
@@ -816,14 +820,14 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
     private async void CopyFromRemote_Click(object sender, RoutedEventArgs e)
     {
         CopyFromRemoteButton.IsEnabled = false;
-        StatsText.Text = "Lecture du presse-papiers distant…";
+        StatsText.Text = Strings.Desktop_ReadingRemoteClipboard;
         try
         {
             var text = await _connection.GetRemoteClipboardAsync(_node.Id);
 
             if (string.IsNullOrEmpty(text))
             {
-                StatsText.Text = "Presse-papiers distant vide.";
+                StatsText.Text = Strings.Desktop_RemoteClipboardEmpty;
                 return;
             }
 
@@ -831,7 +835,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
             // côtés, il ne doit pas repartir vers la machine.
             _remoteClipKnown = text;
             Clipboard.SetText(text);
-            StatsText.Text = $"Copié ({text.Length} car.)";
+            StatsText.Text = string.Format(Strings.Desktop_CopiedChars, text.Length);
             Log.Info($"Presse-papiers récupéré de {_node.Name} ({text.Length} caractères)",
                      "Bureau");
         }
@@ -852,7 +856,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
     {
         _session.RequestSharpFrame();
         if (_session.IsTroubleshootMode)
-            StatsText.Text = "Image nette en cours de réception…";
+            StatsText.Text = Strings.Desktop_SharpImageReceiving;
     }
 
     // MARK: - Raccourcis clavier distants
@@ -871,7 +875,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
 
         AddSection(systemHeader, systemShortcuts);
         ShortcutsMenu.Items.Add(new Separator());
-        AddSection("ÉDITION", KeyboardShortcuts.Editing);
+        AddSection(Strings.Desktop_ShortcutsEditing, KeyboardShortcuts.Editing);
 
         void AddSection(string header, IReadOnlyList<RemoteShortcut> shortcuts)
         {
@@ -913,7 +917,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         if (sender is not MenuItem { Tag: RemoteShortcut shortcut }) return;
         if (RejectedByViewOnly()) return;
         _session.SendChord(shortcut.Modifiers, shortcut.Key, shortcut.Extended);
-        StatsText.Text = $"Envoyé : {shortcut.Label}";
+        StatsText.Text = string.Format(Strings.Desktop_Sent, shortcut.Label);
     }
 
     // MARK: - Écrans multiples
@@ -978,7 +982,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
             var item = new MenuItem
             {
                 Header = display.Id == RemoteDisplay.AllDisplays
-                    ? "Tous les écrans"
+                    ? Strings.Desktop_AllDisplays
                     : display.Label,
                 Tag = display,
                 IsCheckable = true,
@@ -1015,8 +1019,8 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         _session.SelectDisplay(display.Id);
         UpdateDisplayButton();
         StatsText.Text = display.Id == RemoteDisplay.AllDisplays
-            ? "Tous les écrans."
-            : $"Écran {display.Id}.";
+            ? Strings.Desktop_AllDisplaysSelected
+            : string.Format(Strings.Desktop_DisplaySelected, display.Id);
     }
 
     /// <summary>
@@ -1053,10 +1057,10 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         }
 
         ScaleMenu.Header = _session.EffectiveScalePercent != _session.ScalePercent
-            ? $"Échelle de l'image  ({_session.EffectiveScalePercent} %, mode dépannage)"
+            ? string.Format(Strings.Desktop_ImageScaleTroubleshoot, _session.EffectiveScalePercent)
             : _session.ScalePercent == 100
-                ? "Échelle de l'image"
-                : $"Échelle de l'image  ({_session.ScalePercent} %)";
+                ? Strings.Desktop_ImageScale
+                : string.Format(Strings.Desktop_ImageScalePercent, _session.ScalePercent);
     }
 
     /// <summary>
@@ -1073,18 +1077,18 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         UpdateScaleMenu();
 
         StatsText.Text = percent == 100
-            ? "Échelle : taille réelle."
-            : $"Échelle : {percent} %.";
+            ? Strings.Desktop_ScaleActual
+            : string.Format(Strings.Desktop_ScaleSet, percent);
     }
 
     /// <summary>
     /// Ouvre le terminal sur la même machine, sans repasser par la liste.
     /// </summary>
     private void OpenTerminal_Click(object sender, RoutedEventArgs e)
-        => OpenCompanionSession(new Ssh.TerminalWindow(_connection, _node), "▶", "Terminal");
+        => OpenCompanionSession(new Ssh.TerminalWindow(_connection, _node), "▶", Strings.Common_Terminal);
 
     private void OpenFiles_Click(object sender, RoutedEventArgs e)
-        => OpenCompanionSession(new Files.FilesWindow(_connection, _node, _settings), "📁", "Fichiers");
+        => OpenCompanionSession(new Files.FilesWindow(_connection, _node, _settings), "📁", Strings.Common_Files);
 
     /// <summary>
     /// Processus de la machine : l'application qui fige l'écran distant se
@@ -1096,7 +1100,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         // Même règle que les informations système : pas de propriétaire invisible.
         if (DialogOwner is { IsVisible: true } owner) window.Owner = owner;
         window.Show();
-        StatsText.Text = "Processus ouverts.";
+        StatsText.Text = Strings.Desktop_ProcessesOpened;
     }
 
     private void OpenSystemInfo_Click(object sender, RoutedEventArgs e)
@@ -1115,7 +1119,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
     {
         if (_connection.Profile.DeviceWebUrl(_node.Id) is not { } url)
         {
-            StatsText.Text = "Adresse du serveur indisponible.";
+            StatsText.Text = Strings.Desktop_ServerAddressUnavailable;
             return;
         }
 
@@ -1123,14 +1127,13 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         {
             System.Diagnostics.Process.Start(
                 new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
-            StatsText.Text = "Page web ouverte.";
+            StatsText.Text = Strings.Desktop_WebPageOpened;
         }
         catch (Exception ex)
         {
             // Pas de navigateur associé : on laisse au moins l'adresse sous la main.
             try { Clipboard.SetText(url); } catch { }
-            MessageBox.Show($"Impossible d'ouvrir le navigateur : {ex.Message}\n\n"
-                          + "L'adresse a été copiée dans le presse-papiers.",
+            MessageBox.Show(string.Format(Strings.Desktop_BrowserFailed, ex.Message),
                 "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
@@ -1150,7 +1153,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
             session.Show();
             session.Activate();
         }
-        StatsText.Text = $"{kind} ouvert.";
+        StatsText.Text = string.Format(Strings.Desktop_ToolOpened, kind);
     }
 
     // MARK: - Plein écran
@@ -1217,8 +1220,8 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
     private void OnFullscreenChanged(bool fullscreen)
     {
         FullscreenButton.ToolTip = fullscreen
-            ? "Quitter le plein écran (Ctrl+Maj+F)"
-            : "Plein écran (Ctrl+Maj+F)";
+            ? Strings.Desktop_ExitFullScreenTip
+            : Strings.Desktop_FullScreenTip;
         if (!fullscreen) HideFullscreenBar();
     }
 
@@ -1233,7 +1236,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         var bitmap = _framebuffer.Bitmap;
         if (bitmap is null)
         {
-            StatsText.Text = "Aucune image à capturer.";
+            StatsText.Text = Strings.Desktop_NoImageToCapture;
             return;
         }
 
@@ -1241,9 +1244,9 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         var safeName = string.Join("_", _deviceName.Split(Path.GetInvalidFileNameChars()));
         var dialog = new SaveFileDialog
         {
-            Title = "Enregistrer la capture",
+            Title = Strings.Desktop_SaveScreenshot,
             FileName = $"{safeName}_{DateTime.Now:yyyy-MM-dd_HHmmss}.png",
-            Filter = "Image PNG (*.png)|*.png",
+            Filter = Strings.Desktop_PngFilter,
             DefaultExt = ".png",
         };
         if (dialog.ShowDialog(DialogOwner) != true) return;
@@ -1265,13 +1268,13 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
             // dans un ticket ou un message.
             try { Clipboard.SetImage(frozen); } catch { /* presse-papiers occupé */ }
 
-            StatsText.Text = "Capture enregistrée.";
+            StatsText.Text = Strings.Desktop_ScreenshotSaved;
             Log.Info($"Capture de {_deviceName} enregistrée : {dialog.FileName}", "Bureau");
         }
         catch (Exception ex)
         {
             Log.Error("Enregistrement de la capture impossible", ex, "Bureau");
-            MessageBox.Show($"Échec de l'enregistrement : {ex.Message}", "Mesh Control",
+            MessageBox.Show(string.Format(Strings.Desktop_SaveFailed, ex.Message), "Mesh Control",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
@@ -1287,7 +1290,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
     private void ReleaseModifiers_Click(object sender, RoutedEventArgs e)
     {
         _session.ReleaseModifiers();
-        StatsText.Text = "Modificateurs relâchés.";
+        StatsText.Text = Strings.Desktop_ModifiersReleased;
     }
 
     // MARK: - Presse-papiers
@@ -1322,7 +1325,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         // ne l'interrompt pas par surprise, le bouton « Arrêter » est là pour ça.
         if (_typing)
         {
-            StatsText.Text = "Saisie en cours — « Arrêter » pour l'interrompre.";
+            StatsText.Text = Strings.Desktop_TypingInProgress;
             return;
         }
         if (_pasteBusy || RejectedByViewOnly()) return;
@@ -1335,7 +1338,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
             && _remoteClipKnown is not null && SameClipboardText(text, _remoteClipKnown))
         {
             _session.SendChord(new[] { Vk.Ctrl }, Vk.Letter('V'));
-            StatsText.Text = $"Collé ({text.Length} car.)";
+            StatsText.Text = string.Format(Strings.Desktop_PastedChars, text.Length);
             return;
         }
 
@@ -1402,7 +1405,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
     {
         try
         {
-            StatsText.Text = "Envoi vers le presse-papiers distant…";
+            StatsText.Text = Strings.Desktop_SendingToRemoteClipboard;
             await _connection.SetRemoteClipboardAsync(_node.Id, text);
             // Référence de la synchronisation : ce texte n'est pas à recopier en
             // local. La lecture suivante confirmera ce que la machine a gardé.
@@ -1428,7 +1431,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
             }
 
             _session.SendChord(new[] { Vk.Ctrl }, Vk.Letter('V'));
-            StatsText.Text = $"Collé ({text.Length} car.)";
+            StatsText.Text = string.Format(Strings.Desktop_PastedChars, text.Length);
             return true;
         }
         catch (Exception ex)
@@ -1466,7 +1469,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         {
             if (!Clipboard.ContainsText())
             {
-                StatsText.Text = "Le presse-papiers ne contient pas de texte.";
+                StatsText.Text = Strings.Desktop_ClipboardNoText;
                 return null;
             }
 
@@ -1475,7 +1478,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         }
         catch (Exception ex)
         {
-            StatsText.Text = $"Presse-papiers inaccessible : {ex.Message}";
+            StatsText.Text = string.Format(Strings.Desktop_ClipboardUnavailable, ex.Message);
             return null;
         }
     }
@@ -1492,10 +1495,9 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         {
             var seconds = text.Length * 6 / 1000;
             var answer = MessageBox.Show(
-                $"Le presse-papiers contient {text.Length} caractères.\n"
-                + $"La saisie prendra environ {seconds} secondes, pendant lesquelles "
-                + "il ne faut pas utiliser la machine distante.\n\nContinuer ?",
-                "Coller un texte long", MessageBoxButton.OKCancel, MessageBoxImage.Question,
+                string.Format(Strings.Desktop_LongPasteMessage, text.Length, seconds)
+                + "\n\n" + Strings.Desktop_ContinueQuestion,
+                Strings.Desktop_LongPasteTitle, MessageBoxButton.OKCancel, MessageBoxImage.Question,
                 MessageBoxResult.Cancel);
             if (answer != MessageBoxResult.OK) return;
         }
@@ -1520,14 +1522,14 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         SetTypingState(true);
         try
         {
-            StatsText.Text = $"Saisie de {text.Length} caractères…";
+            StatsText.Text = string.Format(Strings.Desktop_TypingChars, text.Length);
             await _session.SendTextAsync(text, token);
-            if (!token.IsCancellationRequested) StatsText.Text = "Texte saisi.";
-            else StatsText.Text = "Saisie interrompue.";
+            if (!token.IsCancellationRequested) StatsText.Text = Strings.Desktop_TextTyped;
+            else StatsText.Text = Strings.Desktop_TypingInterrupted;
         }
         catch (OperationCanceledException)
         {
-            StatsText.Text = "Saisie interrompue.";
+            StatsText.Text = Strings.Desktop_TypingInterrupted;
         }
         finally
         {
@@ -1550,16 +1552,15 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         _typing = typing;
         UpdateInputControls();
         BarTypingGlyph.Text = typing ? "\uE71A" : "\uE765";
-        BarTypingLabel.Text = typing ? "Arrêter" : "Taper";
+        BarTypingLabel.Text = typing ? Strings.Desktop_Stop : Strings.Desktop_Type;
         BarTypingButton.ToolTip = typing
-            ? "Interrompre la saisie en cours"
-            : "Coller en simulant la frappe (Ctrl+Maj+Alt+V)";
+            ? Strings.Desktop_StopTypingTip
+            : Strings.Desktop_BarPasteTypingTip;
         PasteTypingGlyph.Text = typing ? "\uE71A" : "\uE765"; // Stop / Clavier
-        PasteTypingLabel.Text = typing ? "Arrêter" : "Taper";
+        PasteTypingLabel.Text = typing ? Strings.Desktop_Stop : Strings.Desktop_Type;
         PasteTypingButton.ToolTip = typing
-            ? "Interrompre la saisie en cours"
-            : "Coller en simulant la frappe : lent, mais fonctionne partout, "
-              + "même là où Ctrl+V est ignoré (Ctrl+Maj+Alt+V)";
+            ? Strings.Desktop_StopTypingTip
+            : Strings.Desktop_PasteTypingTip;
     }
 
     // MARK: - Alimentation
@@ -1598,19 +1599,17 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         var (title, detail, done) = action switch
         {
             PowerActionType.Reboot => (
-                $"Redémarrer « {_node.Name} » ?",
-                "La machine va redémarrer. Les travaux non enregistrés seront perdus.\n\n"
-                + "La session de bureau reprendra d'elle-même au retour de la machine.",
-                "Redémarrage demandé."),
+                string.Format(Strings.Desktop_RestartConfirmTitle, _node.Name),
+                Strings.Desktop_RestartConfirmText,
+                Strings.Desktop_RestartRequested),
             PowerActionType.Sleep => (
-                $"Mettre « {_node.Name} » en veille ?",
-                "La machine sera suspendue et ne répondra plus jusqu'à son réveil.",
-                "Mise en veille demandée."),
+                string.Format(Strings.Desktop_SleepConfirmTitle, _node.Name),
+                Strings.Desktop_SleepConfirmText,
+                Strings.Desktop_SleepRequested),
             _ => (
-                $"Éteindre « {_node.Name} » ?",
-                "La machine sera arrêtée. Il faudra un réveil Wake-on-LAN ou une action "
-                + "physique pour la rallumer.",
-                "Extinction demandée."),
+                string.Format(Strings.Desktop_ShutDownConfirmTitle, _node.Name),
+                Strings.Desktop_ShutDownConfirmText,
+                Strings.Desktop_ShutDownRequested),
         };
 
         if (MessageBox.Show(DialogOwner, detail, title, MessageBoxButton.OKCancel,
@@ -1632,7 +1631,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         catch (Exception ex)
         {
             Log.Warning($"Ordre d'alimentation refusé pour {_node.Name} : {ex.Message}", "Bureau");
-            MessageBox.Show(DialogOwner, $"L'ordre n'a pas pu être envoyé : {ex.Message}",
+            MessageBox.Show(DialogOwner, string.Format(Strings.Desktop_PowerActionFailed, ex.Message),
                 "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
@@ -1675,7 +1674,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         if (!_rebootSawOffline) return;
 
         StopWatchingReboot();
-        StatsText.Text = "Machine redémarrée.";
+        StatsText.Text = Strings.Desktop_MachineRestarted;
         if (_session.State == DesktopSessionState.Closed) _session.RetryNow();
     }
 
@@ -1725,7 +1724,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         if (_zoomSelecting)
         {
             CancelZoomSelection();
-            StatsText.Text = "Zoom annulé.";
+            StatsText.Text = Strings.Desktop_ZoomCanceled;
         }
         else if (_zoomRect is not null && !refine)
         {
@@ -1741,7 +1740,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
     {
         if (_framebuffer.Bitmap is null)
         {
-            StatsText.Text = "Aucune image à agrandir.";
+            StatsText.Text = Strings.Desktop_NoImageToZoom;
             return;
         }
 
@@ -1753,7 +1752,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         ZoomOverlay.Visibility = Visibility.Visible;
         ZoomHint.Visibility = Visibility.Visible;
         UpdateZoomButton();
-        StatsText.Text = "Tracez la zone à agrandir.";
+        StatsText.Text = Strings.Desktop_DrawZoomArea;
     }
 
     private void CancelZoomSelection()
@@ -1772,7 +1771,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         if (_zoomRect is null) return;
         _zoomRect = null;
         ApplyZoom();
-        if (!quiet) StatsText.Text = "Vue entière.";
+        if (!quiet) StatsText.Text = Strings.Desktop_FullView;
     }
 
     private void ZoomOverlay_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -1800,7 +1799,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         {
             // Simple clic ou rectangle minuscule : on reste en mode tracé.
             ZoomBand.Visibility = Visibility.Collapsed;
-            StatsText.Text = "Zone trop petite : faites glisser pour tracer un rectangle.";
+            StatsText.Text = Strings.Desktop_ZoomAreaTooSmall;
             return;
         }
 
@@ -1816,7 +1815,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         double y1 = Math.Clamp(Math.Min(a.Y, b.Y), 0, h), y2 = Math.Clamp(Math.Max(a.Y, b.Y), 0, h);
         if (x2 - x1 < 1 || y2 - y1 < 1)
         {
-            StatsText.Text = "La zone tracée est hors de l'écran distant.";
+            StatsText.Text = Strings.Desktop_ZoomAreaOutside;
             return;
         }
 
@@ -1828,7 +1827,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
     {
         e.Handled = true;
         CancelZoomSelection();
-        StatsText.Text = "Zoom annulé.";
+        StatsText.Text = Strings.Desktop_ZoomCanceled;
     }
 
     private void UpdateZoomBand(Point current)
@@ -1893,8 +1892,8 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         var zoomed = _zoomRect is not null && !_zoomSelecting;
         ZoomButtonGlyph.Text = zoomed ? "" : "";
         ZoomButton.ToolTip = zoomed
-            ? "Revenir à la vue entière (Ctrl+Maj+Z) — Maj+clic pour agrandir encore"
-            : "Agrandir une zone : tracer un rectangle sur l'écran (Ctrl+Maj+Z)";
+            ? Strings.Desktop_ZoomOutTip
+            : Strings.Desktop_ZoomTip;
     }
 
     // MARK: - Fichiers déposés sur l'écran
@@ -1924,8 +1923,8 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         if (DropOverlay.Visibility != Visibility.Visible)
         {
             DropDestinationText.Text = _dropRunning
-                ? "Ils rejoindront l'envoi en cours, dans le dossier de votre choix"
-                : "Vous choisirez ensuite le dossier de destination";
+                ? Strings.Desktop_DropJoinsUpload
+                : Strings.Desktop_DropChooseFolder;
             DropOverlay.Visibility = Visibility.Visible;
         }
     }
@@ -1957,7 +1956,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
 
         if (files.Count == 0)
         {
-            StatsText.Text = "Rien à envoyer : fichiers introuvables ou dossiers vides.";
+            StatsText.Text = Strings.Desktop_NothingToSend;
             return;
         }
 
@@ -1968,7 +1967,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
 
         if (!confirmed || dialog.Destination is not { } root)
         {
-            StatsText.Text = "Envoi annulé.";
+            StatsText.Text = Strings.Desktop_UploadCanceled;
             return;
         }
 
@@ -2004,8 +2003,8 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
     {
         var size = Files.FileRow.FormatBytes(files.Sum(f => f.Size));
         return files.Count == 1
-            ? $"« {Path.GetFileName(files[0].LocalPath)} » · {size}"
-            : $"{files.Count} fichiers · {size}";
+            ? string.Format(Strings.Desktop_DropSummaryOne, Path.GetFileName(files[0].LocalPath), size)
+            : string.Format(Strings.Desktop_DropSummaryMany, files.Count, size);
     }
 
     private void CancelDrop_Click(object sender, RoutedEventArgs e)
@@ -2028,13 +2027,13 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         void OnProgress() => UpdateDropStatus(session.Transfer);
         session.TransferChanged += OnProgress;
 
-        StatusTransfer.Text = "Connexion pour l'envoi…";
+        StatusTransfer.Text = Strings.Desktop_ConnectingForUpload;
 
         try
         {
             await session.StartAsync(listOnStart: false);
             if (session.State != Files.FilesSessionState.Ready)
-                throw new MeshException(session.CloseReason ?? "Connexion à la machine impossible.");
+                throw new MeshException(session.CloseReason ?? Strings.Desktop_ConnectToMachineFailed);
 
             var ensured = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -2058,22 +2057,24 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
                 roots.Add(root);
             }
 
-            var where = roots.Count == 1 ? $" dans {roots.First()}" : "";
-            StatsText.Text = sent == 1 ? $"Fichier reçu{where}" : $"{sent} fichiers reçus{where}";
+            StatsText.Text = DescribeReceived(sent, roots);
             Log.Info($"{sent} fichier(s) déposé(s) sur {_node.Name} ({string.Join(", ", roots)})", "Bureau");
         }
         catch (OperationCanceledException)
         {
-            StatsText.Text = sent > 0 ? $"Envoi annulé ({sent} fichier(s) reçu(s))." : "Envoi annulé.";
+            StatsText.Text = sent switch
+            {
+                0 => Strings.Desktop_UploadCanceled,
+                1 => string.Format(Strings.Desktop_UploadCanceledPartial_One, sent),
+                _ => string.Format(Strings.Desktop_UploadCanceledPartial_Other, sent),
+            };
         }
         catch (Exception ex)
         {
             Log.Warning($"Dépôt de fichiers sur {_node.Name} : {ex.Message}", "Bureau");
-            StatsText.Text = "Envoi interrompu.";
+            StatsText.Text = Strings.Desktop_UploadInterrupted;
             MessageBox.Show(DialogOwner,
-                $"L'envoi vers « {_node.Name} » s'est interrompu"
-                + (sent > 0 ? $" après {sent} fichier(s)" : "")
-                + $" : {ex.Message}",
+                DescribeUploadFailure(_node.Name, sent, ex.Message),
                 "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
@@ -2084,14 +2085,32 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         }
     }
 
+    /// <summary>« 3 fichiers reçus dans C:\Users\Public\Desktop », selon le nombre et les dossiers.</summary>
+    private static string DescribeReceived(int sent, IReadOnlyCollection<string> roots) =>
+        roots.Count == 1
+            ? sent == 1
+                ? string.Format(Strings.Desktop_FileReceivedIn, roots.First())
+                : string.Format(Strings.Desktop_FilesReceivedIn, sent, roots.First())
+            : sent == 1
+                ? Strings.Desktop_FileReceived
+                : string.Format(Strings.Desktop_FilesReceived, sent);
+
+    /// <summary>Message d'échec d'un envoi, après combien de fichiers reçus.</summary>
+    private static string DescribeUploadFailure(string machine, int sent, string error) => sent switch
+    {
+        0 => string.Format(Strings.Desktop_UploadFailed, machine, error),
+        1 => string.Format(Strings.Desktop_UploadFailedAfter_One, machine, sent, error),
+        _ => string.Format(Strings.Desktop_UploadFailedAfter_Other, machine, sent, error),
+    };
+
     private void UpdateDropStatus(Files.TransferProgress? progress)
     {
         if (!_dropRunning || _dropCurrentName is null) return;
 
-        var parts = new List<string> { $"Envoi {_dropIndex}/{_dropTotal}", _dropCurrentName };
+        var parts = new List<string> { string.Format(Strings.Desktop_UploadProgress, _dropIndex, _dropTotal), _dropCurrentName };
         if (progress is not null)
         {
-            parts.Add($"{Math.Floor(progress.Fraction * 100)} %");
+            parts.Add(string.Format(Strings.Desktop_Percent, Math.Floor(progress.Fraction * 100)));
             if (Files.FileRow.FormatSpeed(progress.BytesPerSecond) is { Length: > 0 } speed)
                 parts.Add(speed);
         }

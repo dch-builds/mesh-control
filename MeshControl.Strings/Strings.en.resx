@@ -193,6 +193,726 @@ Check that your account has the “Console” right on this device group, and th
   <data name="Conn_UrlSchemeInvalid" xml:space="preserve">
     <value>Invalid address: only http:// and https:// URLs are accepted.</value>
   </data>
+  <data name="Desktop_ActionRefused_Mac" xml:space="preserve">
+    <value>Action refused: {0}</value>
+  </data>
+  <data name="Desktop_AllDisplays" xml:space="preserve">
+    <value>All displays</value>
+  </data>
+  <data name="Desktop_AllDisplaysSelected" xml:space="preserve">
+    <value>All displays.</value>
+  </data>
+  <data name="Desktop_AllUsersPath" xml:space="preserve">
+    <value>All users · {0}</value>
+  </data>
+  <data name="Desktop_BackToLocations" xml:space="preserve">
+    <value>Back to locations</value>
+  </data>
+  <data name="Desktop_BarPasteTip" xml:space="preserve">
+    <value>Paste the local clipboard (Ctrl+Shift+V)</value>
+  </data>
+  <data name="Desktop_BarPasteTypingTip" xml:space="preserve">
+    <value>Paste by simulating typing (Ctrl+Shift+Alt+V)</value>
+  </data>
+  <data name="Desktop_BarPasteTypingTip_Mac" xml:space="preserve">
+    <value>Paste by simulating typing</value>
+  </data>
+  <data name="Desktop_BarShortcutsTip" xml:space="preserve">
+    <value>Key combinations sent to the remote machine</value>
+  </data>
+  <data name="Desktop_BarViewOnlyTip" xml:space="preserve">
+    <value>View only (Ctrl+Shift+O)</value>
+  </data>
+  <data name="Desktop_Browse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="Desktop_BrowserFailed" xml:space="preserve">
+    <value>Could not open the browser: {0}
+
+The address has been copied to the clipboard.</value>
+  </data>
+  <data name="Desktop_BrowseTip" xml:space="preserve">
+    <value>Choose a folder by browsing the machine</value>
+  </data>
+  <data name="Desktop_CancelDropTip" xml:space="preserve">
+    <value>Stop uploading the dropped files</value>
+  </data>
+  <data name="Desktop_CaptureScreen" xml:space="preserve">
+    <value>Take a screenshot</value>
+  </data>
+  <data name="Desktop_ClipboardFromMachine" xml:space="preserve">
+    <value>Clipboard ← machine ({0} chars)</value>
+  </data>
+  <data name="Desktop_ClipboardNoText" xml:space="preserve">
+    <value>The clipboard does not contain text.</value>
+  </data>
+  <data name="Desktop_ClipboardRetrieved_Mac" xml:space="preserve">
+    <value>Clipboard retrieved</value>
+  </data>
+  <data name="Desktop_ClipboardSyncOff" xml:space="preserve">
+    <value>Clipboard sync stopped.</value>
+  </data>
+  <data name="Desktop_ClipboardSyncOffTip" xml:space="preserve">
+    <value>Automatically sync the clipboard (text) with the machine, both ways</value>
+  </data>
+  <data name="Desktop_ClipboardSyncOn" xml:space="preserve">
+    <value>Clipboard synced.</value>
+  </data>
+  <data name="Desktop_ClipboardSyncOnTip" xml:space="preserve">
+    <value>Clipboard synced with the machine (text, both ways). Click to stop.</value>
+  </data>
+  <data name="Desktop_ClipboardToMachine" xml:space="preserve">
+    <value>Clipboard → machine ({0} chars)</value>
+  </data>
+  <data name="Desktop_ClipboardTooLarge" xml:space="preserve">
+    <value>Clipboard too large to be synced.</value>
+  </data>
+  <data name="Desktop_ClipboardUnavailable" xml:space="preserve">
+    <value>Clipboard unavailable: {0}</value>
+  </data>
+  <data name="Desktop_CloseRemoteDesktop" xml:space="preserve">
+    <value>Close the remote desktop</value>
+  </data>
+  <data name="Desktop_Connecting" xml:space="preserve">
+    <value>Connecting…</value>
+  </data>
+  <data name="Desktop_ConnectingForUpload" xml:space="preserve">
+    <value>Connecting for the upload…</value>
+  </data>
+  <data name="Desktop_ConnectingToDesktop_Mac" xml:space="preserve">
+    <value>Connecting to the remote desktop…</value>
+  </data>
+  <data name="Desktop_ConnectionLostRetrying_Mac" xml:space="preserve">
+    <value>Connection lost, retrying…</value>
+  </data>
+  <data name="Desktop_ConnectToMachineFailed" xml:space="preserve">
+    <value>Could not connect to the machine.</value>
+  </data>
+  <data name="Desktop_Continue_Mac" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Desktop_ContinueQuestion" xml:space="preserve">
+    <value>Continue?</value>
+  </data>
+  <data name="Desktop_CopiedChars" xml:space="preserve">
+    <value>Copied ({0} chars)</value>
+  </data>
+  <data name="Desktop_CopyFailed_Mac" xml:space="preserve">
+    <value>Copy failed: {0}</value>
+  </data>
+  <data name="Desktop_CopyFrom" xml:space="preserve">
+    <value>Copy from</value>
+  </data>
+  <data name="Desktop_CopyFromMachine" xml:space="preserve">
+    <value>Copy from the machine</value>
+  </data>
+  <data name="Desktop_CopyFromTip" xml:space="preserve">
+    <value>Get the clipboard of the remote machine (Ctrl+Shift+C)</value>
+  </data>
+  <data name="Desktop_DesktopOneDrive" xml:space="preserve">
+    <value>Desktop (OneDrive)</value>
+  </data>
+  <data name="Desktop_Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Desktop_DisplayLabel" xml:space="preserve">
+    <value>Display {0}</value>
+  </data>
+  <data name="Desktop_DisplayLabelSize" xml:space="preserve">
+    <value>Display {0} — {1}×{2}</value>
+  </data>
+  <data name="Desktop_DisplaySelected" xml:space="preserve">
+    <value>Display {0}.</value>
+  </data>
+  <data name="Desktop_DisplayTip" xml:space="preserve">
+    <value>Choose the display shown (Ctrl+Shift+← / →)</value>
+  </data>
+  <data name="Desktop_DockAnchor" xml:space="preserve">
+    <value>Dock at the bottom right of the terminal</value>
+  </data>
+  <data name="Desktop_DockCollapse" xml:space="preserve">
+    <value>Collapse the thumbnail</value>
+  </data>
+  <data name="Desktop_DockCollapseTip" xml:space="preserve">
+    <value>Collapse the thumbnail (Ctrl+Shift+D from the terminal)</value>
+  </data>
+  <data name="Desktop_DockReopenTip" xml:space="preserve">
+    <value>Reopen the remote desktop session</value>
+  </data>
+  <data name="Desktop_DockShow" xml:space="preserve">
+    <value>Show the thumbnail</value>
+  </data>
+  <data name="Desktop_DockShowTip" xml:space="preserve">
+    <value>Show the thumbnail (Ctrl+Shift+D from the terminal)</value>
+  </data>
+  <data name="Desktop_Downloads" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="Desktop_DrawZoomArea" xml:space="preserve">
+    <value>Draw the area to zoom into.</value>
+  </data>
+  <data name="Desktop_Drive" xml:space="preserve">
+    <value>Drive {0}</value>
+  </data>
+  <data name="Desktop_DropChooseFolder" xml:space="preserve">
+    <value>You will then choose the destination folder</value>
+  </data>
+  <data name="Desktop_DropFolderLabel" xml:space="preserve">
+    <value>Destination folder</value>
+  </data>
+  <data name="Desktop_DropFolderNote" xml:space="preserve">
+    <value>The folder is created if it does not exist. A file with the same name is replaced.</value>
+  </data>
+  <data name="Desktop_DropJoinsUpload" xml:space="preserve">
+    <value>They will join the upload in progress, in the folder of your choice</value>
+  </data>
+  <data name="Desktop_DropQuestion" xml:space="preserve">
+    <value>Where should these files go?</value>
+  </data>
+  <data name="Desktop_DropSummaryMany" xml:space="preserve">
+    <value>{0} files · {1}</value>
+  </data>
+  <data name="Desktop_DropSummaryOne" xml:space="preserve">
+    <value>“{0}” · {1}</value>
+  </data>
+  <data name="Desktop_DropSummaryTo" xml:space="preserve">
+    <value>{0} to “{1}”</value>
+  </data>
+  <data name="Desktop_DropTitle" xml:space="preserve">
+    <value>Upload to the machine</value>
+  </data>
+  <data name="Desktop_DropToSend" xml:space="preserve">
+    <value>Drop to upload to the machine</value>
+  </data>
+  <data name="Desktop_ExitFullScreen" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="Desktop_ExitFullScreenTip" xml:space="preserve">
+    <value>Exit full screen (Ctrl+Shift+F)</value>
+  </data>
+  <data name="Desktop_FileReceived" xml:space="preserve">
+    <value>File received</value>
+  </data>
+  <data name="Desktop_FileReceivedIn" xml:space="preserve">
+    <value>File received in {0}</value>
+  </data>
+  <data name="Desktop_FilesReceived" xml:space="preserve">
+    <value>{0} files received</value>
+  </data>
+  <data name="Desktop_FilesReceivedIn" xml:space="preserve">
+    <value>{0} files received in {1}</value>
+  </data>
+  <data name="Desktop_Fit" xml:space="preserve">
+    <value>Fit</value>
+  </data>
+  <data name="Desktop_FitOff" xml:space="preserve">
+    <value>Image at actual size.</value>
+  </data>
+  <data name="Desktop_FitOn" xml:space="preserve">
+    <value>Image fitted to the window.</value>
+  </data>
+  <data name="Desktop_FitTip" xml:space="preserve">
+    <value>Fit the image to the window (Ctrl+Shift+A)</value>
+  </data>
+  <data name="Desktop_FluidOn" xml:space="preserve">
+    <value>Fluid mode: 40 fps, good quality.</value>
+  </data>
+  <data name="Desktop_FoldersUnavailable" xml:space="preserve">
+    <value>Machine folders unavailable</value>
+  </data>
+  <data name="Desktop_FolderUnreadable" xml:space="preserve">
+    <value>Folder unreadable</value>
+  </data>
+  <data name="Desktop_FrameRateFixedFluid" xml:space="preserve">
+    <value>Frame rate set by fluid mode</value>
+  </data>
+  <data name="Desktop_FrameRateFixedTroubleshoot" xml:space="preserve">
+    <value>Frame rate set by troubleshooting mode</value>
+  </data>
+  <data name="Desktop_FrameRateItem" xml:space="preserve">
+    <value>{0} fps</value>
+  </data>
+  <data name="Desktop_FrameRateTip" xml:space="preserve">
+    <value>Frame rate: how often the remote screen refreshes</value>
+  </data>
+  <data name="Desktop_FullScreenHint" xml:space="preserve">
+    <value>Full screen — mouse to the top of the screen for the toolbar, Ctrl+Shift+F to go back</value>
+  </data>
+  <data name="Desktop_FullScreenTip" xml:space="preserve">
+    <value>Full screen (Ctrl+Shift+F)</value>
+  </data>
+  <data name="Desktop_FullView" xml:space="preserve">
+    <value>Full view.</value>
+  </data>
+  <data name="Desktop_HomeFolder" xml:space="preserve">
+    <value>Home folder</value>
+  </data>
+  <data name="Desktop_ImageScale" xml:space="preserve">
+    <value>Image scale</value>
+  </data>
+  <data name="Desktop_ImageScalePercent" xml:space="preserve">
+    <value>Image scale  ({0}%)</value>
+  </data>
+  <data name="Desktop_ImageScaleTroubleshoot" xml:space="preserve">
+    <value>Image scale  ({0}%, troubleshooting mode)</value>
+  </data>
+  <data name="Desktop_KeyboardReleased_Mac" xml:space="preserve">
+    <value>Keyboard unstuck</value>
+  </data>
+  <data name="Desktop_LastFolder" xml:space="preserve">
+    <value>Last folder used</value>
+  </data>
+  <data name="Desktop_Latency" xml:space="preserve">
+    <value>Latency {0} ms</value>
+  </data>
+  <data name="Desktop_LatencyNone" xml:space="preserve">
+    <value>Latency —</value>
+  </data>
+  <data name="Desktop_LatencyTip" xml:space="preserve">
+    <value>Round-trip latency to the machine</value>
+  </data>
+  <data name="Desktop_Locations" xml:space="preserve">
+    <value>Locations</value>
+  </data>
+  <data name="Desktop_LongPasteMessage" xml:space="preserve">
+    <value>The clipboard contains {0} characters.
+Typing will take about {1} seconds, during which the remote machine must not be used.</value>
+  </data>
+  <data name="Desktop_LongPasteTitle" xml:space="preserve">
+    <value>Paste a long text</value>
+  </data>
+  <data name="Desktop_MachineRestarted" xml:space="preserve">
+    <value>Machine restarted.</value>
+  </data>
+  <data name="Desktop_Magnifier" xml:space="preserve">
+    <value>Magnifier</value>
+  </data>
+  <data name="Desktop_ModifiersReleased" xml:space="preserve">
+    <value>Modifier keys released.</value>
+  </data>
+  <data name="Desktop_MoreTip" xml:space="preserve">
+    <value>Other tools: terminal (Ctrl+Shift+T), files (Ctrl+Shift+E), processes (Ctrl+Shift+P), web page (Ctrl+Shift+W)</value>
+  </data>
+  <data name="Desktop_MoreTip_Mac" xml:space="preserve">
+    <value>Other tools: terminal (Ctrl+Shift+T), files (Ctrl+Shift+E), processes (Ctrl+Shift+P), web page (Ctrl+Shift+W), image scale</value>
+  </data>
+  <data name="Desktop_NoAgent" xml:space="preserve">
+    <value>“{0}” has no agent installed: remote desktop is not available.</value>
+  </data>
+  <data name="Desktop_NoImageToCapture" xml:space="preserve">
+    <value>No image to capture.</value>
+  </data>
+  <data name="Desktop_NoImageToZoom" xml:space="preserve">
+    <value>No image to zoom into.</value>
+  </data>
+  <data name="Desktop_NoSubfolders" xml:space="preserve">
+    <value>No subfolders</value>
+  </data>
+  <data name="Desktop_NothingToSend" xml:space="preserve">
+    <value>Nothing to upload: files not found or folders empty.</value>
+  </data>
+  <data name="Desktop_OpenInTab" xml:space="preserve">
+    <value>Open in a tab</value>
+  </data>
+  <data name="Desktop_OpenInWindow" xml:space="preserve">
+    <value>Open in a window</value>
+  </data>
+  <data name="Desktop_ParentFolder" xml:space="preserve">
+    <value>Parent folder</value>
+  </data>
+  <data name="Desktop_PastedChars" xml:space="preserve">
+    <value>Pasted ({0} chars)</value>
+  </data>
+  <data name="Desktop_PasteTip" xml:space="preserve">
+    <value>Paste the local clipboard on the remote machine (Ctrl+Shift+V)</value>
+  </data>
+  <data name="Desktop_PasteTypingTip" xml:space="preserve">
+    <value>Paste by simulating typing: slow, but works everywhere, even where Ctrl+V is ignored (Ctrl+Shift+Alt+V)</value>
+  </data>
+  <data name="Desktop_PasteTypingTip_Mac" xml:space="preserve">
+    <value>Paste by simulating typing: slow, but works everywhere, even where Ctrl+V is ignored</value>
+  </data>
+  <data name="Desktop_PathRequiredUnix" xml:space="preserve">
+    <value>Enter a full path, starting with “/”.</value>
+  </data>
+  <data name="Desktop_PathRequiredWindows" xml:space="preserve">
+    <value>Enter a full path, for example C:\Users\Public\Desktop.</value>
+  </data>
+  <data name="Desktop_Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="Desktop_PngFilter" xml:space="preserve">
+    <value>PNG image (*.png)|*.png</value>
+  </data>
+  <data name="Desktop_PowerActionFailed" xml:space="preserve">
+    <value>The command could not be sent: {0}</value>
+  </data>
+  <data name="Desktop_PowerTip" xml:space="preserve">
+    <value>Restart, sleep or shut down the machine (restart: Ctrl+Shift+B)</value>
+  </data>
+  <data name="Desktop_ProcessesMenu" xml:space="preserve">
+    <value>Processes…</value>
+  </data>
+  <data name="Desktop_ProcessesOpened" xml:space="preserve">
+    <value>Processes opened.</value>
+  </data>
+  <data name="Desktop_PublicDesktop" xml:space="preserve">
+    <value>Public desktop</value>
+  </data>
+  <data name="Desktop_PublicDownloads" xml:space="preserve">
+    <value>Public downloads</value>
+  </data>
+  <data name="Desktop_QualityBalanced" xml:space="preserve">
+    <value>Balanced</value>
+  </data>
+  <data name="Desktop_QualityFluid" xml:space="preserve">
+    <value>Fluid</value>
+  </data>
+  <data name="Desktop_QualityFluidTip" xml:space="preserve">
+    <value>For watching video: 40 fps and good image quality. Needs a good connection</value>
+  </data>
+  <data name="Desktop_QualityHigh" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Desktop_QualityLow" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Desktop_QualityTip" xml:space="preserve">
+    <value>Image quality</value>
+  </data>
+  <data name="Desktop_QualityTroubleshoot" xml:space="preserve">
+    <value>Troubleshooting</value>
+  </data>
+  <data name="Desktop_QualityTroubleshootTip" xml:space="preserve">
+    <value>Very slow link: maximum compression, reduced image, 5 fps at most. “Sharp image” (Ctrl+Shift+R) makes text readable</value>
+  </data>
+  <data name="Desktop_QualityTroubleshootTip_Mac" xml:space="preserve">
+    <value>Very slow link: maximum compression, reduced image, 5 fps at most</value>
+  </data>
+  <data name="Desktop_ReadFailed" xml:space="preserve">
+    <value>Could not read</value>
+  </data>
+  <data name="Desktop_Reading" xml:space="preserve">
+    <value>Reading…</value>
+  </data>
+  <data name="Desktop_ReadingRemoteClipboard" xml:space="preserve">
+    <value>Reading the remote clipboard…</value>
+  </data>
+  <data name="Desktop_ReceivedKB" xml:space="preserve">
+    <value>{0} KB received</value>
+  </data>
+  <data name="Desktop_ReceivedMB" xml:space="preserve">
+    <value>{0:0.0} MB received</value>
+  </data>
+  <data name="Desktop_Reconnect" xml:space="preserve">
+    <value>Reconnect</value>
+  </data>
+  <data name="Desktop_ReconnectFailed" xml:space="preserve">
+    <value>Could not reconnect after {0} attempts.</value>
+  </data>
+  <data name="Desktop_Reconnecting" xml:space="preserve">
+    <value>Reconnecting…</value>
+  </data>
+  <data name="Desktop_ReconnectingAttempt" xml:space="preserve">
+    <value>Reconnecting… (attempt {0}/{1})</value>
+  </data>
+  <data name="Desktop_ReconnectingCount_Mac" xml:space="preserve">
+    <value>Reconnecting… ({0}/{1})</value>
+  </data>
+  <data name="Desktop_ReconnectTip" xml:space="preserve">
+    <value>Reconnect to this machine</value>
+  </data>
+  <data name="Desktop_RefreshTip" xml:space="preserve">
+    <value>Request a full image again (Ctrl+Shift+R)</value>
+  </data>
+  <data name="Desktop_ReleaseKeys" xml:space="preserve">
+    <value>Unstick the remote keyboard</value>
+  </data>
+  <data name="Desktop_ReleaseKeysTip" xml:space="preserve">
+    <value>Unstick the remote keyboard: releases Ctrl, Alt, Shift, Win (Ctrl+Shift+D)</value>
+  </data>
+  <data name="Desktop_RemoteClipboardEmpty" xml:space="preserve">
+    <value>Remote clipboard is empty.</value>
+  </data>
+  <data name="Desktop_RemoteClipboardEmpty_Mac" xml:space="preserve">
+    <value>Remote clipboard is empty</value>
+  </data>
+  <data name="Desktop_RemoteClipboardTooLarge" xml:space="preserve">
+    <value>Machine clipboard too large ({0} KB): not copied.</value>
+  </data>
+  <data name="Desktop_Resize" xml:space="preserve">
+    <value>Resize</value>
+  </data>
+  <data name="Desktop_ResolutionNone" xml:space="preserve">
+    <value>Resolution —</value>
+  </data>
+  <data name="Desktop_ResolutionScaled" xml:space="preserve">
+    <value>{0} × {1} · {2}%</value>
+  </data>
+  <data name="Desktop_ResolutionTip" xml:space="preserve">
+    <value>Resolution of the remote screen</value>
+  </data>
+  <data name="Desktop_RestartConfirmText" xml:space="preserve">
+    <value>The machine will restart. Unsaved work will be lost.
+
+The desktop session will resume on its own when the machine is back.</value>
+  </data>
+  <data name="Desktop_RestartConfirmTitle" xml:space="preserve">
+    <value>Restart “{0}”?</value>
+  </data>
+  <data name="Desktop_RestartMenu" xml:space="preserve">
+    <value>Restart…</value>
+  </data>
+  <data name="Desktop_RestartRequested" xml:space="preserve">
+    <value>Restart requested.</value>
+  </data>
+  <data name="Desktop_Root" xml:space="preserve">
+    <value>Root</value>
+  </data>
+  <data name="Desktop_SaveFailed" xml:space="preserve">
+    <value>Could not save: {0}</value>
+  </data>
+  <data name="Desktop_SaveScreenshot" xml:space="preserve">
+    <value>Save screenshot</value>
+  </data>
+  <data name="Desktop_Scale100" xml:space="preserve">
+    <value>100% — actual size</value>
+  </data>
+  <data name="Desktop_Scale33" xml:space="preserve">
+    <value>33% — slow link</value>
+  </data>
+  <data name="Desktop_Scale50" xml:space="preserve">
+    <value>50% — half the data</value>
+  </data>
+  <data name="Desktop_Scale75" xml:space="preserve">
+    <value>75%</value>
+  </data>
+  <data name="Desktop_ScaleActual" xml:space="preserve">
+    <value>Scale: actual size.</value>
+  </data>
+  <data name="Desktop_ScaleSet" xml:space="preserve">
+    <value>Scale: {0}%.</value>
+  </data>
+  <data name="Desktop_ScreenshotFailed_Mac" xml:space="preserve">
+    <value>Screenshot failed: {0}</value>
+  </data>
+  <data name="Desktop_ScreenshotSaved" xml:space="preserve">
+    <value>Screenshot saved.</value>
+  </data>
+  <data name="Desktop_ScreenshotSavedIn_Mac" xml:space="preserve">
+    <value>Screenshot saved in {0}</value>
+  </data>
+  <data name="Desktop_ScreenshotTip" xml:space="preserve">
+    <value>Take a screenshot of the remote screen (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Desktop_SearchingFolders" xml:space="preserve">
+    <value>Looking for the machine's folders…</value>
+  </data>
+  <data name="Desktop_Send" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="Desktop_SendCtrlAltDelTip" xml:space="preserve">
+    <value>Send Ctrl+Alt+Del (Ctrl+Shift+Del)</value>
+  </data>
+  <data name="Desktop_SendingToRemoteClipboard" xml:space="preserve">
+    <value>Sending to the remote clipboard…</value>
+  </data>
+  <data name="Desktop_Sent" xml:space="preserve">
+    <value>Sent: {0}</value>
+  </data>
+  <data name="Desktop_ServerAddressUnavailable" xml:space="preserve">
+    <value>Server address unavailable.</value>
+  </data>
+  <data name="Desktop_SessionClosed" xml:space="preserve">
+    <value>Session closed</value>
+  </data>
+  <data name="Desktop_SessionClosedReason_Mac" xml:space="preserve">
+    <value>Session closed.
+{0}</value>
+  </data>
+  <data name="Desktop_SessionEnded" xml:space="preserve">
+    <value>The remote desktop session ended.</value>
+  </data>
+  <data name="Desktop_SharpImage" xml:space="preserve">
+    <value>Sharp image</value>
+  </data>
+  <data name="Desktop_SharpImageReceiving" xml:space="preserve">
+    <value>Receiving sharp image…</value>
+  </data>
+  <data name="Desktop_SharpImageTip" xml:space="preserve">
+    <value>Get the screen once in good quality, to read text (Ctrl+Shift+R)</value>
+  </data>
+  <data name="Desktop_ShortcutsEditing" xml:space="preserve">
+    <value>EDITING</value>
+  </data>
+  <data name="Desktop_ShortcutsMenu" xml:space="preserve">
+    <value>Shortcuts ▾</value>
+  </data>
+  <data name="Desktop_ShortcutsTip" xml:space="preserve">
+    <value>Key combinations sent to the remote machine (Ctrl+Alt+Del: Ctrl+Shift+Del)</value>
+  </data>
+  <data name="Desktop_ShutDownConfirmText" xml:space="preserve">
+    <value>The machine will be shut down. Turning it back on will take a Wake-on-LAN wake-up or physical access.</value>
+  </data>
+  <data name="Desktop_ShutDownConfirmTitle" xml:space="preserve">
+    <value>Shut down “{0}”?</value>
+  </data>
+  <data name="Desktop_ShutDownMenu" xml:space="preserve">
+    <value>Shut down…</value>
+  </data>
+  <data name="Desktop_ShutDownRequested" xml:space="preserve">
+    <value>Shutdown requested.</value>
+  </data>
+  <data name="Desktop_SleepConfirmText" xml:space="preserve">
+    <value>The machine will be suspended and will not respond until it wakes up.</value>
+  </data>
+  <data name="Desktop_SleepConfirmTitle" xml:space="preserve">
+    <value>Put “{0}” to sleep?</value>
+  </data>
+  <data name="Desktop_SleepMenu" xml:space="preserve">
+    <value>Sleep…</value>
+  </data>
+  <data name="Desktop_SleepRequested" xml:space="preserve">
+    <value>Sleep requested.</value>
+  </data>
+  <data name="Desktop_SlowLink" xml:space="preserve">
+    <value>Slow connection: the image is lagging behind.</value>
+  </data>
+  <data name="Desktop_Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Desktop_StopTypingTip" xml:space="preserve">
+    <value>Stop the typing in progress</value>
+  </data>
+  <data name="Desktop_SwitchToTroubleshoot" xml:space="preserve">
+    <value>Switch to troubleshooting mode</value>
+  </data>
+  <data name="Desktop_SystemInfoMenu" xml:space="preserve">
+    <value>System information…</value>
+  </data>
+  <data name="Desktop_TakeBackControlMachineTip" xml:space="preserve">
+    <value>Take back control of the machine (Ctrl+Shift+O)</value>
+  </data>
+  <data name="Desktop_TakeBackControlTip" xml:space="preserve">
+    <value>Take back control (Ctrl+Shift+O)</value>
+  </data>
+  <data name="Desktop_TempFiles" xml:space="preserve">
+    <value>Temporary files</value>
+  </data>
+  <data name="Desktop_TextTyped" xml:space="preserve">
+    <value>Text typed.</value>
+  </data>
+  <data name="Desktop_ThisPC" xml:space="preserve">
+    <value>This PC</value>
+  </data>
+  <data name="Desktop_ThroughputKBps" xml:space="preserve">
+    <value>Throughput {0:0} KB/s</value>
+  </data>
+  <data name="Desktop_ThroughputMBps" xml:space="preserve">
+    <value>Throughput {0:0.0} MB/s</value>
+  </data>
+  <data name="Desktop_ThroughputNone_Mac" xml:space="preserve">
+    <value>Throughput —</value>
+  </data>
+  <data name="Desktop_ThroughputTip" xml:space="preserve">
+    <value>Throughput of the incoming image stream</value>
+  </data>
+  <data name="Desktop_ToolOpened" xml:space="preserve">
+    <value>{0} opened.</value>
+  </data>
+  <data name="Desktop_TotalTip" xml:space="preserve">
+    <value>Total data received since the session started</value>
+  </data>
+  <data name="Desktop_TroubleshootOn" xml:space="preserve">
+    <value>Troubleshooting mode. “Sharp image” (Ctrl+Shift+R) to read text.</value>
+  </data>
+  <data name="Desktop_Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Desktop_TypingChars" xml:space="preserve">
+    <value>Typing {0} characters…</value>
+  </data>
+  <data name="Desktop_TypingInProgress" xml:space="preserve">
+    <value>Typing in progress — “Stop” to interrupt it.</value>
+  </data>
+  <data name="Desktop_TypingInterrupted" xml:space="preserve">
+    <value>Typing interrupted.</value>
+  </data>
+  <data name="Desktop_UndockTip" xml:space="preserve">
+    <value>{0} (Ctrl+Shift+F in the desktop)</value>
+  </data>
+  <data name="Desktop_UploadCanceled" xml:space="preserve">
+    <value>Upload canceled.</value>
+  </data>
+  <data name="Desktop_UploadCanceledPartial_One" xml:space="preserve">
+    <value>Upload canceled ({0} file received).</value>
+  </data>
+  <data name="Desktop_UploadCanceledPartial_Other" xml:space="preserve">
+    <value>Upload canceled ({0} files received).</value>
+  </data>
+  <data name="Desktop_UploadFailed" xml:space="preserve">
+    <value>The upload to “{0}” stopped: {1}</value>
+  </data>
+  <data name="Desktop_UploadFailedAfter_One" xml:space="preserve">
+    <value>The upload to “{0}” stopped after {1} file: {2}</value>
+  </data>
+  <data name="Desktop_UploadFailedAfter_Other" xml:space="preserve">
+    <value>The upload to “{0}” stopped after {1} files: {2}</value>
+  </data>
+  <data name="Desktop_UploadInterrupted" xml:space="preserve">
+    <value>Upload interrupted.</value>
+  </data>
+  <data name="Desktop_UploadProgress" xml:space="preserve">
+    <value>Uploading {0}/{1}</value>
+  </data>
+  <data name="Desktop_ViewOnly" xml:space="preserve">
+    <value>View only</value>
+  </data>
+  <data name="Desktop_ViewOnlyOff" xml:space="preserve">
+    <value>Control taken back.</value>
+  </data>
+  <data name="Desktop_ViewOnlyOn" xml:space="preserve">
+    <value>View only: mouse and keyboard input are no longer sent.</value>
+  </data>
+  <data name="Desktop_ViewOnlyRejected" xml:space="preserve">
+    <value>View only — Ctrl+Shift+O to take back control.</value>
+  </data>
+  <data name="Desktop_ViewOnlyTip" xml:space="preserve">
+    <value>View only: watch without sending mouse or keyboard input (Ctrl+Shift+O)</value>
+  </data>
+  <data name="Desktop_WebPage" xml:space="preserve">
+    <value>MeshCentral web page</value>
+  </data>
+  <data name="Desktop_WebPageOpened" xml:space="preserve">
+    <value>Web page opened.</value>
+  </data>
+  <data name="Desktop_WindowsKeyHint" xml:space="preserve">
+    <value>Windows key: use the “Shortcuts” menu.</value>
+  </data>
+  <data name="Desktop_WindowTitle" xml:space="preserve">
+    <value>Remote desktop — Mesh Control</value>
+  </data>
+  <data name="Desktop_ZoomAreaOutside" xml:space="preserve">
+    <value>The area drawn is outside the remote screen.</value>
+  </data>
+  <data name="Desktop_ZoomAreaTooSmall" xml:space="preserve">
+    <value>Area too small: drag to draw a rectangle.</value>
+  </data>
+  <data name="Desktop_ZoomBadgeTip" xml:space="preserve">
+    <value>Back to the full view (Ctrl+Shift+Z)</value>
+  </data>
+  <data name="Desktop_ZoomCanceled" xml:space="preserve">
+    <value>Zoom canceled.</value>
+  </data>
+  <data name="Desktop_ZoomHint" xml:space="preserve">
+    <value>Draw the area to zoom into — Esc or right-click to cancel</value>
+  </data>
+  <data name="Desktop_ZoomOutTip" xml:space="preserve">
+    <value>Back to the full view (Ctrl+Shift+Z) — Shift+click to zoom in further</value>
+  </data>
+  <data name="Desktop_ZoomTip" xml:space="preserve">
+    <value>Zoom into an area: draw a rectangle on the screen (Ctrl+Shift+Z)</value>
+  </data>
   <data name="Files_AddFiles" xml:space="preserve">
     <value>Add files…</value>
   </data>
@@ -1861,6 +2581,123 @@ Start the application again manually.</value>
   </data>
   <data name="Share_WindowTitle" xml:space="preserve">
     <value>Share access</value>
+  </data>
+  <data name="Shortcut_Activities" xml:space="preserve">
+    <value>Activities overview</value>
+  </data>
+  <data name="Shortcut_BackToGraphical" xml:space="preserve">
+    <value>Back to the graphical environment</value>
+  </data>
+  <data name="Shortcut_CloseWindow" xml:space="preserve">
+    <value>Close the active window</value>
+  </data>
+  <data name="Shortcut_CtrlAltDel" xml:space="preserve">
+    <value>Ctrl+Alt+Del</value>
+  </data>
+  <data name="Shortcut_CtrlShiftB" xml:space="preserve">
+    <value>Ctrl+Shift+B</value>
+  </data>
+  <data name="Shortcut_CtrlShiftC" xml:space="preserve">
+    <value>Ctrl+Shift+C</value>
+  </data>
+  <data name="Shortcut_CtrlShiftD" xml:space="preserve">
+    <value>Ctrl+Shift+D</value>
+  </data>
+  <data name="Shortcut_CtrlShiftE" xml:space="preserve">
+    <value>Ctrl+Shift+E</value>
+  </data>
+  <data name="Shortcut_CtrlShiftP" xml:space="preserve">
+    <value>Ctrl+Shift+P</value>
+  </data>
+  <data name="Shortcut_CtrlShiftS" xml:space="preserve">
+    <value>Ctrl+Shift+S</value>
+  </data>
+  <data name="Shortcut_CtrlShiftT" xml:space="preserve">
+    <value>Ctrl+Shift+T</value>
+  </data>
+  <data name="Shortcut_CtrlShiftW" xml:space="preserve">
+    <value>Ctrl+Shift+W</value>
+  </data>
+  <data name="Shortcut_CtrlShiftZ" xml:space="preserve">
+    <value>Ctrl+Shift+Z</value>
+  </data>
+  <data name="Shortcut_Cut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="Shortcut_EndOfInput" xml:space="preserve">
+    <value>End of input / close the shell</value>
+  </data>
+  <data name="Shortcut_Esc" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="Shortcut_FileExplorer" xml:space="preserve">
+    <value>Open File Explorer</value>
+  </data>
+  <data name="Shortcut_FullScreen" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="Shortcut_Interrupt" xml:space="preserve">
+    <value>Interrupt (terminal)</value>
+  </data>
+  <data name="Shortcut_LockSession" xml:space="preserve">
+    <value>Lock the session</value>
+  </data>
+  <data name="Shortcut_LogoutDialog" xml:space="preserve">
+    <value>Log out dialog</value>
+  </data>
+  <data name="Shortcut_MenuCtrlAltDel" xml:space="preserve">
+    <value>Ctrl + Alt + Del</value>
+  </data>
+  <data name="Shortcut_MenuCtrlShiftEsc" xml:space="preserve">
+    <value>Ctrl + Shift + Esc</value>
+  </data>
+  <data name="Shortcut_MenuCtrlShiftN" xml:space="preserve">
+    <value>Ctrl + Shift + N</value>
+  </data>
+  <data name="Shortcut_MenuWinShiftS" xml:space="preserve">
+    <value>Win + Shift + S</value>
+  </data>
+  <data name="Shortcut_NewFolder" xml:space="preserve">
+    <value>New folder (File Explorer)</value>
+  </data>
+  <data name="Shortcut_OpenTerminal" xml:space="preserve">
+    <value>Open a terminal</value>
+  </data>
+  <data name="Shortcut_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Shortcut_Run" xml:space="preserve">
+    <value>Open Run</value>
+  </data>
+  <data name="Shortcut_RunCommand" xml:space="preserve">
+    <value>Run a command</value>
+  </data>
+  <data name="Shortcut_SecurityScreen" xml:space="preserve">
+    <value>Windows security screen</value>
+  </data>
+  <data name="Shortcut_SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Shortcut_ShowDesktop" xml:space="preserve">
+    <value>Show the desktop</value>
+  </data>
+  <data name="Shortcut_SnippingTool" xml:space="preserve">
+    <value>Screenshot (Snipping Tool)</value>
+  </data>
+  <data name="Shortcut_StartMenu" xml:space="preserve">
+    <value>Open the Start menu</value>
+  </data>
+  <data name="Shortcut_SwitchToTty" xml:space="preserve">
+    <value>Switch to the TTY{0} console</value>
+  </data>
+  <data name="Shortcut_SwitchWindows" xml:space="preserve">
+    <value>Switch between windows</value>
+  </data>
+  <data name="Shortcut_TaskManager" xml:space="preserve">
+    <value>Open Task Manager</value>
+  </data>
+  <data name="Shortcut_Undo" xml:space="preserve">
+    <value>Undo</value>
   </data>
   <data name="Ssh_AuthRejected" xml:space="preserve">
     <value>Authentication failed — check the username and password.</value>

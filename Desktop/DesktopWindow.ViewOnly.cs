@@ -47,16 +47,16 @@ public partial class DesktopWindow
         ViewOnlyBadge.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         SetToggleLook(ViewOnlyButton, BarViewOnlyButton, on);
         ViewOnlyButton.ToolTip = on
-            ? "Reprendre le contrôle de la machine (Ctrl+Maj+O)"
-            : "Vue seule : observer sans envoyer souris ni clavier (Ctrl+Maj+O)";
+            ? Strings.Desktop_TakeBackControlMachineTip
+            : Strings.Desktop_ViewOnlyTip;
         BarViewOnlyButton.ToolTip = on
-            ? "Reprendre le contrôle (Ctrl+Maj+O)"
-            : "Vue seule (Ctrl+Maj+O)";
+            ? Strings.Desktop_TakeBackControlTip
+            : Strings.Desktop_BarViewOnlyTip;
 
         UpdateInputControls();
         StatsText.Text = on
-            ? "Vue seule : souris et clavier ne sont plus transmis."
-            : "Contrôle repris.";
+            ? Strings.Desktop_ViewOnlyOn
+            : Strings.Desktop_ViewOnlyOff;
         Log.Info($"{_node.Name} : vue seule {(on ? "activée" : "désactivée")}.", "Bureau");
     }
 
@@ -67,7 +67,7 @@ public partial class DesktopWindow
     private bool RejectedByViewOnly()
     {
         if (!_viewOnly) return false;
-        StatsText.Text = "Vue seule — Ctrl+Maj+O pour reprendre le contrôle.";
+        StatsText.Text = Strings.Desktop_ViewOnlyRejected;
         return true;
     }
 
@@ -93,7 +93,7 @@ public partial class DesktopWindow
     {
         if (RejectedByViewOnly()) return;
         _session.SendCtrlAltDel();
-        StatsText.Text = "Envoyé : Ctrl+Alt+Suppr";
+        StatsText.Text = string.Format(Strings.Desktop_Sent, Strings.Shortcut_CtrlAltDel);
     }
 
     // MARK: - Barre flottante du plein écran

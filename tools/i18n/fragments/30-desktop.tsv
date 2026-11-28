@@ -1,0 +1,305 @@
+# clé	français	anglais
+# Bureau à distance (Desktop/, UI/SessionFullscreen.cs, UI/FullscreenController.cs,
+# MeshControl.Mac/DesktopWindow.*, MeshControl.Mac/Desktop/).
+# Suffixe _Mac : texte qui n'existe que dans la version Avalonia.
+
+# Fenêtre et barre d'outils
+Desktop_WindowTitle	Bureau à distance — Mesh Control	Remote desktop — Mesh Control
+Desktop_QualityTip	Qualité d'image	Image quality
+Desktop_QualityTroubleshoot	Dépannage	Troubleshooting
+Desktop_QualityTroubleshootTip	Liaison très lente : compression maximale, image réduite, 5 img/s au plus. « Image nette » (Ctrl+Maj+R) rend le texte lisible	Very slow link: maximum compression, reduced image, 5 fps at most. “Sharp image” (Ctrl+Shift+R) makes text readable
+Desktop_QualityTroubleshootTip_Mac	Liaison très lente : compression maximale, image réduite, 5 img/s au plus	Very slow link: maximum compression, reduced image, 5 fps at most
+Desktop_QualityLow	Basse	Low
+Desktop_QualityBalanced	Équilibrée	Balanced
+Desktop_QualityHigh	Haute	High
+Desktop_QualityFluid	Fluide	Fluid
+Desktop_QualityFluidTip	Pour suivre une vidéo : 40 img/s et bonne qualité d'image. Demande une bonne connexion	For watching video: 40 fps and good image quality. Needs a good connection
+Desktop_FrameRateTip	Fluidité : taux de rafraîchissement de l'écran distant	Frame rate: how often the remote screen refreshes
+Desktop_FrameRateItem	{0} img/s	{0} fps
+Desktop_FrameRateFixedTroubleshoot	Fluidité fixée par le mode dépannage	Frame rate set by troubleshooting mode
+Desktop_FrameRateFixedFluid	Fluidité fixée par le mode fluide	Frame rate set by fluid mode
+Desktop_DisplayTip	Choisir l'écran affiché (Ctrl+Maj+← / →)	Choose the display shown (Ctrl+Shift+← / →)
+Desktop_Fit	Ajuster	Fit
+Desktop_FitTip	Ajuster l'image à la fenêtre (Ctrl+Maj+A)	Fit the image to the window (Ctrl+Shift+A)
+Desktop_Reconnect	Reconnecter	Reconnect
+Desktop_ReconnectTip	Relancer la connexion à cette machine	Reconnect to this machine
+Desktop_RefreshTip	Redemander une image complète (Ctrl+Maj+R)	Request a full image again (Ctrl+Shift+R)
+Desktop_SharpImage	Image nette	Sharp image
+Desktop_SharpImageTip	Recevoir une fois l'écran en bonne qualité, pour lire le texte (Ctrl+Maj+R)	Get the screen once in good quality, to read text (Ctrl+Shift+R)
+Desktop_ShortcutsMenu	Raccourcis ▾	Shortcuts ▾
+Desktop_ShortcutsTip	Combinaisons envoyées à la machine distante (Ctrl+Alt+Suppr : Ctrl+Maj+Suppr)	Key combinations sent to the remote machine (Ctrl+Alt+Del: Ctrl+Shift+Del)
+Desktop_BarShortcutsTip	Combinaisons envoyées à la machine distante	Key combinations sent to the remote machine
+Desktop_PasteTip	Coller le presse-papiers local sur la machine distante (Ctrl+Maj+V)	Paste the local clipboard on the remote machine (Ctrl+Shift+V)
+Desktop_PasteTypingTip	Coller en simulant la frappe : lent, mais fonctionne partout, même là où Ctrl+V est ignoré (Ctrl+Maj+Alt+V)	Paste by simulating typing: slow, but works everywhere, even where Ctrl+V is ignored (Ctrl+Shift+Alt+V)
+Desktop_PasteTypingTip_Mac	Coller en simulant la frappe : lent, mais fonctionne partout, même là où Ctrl+V est ignoré	Paste by simulating typing: slow, but works everywhere, even where Ctrl+V is ignored
+Desktop_BarPasteTip	Coller le presse-papiers local (Ctrl+Maj+V)	Paste the local clipboard (Ctrl+Shift+V)
+Desktop_BarPasteTypingTip	Coller en simulant la frappe (Ctrl+Maj+Alt+V)	Paste by simulating typing (Ctrl+Shift+Alt+V)
+Desktop_BarPasteTypingTip_Mac	Coller en simulant la frappe	Paste by simulating typing
+Desktop_Type	Taper	Type
+Desktop_Stop	Arrêter	Stop
+Desktop_StopTypingTip	Interrompre la saisie en cours	Stop the typing in progress
+Desktop_CopyFrom	Copier depuis	Copy from
+Desktop_CopyFromTip	Récupérer le presse-papiers de la machine distante (Ctrl+Maj+C)	Get the clipboard of the remote machine (Ctrl+Shift+C)
+Desktop_ScreenshotTip	Capturer l'écran distant (Ctrl+Maj+S)	Take a screenshot of the remote screen (Ctrl+Shift+S)
+Desktop_ZoomTip	Agrandir une zone : tracer un rectangle sur l'écran (Ctrl+Maj+Z)	Zoom into an area: draw a rectangle on the screen (Ctrl+Shift+Z)
+Desktop_ZoomOutTip	Revenir à la vue entière (Ctrl+Maj+Z) — Maj+clic pour agrandir encore	Back to the full view (Ctrl+Shift+Z) — Shift+click to zoom in further
+Desktop_ZoomBadgeTip	Revenir à la vue entière (Ctrl+Maj+Z)	Back to the full view (Ctrl+Shift+Z)
+Desktop_ViewOnly	Vue seule	View only
+Desktop_ViewOnlyTip	Vue seule : observer sans envoyer souris ni clavier (Ctrl+Maj+O)	View only: watch without sending mouse or keyboard input (Ctrl+Shift+O)
+Desktop_BarViewOnlyTip	Vue seule (Ctrl+Maj+O)	View only (Ctrl+Shift+O)
+Desktop_TakeBackControlTip	Reprendre le contrôle (Ctrl+Maj+O)	Take back control (Ctrl+Shift+O)
+Desktop_TakeBackControlMachineTip	Reprendre le contrôle de la machine (Ctrl+Maj+O)	Take back control of the machine (Ctrl+Shift+O)
+Desktop_ViewOnlyOn	Vue seule : souris et clavier ne sont plus transmis.	View only: mouse and keyboard input are no longer sent.
+Desktop_ViewOnlyOff	Contrôle repris.	Control taken back.
+Desktop_ViewOnlyRejected	Vue seule — Ctrl+Maj+O pour reprendre le contrôle.	View only — Ctrl+Shift+O to take back control.
+Desktop_ReleaseKeysTip	Débloquer le clavier distant : relâche Ctrl, Alt, Maj, Win (Ctrl+Maj+D)	Unstick the remote keyboard: releases Ctrl, Alt, Shift, Win (Ctrl+Shift+D)
+Desktop_ReleaseKeys	Débloquer le clavier distant	Unstick the remote keyboard
+Desktop_FullScreenTip	Plein écran (Ctrl+Maj+F)	Full screen (Ctrl+Shift+F)
+Desktop_ExitFullScreenTip	Quitter le plein écran (Ctrl+Maj+F)	Exit full screen (Ctrl+Shift+F)
+Desktop_ExitFullScreen	Quitter	Exit
+Desktop_FullScreenHint	Plein écran — souris en haut de l'écran pour la barre d'outils, Ctrl+Maj+F pour revenir	Full screen — mouse to the top of the screen for the toolbar, Ctrl+Shift+F to go back
+Desktop_PowerTip	Redémarrer, mettre en veille ou éteindre la machine (redémarrage : Ctrl+Maj+B)	Restart, sleep or shut down the machine (restart: Ctrl+Shift+B)
+Desktop_RestartMenu	Redémarrer…	Restart…
+Desktop_SleepMenu	Mettre en veille…	Sleep…
+Desktop_ShutDownMenu	Éteindre…	Shut down…
+Desktop_MoreTip	Autres outils : terminal (Ctrl+Maj+T), fichiers (Ctrl+Maj+E), processus (Ctrl+Maj+P), page web (Ctrl+Maj+W)	Other tools: terminal (Ctrl+Shift+T), files (Ctrl+Shift+E), processes (Ctrl+Shift+P), web page (Ctrl+Shift+W)
+Desktop_MoreTip_Mac	Autres outils : terminal (Ctrl+Maj+T), fichiers (Ctrl+Maj+E), processus (Ctrl+Maj+P), page web (Ctrl+Maj+W), échelle de l'image	Other tools: terminal (Ctrl+Shift+T), files (Ctrl+Shift+E), processes (Ctrl+Shift+P), web page (Ctrl+Shift+W), image scale
+Desktop_CopyFromMachine	Copier depuis la machine	Copy from the machine
+Desktop_CaptureScreen	Capturer l'écran	Take a screenshot
+Desktop_Magnifier	Loupe	Magnifier
+Desktop_ProcessesMenu	Processus…	Processes…
+Desktop_WebPage	Page web MeshCentral	MeshCentral web page
+Desktop_SystemInfoMenu	Informations système…	System information…
+Desktop_ImageScale	Échelle de l'image	Image scale
+Desktop_ImageScalePercent	Échelle de l'image  ({0} %)	Image scale  ({0}%)
+Desktop_ImageScaleTroubleshoot	Échelle de l'image  ({0} %, mode dépannage)	Image scale  ({0}%, troubleshooting mode)
+Desktop_Scale100	100 % — taille réelle	100% — actual size
+Desktop_Scale75	75 %	75%
+Desktop_Scale50	50 % — deux fois moins de données	50% — half the data
+Desktop_Scale33	33 % — liaison lente	33% — slow link
+Desktop_ScaleActual	Échelle : taille réelle.	Scale: actual size.
+Desktop_ScaleSet	Échelle : {0} %.	Scale: {0}%.
+
+# Barre d'état, bandeaux et rappels sur l'image
+Desktop_LatencyTip	Latence aller-retour avec la machine	Round-trip latency to the machine
+Desktop_ThroughputTip	Débit reçu du flux d'image	Throughput of the incoming image stream
+Desktop_ResolutionTip	Résolution de l'écran distant	Resolution of the remote screen
+Desktop_TotalTip	Volume total reçu depuis le début de la session	Total data received since the session started
+Desktop_CancelDropTip	Interrompre l'envoi des fichiers déposés	Stop uploading the dropped files
+Desktop_ZoomHint	Tracez la zone à agrandir — Échap ou clic droit pour annuler	Draw the area to zoom into — Esc or right-click to cancel
+Desktop_SlowLink	Connexion lente : l'image arrive en retard.	Slow connection: the image is lagging behind.
+Desktop_SwitchToTroubleshoot	Passer en mode dépannage	Switch to troubleshooting mode
+Desktop_Dismiss	Ignorer	Dismiss
+Desktop_SendCtrlAltDelTip	Envoyer Ctrl+Alt+Suppr (Ctrl+Maj+Suppr)	Send Ctrl+Alt+Del (Ctrl+Shift+Del)
+Desktop_DropToSend	Déposer pour envoyer à la machine	Drop to upload to the machine
+Desktop_Latency	Latence {0} ms	Latency {0} ms
+Desktop_LatencyNone	Latence —	Latency —
+Desktop_ThroughputMBps	Débit {0:0.0} Mo/s	Throughput {0:0.0} MB/s
+Desktop_ThroughputKBps	Débit {0:0} Ko/s	Throughput {0:0} KB/s
+Desktop_ThroughputNone_Mac	Débit —	Throughput —
+Desktop_ResolutionScaled	{0} × {1} · {2} %	{0} × {1} · {2}%
+Desktop_ResolutionNone	Résolution —	Resolution —
+Desktop_ReceivedMB	{0:0.0} Mo reçus	{0:0.0} MB received
+Desktop_ReceivedKB	{0} Ko reçus	{0} KB received
+Desktop_Percent	{0} %	{0}%
+
+# État de la session
+Desktop_Connecting	Connexion…	Connecting…
+Desktop_Reconnecting	Reconnexion…	Reconnecting…
+Desktop_ReconnectingAttempt	Reconnexion… (tentative {0}/{1})	Reconnecting… (attempt {0}/{1})
+Desktop_ReconnectingCount_Mac	Reconnexion… ({0}/{1})	Reconnecting… ({0}/{1})
+Desktop_SessionClosed	Session fermée	Session closed
+Desktop_SessionClosedReason_Mac	Session fermée.\n{0}	Session closed.\n{0}
+Desktop_ConnectionLostRetrying_Mac	Connexion interrompue, nouvelle tentative…	Connection lost, retrying…
+Desktop_ConnectingToDesktop_Mac	Connexion au bureau distant…	Connecting to the remote desktop…
+Desktop_ReconnectFailed	Reconnexion impossible après {0} tentatives.	Could not reconnect after {0} attempts.
+Desktop_SessionEnded	La session de bureau à distance s'est terminée.	The remote desktop session ended.
+
+# Messages ponctuels de la barre d'outils
+Desktop_FitOn	Image ajustée à la fenêtre.	Image fitted to the window.
+Desktop_FitOff	Image à sa taille réelle.	Image at actual size.
+Desktop_ZoomCanceled	Zoom annulé.	Zoom canceled.
+Desktop_WindowsKeyHint	Touche Windows : passez par le menu « Raccourcis ».	Windows key: use the “Shortcuts” menu.
+Desktop_TroubleshootOn	Mode dépannage. « Image nette » (Ctrl+Maj+R) pour lire le texte.	Troubleshooting mode. “Sharp image” (Ctrl+Shift+R) to read text.
+Desktop_FluidOn	Mode fluide : 40 img/s, bonne qualité.	Fluid mode: 40 fps, good quality.
+Desktop_SharpImageReceiving	Image nette en cours de réception…	Receiving sharp image…
+Desktop_ShortcutsEditing	ÉDITION	EDITING
+Desktop_Sent	Envoyé : {0}	Sent: {0}
+Desktop_AllDisplays	Tous les écrans	All displays
+Desktop_AllDisplaysSelected	Tous les écrans.	All displays.
+Desktop_DisplaySelected	Écran {0}.	Display {0}.
+Desktop_DisplayLabel	Écran {0}	Display {0}
+Desktop_DisplayLabelSize	Écran {0} — {1}×{2}	Display {0} — {1}×{2}
+Desktop_ToolOpened	{0} ouvert.	{0} opened.
+Desktop_ProcessesOpened	Processus ouverts.	Processes opened.
+Desktop_ServerAddressUnavailable	Adresse du serveur indisponible.	Server address unavailable.
+Desktop_WebPageOpened	Page web ouverte.	Web page opened.
+Desktop_BrowserFailed	Impossible d'ouvrir le navigateur : {0}\n\nL'adresse a été copiée dans le presse-papiers.	Could not open the browser: {0}\n\nThe address has been copied to the clipboard.
+Desktop_NoImageToCapture	Aucune image à capturer.	No image to capture.
+Desktop_SaveScreenshot	Enregistrer la capture	Save screenshot
+Desktop_PngFilter	Image PNG (*.png)|*.png	PNG image (*.png)|*.png
+Desktop_ScreenshotSaved	Capture enregistrée.	Screenshot saved.
+Desktop_ScreenshotSavedIn_Mac	Capture enregistrée dans {0}	Screenshot saved in {0}
+Desktop_ScreenshotFailed_Mac	Capture impossible : {0}	Screenshot failed: {0}
+Desktop_SaveFailed	Échec de l'enregistrement : {0}	Could not save: {0}
+Desktop_ModifiersReleased	Modificateurs relâchés.	Modifier keys released.
+Desktop_KeyboardReleased_Mac	Clavier débloqué	Keyboard unstuck
+Desktop_MachineRestarted	Machine redémarrée.	Machine restarted.
+
+# Presse-papiers et saisie
+Desktop_ReadingRemoteClipboard	Lecture du presse-papiers distant…	Reading the remote clipboard…
+Desktop_RemoteClipboardEmpty	Presse-papiers distant vide.	Remote clipboard is empty.
+Desktop_RemoteClipboardEmpty_Mac	Presse-papiers distant vide	Remote clipboard is empty
+Desktop_ClipboardRetrieved_Mac	Presse-papiers récupéré	Clipboard retrieved
+Desktop_CopyFailed_Mac	Copie impossible : {0}	Copy failed: {0}
+Desktop_CopiedChars	Copié ({0} car.)	Copied ({0} chars)
+Desktop_PastedChars	Collé ({0} car.)	Pasted ({0} chars)
+Desktop_TypingInProgress	Saisie en cours — « Arrêter » pour l'interrompre.	Typing in progress — “Stop” to interrupt it.
+Desktop_SendingToRemoteClipboard	Envoi vers le presse-papiers distant…	Sending to the remote clipboard…
+Desktop_ClipboardNoText	Le presse-papiers ne contient pas de texte.	The clipboard does not contain text.
+Desktop_ClipboardUnavailable	Presse-papiers inaccessible : {0}	Clipboard unavailable: {0}
+Desktop_LongPasteTitle	Coller un texte long	Paste a long text
+Desktop_LongPasteMessage	Le presse-papiers contient {0} caractères.\nLa saisie prendra environ {1} secondes, pendant lesquelles il ne faut pas utiliser la machine distante.	The clipboard contains {0} characters.\nTyping will take about {1} seconds, during which the remote machine must not be used.
+Desktop_ContinueQuestion	Continuer ?	Continue?
+Desktop_Continue_Mac	Continuer	Continue
+Desktop_TypingChars	Saisie de {0} caractères…	Typing {0} characters…
+Desktop_TextTyped	Texte saisi.	Text typed.
+Desktop_TypingInterrupted	Saisie interrompue.	Typing interrupted.
+Desktop_ClipboardSyncOn	Presse-papiers synchronisé.	Clipboard synced.
+Desktop_ClipboardSyncOff	Synchronisation du presse-papiers arrêtée.	Clipboard sync stopped.
+Desktop_ClipboardSyncOnTip	Presse-papiers synchronisé avec la machine (texte, dans les deux sens). Cliquer pour arrêter.	Clipboard synced with the machine (text, both ways). Click to stop.
+Desktop_ClipboardSyncOffTip	Synchroniser automatiquement le presse-papiers (texte) avec la machine, dans les deux sens	Automatically sync the clipboard (text) with the machine, both ways
+Desktop_ClipboardTooLarge	Presse-papiers trop volumineux pour être synchronisé.	Clipboard too large to be synced.
+Desktop_ClipboardToMachine	Presse-papiers → machine ({0} car.)	Clipboard → machine ({0} chars)
+Desktop_ClipboardFromMachine	Presse-papiers ← machine ({0} car.)	Clipboard ← machine ({0} chars)
+Desktop_RemoteClipboardTooLarge	Presse-papiers de la machine trop volumineux ({0} Ko) : non recopié.	Machine clipboard too large ({0} KB): not copied.
+
+# Alimentation
+Desktop_RestartConfirmTitle	Redémarrer « {0} » ?	Restart “{0}”?
+Desktop_RestartConfirmText	La machine va redémarrer. Les travaux non enregistrés seront perdus.\n\nLa session de bureau reprendra d'elle-même au retour de la machine.	The machine will restart. Unsaved work will be lost.\n\nThe desktop session will resume on its own when the machine is back.
+Desktop_RestartRequested	Redémarrage demandé.	Restart requested.
+Desktop_SleepConfirmTitle	Mettre « {0} » en veille ?	Put “{0}” to sleep?
+Desktop_SleepConfirmText	La machine sera suspendue et ne répondra plus jusqu'à son réveil.	The machine will be suspended and will not respond until it wakes up.
+Desktop_SleepRequested	Mise en veille demandée.	Sleep requested.
+Desktop_ShutDownConfirmTitle	Éteindre « {0} » ?	Shut down “{0}”?
+Desktop_ShutDownConfirmText	La machine sera arrêtée. Il faudra un réveil Wake-on-LAN ou une action physique pour la rallumer.	The machine will be shut down. Turning it back on will take a Wake-on-LAN wake-up or physical access.
+Desktop_ShutDownRequested	Extinction demandée.	Shutdown requested.
+Desktop_PowerActionFailed	L'ordre n'a pas pu être envoyé : {0}	The command could not be sent: {0}
+Desktop_ActionRefused_Mac	Action refusée : {0}	Action refused: {0}
+
+# Loupe
+Desktop_NoImageToZoom	Aucune image à agrandir.	No image to zoom into.
+Desktop_DrawZoomArea	Tracez la zone à agrandir.	Draw the area to zoom into.
+Desktop_FullView	Vue entière.	Full view.
+Desktop_ZoomAreaTooSmall	Zone trop petite : faites glisser pour tracer un rectangle.	Area too small: drag to draw a rectangle.
+Desktop_ZoomAreaOutside	La zone tracée est hors de l'écran distant.	The area drawn is outside the remote screen.
+
+# Fichiers déposés sur l'écran
+Desktop_DropJoinsUpload	Ils rejoindront l'envoi en cours, dans le dossier de votre choix	They will join the upload in progress, in the folder of your choice
+Desktop_DropChooseFolder	Vous choisirez ensuite le dossier de destination	You will then choose the destination folder
+Desktop_NothingToSend	Rien à envoyer : fichiers introuvables ou dossiers vides.	Nothing to upload: files not found or folders empty.
+Desktop_UploadCanceled	Envoi annulé.	Upload canceled.
+Desktop_UploadCanceledPartial_One	Envoi annulé ({0} fichier(s) reçu(s)).	Upload canceled ({0} file received).
+Desktop_UploadCanceledPartial_Other	Envoi annulé ({0} fichier(s) reçu(s)).	Upload canceled ({0} files received).
+Desktop_DropSummaryOne	« {0} » · {1}	“{0}” · {1}
+Desktop_DropSummaryMany	{0} fichiers · {1}	{0} files · {1}
+Desktop_ConnectingForUpload	Connexion pour l'envoi…	Connecting for the upload…
+Desktop_ConnectToMachineFailed	Connexion à la machine impossible.	Could not connect to the machine.
+Desktop_FileReceived	Fichier reçu	File received
+Desktop_FileReceivedIn	Fichier reçu dans {0}	File received in {0}
+Desktop_FilesReceived	{0} fichiers reçus	{0} files received
+Desktop_FilesReceivedIn	{0} fichiers reçus dans {1}	{0} files received in {1}
+Desktop_UploadInterrupted	Envoi interrompu.	Upload interrupted.
+Desktop_UploadFailed	L'envoi vers « {0} » s'est interrompu : {1}	The upload to “{0}” stopped: {1}
+Desktop_UploadFailedAfter_One	L'envoi vers « {0} » s'est interrompu après {1} fichier(s) : {2}	The upload to “{0}” stopped after {1} file: {2}
+Desktop_UploadFailedAfter_Other	L'envoi vers « {0} » s'est interrompu après {1} fichier(s) : {2}	The upload to “{0}” stopped after {1} files: {2}
+Desktop_UploadProgress	Envoi {0}/{1}	Uploading {0}/{1}
+
+# Vignette ancrée dans le terminal
+Desktop_DockAnchor	Ancrer en bas à droite du terminal	Dock at the bottom right of the terminal
+Desktop_DockShow	Afficher la vignette	Show the thumbnail
+Desktop_DockCollapse	Réduire la vignette	Collapse the thumbnail
+Desktop_DockShowTip	Afficher la vignette (Ctrl+Maj+D depuis le terminal)	Show the thumbnail (Ctrl+Shift+D from the terminal)
+Desktop_DockCollapseTip	Réduire la vignette (Ctrl+Maj+D depuis le terminal)	Collapse the thumbnail (Ctrl+Shift+D from the terminal)
+Desktop_DockReopenTip	Rouvrir la session du bureau à distance	Reopen the remote desktop session
+Desktop_CloseRemoteDesktop	Fermer le bureau à distance	Close the remote desktop
+Desktop_OpenInTab	Ouvrir dans un onglet	Open in a tab
+Desktop_OpenInWindow	Ouvrir dans une fenêtre	Open in a window
+Desktop_UndockTip	{0} (Ctrl+Maj+F dans le bureau)	{0} (Ctrl+Shift+F in the desktop)
+Desktop_NoAgent	« {0} » n'a pas d'agent installé : le bureau à distance n'est pas disponible.	“{0}” has no agent installed: remote desktop is not available.
+Desktop_Resize	Redimensionner	Resize
+
+# Choix du dossier de destination
+Desktop_DropTitle	Envoyer vers la machine	Upload to the machine
+Desktop_DropQuestion	Où envoyer ces fichiers ?	Where should these files go?
+Desktop_DropFolderLabel	Dossier de destination	Destination folder
+Desktop_DropFolderNote	Le dossier est créé s'il n'existe pas. Un fichier du même nom est remplacé.	The folder is created if it does not exist. A file with the same name is replaced.
+Desktop_Send	Envoyer	Upload
+Desktop_Locations	Emplacements	Locations
+Desktop_SearchingFolders	Recherche des dossiers de la machine…	Looking for the machine's folders…
+Desktop_Browse	Parcourir…	Browse…
+Desktop_BrowseTip	Choisir un dossier en naviguant sur la machine	Choose a folder by browsing the machine
+Desktop_BackToLocations	Revenir aux emplacements	Back to locations
+Desktop_ParentFolder	Dossier parent	Parent folder
+Desktop_DropSummaryTo	{0} vers « {1} »	{0} to “{1}”
+Desktop_PublicDesktop	Bureau public	Public desktop
+Desktop_AllUsersPath	Tous les utilisateurs · {0}	All users · {0}
+Desktop_PublicDownloads	Téléchargements publics	Public downloads
+Desktop_Drive	Disque {0}	Drive {0}
+Desktop_TempFiles	Fichiers temporaires	Temporary files
+Desktop_Root	Racine	Root
+Desktop_LastFolder	Dernier dossier utilisé	Last folder used
+Desktop_FoldersUnavailable	Dossiers de la machine indisponibles	Machine folders unavailable
+Desktop_ThisPC	Ce PC	This PC
+Desktop_Reading	Lecture…	Reading…
+Desktop_FolderUnreadable	Dossier illisible	Folder unreadable
+Desktop_NoSubfolders	Aucun sous-dossier	No subfolders
+Desktop_ReadFailed	Lecture impossible	Could not read
+Desktop_DesktopOneDrive	Bureau (OneDrive)	Desktop (OneDrive)
+Desktop_Downloads	Téléchargements	Downloads
+Desktop_HomeFolder	Dossier personnel	Home folder
+Desktop_PathRequiredWindows	Indiquez un chemin complet, par exemple C:\Users\Public\Desktop.	Enter a full path, for example C:\Users\Public\Desktop.
+Desktop_PathRequiredUnix	Indiquez un chemin complet, commençant par « / ».	Enter a full path, starting with “/”.
+
+# Raccourcis locaux (libellés de menu et boutons)
+Shortcut_CtrlAltDel	Ctrl+Alt+Suppr	Ctrl+Alt+Del
+Shortcut_CtrlShiftB	Ctrl+Maj+B	Ctrl+Shift+B
+Shortcut_CtrlShiftC	Ctrl+Maj+C	Ctrl+Shift+C
+Shortcut_CtrlShiftD	Ctrl+Maj+D	Ctrl+Shift+D
+Shortcut_CtrlShiftE	Ctrl+Maj+E	Ctrl+Shift+E
+Shortcut_CtrlShiftP	Ctrl+Maj+P	Ctrl+Shift+P
+Shortcut_CtrlShiftS	Ctrl+Maj+S	Ctrl+Shift+S
+Shortcut_CtrlShiftT	Ctrl+Maj+T	Ctrl+Shift+T
+Shortcut_CtrlShiftW	Ctrl+Maj+W	Ctrl+Shift+W
+Shortcut_CtrlShiftZ	Ctrl+Maj+Z	Ctrl+Shift+Z
+
+# Raccourcis envoyés à la machine distante (KeyboardShortcuts.cs)
+Shortcut_MenuCtrlAltDel	Ctrl + Alt + Suppr	Ctrl + Alt + Del
+Shortcut_MenuWinShiftS	Win + Maj + S	Win + Shift + S
+Shortcut_MenuCtrlShiftEsc	Ctrl + Maj + Échap	Ctrl + Shift + Esc
+Shortcut_MenuCtrlShiftN	Ctrl + Maj + N	Ctrl + Shift + N
+Shortcut_Esc	Échap	Esc
+Shortcut_SecurityScreen	Écran de sécurité Windows	Windows security screen
+Shortcut_SwitchWindows	Basculer entre les fenêtres	Switch between windows
+Shortcut_StartMenu	Ouvrir le menu Démarrer	Open the Start menu
+Shortcut_ShowDesktop	Afficher le Bureau	Show the desktop
+Shortcut_FileExplorer	Ouvrir l'Explorateur de fichiers	Open File Explorer
+Shortcut_Run	Ouvrir Exécuter	Open Run
+Shortcut_LockSession	Verrouiller la session	Lock the session
+Shortcut_SnippingTool	Capture d'écran (outil Capture)	Screenshot (Snipping Tool)
+Shortcut_CloseWindow	Fermer la fenêtre active	Close the active window
+Shortcut_TaskManager	Ouvrir le Gestionnaire des tâches	Open Task Manager
+Shortcut_NewFolder	Nouveau dossier (Explorateur)	New folder (File Explorer)
+Shortcut_Refresh	Actualiser	Refresh
+Shortcut_FullScreen	Plein écran	Full screen
+Shortcut_OpenTerminal	Ouvrir un terminal	Open a terminal
+Shortcut_SwitchToTty	Basculer vers la console TTY{0}	Switch to the TTY{0} console
+Shortcut_BackToGraphical	Revenir à l'environnement graphique	Back to the graphical environment
+Shortcut_Activities	Vue d'ensemble des activités	Activities overview
+Shortcut_RunCommand	Lancer une commande	Run a command
+Shortcut_LogoutDialog	Boîte de dialogue de déconnexion	Log out dialog
+Shortcut_Interrupt	Interrompre (terminal)	Interrupt (terminal)
+Shortcut_EndOfInput	Fin de saisie / fermer le shell	End of input / close the shell
+Shortcut_Cut	Couper	Cut
+Shortcut_SelectAll	Tout sélectionner	Select all
+Shortcut_Undo	Annuler	Undo

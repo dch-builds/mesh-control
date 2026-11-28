@@ -66,6 +66,9 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
         _session = new DesktopSession(connection, node, AvaloniaUiDispatcher.Instance, _framebuffer);
 
         InitializeComponent();
+        // Libellés des cadences (« 10 img/s »), selon la langue de l'interface.
+        foreach (var item in FrameRateCombo.Items.OfType<ComboBoxItem>())
+            item.Content = string.Format(Strings.Desktop_FrameRateItem, item.Tag);
         Title = $"{node.Name} — Mesh Control";
         TitleText.Text = node.Name;
         ToolTip.SetTip(TitleText, node.Name);
@@ -197,18 +200,18 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
         });
         StatsText.Text = state switch
         {
-            DesktopSessionState.Connecting => "Connexion…",
-            DesktopSessionState.Reconnecting => $"Reconnexion… ({_session.ReconnectAttempt}/{_session.ReconnectAttemptsMax})",
-            DesktopSessionState.Closed => "Session fermée",
+            DesktopSessionState.Connecting => Strings.Desktop_Connecting,
+            DesktopSessionState.Reconnecting => string.Format(Strings.Desktop_ReconnectingCount_Mac, _session.ReconnectAttempt, _session.ReconnectAttemptsMax),
+            DesktopSessionState.Closed => Strings.Desktop_SessionClosed,
             _ => "",
         };
         ReconnectButton.IsVisible = state == DesktopSessionState.Closed;
 
         OverlayText.Text = state switch
         {
-            DesktopSessionState.Closed => $"Session fermée.\n{_session.CloseReason}".Trim(),
-            DesktopSessionState.Reconnecting => "Connexion interrompue, nouvelle tentative…",
-            _ when ScreenImage.Source is null => "Connexion au bureau distant…",
+            DesktopSessionState.Closed => string.Format(Strings.Desktop_SessionClosedReason_Mac, _session.CloseReason).Trim(),
+            DesktopSessionState.Reconnecting => Strings.Desktop_ConnectionLostRetrying_Mac,
+            _ when ScreenImage.Source is null => Strings.Desktop_ConnectingToDesktop_Mac,
             _ => "",
         };
         OverlayText.IsVisible = OverlayText.Text.Length > 0;
@@ -237,12 +240,12 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
     private void UpdateStats()
     {
         bool connected = _session.State == DesktopSessionState.Connected;
-        StatusLatency.Text = connected && _session.LatencyMs is int latency ? $"Latence {latency} ms" : "Latence —";
-        StatusThroughput.Text = connected ? $"Débit {_session.ThroughputKbps:0} Ko/s" : "Débit —";
+        StatusLatency.Text = connected && _session.LatencyMs is int latency ? string.Format(Strings.Desktop_Latency, latency) : Strings.Desktop_LatencyNone;
+        StatusThroughput.Text = connected ? string.Format(Strings.Desktop_ThroughputKBps, _session.ThroughputKbps) : Strings.Desktop_ThroughputNone_Mac;
         StatusResolution.Text = _session.ScreenWidth > 0 ? $"{_session.ScreenWidth} × {_session.ScreenHeight}" : "";
         var mb = _session.BytesReceived / (1024.0 * 1024.0);
-        StatusTotal.Text = $"{mb:0.0} Mo reçus";
-        ResolutionText.Text = _session.EffectiveScalePercent != 100 ? $"{_session.EffectiveScalePercent} %" : "";
+        StatusTotal.Text = string.Format(Strings.Desktop_ReceivedMB, mb);
+        ResolutionText.Text = _session.EffectiveScalePercent != 100 ? string.Format(Strings.Desktop_Percent, _session.EffectiveScalePercent) : "";
     }
 
     private void ShowStatus(string message)
@@ -262,8 +265,8 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
         if (_session.IsTroubleshootMode) SlowLinkBanner.IsVisible = false;
         var message = _session.Quality switch
         {
-            DesktopQuality.Troubleshoot => "Mode dépannage. « Image nette » (Ctrl+Maj+R) pour lire le texte.",
-            DesktopQuality.Fluid => "Mode fluide : 40 img/s, bonne qualité.",
+            DesktopQuality.Troubleshoot => Strings.Desktop_TroubleshootOn,
+            DesktopQuality.Fluid => Strings.Desktop_FluidOn,
             _ => "",
         };
         if (message.Length > 0) ShowStatus(message);
@@ -298,17 +301,17 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
         FrameRateCombo.IsEnabled = !forced;
         ToolTip.SetTip(FrameRateCombo, _session.Quality switch
         {
-            DesktopQuality.Troubleshoot => "Fluidité fixée par le mode dépannage",
-            DesktopQuality.Fluid => "Fluidité fixée par le mode fluide",
-            _ => "Fluidité : taux de rafraîchissement de l'écran distant",
+            DesktopQuality.Troubleshoot => Strings.Desktop_FrameRateFixedTroubleshoot,
+            DesktopQuality.Fluid => Strings.Desktop_FrameRateFixedFluid,
+            _ => Strings.Desktop_FrameRateTip,
         });
 
         var troubleshoot = _session.IsTroubleshootMode;
-        _refreshLabel = troubleshoot ? "Image nette" : "Rafraîchir";
+        _refreshLabel = troubleshoot ? Strings.Desktop_SharpImage : Strings.Common_Refresh;
         if (RefreshButton.Content is not MeshControl.Mac.Icon) RefreshButton.Content = _refreshLabel;
         ToolTip.SetTip(RefreshButton, troubleshoot
-            ? "Recevoir une fois l'écran en bonne qualité, pour lire le texte (Ctrl+Maj+R)"
-            : "Redemander une image complète (Ctrl+Maj+R)");
+            ? Strings.Desktop_SharpImageTip
+            : Strings.Desktop_RefreshTip);
         ScheduleFitToolbar();
     }
 
@@ -376,7 +379,7 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
     private void ReleaseModifiers_Click(object? sender, RoutedEventArgs e)
     {
         ReleaseAllKeys();
-        ShowStatus("Clavier débloqué");
+        ShowStatus(Strings.Desktop_KeyboardReleased_Mac);
         ScreenHost.Focus();
     }
 
@@ -526,11 +529,11 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
         try
         {
             bitmap.Save(path);
-            ShowStatus($"Capture enregistrée dans {Path.GetFileName(folder)}");
+            ShowStatus(string.Format(Strings.Desktop_ScreenshotSavedIn_Mac, Path.GetFileName(folder)));
         }
         catch (Exception ex)
         {
-            ShowStatus($"Capture impossible : {ex.Message}");
+            ShowStatus(string.Format(Strings.Desktop_ScreenshotFailed_Mac, ex.Message));
         }
     }
 
@@ -563,7 +566,7 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
         bool full = Host.WindowState == WindowState.FullScreen;
         WindowTitleBar.IsVisible = !full;
         StatusBar.IsVisible = !full;
-        ToolTip.SetTip(FullscreenButton, full ? "Quitter le plein écran (Ctrl+Maj+F)" : "Plein écran (Ctrl+Maj+F)");
+        ToolTip.SetTip(FullscreenButton, full ? Strings.Desktop_ExitFullScreenTip : Strings.Desktop_FullScreenTip);
         if (full) ShowFullscreenHint();
         else
         {
@@ -673,13 +676,12 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
     {
         var (title, detail) = action switch
         {
-            PowerActionType.Reboot => ($"Redémarrer « {_node.Name} » ?",
-                "La machine va redémarrer. Les travaux non enregistrés seront perdus.\n\n"
-                + "La session de bureau reprendra d'elle-même au retour de la machine."),
-            PowerActionType.Sleep => ($"Mettre « {_node.Name} » en veille ?",
-                "La machine sera suspendue et ne répondra plus jusqu'à son réveil."),
-            _ => ($"Éteindre « {_node.Name} » ?",
-                "La machine sera arrêtée. Il faudra un réveil Wake-on-LAN ou une action physique pour la rallumer."),
+            PowerActionType.Reboot => (string.Format(Strings.Desktop_RestartConfirmTitle, _node.Name),
+                Strings.Desktop_RestartConfirmText),
+            PowerActionType.Sleep => (string.Format(Strings.Desktop_SleepConfirmTitle, _node.Name),
+                Strings.Desktop_SleepConfirmText),
+            _ => (string.Format(Strings.Desktop_ShutDownConfirmTitle, _node.Name),
+                Strings.Desktop_ShutDownConfirmText),
         };
         if (!await Dialogs.ConfirmAsync(Host, title, detail)) return;
         try
@@ -687,15 +689,15 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
             await _connection.PowerActionAsync(_node.Id, action);
             var done = action switch
             {
-                PowerActionType.Reboot => "Redémarrage demandé.",
-                PowerActionType.Sleep => "Mise en veille demandée.",
-                _ => "Extinction demandée.",
+                PowerActionType.Reboot => Strings.Desktop_RestartRequested,
+                PowerActionType.Sleep => Strings.Desktop_SleepRequested,
+                _ => Strings.Desktop_ShutDownRequested,
             };
             ShowStatus(done);
             Log.Info($"{done} ({_node.Name}, depuis le bureau à distance)", "Bureau");
             if (action == PowerActionType.Reboot) WatchForReboot();
         }
-        catch (Exception ex) { ShowStatus($"Action refusée : {ex.Message}"); }
+        catch (Exception ex) { ShowStatus(string.Format(Strings.Desktop_ActionRefused_Mac, ex.Message)); }
     }
 
     private async void OpenWebPage_Click(object? sender, RoutedEventArgs e)
@@ -862,7 +864,7 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
         if (_zoomSelecting && key == Key.Escape)
         {
             CancelZoomSelection();
-            ShowStatus("Zoom annulé.");
+            ShowStatus(Strings.Desktop_ZoomCanceled);
             e.Handled = true;
             return;
         }

@@ -45,8 +45,8 @@ public partial class DesktopWindow
         if (!DropOverlay.IsVisible)
         {
             DropDestinationText.Text = _dropRunning
-                ? "Ils rejoindront l'envoi en cours, dans le dossier de votre choix"
-                : "Vous choisirez ensuite le dossier de destination";
+                ? Strings.Desktop_DropJoinsUpload
+                : Strings.Desktop_DropChooseFolder;
             DropOverlay.IsVisible = true;
         }
     }
@@ -68,7 +68,7 @@ public partial class DesktopWindow
 
         if (files.Count == 0)
         {
-            ShowStatus("Rien à envoyer : fichiers introuvables ou dossiers vides.");
+            ShowStatus(Strings.Desktop_NothingToSend);
             return;
         }
 
@@ -76,7 +76,7 @@ public partial class DesktopWindow
         ScreenHost.Focus();
         if (root is null)
         {
-            ShowStatus("Envoi annulé.");
+            ShowStatus(Strings.Desktop_UploadCanceled);
             return;
         }
 
@@ -112,8 +112,8 @@ public partial class DesktopWindow
     {
         var size = FileRow.FormatBytes(files.Sum(f => f.Size));
         return files.Count == 1
-            ? $"« {Path.GetFileName(files[0].LocalPath)} » · {size}"
-            : $"{files.Count} fichiers · {size}";
+            ? string.Format(Strings.Desktop_DropSummaryOne, Path.GetFileName(files[0].LocalPath), size)
+            : string.Format(Strings.Desktop_DropSummaryMany, files.Count, size);
     }
 
     private void CancelDrop_Click(object? sender, RoutedEventArgs e)
@@ -136,13 +136,13 @@ public partial class DesktopWindow
         void OnProgress() => UpdateDropStatus(session.Transfer);
         session.TransferChanged += OnProgress;
 
-        StatusTransfer.Text = "Connexion pour l'envoi…";
+        StatusTransfer.Text = Strings.Desktop_ConnectingForUpload;
 
         try
         {
             await session.StartAsync(listOnStart: false);
             if (session.State != FilesSessionState.Ready)
-                throw new MeshException(session.CloseReason ?? "Connexion à la machine impossible.");
+                throw new MeshException(session.CloseReason ?? Strings.Desktop_ConnectToMachineFailed);
 
             var ensured = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -166,20 +166,23 @@ public partial class DesktopWindow
                 roots.Add(root);
             }
 
-            var where = roots.Count == 1 ? $" dans {roots.First()}" : "";
-            ShowStatus(sent == 1 ? $"Fichier reçu{where}" : $"{sent} fichiers reçus{where}");
+            ShowStatus(DescribeReceived(sent, roots));
             Log.Info($"{sent} fichier(s) déposé(s) sur {_node.Name} ({string.Join(", ", roots)})", "Bureau");
         }
         catch (OperationCanceledException)
         {
-            ShowStatus(sent > 0 ? $"Envoi annulé ({sent} fichier(s) reçu(s))." : "Envoi annulé.");
+            ShowStatus(sent switch
+            {
+                0 => Strings.Desktop_UploadCanceled,
+                1 => string.Format(Strings.Desktop_UploadCanceledPartial_One, sent),
+                _ => string.Format(Strings.Desktop_UploadCanceledPartial_Other, sent),
+            });
         }
         catch (Exception ex)
         {
             Log.Warning($"Dépôt de fichiers sur {_node.Name} : {ex.Message}", "Bureau");
-            ShowStatus("Envoi interrompu.");
-            await Dialogs.InformAsync(Host, $"L'envoi vers « {_node.Name} » s'est interrompu"
-                + (sent > 0 ? $" après {sent} fichier(s)" : "") + $" : {ex.Message}");
+            ShowStatus(Strings.Desktop_UploadInterrupted);
+            await Dialogs.InformAsync(Host, DescribeUploadFailure(_node.Name, sent, ex.Message));
         }
         finally
         {
@@ -189,14 +192,32 @@ public partial class DesktopWindow
         }
     }
 
+    /// <summary>« 3 fichiers reçus dans C:\Users\Public\Desktop », selon le nombre et les dossiers.</summary>
+    private static string DescribeReceived(int sent, IReadOnlyCollection<string> roots) =>
+        roots.Count == 1
+            ? sent == 1
+                ? string.Format(Strings.Desktop_FileReceivedIn, roots.First())
+                : string.Format(Strings.Desktop_FilesReceivedIn, sent, roots.First())
+            : sent == 1
+                ? Strings.Desktop_FileReceived
+                : string.Format(Strings.Desktop_FilesReceived, sent);
+
+    /// <summary>Message d'échec d'un envoi, après combien de fichiers reçus.</summary>
+    private static string DescribeUploadFailure(string machine, int sent, string error) => sent switch
+    {
+        0 => string.Format(Strings.Desktop_UploadFailed, machine, error),
+        1 => string.Format(Strings.Desktop_UploadFailedAfter_One, machine, sent, error),
+        _ => string.Format(Strings.Desktop_UploadFailedAfter_Other, machine, sent, error),
+    };
+
     private void UpdateDropStatus(TransferProgress? progress)
     {
         if (!_dropRunning || _dropCurrentName is null) return;
 
-        var parts = new List<string> { $"Envoi {_dropIndex}/{_dropTotal}", _dropCurrentName };
+        var parts = new List<string> { string.Format(Strings.Desktop_UploadProgress, _dropIndex, _dropTotal), _dropCurrentName };
         if (progress is not null)
         {
-            parts.Add($"{Math.Floor(progress.Fraction * 100)} %");
+            parts.Add(string.Format(Strings.Desktop_Percent, Math.Floor(progress.Fraction * 100)));
             if (FileRow.FormatSpeed(progress.BytesPerSecond) is { Length: > 0 } speed) parts.Add(speed);
         }
         StatusTransfer.Text = string.Join(" · ", parts);

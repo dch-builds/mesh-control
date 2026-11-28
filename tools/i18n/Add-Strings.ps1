@@ -30,7 +30,9 @@ function Read-Resx([string]$path) {
 
 function Get-Entries([Xml.XmlDocument]$doc) {
     $map = [ordered]@{}
-    foreach ($d in $doc.root.SelectNodes('data')) { $map[$d.name] = $d.value }
+    # Sauts de ligne ramenés à LF : un texte relu doit se comparer à l'identique
+    # avec celui du TSV, quelle que soit la fin de ligne du fichier.
+    foreach ($d in $doc.root.SelectNodes('data')) { $map[$d.name] = $d.value -replace "`r`n", "`n" }
     $map
 }
 
@@ -47,6 +49,8 @@ function Write-Resx([Xml.XmlDocument]$doc, [Collections.IDictionary]$entries, [s
     }
     $settings = New-Object Xml.XmlWriterSettings
     $settings.Indent = $true
+    # LF partout : sinon les textes de plusieurs lignes prendraient des CRLF.
+    $settings.NewLineChars = "`n"
     $settings.Encoding = New-Object Text.UTF8Encoding $false
     $writer = [Xml.XmlWriter]::Create($path, $settings)
     try { $doc.Save($writer) } finally { $writer.Dispose() }

@@ -1,6 +1,7 @@
 <UserControl x:Class="MeshControl.Desktop.DesktopDock"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:MeshControl;assembly=MeshControl.Strings"
              HorizontalAlignment="Right" VerticalAlignment="Bottom"
              Margin="0,0,22,14" Visibility="Collapsed">
     <!-- Vignette du bureau à distance, ancrée en bas à droite d'un terminal.
@@ -92,15 +93,15 @@
                             <Button x:Name="ReconnectButton" Style="{StaticResource DockButton}"
                                     Content="&#xE72C;" Visibility="Collapsed"
                                     Click="Reconnect_Click"
-                                    ToolTip="Rouvrir la session du bureau à distance"/>
+                                    ToolTip="{x:Static loc:Strings.Desktop_DockReopenTip}"/>
                             <Button x:Name="CollapseButton" Style="{StaticResource DockButton}"
                                     Content="&#xE921;" Click="Collapse_Click"
-                                    ToolTip="Réduire la vignette (Ctrl+Maj+D depuis le terminal)"/>
+                                    ToolTip="{x:Static loc:Strings.Desktop_DockCollapseTip}"/>
                             <Button x:Name="UndockButton" Style="{StaticResource DockButton}"
                                     Content="&#xE8A7;" Click="Undock_Click"/>
                             <Button Style="{StaticResource DockButton}"
                                     Content="&#xE711;" Click="Close_Click"
-                                    ToolTip="Fermer le bureau à distance"/>
+                                    ToolTip="{x:Static loc:Strings.Desktop_CloseRemoteDesktop}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -119,7 +120,7 @@
                    Cursor="SizeNWSE" Focusable="False"
                    DragDelta="ResizeGrip_DragDelta"
                    DragCompleted="ResizeGrip_DragCompleted"
-                   ToolTip="Redimensionner">
+                   ToolTip="{x:Static loc:Strings.Desktop_Resize}">
                 <Thumb.Template>
                     <ControlTemplate TargetType="Thumb">
                         <Grid Background="Transparent">

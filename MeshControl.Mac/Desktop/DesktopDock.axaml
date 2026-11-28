@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:MeshControl.Mac"
+             xmlns:loc="using:MeshControl"
              x:Class="MeshControl.Mac.DesktopDock"
              HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,22,14" IsVisible="False">
 
@@ -64,17 +65,17 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
               <Button x:Name="ReconnectButton" Classes="dock" IsVisible="False" Click="Reconnect_Click"
-                      ToolTip.Tip="Rouvrir la session du bureau à distance">
+                      ToolTip.Tip="{x:Static loc:Strings.Desktop_DockReopenTip}">
                 <local:Icon Kind="Refresh" Size="10" />
               </Button>
               <Button x:Name="CollapseButton" Classes="dock" Click="Collapse_Click"
-                      ToolTip.Tip="Réduire la vignette (Ctrl+Maj+D depuis le terminal)">
+                      ToolTip.Tip="{x:Static loc:Strings.Desktop_DockCollapseTip}">
                 <local:Icon x:Name="CollapseGlyph" Kind="ChevronDown" Size="10" />
               </Button>
               <Button x:Name="UndockButton" Classes="dock" Click="Undock_Click">
                 <local:Icon Kind="FullScreen" Size="10" />
               </Button>
-              <Button Classes="dock" Click="Close_Click" ToolTip.Tip="Fermer le bureau à distance">
+              <Button Classes="dock" Click="Close_Click" ToolTip.Tip="{x:Static loc:Strings.Desktop_CloseRemoteDesktop}">
                 <local:Icon Kind="Close" Size="10" />
               </Button>
             </StackPanel>
@@ -89,7 +90,7 @@
       <!-- Poignée de redimensionnement : la vignette est ancrée en bas à
            droite, c'est donc son coin supérieur gauche qui bouge. -->
       <Thumb x:Name="ResizeGrip" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Top"
-             Cursor="TopLeftCorner" Focusable="False" ToolTip.Tip="Redimensionner">
+             Cursor="TopLeftCorner" Focusable="False" ToolTip.Tip="{x:Static loc:Strings.Desktop_Resize}">
         <Thumb.Template>
           <ControlTemplate>
             <Panel Background="Transparent">

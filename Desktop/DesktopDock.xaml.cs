@@ -99,18 +99,18 @@ public partial class DesktopDock : UserControl
 
         if (_desktop is null)
         {
-            menu.Items.Add(CreateMenuItem("Ancrer en bas à droite du terminal", "\uE90C",
-                                    "Ctrl+Maj+D", OpenDocked));
+            menu.Items.Add(CreateMenuItem(Strings.Desktop_DockAnchor, "\uE90C",
+                                    Strings.Shortcut_CtrlShiftD, OpenDocked));
         }
         else if (_collapsed)
         {
-            menu.Items.Add(CreateMenuItem("Afficher la vignette", "\uE923",
-                                    "Ctrl+Maj+D", () => SetCollapsed(false)));
+            menu.Items.Add(CreateMenuItem(Strings.Desktop_DockShow, "\uE923",
+                                    Strings.Shortcut_CtrlShiftD, () => SetCollapsed(false)));
         }
         else
         {
-            menu.Items.Add(CreateMenuItem("Réduire la vignette", "\uE921",
-                                    "Ctrl+Maj+D", () => SetCollapsed(true)));
+            menu.Items.Add(CreateMenuItem(Strings.Desktop_DockCollapse, "\uE921",
+                                    Strings.Shortcut_CtrlShiftD, () => SetCollapsed(true)));
         }
 
         menu.Items.Add(CreateMenuItem(SeparateLabel, "\uE8A7", null, OpenSeparately));
@@ -118,7 +118,7 @@ public partial class DesktopDock : UserControl
         if (_desktop is not null)
         {
             menu.Items.Add(new Separator());
-            menu.Items.Add(CreateMenuItem("Fermer le bureau à distance", "\uE711", null, CloseDesktop));
+            menu.Items.Add(CreateMenuItem(Strings.Desktop_CloseRemoteDesktop, "\uE711", null, CloseDesktop));
         }
 
         if (closed is not null) menu.Closed += (_, _) => closed();
@@ -156,8 +156,8 @@ public partial class DesktopDock : UserControl
 
     /// <summary>« Onglet » ou « fenêtre », selon la préférence de l'application.</summary>
     private static string SeparateLabel => AppSettings.Load().UseTabbedSessions
-        ? "Ouvrir dans un onglet"
-        : "Ouvrir dans une fenêtre";
+        ? Strings.Desktop_OpenInTab
+        : Strings.Desktop_OpenInWindow;
 
     // MARK: - Ouverture
 
@@ -185,7 +185,7 @@ public partial class DesktopDock : UserControl
         desktop.Closed += Desktop_Closed;
 
         TitleText.Text = desktop.DeviceName;
-        UndockButton.ToolTip = $"{SeparateLabel} (Ctrl+Maj+F dans le bureau)";
+        UndockButton.ToolTip = string.Format(Strings.Desktop_UndockTip, SeparateLabel);
         ContentHost.Child = _content;
         SetCollapsed(false);
         Visibility = Visibility.Visible;
@@ -245,7 +245,7 @@ public partial class DesktopDock : UserControl
         if (_node.HasAgent) return true;
 
         MessageBox.Show(Window.GetWindow(this) ?? Application.Current.MainWindow!,
-            $"« {_node.Name} » n'a pas d'agent installé : le bureau à distance n'est pas disponible.",
+            string.Format(Strings.Desktop_NoAgent, _node.Name),
             "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Information);
         return false;
     }
@@ -315,9 +315,9 @@ public partial class DesktopDock : UserControl
         var (text, online) = desktop.SessionState switch
         {
             DesktopSessionState.Connected => ("", true),
-            DesktopSessionState.Connecting => ("Connexion…", false),
-            DesktopSessionState.Reconnecting => ("Reconnexion…", false),
-            _ => (desktop.SessionCloseReason ?? "Session fermée", false),
+            DesktopSessionState.Connecting => (Strings.Desktop_Connecting, false),
+            DesktopSessionState.Reconnecting => (Strings.Desktop_Reconnecting, false),
+            _ => (desktop.SessionCloseReason ?? Strings.Desktop_SessionClosed, false),
         };
 
         StateText.Text = text;
@@ -365,8 +365,8 @@ public partial class DesktopDock : UserControl
 
         CollapseButton.Content = collapsed ? "\uE923" : "\uE921";
         CollapseButton.ToolTip = collapsed
-            ? "Afficher la vignette (Ctrl+Maj+D depuis le terminal)"
-            : "Réduire la vignette (Ctrl+Maj+D depuis le terminal)";
+            ? Strings.Desktop_DockShowTip
+            : Strings.Desktop_DockCollapseTip;
 
         if (collapsed)
         {

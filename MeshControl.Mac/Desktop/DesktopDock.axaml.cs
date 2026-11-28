@@ -111,18 +111,18 @@ public partial class DesktopDock : UserControl
         };
 
         if (_desktop is null)
-            flyout.Items.Add(CreateMenuItem("Ancrer en bas à droite du terminal", IconKind.Desktop, "Ctrl+Maj+D", OpenDocked));
+            flyout.Items.Add(CreateMenuItem(Strings.Desktop_DockAnchor, IconKind.Desktop, Strings.Shortcut_CtrlShiftD, OpenDocked));
         else if (_collapsed)
-            flyout.Items.Add(CreateMenuItem("Afficher la vignette", IconKind.ChevronUp, "Ctrl+Maj+D", () => SetCollapsed(false)));
+            flyout.Items.Add(CreateMenuItem(Strings.Desktop_DockShow, IconKind.ChevronUp, Strings.Shortcut_CtrlShiftD, () => SetCollapsed(false)));
         else
-            flyout.Items.Add(CreateMenuItem("Réduire la vignette", IconKind.ChevronDown, "Ctrl+Maj+D", () => SetCollapsed(true)));
+            flyout.Items.Add(CreateMenuItem(Strings.Desktop_DockCollapse, IconKind.ChevronDown, Strings.Shortcut_CtrlShiftD, () => SetCollapsed(true)));
 
         flyout.Items.Add(CreateMenuItem(SeparateLabel, IconKind.FullScreen, null, OpenSeparately));
 
         if (_desktop is not null)
         {
             flyout.Items.Add(new Separator());
-            flyout.Items.Add(CreateMenuItem("Fermer le bureau à distance", IconKind.Close, null, CloseDesktop));
+            flyout.Items.Add(CreateMenuItem(Strings.Desktop_CloseRemoteDesktop, IconKind.Close, null, CloseDesktop));
         }
 
         if (closed is not null) flyout.Closed += (_, _) => closed();
@@ -149,7 +149,7 @@ public partial class DesktopDock : UserControl
     }
 
     /// <summary>« Onglet » ou « fenêtre », selon la préférence de l'application.</summary>
-    private static string SeparateLabel => App.Settings.UseTabbedSessions ? "Ouvrir dans un onglet" : "Ouvrir dans une fenêtre";
+    private static string SeparateLabel => App.Settings.UseTabbedSessions ? Strings.Desktop_OpenInTab : Strings.Desktop_OpenInWindow;
 
     // MARK: - Ouverture
 
@@ -177,7 +177,7 @@ public partial class DesktopDock : UserControl
         desktop.Closed += Desktop_Closed;
 
         TitleText.Text = desktop.DeviceName;
-        ToolTip.SetTip(UndockButton, $"{SeparateLabel} (Ctrl+Maj+F dans le bureau)");
+        ToolTip.SetTip(UndockButton, string.Format(Strings.Desktop_UndockTip, SeparateLabel));
         ContentHost.Child = _content;
         SetCollapsed(false);
         IsVisible = true;
@@ -220,7 +220,7 @@ public partial class DesktopDock : UserControl
         if (_node is null) return false;
         if (_node.HasAgent) return true;
         if (_carrier is not null)
-            _ = Dialogs.InformAsync(_carrier.Host, $"« {_node.Name} » n'a pas d'agent installé : le bureau à distance n'est pas disponible.");
+            _ = Dialogs.InformAsync(_carrier.Host, string.Format(Strings.Desktop_NoAgent, _node.Name));
         return false;
     }
 
@@ -282,9 +282,9 @@ public partial class DesktopDock : UserControl
         var (text, online) = desktop.SessionState switch
         {
             DesktopSessionState.Connected => ("", true),
-            DesktopSessionState.Connecting => ("Connexion…", false),
-            DesktopSessionState.Reconnecting => ("Reconnexion…", false),
-            _ => (desktop.SessionCloseReason ?? "Session fermée", false),
+            DesktopSessionState.Connecting => (Strings.Desktop_Connecting, false),
+            DesktopSessionState.Reconnecting => (Strings.Desktop_Reconnecting, false),
+            _ => (desktop.SessionCloseReason ?? Strings.Desktop_SessionClosed, false),
         };
 
         StateText.Text = text;
@@ -325,8 +325,8 @@ public partial class DesktopDock : UserControl
 
         CollapseGlyph.Kind = collapsed ? IconKind.ChevronUp : IconKind.ChevronDown;
         ToolTip.SetTip(CollapseButton, collapsed
-            ? "Afficher la vignette (Ctrl+Maj+D depuis le terminal)"
-            : "Réduire la vignette (Ctrl+Maj+D depuis le terminal)");
+            ? Strings.Desktop_DockShowTip
+            : Strings.Desktop_DockCollapseTip);
 
         if (collapsed)
         {

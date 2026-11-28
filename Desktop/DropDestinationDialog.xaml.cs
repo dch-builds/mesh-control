@@ -82,7 +82,7 @@ public partial class DropDestinationDialog : UI.ChromeWindow
         _last = LastByNode.GetValueOrDefault(node.Id);
 
         InitializeComponent();
-        SummaryText.Text = $"{summary} vers « {node.Name} »";
+        SummaryText.Text = string.Format(Strings.Desktop_DropSummaryTo, summary, node.Name);
         ShortcutList.ItemsSource = _shortcuts;
 
         ShowShortcuts(GenericShortcuts());
@@ -107,16 +107,16 @@ public partial class DropDestinationDialog : UI.ChromeWindow
     private List<DropShortcut> GenericShortcuts() => _isWindows
         ?
         [
-            new(Glyphs.Desktop, "Bureau public", @"Tous les utilisateurs · C:\Users\Public\Desktop",
+            new(Glyphs.Desktop, Strings.Desktop_PublicDesktop, string.Format(Strings.Desktop_AllUsersPath, @"C:\Users\Public\Desktop"),
                 @"C:\Users\Public\Desktop"),
-            new(Glyphs.Downloads, "Téléchargements publics", @"C:\Users\Public\Downloads",
+            new(Glyphs.Downloads, Strings.Desktop_PublicDownloads, @"C:\Users\Public\Downloads",
                 @"C:\Users\Public\Downloads"),
-            new(Glyphs.Drive, "Disque C:", @"C:\", @"C:\"),
+            new(Glyphs.Drive, string.Format(Strings.Desktop_Drive, "C:"), @"C:\", @"C:\"),
         ]
         :
         [
-            new(Glyphs.Folder, "Fichiers temporaires", "/tmp", "/tmp"),
-            new(Glyphs.Drive, "Racine", "/", "/"),
+            new(Glyphs.Folder, Strings.Desktop_TempFiles, "/tmp", "/tmp"),
+            new(Glyphs.Drive, Strings.Desktop_Root, "/", "/"),
         ];
 
     /// <summary>Affiche une liste, précédée du dernier dossier utilisé.</summary>
@@ -124,7 +124,7 @@ public partial class DropDestinationDialog : UI.ChromeWindow
     {
         _shortcuts.Clear();
         if (_last is not null)
-            _shortcuts.Add(new DropShortcut(Glyphs.Recent, "Dernier dossier utilisé", _last, _last));
+            _shortcuts.Add(new DropShortcut(Glyphs.Recent, Strings.Desktop_LastFolder, _last, _last));
 
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (_last is not null) seen.Add(_last);
@@ -162,7 +162,7 @@ public partial class DropDestinationDialog : UI.ChromeWindow
         catch (Exception ex)
         {
             Log.Info($"{_node.Name} : dossiers courants illisibles ({ex.Message}).", "Bureau");
-            LoadingText.Text = "Dossiers de la machine indisponibles";
+            LoadingText.Text = Strings.Desktop_FoldersUnavailable;
         }
     }
 
@@ -191,7 +191,7 @@ public partial class DropDestinationDialog : UI.ChromeWindow
 
         await session.StartAsync(listOnStart: false);
         if (session.State != FilesSessionState.Ready)
-            throw new MeshException(session.CloseReason ?? "Connexion à la machine impossible.");
+            throw new MeshException(session.CloseReason ?? Strings.Desktop_ConnectToMachineFailed);
         return session;
     }
 
@@ -251,9 +251,9 @@ public partial class DropDestinationDialog : UI.ChromeWindow
     {
         var request = ++_browseRequest;
         _browsePath = path;
-        BrowsePathText.Text = path.Length == 0 ? "Ce PC" : path;
+        BrowsePathText.Text = path.Length == 0 ? Strings.Desktop_ThisPC : path;
         UpButton.IsEnabled = ParentOf(path) is not null;
-        BrowseStatus.Text = "Lecture…";
+        BrowseStatus.Text = Strings.Desktop_Reading;
         _folders.Clear();
 
         if (path.Length > 0)
@@ -275,7 +275,7 @@ public partial class DropDestinationDialog : UI.ChromeWindow
                     await BrowseToAsync(parent);
                     return;
                 }
-                BrowseStatus.Text = "Dossier illisible";
+                BrowseStatus.Text = Strings.Desktop_FolderUnreadable;
                 return;
             }
 
@@ -287,10 +287,10 @@ public partial class DropDestinationDialog : UI.ChromeWindow
             {
                 var name = entry.Name.TrimEnd('\\', '/');
                 _folders.Add(entry.Kind == FileKind.Drive
-                    ? new DropShortcut(Glyphs.Drive, $"Disque {name}", "", name + @"\")
+                    ? new DropShortcut(Glyphs.Drive, string.Format(Strings.Desktop_Drive, name), "", name + @"\")
                     : new DropShortcut(Glyphs.Folder, name, "", ChildOf(path, name)));
             }
-            BrowseStatus.Text = folders.Count == 0 ? "Aucun sous-dossier" : "";
+            BrowseStatus.Text = folders.Count == 0 ? Strings.Desktop_NoSubfolders : "";
         }
         catch (OperationCanceledException)
         {
@@ -299,7 +299,7 @@ public partial class DropDestinationDialog : UI.ChromeWindow
         catch (Exception ex)
         {
             if (request != _browseRequest) return;
-            BrowseStatus.Text = "Lecture impossible";
+            BrowseStatus.Text = Strings.Desktop_ReadFailed;
             Log.Info($"{_node.Name} : lecture de « {path} » impossible ({ex.Message}).", "Bureau");
         }
     }
@@ -354,7 +354,7 @@ public partial class DropDestinationDialog : UI.ChromeWindow
             .ToList();
         if (drives.Count == 0) result.AddRange(generic.Where(s => s.Glyph == Glyphs.Drive));
         foreach (var drive in drives)
-            result.Add(new DropShortcut(Glyphs.Drive, $"Disque {drive}", drive + @"\", drive + @"\"));
+            result.Add(new DropShortcut(Glyphs.Drive, string.Format(Strings.Desktop_Drive, drive), drive + @"\", drive + @"\"));
 
         return result;
     }
@@ -399,10 +399,10 @@ public partial class DropDestinationDialog : UI.ChromeWindow
 
         var list = new List<DropShortcut>();
         if (desktop is not null)
-            list.Add(new(Glyphs.Desktop, desktopInOneDrive ? "Bureau (OneDrive)" : "Bureau",
+            list.Add(new(Glyphs.Desktop, desktopInOneDrive ? Strings.Desktop_DesktopOneDrive : Strings.Common_Desktop,
                          $"{user} · {desktop}", desktop));
         if (downloads is not null)
-            list.Add(new(Glyphs.Downloads, "Téléchargements", $"{user} · {downloads}", downloads));
+            list.Add(new(Glyphs.Downloads, Strings.Desktop_Downloads, $"{user} · {downloads}", downloads));
         if (documents is not null)
             list.Add(new(Glyphs.Documents, "Documents", $"{user} · {documents}", documents));
         if (oneDriveDocuments is not null)
@@ -441,14 +441,14 @@ public partial class DropDestinationDialog : UI.ChromeWindow
 
         var list = new List<DropShortcut>();
         if (Find(dirs, UnixDesktopNames) is { } desktop)
-            list.Add(new(Glyphs.Desktop, "Bureau", $"{user} · {home}/{desktop}", $"{home}/{desktop}"));
+            list.Add(new(Glyphs.Desktop, Strings.Common_Desktop, $"{user} · {home}/{desktop}", $"{home}/{desktop}"));
         if (Find(dirs, UnixDownloadNames) is { } downloads)
-            list.Add(new(Glyphs.Downloads, "Téléchargements", $"{user} · {home}/{downloads}",
+            list.Add(new(Glyphs.Downloads, Strings.Desktop_Downloads, $"{user} · {home}/{downloads}",
                          $"{home}/{downloads}"));
         if (Find(dirs, UnixDocumentNames) is { } documents)
             list.Add(new(Glyphs.Documents, "Documents", $"{user} · {home}/{documents}",
                          $"{home}/{documents}"));
-        list.Add(new(Glyphs.Home, "Dossier personnel", $"{user} · {home}", home));
+        list.Add(new(Glyphs.Home, Strings.Desktop_HomeFolder, $"{user} · {home}", home));
         return list;
     }
 
@@ -504,8 +504,8 @@ public partial class DropDestinationDialog : UI.ChromeWindow
         if (Normalize(PathBox.Text) is not { } path)
         {
             ErrorText.Text = _isWindows
-                ? @"Indiquez un chemin complet, par exemple C:\Users\Public\Desktop."
-                : "Indiquez un chemin complet, commençant par « / ».";
+                ? Strings.Desktop_PathRequiredWindows
+                : Strings.Desktop_PathRequiredUnix;
             ErrorText.Visibility = Visibility.Visible;
             PathBox.Focus();
             return;
