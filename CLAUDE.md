@@ -22,6 +22,20 @@ fenêtres, menus, raccourcis, réglages, messages et comportements.
 - Si le portage vers l'autre interface ne peut pas être fait tout de suite, le
   dire explicitement à l'utilisateur à la fin du travail, avec ce qui reste à faire.
 
+## Deux langues : français et anglais
+
+Tout texte visible par l'utilisateur (libellés, boutons, infobulles, messages
+d'erreur, notifications) passe par la table commune
+`MeshControl.Strings/Strings.resx` (français) et `Strings.en.resx` (anglais),
+**dans les deux langues**, jamais en dur dans le code ou le XAML. Les deux
+interfaces utilisent les mêmes clés pour les mêmes textes.
+
+- Conventions, usage et glossaire : `tools/i18n/README.md`.
+- Ajouter des textes : `tools/i18n/Add-Strings.ps1` ; vérifier :
+  `tools/i18n/Test-Strings.ps1`.
+- Restent en français : messages de journal (`Log.*`), commentaires, noms
+  techniques.
+
 ## Messages de commit
 
 Les messages de commit s'écrivent **en anglais** (depuis novembre 2026).
