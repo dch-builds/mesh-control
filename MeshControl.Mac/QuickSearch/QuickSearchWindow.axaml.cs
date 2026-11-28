@@ -114,14 +114,14 @@ public partial class QuickSearchWindow : Window
         ResultList.ItemsSource = list;
         if (list.Count > 0) ResultList.SelectedIndex = 0;
 
-        var web = OperatingSystem.IsMacOS() ? "⌃⇧W" : "Ctrl+Maj+W";
+        var web = OperatingSystem.IsMacOS() ? "⌃⇧W" : Strings.QuickSearch_WebShortcut;
         HintText.Text = list.Count switch
         {
-            0 => "Aucune machine ne correspond.",
-            1 => $"1 résultat · Entrée bureau · {web} page web · Tab autres actions",
+            0 => Strings.QuickSearch_NoDevice,
+            1 => string.Format(Strings.QuickSearch_HintOne, web),
             _ when string.IsNullOrEmpty(query) && _recent.Count > 0
-                => "Dernières connexions en tête · ↑↓ naviguer · Entrée bureau · Tab actions",
-            _ => $"{list.Count} résultats · ↑↓ naviguer · Entrée bureau · {web} page web · Tab actions",
+                => Strings.QuickSearch_HintRecent,
+            _ => string.Format(Strings.QuickSearch_HintMany, list.Count, web),
         };
     }
 
@@ -132,7 +132,7 @@ public partial class QuickSearchWindow : Window
         _target = node;
         ContextLabel.Text = node.Name;
         ContextPanel.IsVisible = true;
-        Placeholder.Text = "Rechercher une action…";
+        Placeholder.Text = Strings.QuickSearch_ActionPlaceholder;
         QueryBox.Text = "";
         Placeholder.IsVisible = true;
         UpdateActions("");
@@ -142,7 +142,7 @@ public partial class QuickSearchWindow : Window
     {
         _target = null;
         ContextPanel.IsVisible = false;
-        Placeholder.Text = "Nom d'une machine…";
+        Placeholder.Text = Strings.QuickSearch_DevicePlaceholder;
         QueryBox.Text = "";
         Placeholder.IsVisible = true;
         UpdateResults("");
@@ -172,8 +172,8 @@ public partial class QuickSearchWindow : Window
         ResultList.SelectedIndex = first >= 0 ? first : (list.Count > 0 ? 0 : -1);
 
         HintText.Text = list.Count == 0
-            ? "Aucune action ne correspond."
-            : $"{node.Name} · Entrée exécuter · Échap ou ← revenir aux machines";
+            ? Strings.QuickSearch_NoAction
+            : string.Format(Strings.QuickSearch_ActionHint, node.Name);
     }
 
     /// <summary>Comparaison insensible aux accents : « systeme » doit trouver « système ».</summary>
@@ -298,7 +298,7 @@ public sealed class ActionRow
         Info = info;
         IsAvailable = available;
         Label = info.Action == DeviceAction.ToggleFavorite
-            ? (isFavorite ? "Retirer des favoris" : "Ajouter aux favoris")
+            ? (isFavorite ? Strings.QuickSearch_RemoveFavorite : Strings.QuickSearch_AddFavorite)
             : info.Label;
         Detail = available ? info.Detail : UnavailableReason(node);
     }
@@ -312,8 +312,8 @@ public sealed class ActionRow
 
     private static string UnavailableReason(MeshNode node)
     {
-        if (!node.IsOnline) return "Machine hors ligne";
-        if (!node.HasAgent) return "Aucun agent installé";
-        return "Indisponible";
+        if (!node.IsOnline) return Strings.QuickSearch_MachineOffline;
+        if (!node.HasAgent) return Strings.QuickSearch_NoAgent;
+        return Strings.QuickSearch_Unavailable;
     }
 }

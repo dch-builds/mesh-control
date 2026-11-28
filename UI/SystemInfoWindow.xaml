@@ -2,7 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:MeshControl.UI"
-        Title="Informations système — Mesh Control" Height="640" Width="560"
+        xmlns:loc="clr-namespace:MeshControl;assembly=MeshControl.Strings"
+        Title="{x:Static loc:Strings.SysInfo_WindowTitle}" Height="640" Width="560"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource WindowBackgroundBrush}">
     <DockPanel>
@@ -19,7 +20,7 @@
                     <TextBlock x:Name="SubtitleText" Style="{StaticResource CaptionText}"
                                Margin="0,3,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
-                <Button x:Name="RefreshButton" Content="Actualiser"
+                <Button x:Name="RefreshButton" Content="{x:Static loc:Strings.SysInfo_Refresh}"
                         Style="{StaticResource ToolButton}" Click="Refresh_Click"
                         HorizontalAlignment="Right" VerticalAlignment="Top"
                         Padding="12,6"/>
@@ -35,10 +36,10 @@
                            VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="300"
                            HorizontalAlignment="Left"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="Copier" Style="{StaticResource ToolButton}"
+                    <Button Content="{x:Static loc:Strings.Common_Copy}" Style="{StaticResource ToolButton}"
                             Click="Copy_Click" Padding="16,8" Margin="0,0,8,0"
-                            ToolTip="Copier toutes les informations"/>
-                    <Button Content="Fermer" Style="{StaticResource ToolButton}"
+                            ToolTip="{x:Static loc:Strings.SysInfo_CopyAllTip}"/>
+                    <Button Content="{x:Static loc:Strings.Common_Close}" Style="{StaticResource ToolButton}"
                             Click="Close_Click" Padding="16,8"/>
                 </StackPanel>
             </Grid>

@@ -20,7 +20,7 @@ public partial class ShareWindow : ChromeWindow
         _node = node;
 
         InitializeComponent();
-        HeaderText.Text = $"Partager « {node.Name} »";
+        HeaderText.Text = string.Format(Strings.Share_Header, node.Name);
         UpdateSingleAccessHint();
 
         Loaded += async (_, _) => await RefreshSharesAsync();
@@ -42,11 +42,8 @@ public partial class ShareWindow : ChromeWindow
         if (FilesCheck.IsChecked == true) count++;
 
         SingleAccessText.Text = count > 1
-            ? "Avec plusieurs accès partagés, MeshCentral affiche une barre latérale de "
-              + "navigation. Ne cochez que « Bureau à distance » pour l'éliminer."
-            : "Un seul accès partagé : MeshCentral n'affichera pas la barre latérale de "
-              + "navigation. Une barre supérieure (bouton Connecter, état) reste "
-              + "toutefois présente — elle n'est pas masquable par lien.";
+            ? Strings.Share_HintMultiple
+            : Strings.Share_HintSingle;
     }
 
     private void AccessOption_Changed(object sender, RoutedEventArgs e)
@@ -66,14 +63,14 @@ public partial class ShareWindow : ChromeWindow
 
         if (protocols == 0)
         {
-            ShowError("Sélectionnez au moins un type d'accès.");
+            ShowError(Strings.Share_SelectAccess);
             return;
         }
 
         var guestName = GuestBox.Text.Trim();
         if (string.IsNullOrEmpty(guestName))
         {
-            ShowError("Indiquez un nom d'invité (il apparaît dans les journaux du serveur).");
+            ShowError(Strings.Share_GuestRequired);
             return;
         }
 
@@ -190,7 +187,7 @@ public partial class ShareWindow : ChromeWindow
         catch (Exception ex)
         {
             // Ne pas bloquer la création si la liste échoue.
-            NoSharesText.Text = $"Impossible de lister les partages : {ex.Message}";
+            NoSharesText.Text = string.Format(Strings.Share_ListFailed, ex.Message);
             NoSharesText.Visibility = Visibility.Visible;
         }
     }
@@ -200,8 +197,8 @@ public partial class ShareWindow : ChromeWindow
         if ((sender as Button)?.Tag is not string publicId || publicId.Length == 0) return;
 
         if (MessageBox.Show(
-                "Le lien cessera immédiatement de fonctionner pour toute personne qui l'utilise.",
-                "Révoquer ce partage ?",
+                Strings.Share_RevokeMessage,
+                Strings.Share_RevokeTitle,
                 MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
             return;
 
@@ -213,7 +210,7 @@ public partial class ShareWindow : ChromeWindow
         }
         catch (Exception ex)
         {
-            ShowError($"Échec de la révocation : {ex.Message}");
+            ShowError(string.Format(Strings.Share_RevokeFailed, ex.Message));
         }
     }
 
@@ -245,7 +242,7 @@ public partial class ShareWindow : ChromeWindow
         }
         catch (Exception ex)
         {
-            ShowError($"Impossible d'ouvrir le navigateur : {ex.Message}");
+            ShowError(string.Format(Strings.Share_OpenBrowserFailed, ex.Message));
         }
     }
 

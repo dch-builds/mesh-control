@@ -90,6 +90,365 @@
   <data name="Common_Yes" xml:space="preserve">
     <value>Oui</value>
   </data>
+  <data name="Conn_ApiClientsForbidden" xml:space="preserve">
+    <value>Ce compte n'est pas autorisé à utiliser des clients API.</value>
+  </data>
+  <data name="Conn_Banned" xml:space="preserve">
+    <value>Trop de tentatives — cette IP est temporairement bannie par le serveur.</value>
+  </data>
+  <data name="Conn_CertificateChanged" xml:space="preserve">
+    <value>Le certificat du serveur a changé depuis la dernière connexion : connexion refusée par sécurité. Si ce changement est attendu (certificat renouvelé), décochez « Autoriser un certificat auto-signé » dans les réglages, enregistrez, puis recochez-la.</value>
+  </data>
+  <data name="Conn_CertificateRejected" xml:space="preserve">
+    <value>Le certificat du serveur a été refusé. S'il est auto-signé, activez l'option correspondante.</value>
+  </data>
+  <data name="Conn_ClipboardNoReply" xml:space="preserve">
+    <value>La machine n'a pas renvoyé son presse-papiers.
+
+Causes possibles : le presse-papiers distant est vide (l'agent ne répond alors pas), la fonction est désactivée sur le serveur (clipboardget), ou l'agent est trop ancien.</value>
+  </data>
+  <data name="Conn_ClosedByServer" xml:space="preserve">
+    <value>Connexion fermée par le serveur.</value>
+  </data>
+  <data name="Conn_ConsoleNoReply" xml:space="preserve">
+    <value>La machine n'a pas répondu.
+
+Vérifiez que votre compte dispose du droit « Console » sur ce groupe d'appareils et que l'agent est à jour.</value>
+  </data>
+  <data name="Conn_DeviceConnectTimeout" xml:space="preserve">
+    <value>Délai dépassé en attendant la connexion de l'appareil.</value>
+  </data>
+  <data name="Conn_DeviceCookieTimeout" xml:space="preserve">
+    <value>Délai dépassé pour l'obtention des identifiants d'appareil.</value>
+  </data>
+  <data name="Conn_EmailValidation" xml:space="preserve">
+    <value>Vérifiez l'adresse e-mail du compte avant de vous connecter.</value>
+  </data>
+  <data name="Conn_Interrupted" xml:space="preserve">
+    <value>La connexion avec le serveur a été interrompue.</value>
+  </data>
+  <data name="Conn_InvalidAddress" xml:space="preserve">
+    <value>Adresse invalide.</value>
+  </data>
+  <data name="Conn_InvalidCredentials" xml:space="preserve">
+    <value>Nom d'utilisateur ou mot de passe invalide.</value>
+  </data>
+  <data name="Conn_InvalidServerAddress" xml:space="preserve">
+    <value>Adresse de serveur invalide.</value>
+  </data>
+  <data name="Conn_Lost" xml:space="preserve">
+    <value>La connexion au serveur a été perdue.</value>
+  </data>
+  <data name="Conn_MessageTooLarge" xml:space="preserve">
+    <value>Message reçu trop volumineux (plus de {0} Mo).</value>
+  </data>
+  <data name="Conn_NotConnected" xml:space="preserve">
+    <value>Non connecté au serveur.</value>
+  </data>
+  <data name="Conn_ProcessListNoReply" xml:space="preserve">
+    <value>La machine n'a pas renvoyé la liste des processus.
+
+Vérifiez que votre compte dispose du droit « Console » sur ce groupe d'appareils, et que l'agent est à jour.</value>
+  </data>
+  <data name="Conn_RenameAccessDenied" xml:space="preserve">
+    <value>Vous n'avez pas le droit de modifier les appareils de ce groupe.</value>
+  </data>
+  <data name="Conn_RenameNotConfirmed" xml:space="preserve">
+    <value>Le serveur n'a pas confirmé le changement de nom.</value>
+  </data>
+  <data name="Conn_RenameRefused" xml:space="preserve">
+    <value>Renommage refusé par le serveur : {0}</value>
+  </data>
+  <data name="Conn_ServerNoReply" xml:space="preserve">
+    <value>Le serveur n'a pas répondu.</value>
+  </data>
+  <data name="Conn_ServerNotFound" xml:space="preserve">
+    <value>Serveur introuvable. Vérifiez l'adresse et la connexion réseau.</value>
+  </data>
+  <data name="Conn_ShareNoLink" xml:space="preserve">
+    <value>Le serveur n'a pas renvoyé de lien.</value>
+  </data>
+  <data name="Conn_ShareNoReply" xml:space="preserve">
+    <value>Le serveur n'a pas répondu à la demande de partage.</value>
+  </data>
+  <data name="Conn_ShareRefused" xml:space="preserve">
+    <value>Partage refusé par le serveur : {0}</value>
+  </data>
+  <data name="Conn_SshFailed" xml:space="preserve">
+    <value>Impossible d'ouvrir une session SSH. Vérifiez que SSH est activé sur le serveur ("ssh": true dans la config du domaine).</value>
+  </data>
+  <data name="Conn_Timeout" xml:space="preserve">
+    <value>Délai de connexion dépassé.</value>
+  </data>
+  <data name="Conn_TwoFactorCodeSent" xml:space="preserve">
+    <value>Un code vient de vous être envoyé. Saisissez-le pour continuer.</value>
+  </data>
+  <data name="Conn_TwoFactorRequired" xml:space="preserve">
+    <value>Ce compte requiert un code à deux facteurs.</value>
+  </data>
+  <data name="Conn_Unreachable" xml:space="preserve">
+    <value>Impossible de joindre le serveur. Vérifiez la connexion réseau.</value>
+  </data>
+  <data name="Conn_UrlHasSpace" xml:space="preserve">
+    <value>L'adresse ne doit pas contenir d'espace.</value>
+  </data>
+  <data name="Conn_UrlKeyRequired" xml:space="preserve">
+    <value>Ce serveur requiert une clé d'accès URL. Ajoutez-la dans les paramètres du serveur.</value>
+  </data>
+  <data name="Conn_UrlSchemeInvalid" xml:space="preserve">
+    <value>Adresse invalide : seules les URL http:// et https:// sont acceptées.</value>
+  </data>
+  <data name="Model_LastSeenConnected" xml:space="preserve">
+    <value>Connecté</value>
+  </data>
+  <data name="Model_LastSeenDays_One" xml:space="preserve">
+    <value>il y a {0} j</value>
+  </data>
+  <data name="Model_LastSeenDays_Other" xml:space="preserve">
+    <value>il y a {0} j</value>
+  </data>
+  <data name="Model_LastSeenHours" xml:space="preserve">
+    <value>il y a {0} h</value>
+  </data>
+  <data name="Model_LastSeenJustNow" xml:space="preserve">
+    <value>à l'instant</value>
+  </data>
+  <data name="Model_LastSeenMinutes" xml:space="preserve">
+    <value>il y a {0} min</value>
+  </data>
+  <data name="Model_LastSeenMonths_One" xml:space="preserve">
+    <value>il y a {0} mois</value>
+  </data>
+  <data name="Model_LastSeenMonths_Other" xml:space="preserve">
+    <value>il y a {0} mois</value>
+  </data>
+  <data name="Model_LastSeenYears_One" xml:space="preserve">
+    <value>il y a {0} an(s)</value>
+  </data>
+  <data name="Model_LastSeenYears_Other" xml:space="preserve">
+    <value>il y a {0} an(s)</value>
+  </data>
+  <data name="Model_SessionDesktop" xml:space="preserve">
+    <value>bureau à distance</value>
+  </data>
+  <data name="Model_SessionFiles" xml:space="preserve">
+    <value>fichiers</value>
+  </data>
+  <data name="Model_ShareExpires" xml:space="preserve">
+    <value>expire le {0:d} à {0:t}</value>
+  </data>
+  <data name="Model_ShareNoExpiry" xml:space="preserve">
+    <value>sans échéance connue</value>
+  </data>
+  <data name="Process_AndMore" xml:space="preserve">
+    <value>… et {0} autres</value>
+  </data>
+  <data name="Process_AutoRefreshTip" xml:space="preserve">
+    <value>Relire la liste toutes les 5 secondes</value>
+  </data>
+  <data name="Process_ChipAll" xml:space="preserve">
+    <value>Tous</value>
+  </data>
+  <data name="Process_ChipAllTip" xml:space="preserve">
+    <value>Tous les processus</value>
+  </data>
+  <data name="Process_ChipSystemTip" xml:space="preserve">
+    <value>Processus du système et des services : à arrêter avec prudence</value>
+  </data>
+  <data name="Process_ChipUsers" xml:space="preserve">
+    <value>Utilisateurs</value>
+  </data>
+  <data name="Process_ChipUsersTip" xml:space="preserve">
+    <value>Processus lancés par des utilisateurs : ceux qu'on arrête d'ordinaire</value>
+  </data>
+  <data name="Process_ClearTip" xml:space="preserve">
+    <value>Effacer (Échap)</value>
+  </data>
+  <data name="Process_ColumnName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Process_ColumnUser" xml:space="preserve">
+    <value>Utilisateur</value>
+  </data>
+  <data name="Process_ConfirmMessage" xml:space="preserve">
+    <value>{0}
+
+Sur « {1} ». Les processus seront terminés sans enregistrer leur travail.</value>
+  </data>
+  <data name="Process_ConfirmTitle_One" xml:space="preserve">
+    <value>Arrêter le processus ?</value>
+  </data>
+  <data name="Process_ConfirmTitle_Other" xml:space="preserve">
+    <value>Arrêter {0} processus ?</value>
+  </data>
+  <data name="Process_CopyName" xml:space="preserve">
+    <value>Copier le nom</value>
+  </data>
+  <data name="Process_CopyPid" xml:space="preserve">
+    <value>Copier le PID</value>
+  </data>
+  <data name="Process_Count" xml:space="preserve">
+    <value>{0} processus</value>
+  </data>
+  <data name="Process_CountFiltered" xml:space="preserve">
+    <value>{0} affichés sur {1} processus</value>
+  </data>
+  <data name="Process_DeleteKey" xml:space="preserve">
+    <value>Suppr</value>
+  </data>
+  <data name="Process_End" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="Process_EndCount" xml:space="preserve">
+    <value>Arrêter ({0})</value>
+  </data>
+  <data name="Process_Ended_One" xml:space="preserve">
+    <value>« {0} » est arrêté.</value>
+  </data>
+  <data name="Process_Ended_Other" xml:space="preserve">
+    <value>{0} processus arrêtés.</value>
+  </data>
+  <data name="Process_EndMany" xml:space="preserve">
+    <value>Arrêter les {0} processus</value>
+  </data>
+  <data name="Process_Failed" xml:space="preserve">
+    <value>Échec : {0}</value>
+  </data>
+  <data name="Process_FilterSameName" xml:space="preserve">
+    <value>Rechercher ce nom</value>
+  </data>
+  <data name="Process_FilterSameNameTip" xml:space="preserve">
+    <value>Afficher toutes les instances de ce programme</value>
+  </data>
+  <data name="Process_KillTip" xml:space="preserve">
+    <value>Arrêter les processus sélectionnés (Suppr)</value>
+  </data>
+  <data name="Process_Loading" xml:space="preserve">
+    <value>Lecture des processus…</value>
+  </data>
+  <data name="Process_NoMatch" xml:space="preserve">
+    <value>Aucun processus ne correspond</value>
+  </data>
+  <data name="Process_OthersEnded_One" xml:space="preserve">
+    <value>{0} autre(s) arrêté(s).</value>
+  </data>
+  <data name="Process_OthersEnded_Other" xml:space="preserve">
+    <value>{0} autre(s) arrêté(s).</value>
+  </data>
+  <data name="Process_QuotedName" xml:space="preserve">
+    <value>« {0} »</value>
+  </data>
+  <data name="Process_Refresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="Process_RefreshTip" xml:space="preserve">
+    <value>Relire la liste (F5)</value>
+  </data>
+  <data name="Process_SearchPlaceholder" xml:space="preserve">
+    <value>Rechercher un processus, un PID ou un utilisateur</value>
+  </data>
+  <data name="Process_StillRunning_One" xml:space="preserve">
+    <value>{0} tourne toujours : la machine a refusé l'arrêt (processus protégé, ou droits insuffisants sur ce groupe d'appareils).</value>
+  </data>
+  <data name="Process_StillRunning_Other" xml:space="preserve">
+    <value>{0} tournent toujours : la machine a refusé l'arrêt (processus protégé, ou droits insuffisants sur ce groupe d'appareils).</value>
+  </data>
+  <data name="Process_Stopping" xml:space="preserve">
+    <value>Arrêt…</value>
+  </data>
+  <data name="Process_Stopping_One" xml:space="preserve">
+    <value>Arrêt de « {0} »…</value>
+  </data>
+  <data name="Process_Stopping_Other" xml:space="preserve">
+    <value>Arrêt de {0} processus…</value>
+  </data>
+  <data name="Process_System" xml:space="preserve">
+    <value>Système</value>
+  </data>
+  <data name="Process_SystemWarning" xml:space="preserve">
+    <value>Attention : la sélection contient des processus du système ou de services ; les arrêter peut rendre la machine instable.</value>
+  </data>
+  <data name="Process_Title" xml:space="preserve">
+    <value>Processus de {0}</value>
+  </data>
+  <data name="Process_UnknownName" xml:space="preserve">
+    <value>(inconnu)</value>
+  </data>
+  <data name="Process_WindowTitle" xml:space="preserve">
+    <value>Processus — Mesh Control</value>
+  </data>
+  <data name="QuickSearch_ActionHint" xml:space="preserve">
+    <value>{0} · Entrée exécuter · Échap ou ← revenir aux machines</value>
+  </data>
+  <data name="QuickSearch_ActionPlaceholder" xml:space="preserve">
+    <value>Rechercher une action…</value>
+  </data>
+  <data name="QuickSearch_AddFavorite" xml:space="preserve">
+    <value>Ajouter aux favoris</value>
+  </data>
+  <data name="QuickSearch_ChooseAction" xml:space="preserve">
+    <value>· choisir une action</value>
+  </data>
+  <data name="QuickSearch_DefaultHint" xml:space="preserve">
+    <value>↑↓ naviguer · Entrée se connecter · Échap fermer</value>
+  </data>
+  <data name="QuickSearch_DevicePlaceholder" xml:space="preserve">
+    <value>Nom d'une machine…</value>
+  </data>
+  <data name="QuickSearch_HintMany" xml:space="preserve">
+    <value>{0} résultats · ↑↓ naviguer · Entrée bureau · {1} page web · Tab actions</value>
+  </data>
+  <data name="QuickSearch_HintOne" xml:space="preserve">
+    <value>1 résultat · Entrée bureau · {0} page web · Tab autres actions</value>
+  </data>
+  <data name="QuickSearch_HintRecent" xml:space="preserve">
+    <value>Dernières connexions en tête · ↑↓ naviguer · Entrée bureau · Tab actions</value>
+  </data>
+  <data name="QuickSearch_MachineOffline" xml:space="preserve">
+    <value>Machine hors ligne</value>
+  </data>
+  <data name="QuickSearch_NameCopied" xml:space="preserve">
+    <value>« {0} » copié.</value>
+  </data>
+  <data name="QuickSearch_NoAction" xml:space="preserve">
+    <value>Aucune action ne correspond.</value>
+  </data>
+  <data name="QuickSearch_NoAgent" xml:space="preserve">
+    <value>Aucun agent installé</value>
+  </data>
+  <data name="QuickSearch_NodeNoAgent" xml:space="preserve">
+    <value>« {0} » n'a pas d'agent installé.</value>
+  </data>
+  <data name="QuickSearch_NodeOffline" xml:space="preserve">
+    <value>« {0} » est hors ligne.</value>
+  </data>
+  <data name="QuickSearch_NoDevice" xml:space="preserve">
+    <value>Aucune machine ne correspond.</value>
+  </data>
+  <data name="QuickSearch_RemoveFavorite" xml:space="preserve">
+    <value>Retirer des favoris</value>
+  </data>
+  <data name="QuickSearch_Unavailable" xml:space="preserve">
+    <value>Indisponible</value>
+  </data>
+  <data name="QuickSearch_WakeSent" xml:space="preserve">
+    <value>Signal de réveil envoyé à « {0} ».</value>
+  </data>
+  <data name="QuickSearch_WebShortcut" xml:space="preserve">
+    <value>Ctrl+Maj+W</value>
+  </data>
+  <data name="QuickSearch_WindowTitle" xml:space="preserve">
+    <value>Recherche rapide</value>
+  </data>
+  <data name="Sessions_CloseTabTip" xml:space="preserve">
+    <value>Fermer cet onglet (Ctrl+F4, ou clic du milieu)</value>
+  </data>
+  <data name="Sessions_NextTabsTip" xml:space="preserve">
+    <value>Onglets suivants (ou molette sur les onglets)</value>
+  </data>
+  <data name="Sessions_PreviousTabsTip" xml:space="preserve">
+    <value>Onglets précédents (ou molette sur les onglets)</value>
+  </data>
   <data name="Settings_Language" xml:space="preserve">
     <value>Langue</value>
   </data>
@@ -107,5 +466,299 @@
   </data>
   <data name="Settings_LanguagePending" xml:space="preserve">
     <value>La nouvelle langue s'appliquera au prochain démarrage de l'application.</value>
+  </data>
+  <data name="Share_Access" xml:space="preserve">
+    <value>Accès accordés</value>
+  </data>
+  <data name="Share_ActiveSection" xml:space="preserve">
+    <value>PARTAGES ACTIFS</value>
+  </data>
+  <data name="Share_Consent" xml:space="preserve">
+    <value>Consentement de l'utilisateur de la machine</value>
+  </data>
+  <data name="Share_ConsentNone" xml:space="preserve">
+    <value>Aucune notification</value>
+  </data>
+  <data name="Share_ConsentNotify" xml:space="preserve">
+    <value>Notifier seulement</value>
+  </data>
+  <data name="Share_ConsentPrompt" xml:space="preserve">
+    <value>Demander l'autorisation (recommandé)</value>
+  </data>
+  <data name="Share_CreateLink" xml:space="preserve">
+    <value>Créer le lien</value>
+  </data>
+  <data name="Share_DefaultGuest" xml:space="preserve">
+    <value>Intégration Mesh Control</value>
+  </data>
+  <data name="Share_DirectLink" xml:space="preserve">
+    <value>Lien direct</value>
+  </data>
+  <data name="Share_Duration1Hour" xml:space="preserve">
+    <value>1 heure</value>
+  </data>
+  <data name="Share_Duration24Hours" xml:space="preserve">
+    <value>24 heures</value>
+  </data>
+  <data name="Share_Duration30Days" xml:space="preserve">
+    <value>30 jours</value>
+  </data>
+  <data name="Share_Duration7Days" xml:space="preserve">
+    <value>7 jours</value>
+  </data>
+  <data name="Share_Duration8Hours" xml:space="preserve">
+    <value>8 heures</value>
+  </data>
+  <data name="Share_EmbedCode" xml:space="preserve">
+    <value>Code d'intégration (iframe)</value>
+  </data>
+  <data name="Share_Embedding" xml:space="preserve">
+    <value>Intégration</value>
+  </data>
+  <data name="Share_FramingWarning" xml:space="preserve">
+    <value>L'iframe ne s'affichera que si votre serveur MeshCentral l'autorise : ajoutez "allowFraming": true et "allowedFramingOrigins" dans son config.json. Sans cela, le navigateur bloque l'affichage (protection anti-clickjacking) — le lien direct fonctionne dans tous les cas.</value>
+  </data>
+  <data name="Share_FullScreenIframe" xml:space="preserve">
+    <value>Iframe plein écran (100 %)</value>
+  </data>
+  <data name="Share_GuestName" xml:space="preserve">
+    <value>Nom de l'invité</value>
+  </data>
+  <data name="Share_GuestRequired" xml:space="preserve">
+    <value>Indiquez un nom d'invité (il apparaît dans les journaux du serveur).</value>
+  </data>
+  <data name="Share_Header" xml:space="preserve">
+    <value>Partager « {0} »</value>
+  </data>
+  <data name="Share_HideUi" xml:space="preserve">
+    <value>Réduire l'interface (hide=15)</value>
+  </data>
+  <data name="Share_HideUiTip" xml:space="preserve">
+    <value>Argument reconnu par MeshCentral, mais son effet reste limité : il n'ajuste que des hauteurs de zone</value>
+  </data>
+  <data name="Share_HintMultiple" xml:space="preserve">
+    <value>Avec plusieurs accès partagés, MeshCentral affiche une barre latérale de navigation. Ne cochez que « Bureau à distance » pour l'éliminer.</value>
+  </data>
+  <data name="Share_HintSingle" xml:space="preserve">
+    <value>Un seul accès partagé : MeshCentral n'affichera pas la barre latérale de navigation. Une barre supérieure (bouton Connecter, état) reste toutefois présente — elle n'est pas masquable par lien.</value>
+  </data>
+  <data name="Share_Intro" xml:space="preserve">
+    <value>Génère un lien public temporaire. Toute personne disposant du lien accède à la machine, sans compte MeshCentral.</value>
+  </data>
+  <data name="Share_ListFailed" xml:space="preserve">
+    <value>Impossible de lister les partages : {0}</value>
+  </data>
+  <data name="Share_NewShareSection" xml:space="preserve">
+    <value>NOUVEAU PARTAGE</value>
+  </data>
+  <data name="Share_NoActive" xml:space="preserve">
+    <value>Aucun partage actif.</value>
+  </data>
+  <data name="Share_Open" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="Share_OpenBrowserFailed" xml:space="preserve">
+    <value>Impossible d'ouvrir le navigateur : {0}</value>
+  </data>
+  <data name="Share_ResultSection" xml:space="preserve">
+    <value>LIEN GÉNÉRÉ</value>
+  </data>
+  <data name="Share_Revoke" xml:space="preserve">
+    <value>Révoquer</value>
+  </data>
+  <data name="Share_RevokeFailed" xml:space="preserve">
+    <value>Échec de la révocation : {0}</value>
+  </data>
+  <data name="Share_RevokeMessage" xml:space="preserve">
+    <value>Le lien cessera immédiatement de fonctionner pour toute personne qui l'utilise.</value>
+  </data>
+  <data name="Share_RevokeTitle" xml:space="preserve">
+    <value>Révoquer ce partage ?</value>
+  </data>
+  <data name="Share_SelectAccess" xml:space="preserve">
+    <value>Sélectionnez au moins un type d'accès.</value>
+  </data>
+  <data name="Share_Validity" xml:space="preserve">
+    <value>Validité</value>
+  </data>
+  <data name="Share_ViewOnly" xml:space="preserve">
+    <value>Lecture seule (le destinataire ne peut pas agir)</value>
+  </data>
+  <data name="Share_ViewOnlyTip" xml:space="preserve">
+    <value>Se définit à la création : ce réglage ne peut plus être modifié ensuite</value>
+  </data>
+  <data name="Share_WindowTitle" xml:space="preserve">
+    <value>Partager l'accès</value>
+  </data>
+  <data name="SysInfo_Available" xml:space="preserve">
+    <value>Disponible</value>
+  </data>
+  <data name="SysInfo_BiosDate" xml:space="preserve">
+    <value>Date BIOS</value>
+  </data>
+  <data name="SysInfo_BiosVersion" xml:space="preserve">
+    <value>Version BIOS</value>
+  </data>
+  <data name="SysInfo_Copied" xml:space="preserve">
+    <value>Informations copiées.</value>
+  </data>
+  <data name="SysInfo_CopyAllTip" xml:space="preserve">
+    <value>Copier toutes les informations</value>
+  </data>
+  <data name="SysInfo_CopyLine" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="SysInfo_Cores" xml:space="preserve">
+    <value>Cœurs</value>
+  </data>
+  <data name="SysInfo_DateTime" xml:space="preserve">
+    <value>{0:d} à {0:t}</value>
+  </data>
+  <data name="SysInfo_Disk" xml:space="preserve">
+    <value>Disque</value>
+  </data>
+  <data name="SysInfo_DiskUsage" xml:space="preserve">
+    <value>{0} libres sur {1} ({2} % utilisé)</value>
+  </data>
+  <data name="SysInfo_Domain" xml:space="preserve">
+    <value>Domaine</value>
+  </data>
+  <data name="SysInfo_EmptyResponse" xml:space="preserve">
+    <value>La machine a répondu sans contenu exploitable.</value>
+  </data>
+  <data name="SysInfo_Hardware" xml:space="preserve">
+    <value>Matériel</value>
+  </data>
+  <data name="SysInfo_Host" xml:space="preserve">
+    <value>Hôte</value>
+  </data>
+  <data name="SysInfo_Identity" xml:space="preserve">
+    <value>Identité</value>
+  </data>
+  <data name="SysInfo_InstallDate" xml:space="preserve">
+    <value>Installé le</value>
+  </data>
+  <data name="SysInfo_IpAddress" xml:space="preserve">
+    <value>Adresse IP</value>
+  </data>
+  <data name="SysInfo_LastBoot" xml:space="preserve">
+    <value>Dernier démarrage</value>
+  </data>
+  <data name="SysInfo_Manufacturer" xml:space="preserve">
+    <value>Constructeur</value>
+  </data>
+  <data name="SysInfo_Memory" xml:space="preserve">
+    <value>Mémoire</value>
+  </data>
+  <data name="SysInfo_MemorySlot" xml:space="preserve">
+    <value>Barrette {0}</value>
+  </data>
+  <data name="SysInfo_Model" xml:space="preserve">
+    <value>Modèle</value>
+  </data>
+  <data name="SysInfo_Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SysInfo_NoOs" xml:space="preserve">
+    <value>Système non renseigné</value>
+  </data>
+  <data name="SysInfo_Offline" xml:space="preserve">
+    <value>Hors ligne</value>
+  </data>
+  <data name="SysInfo_Online" xml:space="preserve">
+    <value>En ligne</value>
+  </data>
+  <data name="SysInfo_OperatingSystem" xml:space="preserve">
+    <value>Système d'exploitation</value>
+  </data>
+  <data name="SysInfo_Processor" xml:space="preserve">
+    <value>Processeur</value>
+  </data>
+  <data name="SysInfo_ProcessorCores" xml:space="preserve">
+    <value>{0} — {1} cœurs</value>
+  </data>
+  <data name="SysInfo_ProcessorNumber" xml:space="preserve">
+    <value>Processeur {0}</value>
+  </data>
+  <data name="SysInfo_Querying" xml:space="preserve">
+    <value>Interrogation de la machine…</value>
+  </data>
+  <data name="SysInfo_RawData" xml:space="preserve">
+    <value>Données brutes</value>
+  </data>
+  <data name="SysInfo_Refresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="SysInfo_SerialNumber" xml:space="preserve">
+    <value>Numéro de série</value>
+  </data>
+  <data name="SysInfo_State" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="SysInfo_Storage" xml:space="preserve">
+    <value>Stockage</value>
+  </data>
+  <data name="SysInfo_System" xml:space="preserve">
+    <value>Système</value>
+  </data>
+  <data name="SysInfo_UnitB" xml:space="preserve">
+    <value>o</value>
+  </data>
+  <data name="SysInfo_UnitGB" xml:space="preserve">
+    <value>Go</value>
+  </data>
+  <data name="SysInfo_UnitKB" xml:space="preserve">
+    <value>Ko</value>
+  </data>
+  <data name="SysInfo_UnitMB" xml:space="preserve">
+    <value>Mo</value>
+  </data>
+  <data name="SysInfo_UnitTB" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="SysInfo_WindowTitle" xml:space="preserve">
+    <value>Informations système — Mesh Control</value>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>Mesh Control {0} est disponible</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Téléchargement…</value>
+  </data>
+  <data name="Update_DownloadingPercent" xml:space="preserve">
+    <value>Téléchargement… {0:0} %</value>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>Échec : {0}</value>
+  </data>
+  <data name="Update_Installing" xml:space="preserve">
+    <value>Installation…</value>
+  </data>
+  <data name="Update_InstallNow" xml:space="preserve">
+    <value>Installer maintenant</value>
+  </data>
+  <data name="Update_InstallWarning" xml:space="preserve">
+    <value>L'installation fermera l'application, puis la relancera automatiquement. Vos sessions ouvertes seront interrompues.</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Plus tard</value>
+  </data>
+  <data name="Update_NotInstalled" xml:space="preserve">
+    <value>Les mises à jour ne sont proposées que sur une version installée.</value>
+  </data>
+  <data name="Update_SizeKB" xml:space="preserve">
+    <value>{0} Ko</value>
+  </data>
+  <data name="Update_SizeMB" xml:space="preserve">
+    <value>{0:0.#} Mo</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>Mesh Control {0} est à jour.</value>
+  </data>
+  <data name="Update_VersionInfo" xml:space="preserve">
+    <value>Version installée : {0}  ·  Téléchargement de {1}</value>
+  </data>
+  <data name="Update_WindowTitle" xml:space="preserve">
+    <value>Mise à jour — Mesh Control</value>
   </data>
 </root>

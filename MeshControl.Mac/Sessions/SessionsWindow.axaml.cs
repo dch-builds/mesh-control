@@ -150,7 +150,7 @@ public partial class SessionsWindow : ChromeWindow
     {
         var close = new Button { Content = new TextBlock { Text = "✕", FontSize = 9 } };
         close.Classes.Add("tabClose");
-        ToolTip.SetTip(close, "Fermer cet onglet (Ctrl+F4, ou clic du milieu)");
+        ToolTip.SetTip(close, Strings.Sessions_CloseTabTip);
 
         var content = new StackPanel { Orientation = Orientation.Horizontal };
         content.Children.Add(new TextBlock { Text = glyph, FontSize = 12, Margin = new Thickness(0, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center });

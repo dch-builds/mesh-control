@@ -16,8 +16,8 @@ public partial class MainWindow
             if (manual)
             {
                 await Dialogs.InformAsync(this, UpdateService.IsAvailable
-                    ? $"Mesh Control {UpdateService.CurrentVersion} est à jour."
-                    : "Les mises à jour ne sont proposées que sur une version installée.");
+                    ? string.Format(Strings.Update_UpToDate, UpdateService.CurrentVersion)
+                    : Strings.Update_NotInstalled);
             }
             return;
         }

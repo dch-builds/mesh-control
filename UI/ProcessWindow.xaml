@@ -2,7 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:MeshControl.UI"
-        Title="Processus — Mesh Control" Height="680" Width="940"
+        xmlns:loc="clr-namespace:MeshControl;assembly=MeshControl.Strings"
+        Title="{x:Static loc:Strings.Process_WindowTitle}" Height="680" Width="940"
         MinHeight="420" MinWidth="640"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource WindowBackgroundBrush}">
@@ -28,7 +29,7 @@
                 <!-- Actualisation automatique, toutes les 5 secondes -->
                 <ToggleButton x:Name="AutoRefreshToggle" Style="{StaticResource FilterChip}"
                               Margin="0,0,8,0" Click="AutoRefresh_Click"
-                              ToolTip="Relire la liste toutes les 5 secondes">
+                              ToolTip="{x:Static loc:Strings.Process_AutoRefreshTip}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE895;" FontFamily="Segoe MDL2 Assets" FontSize="10"
                                    VerticalAlignment="Center" Margin="0,1,6,0"/>
@@ -37,21 +38,21 @@
                 </ToggleButton>
                 <Button x:Name="RefreshButton" Style="{StaticResource ToolButton}"
                         Click="Refresh_Click" Padding="10,6" Margin="0,0,8,0"
-                        ToolTip="Relire la liste (F5)">
+                        ToolTip="{x:Static loc:Strings.Process_RefreshTip}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="11"
                                    VerticalAlignment="Center" Margin="0,0,7,0"
                                    Foreground="{StaticResource TextSecondaryBrush}"/>
-                        <TextBlock Text="Actualiser" VerticalAlignment="Center"/>
+                        <TextBlock Text="{x:Static loc:Strings.Process_Refresh}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button x:Name="KillButton" Style="{StaticResource DangerToolButton}"
                         Click="Kill_Click" Padding="12,6" IsEnabled="False"
-                        ToolTip="Arrêter les processus sélectionnés (Suppr)">
+                        ToolTip="{x:Static loc:Strings.Process_KillTip}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10"
                                    VerticalAlignment="Center" Margin="0,1,7,0"/>
-                        <TextBlock x:Name="KillLabel" Text="Arrêter" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="KillLabel" Text="{x:Static loc:Strings.Process_End}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
             </StackPanel>
@@ -92,37 +93,37 @@
                                  TextChanged="FilterBox_TextChanged"
                                  PreviewKeyDown="FilterBox_PreviewKeyDown"/>
                         <TextBlock x:Name="FilterPlaceholder"
-                                   Text="Rechercher un processus, un PID ou un utilisateur"
+                                   Text="{x:Static loc:Strings.Process_SearchPlaceholder}"
                                    FontSize="13" TextTrimming="CharacterEllipsis"
                                    Foreground="{StaticResource PlaceholderBrush}"
                                    VerticalAlignment="Center" IsHitTestVisible="False"/>
                     </Grid>
                     <Button x:Name="ClearFilterButton" Grid.Column="2" Style="{StaticResource IconButton}"
                             Content="&#xE711;" Margin="0,0,5,0" Visibility="Collapsed"
-                            Click="ClearFilter_Click" ToolTip="Effacer (Échap)"/>
+                            Click="ClearFilter_Click" ToolTip="{x:Static loc:Strings.Process_ClearTip}"/>
                 </Grid>
             </Border>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <ToggleButton x:Name="ChipAll" Style="{StaticResource FilterChip}" Tag="all"
-                              Click="Chip_Click" IsChecked="True" ToolTip="Tous les processus">
+                              Click="Chip_Click" IsChecked="True" ToolTip="{x:Static loc:Strings.Process_ChipAllTip}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Tous"/>
+                        <TextBlock Text="{x:Static loc:Strings.Process_ChipAll}"/>
                         <TextBlock x:Name="ChipAllCount" Opacity="0.7" Margin="6,0,0,0"/>
                     </StackPanel>
                 </ToggleButton>
                 <ToggleButton x:Name="ChipUser" Style="{StaticResource FilterChip}" Tag="user"
                               Click="Chip_Click"
-                              ToolTip="Processus lancés par des utilisateurs : ceux qu'on arrête d'ordinaire">
+                              ToolTip="{x:Static loc:Strings.Process_ChipUsersTip}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Utilisateurs"/>
+                        <TextBlock Text="{x:Static loc:Strings.Process_ChipUsers}"/>
                         <TextBlock x:Name="ChipUserCount" Opacity="0.7" Margin="6,0,0,0"/>
                     </StackPanel>
                 </ToggleButton>
                 <ToggleButton x:Name="ChipSystem" Style="{StaticResource FilterChip}" Tag="system"
                               Click="Chip_Click"
-                              ToolTip="Processus du système et des services : à arrêter avec prudence">
+                              ToolTip="{x:Static loc:Strings.Process_ChipSystemTip}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Système"/>
+                        <TextBlock Text="{x:Static loc:Strings.Process_System}"/>
                         <TextBlock x:Name="ChipSystemCount" Opacity="0.7" Margin="6,0,0,0"/>
                     </StackPanel>
                 </ToggleButton>
@@ -160,7 +161,7 @@
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Tag="name"
                                     Background="Transparent" Cursor="Hand"
                                     MouseLeftButtonUp="Header_Click">
-                            <TextBlock Text="Nom"/>
+                            <TextBlock Text="{x:Static loc:Strings.Process_ColumnName}"/>
                             <TextBlock x:Name="ArrowName" FontFamily="Segoe MDL2 Assets" FontSize="8"
                                        Margin="6,1,0,0" VerticalAlignment="Center"
                                        Foreground="{StaticResource AccentBrush}"/>
@@ -176,7 +177,7 @@
                         <StackPanel Grid.Column="3" Orientation="Horizontal" Tag="user"
                                     Background="Transparent" Cursor="Hand"
                                     MouseLeftButtonUp="Header_Click">
-                            <TextBlock Text="Utilisateur"/>
+                            <TextBlock Text="{x:Static loc:Strings.Process_ColumnUser}"/>
                             <TextBlock x:Name="ArrowUser" FontFamily="Segoe MDL2 Assets" FontSize="8"
                                        Margin="6,1,0,0" VerticalAlignment="Center"
                                        Foreground="{StaticResource AccentBrush}"/>
@@ -197,13 +198,14 @@
                         </ListBox.Resources>
                         <ListBox.ContextMenu>
                             <ContextMenu x:Name="RowMenu">
-                                <MenuItem x:Name="MenuKill" Header="Arrêter" InputGestureText="Suppr"
+                                <MenuItem x:Name="MenuKill" Header="{x:Static loc:Strings.Process_End}"
+                                          InputGestureText="{x:Static loc:Strings.Process_DeleteKey}"
                                           Foreground="{StaticResource DangerBrush}" Click="Kill_Click"/>
                                 <Separator/>
-                                <MenuItem Header="Copier le nom" Click="CopyName_Click"/>
-                                <MenuItem Header="Copier le PID" Click="CopyPid_Click"/>
-                                <MenuItem Header="Rechercher ce nom" Click="FilterSameName_Click"
-                                          ToolTip="Afficher toutes les instances de ce programme"/>
+                                <MenuItem Header="{x:Static loc:Strings.Process_CopyName}" Click="CopyName_Click"/>
+                                <MenuItem Header="{x:Static loc:Strings.Process_CopyPid}" Click="CopyPid_Click"/>
+                                <MenuItem Header="{x:Static loc:Strings.Process_FilterSameName}" Click="FilterSameName_Click"
+                                          ToolTip="{x:Static loc:Strings.Process_FilterSameNameTip}"/>
                             </ContextMenu>
                         </ListBox.ContextMenu>
                         <ListBox.ItemTemplate>
@@ -242,10 +244,10 @@
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="9"
                                                        VerticalAlignment="Center" Margin="0,1,6,0"/>
-                                            <TextBlock Text="Arrêter" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{x:Static loc:Strings.Process_End}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
-                                    <TextBlock x:Name="StoppingText" Grid.Column="4" Text="Arrêt…"
+                                    <TextBlock x:Name="StoppingText" Grid.Column="4" Text="{x:Static loc:Strings.Process_Stopping}"
                                                FontSize="11.5" FontStyle="Italic" HorizontalAlignment="Right"
                                                Foreground="{StaticResource DangerBrush}" VerticalAlignment="Center"
                                                Visibility="Collapsed" Margin="0,0,6,0"/>
@@ -275,14 +277,14 @@
                     <StackPanel x:Name="LoadingState" VerticalAlignment="Center" HorizontalAlignment="Center"
                                 Visibility="Collapsed">
                         <ProgressBar x:Name="LoadingBar" Style="{StaticResource SlimProgressBar}" Width="180"/>
-                        <TextBlock Text="Lecture des processus…" Style="{StaticResource CaptionText}"
+                        <TextBlock Text="{x:Static loc:Strings.Process_Loading}" Style="{StaticResource CaptionText}"
                                    HorizontalAlignment="Center" Margin="0,10,0,0"/>
                     </StackPanel>
                     <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center"
                                 Visibility="Collapsed">
                         <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="24"
                                    Foreground="{StaticResource PlaceholderBrush}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Aucun processus ne correspond" FontSize="13" FontWeight="SemiBold"
+                        <TextBlock Text="{x:Static loc:Strings.Process_NoMatch}" FontSize="13" FontWeight="SemiBold"
                                    Foreground="{StaticResource TextPrimaryBrush}"
                                    HorizontalAlignment="Center" Margin="0,10,0,0"/>
                     </StackPanel>

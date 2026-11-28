@@ -24,6 +24,9 @@ public partial class SystemInfoWindow : ChromeWindow
     private readonly MeshNode _node;
     private string _plainText = "";
 
+    /// <summary>Le pied affiche une erreur : elle reste visible après la lecture.</summary>
+    private bool _statusIsError;
+
     public string NodeId => _node.Id;
 
     public SystemInfoWindow(MeshServerConnection connection, MeshNode node)
@@ -32,11 +35,11 @@ public partial class SystemInfoWindow : ChromeWindow
         _node = node;
 
         InitializeComponent();
-        Title = $"{node.Name} — Informations système";
-        WindowTitleBar.Title = "Informations système — Mesh Control";
+        Title = $"{node.Name} — {Strings.Common_SystemInfo}";
+        WindowTitleBar.Title = Strings.SysInfo_WindowTitle;
         TitleText.Text = node.Name;
         SubtitleText.Text = string.IsNullOrEmpty(node.OsDescription)
-            ? "Système non renseigné" : node.OsDescription;
+            ? Strings.SysInfo_NoOs : node.OsDescription;
 
         Opened += async (_, _) => await LoadAsync();
     }
@@ -50,13 +53,13 @@ public partial class SystemInfoWindow : ChromeWindow
         // fenêtre n'est jamais vide, même si l'agent tarde ou ne répond pas.
         var text = new StringBuilder();
         RenderIdentity(text);
-        SetStatus("Interrogation de la machine…");
+        SetStatus(Strings.SysInfo_Querying);
 
         try
         {
             var response = await _connection.GetSystemInfoTextAsync(_node.Id);
             RenderAgentResponse(response, text);
-            if (StatusText.Text == "Interrogation de la machine…") SetStatus("");
+            if (!_statusIsError) SetStatus("");
             Log.Info($"Informations système reçues de {_node.Name}", "Système");
         }
         catch (Exception ex)
@@ -77,15 +80,15 @@ public partial class SystemInfoWindow : ChromeWindow
     {
         var rows = new List<(string, string)>
         {
-            ("Nom", _node.Name),
-            ("État", _node.IsOnline ? "En ligne" : "Hors ligne"),
-            ("Système", string.IsNullOrEmpty(_node.OsDescription) ? "—" : _node.OsDescription!),
+            (Strings.SysInfo_Name, _node.Name),
+            (Strings.SysInfo_State, _node.IsOnline ? Strings.SysInfo_Online : Strings.SysInfo_Offline),
+            (Strings.SysInfo_System, string.IsNullOrEmpty(_node.OsDescription) ? "—" : _node.OsDescription!),
         };
-        if (!string.IsNullOrEmpty(_node.Ip)) rows.Add(("Adresse IP", _node.Ip!));
-        if (!string.IsNullOrEmpty(_node.Host)) rows.Add(("Hôte", _node.Host!));
+        if (!string.IsNullOrEmpty(_node.Ip)) rows.Add((Strings.SysInfo_IpAddress, _node.Ip!));
+        if (!string.IsNullOrEmpty(_node.Host)) rows.Add((Strings.SysInfo_Host, _node.Host!));
         if (!string.IsNullOrEmpty(_node.Desc)) rows.Add(("Description", _node.Desc!));
 
-        AddSection("Identité", rows, text);
+        AddSection(Strings.SysInfo_Identity, rows, text);
     }
 
     /// <summary>
@@ -96,7 +99,7 @@ public partial class SystemInfoWindow : ChromeWindow
     {
         if (string.IsNullOrWhiteSpace(response))
         {
-            SetStatus("La machine a répondu sans contenu exploitable.", isError: true);
+            SetStatus(Strings.SysInfo_EmptyResponse, isError: true);
             return;
         }
 
@@ -112,7 +115,7 @@ public partial class SystemInfoWindow : ChromeWindow
             catch { /* pas du JSON valide : affichage texte */ }
         }
 
-        AddTextSection("Informations système", response, text);
+        AddTextSection(Strings.Common_SystemInfo, response, text);
     }
 
     private void RenderJson(JsonElement root, StringBuilder text)
@@ -133,7 +136,7 @@ public partial class SystemInfoWindow : ChromeWindow
         if (SectionsPanel.Children.Count <= 1)
         {
             var raw = JsonSerializer.Serialize(root, new JsonSerializerOptions { WriteIndented = true });
-            AddTextSection("Données brutes", raw, text);
+            AddTextSection(Strings.SysInfo_RawData, raw, text);
         }
     }
 
@@ -143,22 +146,18 @@ public partial class SystemInfoWindow : ChromeWindow
         if (os is not { } o) return;
 
         var rows = new List<(string, string)>();
-        Add(rows, o, "Nom", "Caption", "Name", "Distribution");
+        Add(rows, o, Strings.SysInfo_Name, "Caption", "Name", "Distribution");
         Add(rows, o, "Version", "Version");
         Add(rows, o, "Build", "BuildNumber");
         Add(rows, o, "Architecture", "OSArchitecture", "Arch");
-        Add(rows, o, "Domaine", "Domain");
-        Add(rows, o, "Installé le", "InstallDate");
-        Add(rows, o, "Dernier démarrage", "LastBootUpTime");
+        Add(rows, o, Strings.SysInfo_Domain, "Domain");
 
-        // Les dates WMI (« 20260812143000.000000+120 ») sont illisibles brutes.
-        for (int i = 0; i < rows.Count; i++)
-        {
-            if (rows[i].Item1 is "Installé le" or "Dernier démarrage")
-                rows[i] = (rows[i].Item1, FormatWmiDate(rows[i].Item2));
-        }
+        // Les dates WMI (« 20260812143000.000000+120 ») sont illisibles brutes :
+        // elles sont converties dès la lecture, sans se fier au libellé affiché.
+        AddWmiDate(rows, o, Strings.SysInfo_InstallDate, "InstallDate");
+        AddWmiDate(rows, o, Strings.SysInfo_LastBoot, "LastBootUpTime");
 
-        AddSection("Système d'exploitation", rows, text);
+        AddSection(Strings.SysInfo_OperatingSystem, rows, text);
     }
 
     private void RenderProcessor(JsonElement platform, JsonElement? hardware, StringBuilder text)
@@ -171,19 +170,21 @@ public partial class SystemInfoWindow : ChromeWindow
             int index = 0;
             foreach (var item in array.EnumerateArray())
             {
-                var name = Text(item, "Name") ?? Text(item, "model") ?? "Processeur";
+                var name = Text(item, "Name") ?? Text(item, "model") ?? Strings.SysInfo_Processor;
                 var cores = Text(item, "NumberOfCores") ?? Text(item, "cores");
-                var label = array.GetArrayLength() > 1 ? $"Processeur {++index}" : "Processeur";
-                rows.Add((label, cores is null ? name : $"{name} — {cores} cœurs"));
+                var label = array.GetArrayLength() > 1
+                    ? string.Format(Strings.SysInfo_ProcessorNumber, ++index)
+                    : Strings.SysInfo_Processor;
+                rows.Add((label, cores is null ? name : string.Format(Strings.SysInfo_ProcessorCores, name, cores)));
             }
         }
         else if (cpu is { } single)
         {
-            Add(rows, single, "Processeur", "Name", "model");
-            Add(rows, single, "Cœurs", "NumberOfCores", "cores");
+            Add(rows, single, Strings.SysInfo_Processor, "Name", "model");
+            Add(rows, single, Strings.SysInfo_Cores, "NumberOfCores", "cores");
         }
 
-        AddSection("Processeur", rows, text);
+        AddSection(Strings.SysInfo_Processor, rows, text);
     }
 
     private void RenderMemory(JsonElement platform, StringBuilder text)
@@ -201,7 +202,7 @@ public partial class SystemInfoWindow : ChromeWindow
                 var capacity = Number(bank, "Capacity") ?? Number(bank, "size");
                 if (capacity is { } c) total += c;
                 var speed = Text(bank, "Speed") ?? Text(bank, "ConfiguredClockSpeed");
-                rows.Add(($"Barrette {++slot}",
+                rows.Add((string.Format(Strings.SysInfo_MemorySlot, ++slot),
                     capacity is { } cc
                         ? FormatBytes(cc) + (speed is null ? "" : $" — {speed} MHz")
                         : "—"));
@@ -211,10 +212,10 @@ public partial class SystemInfoWindow : ChromeWindow
         else
         {
             Add(rows, mem, "Total", "total", "TotalPhysicalMemory");
-            Add(rows, mem, "Disponible", "free", "FreePhysicalMemory");
+            Add(rows, mem, Strings.SysInfo_Available, "free", "FreePhysicalMemory");
         }
 
-        AddSection("Mémoire", rows, text);
+        AddSection(Strings.SysInfo_Memory, rows, text);
     }
 
     private void RenderStorage(JsonElement platform, StringBuilder text)
@@ -225,14 +226,14 @@ public partial class SystemInfoWindow : ChromeWindow
         var rows = new List<(string, string)>();
         foreach (var part in array.EnumerateArray())
         {
-            var name = Text(part, "Caption") ?? Text(part, "Name") ?? Text(part, "mount") ?? "Disque";
+            var name = Text(part, "Caption") ?? Text(part, "Name") ?? Text(part, "mount") ?? Strings.SysInfo_Disk;
             var size = Number(part, "Size") ?? Number(part, "size");
             var free = Number(part, "FreeSpace") ?? Number(part, "free");
 
             if (size is { } s && free is { } f && s > 0)
             {
                 var used = (int)Math.Round(100.0 * (s - f) / s);
-                rows.Add((name, $"{FormatBytes(f)} libres sur {FormatBytes(s)} ({used} % utilisé)"));
+                rows.Add((name, string.Format(Strings.SysInfo_DiskUsage, FormatBytes(f), FormatBytes(s), used)));
             }
             else if (size is { } onlySize)
             {
@@ -240,7 +241,7 @@ public partial class SystemInfoWindow : ChromeWindow
             }
         }
 
-        AddSection("Stockage", rows, text);
+        AddSection(Strings.SysInfo_Storage, rows, text);
     }
 
     private void RenderHardware(JsonElement platform, JsonElement? hardware, StringBuilder text)
@@ -250,21 +251,21 @@ public partial class SystemInfoWindow : ChromeWindow
         var identifiers = Find(platform, "identifiers") ?? (hardware is { } h ? Find(h, "identifiers") : null);
         if (identifiers is { } id)
         {
-            Add(rows, id, "Constructeur", "system_manufacturer", "board_vendor");
-            Add(rows, id, "Modèle", "system_product_name", "product_name");
-            Add(rows, id, "Numéro de série", "system_serial_number", "board_serial");
+            Add(rows, id, Strings.SysInfo_Manufacturer, "system_manufacturer", "board_vendor");
+            Add(rows, id, Strings.SysInfo_Model, "system_product_name", "product_name");
+            Add(rows, id, Strings.SysInfo_SerialNumber, "system_serial_number", "board_serial");
             Add(rows, id, "BIOS", "bios_version", "bios_vendor");
-            Add(rows, id, "Date BIOS", "bios_date");
+            Add(rows, id, Strings.SysInfo_BiosDate, "bios_date");
         }
 
         var bios = Find(platform, "bios") ?? (hardware is { } h2 ? Find(h2, "bios") : null);
         if (bios is { } b && rows.Count == 0)
         {
             Add(rows, b, "BIOS", "Manufacturer", "vendor");
-            Add(rows, b, "Version BIOS", "Version", "version");
+            Add(rows, b, Strings.SysInfo_BiosVersion, "Version", "version");
         }
 
-        AddSection("Matériel", rows, text);
+        AddSection(Strings.SysInfo_Hardware, rows, text);
     }
 
     // MARK: - Construction visuelle
@@ -279,7 +280,7 @@ public partial class SystemInfoWindow : ChromeWindow
 
         foreach (var (label, value) in rows)
         {
-            text.AppendLine($"{label} : {value}");
+            text.AppendLine(string.Format(Strings.SysInfo_CopyLine, label, value));
 
             var grid = new Grid { Margin = new Thickness(0, 3, 0, 3), ColumnDefinitions = new ColumnDefinitions("140,*") };
             grid.Children.Add(new TextBlock
@@ -361,8 +362,8 @@ public partial class SystemInfoWindow : ChromeWindow
         {
             JsonValueKind.String => v.GetString(),
             JsonValueKind.Number => v.ToString(),
-            JsonValueKind.True => "Oui",
-            JsonValueKind.False => "Non",
+            JsonValueKind.True => Strings.Common_Yes,
+            JsonValueKind.False => Strings.Common_No,
             _ => null,
         };
     }
@@ -389,6 +390,12 @@ public partial class SystemInfoWindow : ChromeWindow
         }
     }
 
+    /// <summary>Ajoute une date WMI, convertie en date lisible.</summary>
+    private static void AddWmiDate(List<(string, string)> rows, JsonElement source, string label, string key)
+    {
+        if (Text(source, key) is { Length: > 0 } value) rows.Add((label, FormatWmiDate(value)));
+    }
+
     /// <summary>Convertit une date WMI « 20260812143000.000000+120 » en date lisible.</summary>
     private static string FormatWmiDate(string raw)
     {
@@ -398,7 +405,7 @@ public partial class SystemInfoWindow : ChromeWindow
             var date = new DateTime(
                 int.Parse(raw[..4]), int.Parse(raw[4..6]), int.Parse(raw[6..8]),
                 int.Parse(raw[8..10]), int.Parse(raw[10..12]), int.Parse(raw[12..14]));
-            return date.ToString("dd/MM/yyyy à HH:mm");
+            return string.Format(Strings.SysInfo_DateTime, date);
         }
         catch { return raw; }
     }
@@ -406,7 +413,8 @@ public partial class SystemInfoWindow : ChromeWindow
     private static string FormatBytes(long bytes)
     {
         if (bytes <= 0) return "—";
-        string[] units = ["o", "Ko", "Mo", "Go", "To"];
+        string[] units = [Strings.SysInfo_UnitB, Strings.SysInfo_UnitKB, Strings.SysInfo_UnitMB,
+                          Strings.SysInfo_UnitGB, Strings.SysInfo_UnitTB];
         double value = bytes;
         int unit = 0;
         while (value >= 1024 && unit < units.Length - 1) { value /= 1024; unit++; }
@@ -423,7 +431,7 @@ public partial class SystemInfoWindow : ChromeWindow
         try
         {
             await clipboard.SetTextAsync(_plainText);
-            SetStatus("Informations copiées.");
+            SetStatus(Strings.SysInfo_Copied);
         }
         catch { /* presse-papiers verrouillé par une autre application */ }
     }
@@ -433,6 +441,7 @@ public partial class SystemInfoWindow : ChromeWindow
     private void SetStatus(string text, bool isError = false)
     {
         StatusText.Text = text;
+        _statusIsError = isError;
         StatusText.Foreground = Palette.Resource(isError ? "DangerBrush" : "TextSecondaryBrush");
     }
 }

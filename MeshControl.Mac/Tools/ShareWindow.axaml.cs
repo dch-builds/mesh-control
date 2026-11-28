@@ -21,8 +21,8 @@ public partial class ShareWindow : ChromeWindow
         _node = node;
 
         InitializeComponent();
-        Title = $"Partager « {node.Name} » — Mesh Control";
-        HeaderText.Text = $"Partager « {node.Name} »";
+        Title = $"{string.Format(Strings.Share_Header, node.Name)} — Mesh Control";
+        HeaderText.Text = string.Format(Strings.Share_Header, node.Name);
         UpdateSingleAccessHint();
 
         Opened += async (_, _) => await RefreshSharesAsync();
@@ -44,11 +44,8 @@ public partial class ShareWindow : ChromeWindow
         if (FilesCheck.IsChecked == true) count++;
 
         SingleAccessText.Text = count > 1
-            ? "Avec plusieurs accès partagés, MeshCentral affiche une barre latérale de "
-              + "navigation. Ne cochez que « Bureau à distance » pour l'éliminer."
-            : "Un seul accès partagé : MeshCentral n'affichera pas la barre latérale de "
-              + "navigation. Une barre supérieure (bouton Connecter, état) reste "
-              + "toutefois présente — elle n'est pas masquable par lien.";
+            ? Strings.Share_HintMultiple
+            : Strings.Share_HintSingle;
     }
 
     private void AccessOption_Changed(object? sender, RoutedEventArgs e) => UpdateSingleAccessHint();
@@ -67,14 +64,14 @@ public partial class ShareWindow : ChromeWindow
 
         if (protocols == 0)
         {
-            ShowError("Sélectionnez au moins un type d'accès.");
+            ShowError(Strings.Share_SelectAccess);
             return;
         }
 
         var guestName = GuestBox.Text?.Trim() ?? "";
         if (string.IsNullOrEmpty(guestName))
         {
-            ShowError("Indiquez un nom d'invité (il apparaît dans les journaux du serveur).");
+            ShowError(Strings.Share_GuestRequired);
             return;
         }
 
@@ -172,13 +169,13 @@ public partial class ShareWindow : ChromeWindow
         {
             var shares = await _connection.ListSharesAsync(_node.Id);
             SharesList.ItemsSource = shares;
-            NoSharesText.Text = "Aucun partage actif.";
+            NoSharesText.Text = Strings.Share_NoActive;
             NoSharesText.IsVisible = shares.Count == 0;
         }
         catch (Exception ex)
         {
             // Ne pas bloquer la création si la liste échoue.
-            NoSharesText.Text = $"Impossible de lister les partages : {ex.Message}";
+            NoSharesText.Text = string.Format(Strings.Share_ListFailed, ex.Message);
             NoSharesText.IsVisible = true;
         }
     }
@@ -187,8 +184,8 @@ public partial class ShareWindow : ChromeWindow
     {
         if ((sender as Control)?.DataContext is not DeviceShare { PublicId.Length: > 0 } share) return;
 
-        if (!await Dialogs.ConfirmAsync(this, "Révoquer ce partage ?",
-                "Le lien cessera immédiatement de fonctionner pour toute personne qui l'utilise.", "Révoquer"))
+        if (!await Dialogs.ConfirmAsync(this, Strings.Share_RevokeTitle,
+                Strings.Share_RevokeMessage, Strings.Share_Revoke))
             return;
 
         try
@@ -199,7 +196,7 @@ public partial class ShareWindow : ChromeWindow
         }
         catch (Exception ex)
         {
-            ShowError($"Échec de la révocation : {ex.Message}");
+            ShowError(string.Format(Strings.Share_RevokeFailed, ex.Message));
         }
     }
 
@@ -231,7 +228,7 @@ public partial class ShareWindow : ChromeWindow
         }
         catch (Exception ex)
         {
-            ShowError($"Impossible d'ouvrir le navigateur : {ex.Message}");
+            ShowError(string.Format(Strings.Share_OpenBrowserFailed, ex.Message));
         }
     }
 

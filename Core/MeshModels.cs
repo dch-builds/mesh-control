@@ -64,16 +64,16 @@ public sealed class DeviceShare
         get
         {
             var parts = new List<string>();
-            if ((Protocols & (int)SharedFeatures.Desktop) != 0) parts.Add("Bureau");
-            if ((Protocols & (int)SharedFeatures.Terminal) != 0) parts.Add("Terminal");
-            if ((Protocols & (int)SharedFeatures.Files) != 0) parts.Add("Fichiers");
+            if ((Protocols & (int)SharedFeatures.Desktop) != 0) parts.Add(Strings.Common_Desktop);
+            if ((Protocols & (int)SharedFeatures.Terminal) != 0) parts.Add(Strings.Common_Terminal);
+            if ((Protocols & (int)SharedFeatures.Files) != 0) parts.Add(Strings.Common_Files);
             return parts.Count > 0 ? string.Join(" + ", parts) : "—";
         }
     }
 
     public string ExpiryText => ExpireTime is { } e
-        ? $"expire le {e:dd/MM/yyyy à HH:mm}"
-        : "sans échéance connue";
+        ? string.Format(Strings.Model_ShareExpires, e)
+        : Strings.Model_ShareNoExpiry;
 }
 
 /// <summary>Un groupe d'appareils ("mesh").</summary>
@@ -118,9 +118,9 @@ public sealed record RemoteSession(string User, string Kind)
 
     public string KindLabel => Kind switch
     {
-        "kvm" => "bureau à distance",
+        "kvm" => Strings.Model_SessionDesktop,
         "terminal" => "terminal",
-        "files" => "fichiers",
+        "files" => Strings.Model_SessionFiles,
         _ => Kind,
     };
 }
@@ -200,18 +200,24 @@ public sealed class MeshNode
     {
         get
         {
-            if (IsOnline) return "Connecté";
+            if (IsOnline) return Strings.Model_LastSeenConnected;
             if (LastConnect is not { } seen) return "—";
 
             var span = DateTime.Now - seen;
-            if (span.TotalMinutes < 1) return "à l'instant";
-            if (span.TotalMinutes < 60) return $"il y a {(int)span.TotalMinutes} min";
-            if (span.TotalHours < 24) return $"il y a {(int)span.TotalHours} h";
-            if (span.TotalDays < 31) return $"il y a {(int)span.TotalDays} j";
-            if (span.TotalDays < 365) return $"il y a {(int)(span.TotalDays / 30)} mois";
-            return $"il y a {(int)(span.TotalDays / 365)} an(s)";
+            if (span.TotalMinutes < 1) return Strings.Model_LastSeenJustNow;
+            if (span.TotalMinutes < 60) return string.Format(Strings.Model_LastSeenMinutes, (int)span.TotalMinutes);
+            if (span.TotalHours < 24) return string.Format(Strings.Model_LastSeenHours, (int)span.TotalHours);
+            if (span.TotalDays < 31)
+                return Plural((int)span.TotalDays, Strings.Model_LastSeenDays_One, Strings.Model_LastSeenDays_Other);
+            if (span.TotalDays < 365)
+                return Plural((int)(span.TotalDays / 30), Strings.Model_LastSeenMonths_One, Strings.Model_LastSeenMonths_Other);
+            return Plural((int)(span.TotalDays / 365), Strings.Model_LastSeenYears_One, Strings.Model_LastSeenYears_Other);
         }
     }
+
+    /// <summary>Texte au singulier ou au pluriel selon le nombre (l'anglais distingue « 1 day » de « 2 days »).</summary>
+    private static string Plural(int count, string one, string other)
+        => string.Format(count == 1 ? one : other, count);
 
     public bool IsOnline => (Conn & 1) != 0 || (Conn & 8) != 0;
     public bool HasAgent => (Conn & 1) != 0;

@@ -1,6 +1,7 @@
 <local:ChromeWindow xmlns="https://github.com/avaloniaui"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:local="using:MeshControl.Mac"
+                   xmlns:loc="using:MeshControl"
                    x:Class="MeshControl.Mac.SessionsWindow"
                    Width="1180" Height="740" MinWidth="640" MinHeight="360"
                    WindowStartupLocation="CenterScreen" Background="#1B1D21">
@@ -99,11 +100,11 @@
              paraissent que si les onglets débordent. -->
         <DockPanel x:Name="TabStrip">
           <RepeatButton x:Name="ScrollTabsLeft" DockPanel.Dock="Left" Classes="tabScroll" IsVisible="False"
-                        Click="ScrollTabsLeft_Click" ToolTip.Tip="Onglets précédents (ou molette sur les onglets)">
+                        Click="ScrollTabsLeft_Click" ToolTip.Tip="{x:Static loc:Strings.Sessions_PreviousTabsTip}">
             <local:Icon Kind="ArrowLeft" Size="10" />
           </RepeatButton>
           <RepeatButton x:Name="ScrollTabsRight" DockPanel.Dock="Right" Classes="tabScroll" IsVisible="False"
-                        Click="ScrollTabsRight_Click" ToolTip.Tip="Onglets suivants (ou molette sur les onglets)">
+                        Click="ScrollTabsRight_Click" ToolTip.Tip="{x:Static loc:Strings.Sessions_NextTabsTip}">
             <local:Icon Kind="ArrowRight" Size="10" />
           </RepeatButton>
           <ScrollViewer x:Name="TabScroller" HorizontalScrollBarVisibility="Hidden"

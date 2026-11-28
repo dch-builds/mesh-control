@@ -84,14 +84,14 @@ public sealed class MeshWebSocket : IDisposable
             {
                 throw new WebSocketException(
                     WebSocketError.ConnectionClosedPrematurely,
-                    _socket.CloseStatusDescription ?? "Connexion fermée par le serveur.");
+                    _socket.CloseStatusDescription ?? Strings.Conn_ClosedByServer);
             }
             ms.Write(buffer, 0, result.Count);
             // Un message sans fin ferait grossir la mémoire indéfiniment.
             if (ms.Length > MaxMessageSize)
             {
                 throw new WebSocketException(WebSocketError.Faulted,
-                    $"Message reçu trop volumineux (plus de {MaxMessageSize / (1024 * 1024)} Mo).");
+                    string.Format(Strings.Conn_MessageTooLarge, MaxMessageSize / (1024 * 1024)));
             }
         }
         while (!result.EndOfMessage);

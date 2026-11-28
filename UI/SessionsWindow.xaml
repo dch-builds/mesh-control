@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:MeshControl.UI"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:loc="clr-namespace:MeshControl;assembly=MeshControl.Strings"
         Title="Sessions — Mesh Control" Height="740" Width="1180"
         MinWidth="900" MinHeight="360"
         WindowStartupLocation="CenterScreen" Background="#1B1D21">
@@ -95,7 +96,7 @@
                                                 Cursor="Hand" Focusable="False"
                                                 Foreground="{StaticResource TextSecondaryBrush}"
                                                 Click="CloseTab_Click"
-                                                ToolTip="Fermer cet onglet (Ctrl+F4, ou clic du milieu)">
+                                                ToolTip="{x:Static loc:Strings.Sessions_CloseTabTip}">
                                             <Button.Template>
                                                 <ControlTemplate TargetType="Button">
                                                     <Border x:Name="CloseBd" CornerRadius="5"
@@ -166,11 +167,11 @@
                             <RepeatButton x:Name="ScrollTabsLeft" DockPanel.Dock="Left"
                                           Content="&#xE76B;" Style="{StaticResource TabScrollButton}"
                                           Click="ScrollTabsLeft_Click" Visibility="Collapsed"
-                                          ToolTip="Onglets précédents (ou molette sur les onglets)"/>
+                                          ToolTip="{x:Static loc:Strings.Sessions_PreviousTabsTip}"/>
                             <RepeatButton x:Name="ScrollTabsRight" DockPanel.Dock="Right"
                                           Content="&#xE76C;" Style="{StaticResource TabScrollButton}"
                                           Click="ScrollTabsRight_Click" Visibility="Collapsed"
-                                          ToolTip="Onglets suivants (ou molette sur les onglets)"/>
+                                          ToolTip="{x:Static loc:Strings.Sessions_NextTabsTip}"/>
                             <ScrollViewer x:Name="TabScroller"
                                           HorizontalScrollBarVisibility="Hidden"
                                           VerticalScrollBarVisibility="Disabled"
