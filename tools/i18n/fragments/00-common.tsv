@@ -1,0 +1,31 @@
+# clé	français	anglais
+Common_OK	OK	OK
+Common_Cancel	Annuler	Cancel
+Common_Close	Fermer	Close
+Common_Save	Enregistrer	Save
+Common_Yes	Oui	Yes
+Common_No	Non	No
+Common_Copy	Copier	Copy
+Common_Paste	Coller	Paste
+Common_Refresh	Rafraîchir	Refresh
+Common_Delete	Supprimer	Delete
+Common_Rename	Renommer	Rename
+Common_Error	Erreur	Error
+Common_RemoteDesktop	Bureau à distance	Remote desktop
+Common_Desktop	Bureau	Desktop
+Common_Terminal	Terminal	Terminal
+Common_Files	Fichiers	Files
+Common_Processes	Processus	Processes
+Common_SystemInfo	Informations système	System information
+Common_WakeUp	Réveiller	Wake up
+Common_Restart	Redémarrer	Restart
+Common_ShutDown	Éteindre	Shut down
+Common_Sleep	Mettre en veille	Sleep
+Common_RestartNow	Redémarrer maintenant	Restart now
+Common_AppName	Mesh Control	Mesh Control
+Settings_Language	Langue	Language
+Settings_LanguageAuto	Automatique (langue du système)	Automatic (system language)
+Settings_LanguageFrench	Français	Français
+Settings_LanguageEnglish	English	English
+Settings_LanguageHint	Pour toute l'application. S'applique au prochain démarrage.	For the whole application. Applies the next time it starts.
+Settings_LanguagePending	La nouvelle langue s'appliquera au prochain démarrage de l'application.	The new language will apply the next time the application starts.
