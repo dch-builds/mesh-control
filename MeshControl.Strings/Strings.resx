@@ -2660,6 +2660,12 @@ Sur « {1} ». Les processus seront terminés sans enregistrer leur travail.</va
   <data name="Settings_AlreadyToken" xml:space="preserve">
     <value>Cette session est déjà ouverte avec un jeton.</value>
   </data>
+  <data name="Settings_Appearance" xml:space="preserve">
+    <value>Apparence</value>
+  </data>
+  <data name="Settings_AppearanceIntro" xml:space="preserve">
+    <value>Langue, thème et densité de la liste, pour toute l'application.</value>
+  </data>
   <data name="Settings_AutoStartFailed" xml:space="preserve">
     <value>Impossible de modifier le démarrage automatique (accès au registre refusé). Les autres réglages sont enregistrés.</value>
   </data>

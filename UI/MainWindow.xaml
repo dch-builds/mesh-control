@@ -1196,20 +1196,30 @@
                                       Content="{x:Static loc:Strings.Settings_TabbedSessions}"/>
                             <TextBlock Style="{StaticResource FieldHint}" Margin="24,4,0,0"
                                        Text="{x:Static loc:Strings.Settings_TabbedSessionsHint}"/>
+                        </StackPanel>
+                    </Border>
 
-                            <Border Height="1" Background="{StaticResource SeparatorBrush}"
-                                    Margin="0,14,0,14"/>
-
-                            <TextBlock Text="{x:Static loc:Strings.Settings_Density}"
+                    <!-- Apparence -->
+                    <TextBlock Text="{x:Static loc:Strings.Settings_Appearance}" Style="{StaticResource PanelSectionTitle}"/>
+                    <TextBlock Text="{x:Static loc:Strings.Settings_AppearanceIntro}"
+                               Style="{StaticResource CaptionText}" TextWrapping="Wrap"
+                               Margin="0,0,0,8"/>
+                    <Border Style="{StaticResource PanelSection}">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static loc:Strings.Settings_Language}"
                                        Style="{StaticResource CaptionText}" Margin="0,0,0,5"/>
-                            <ComboBox x:Name="DensityCombo"
-                                      SelectionChanged="DensityCombo_SelectionChanged">
-                                <ComboBoxItem Content="{x:Static loc:Strings.Settings_DensityCompact}"/>
-                                <ComboBoxItem Content="{x:Static loc:Strings.Settings_DensityNormal}" IsSelected="True"/>
-                                <ComboBoxItem Content="{x:Static loc:Strings.Settings_DensityComfortable}"/>
+                            <ComboBox x:Name="LanguageCombo"
+                                      SelectionChanged="LanguageCombo_SelectionChanged">
+                                <ComboBoxItem Content="{x:Static loc:Strings.Settings_LanguageAuto}" Tag=""/>
+                                <ComboBoxItem Content="{x:Static loc:Strings.Settings_LanguageFrench}" Tag="fr"/>
+                                <ComboBoxItem Content="{x:Static loc:Strings.Settings_LanguageEnglish}" Tag="en"/>
                             </ComboBox>
-                            <TextBlock Style="{StaticResource FieldHint}"
-                                       Text="{x:Static loc:Strings.Settings_DensityHint}"/>
+                            <TextBlock x:Name="LanguageHint" Style="{StaticResource FieldHint}"
+                                       Text="{x:Static loc:Strings.Settings_LanguageHint}"/>
+                            <Button x:Name="RestartForLanguageButton" Style="{StaticResource SubtleButton}"
+                                    Content="{x:Static loc:Strings.Common_RestartNow}" HorizontalAlignment="Left"
+                                    Margin="-6,4,0,0" Visibility="Collapsed"
+                                    Click="RestartForTheme_Click"/>
 
                             <Border Height="1" Background="{StaticResource SeparatorBrush}"
                                     Margin="0,14,0,14"/>
@@ -1227,20 +1237,16 @@
                             <Border Height="1" Background="{StaticResource SeparatorBrush}"
                                     Margin="0,14,0,14"/>
 
-                            <TextBlock Text="{x:Static loc:Strings.Settings_Language}"
+                            <TextBlock Text="{x:Static loc:Strings.Settings_Density}"
                                        Style="{StaticResource CaptionText}" Margin="0,0,0,5"/>
-                            <ComboBox x:Name="LanguageCombo"
-                                      SelectionChanged="LanguageCombo_SelectionChanged">
-                                <ComboBoxItem Content="{x:Static loc:Strings.Settings_LanguageAuto}" Tag=""/>
-                                <ComboBoxItem Content="{x:Static loc:Strings.Settings_LanguageFrench}" Tag="fr"/>
-                                <ComboBoxItem Content="{x:Static loc:Strings.Settings_LanguageEnglish}" Tag="en"/>
+                            <ComboBox x:Name="DensityCombo"
+                                      SelectionChanged="DensityCombo_SelectionChanged">
+                                <ComboBoxItem Content="{x:Static loc:Strings.Settings_DensityCompact}"/>
+                                <ComboBoxItem Content="{x:Static loc:Strings.Settings_DensityNormal}" IsSelected="True"/>
+                                <ComboBoxItem Content="{x:Static loc:Strings.Settings_DensityComfortable}"/>
                             </ComboBox>
-                            <TextBlock x:Name="LanguageHint" Style="{StaticResource FieldHint}"
-                                       Text="{x:Static loc:Strings.Settings_LanguageHint}"/>
-                            <Button x:Name="RestartForLanguageButton" Style="{StaticResource SubtleButton}"
-                                    Content="{x:Static loc:Strings.Common_RestartNow}" HorizontalAlignment="Left"
-                                    Margin="-6,4,0,0" Visibility="Collapsed"
-                                    Click="RestartForTheme_Click"/>
+                            <TextBlock Style="{StaticResource FieldHint}"
+                                       Text="{x:Static loc:Strings.Settings_DensityHint}"/>
                         </StackPanel>
                     </Border>
 

@@ -55,7 +55,7 @@
           <!-- Contrôles : ils ne prennent pas le focus, le clavier reste à l'écran distant. -->
           <StackPanel x:Name="ToolbarControls" Grid.Column="1" Orientation="Horizontal"
                       HorizontalAlignment="Right" VerticalAlignment="Center">
-            <ComboBox x:Name="QualityCombo" Width="104" Focusable="False" ToolTip.Tip="{x:Static loc:Strings.Desktop_QualityTip}"
+            <ComboBox x:Name="QualityCombo" Width="126" Focusable="False" ToolTip.Tip="{x:Static loc:Strings.Desktop_QualityTip}"
                       SelectionChanged="QualityCombo_SelectionChanged">
               <ComboBoxItem Content="{x:Static loc:Strings.Desktop_QualityTroubleshoot}" Tag="3"
                             ToolTip.Tip="{x:Static loc:Strings.Desktop_QualityTroubleshootTip_Mac}" />
