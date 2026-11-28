@@ -1,0 +1,98 @@
+<!doctype html>
+<!-- Bureau Windows fictif affiché par le serveur de démonstration (écran 1),
+     version anglaise (--lang en). Rendu en image par build-assets.ps1.
+     Données inventées. -->
+<html lang="en">
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; }
+  body {
+    background:
+      radial-gradient(1200px 700px at 78% 30%, #8fb8ff 0%, transparent 60%),
+      radial-gradient(900px 600px at 20% 80%, #7d8cf0 0%, transparent 65%),
+      radial-gradient(800px 500px at 55% 95%, #57c4d8 0%, transparent 70%),
+      linear-gradient(135deg, #24407a 0%, #3a5fb8 45%, #6f8fe0 100%);
+    position: relative;
+  }
+  .icons { position: absolute; left: 18px; top: 16px; display: grid; gap: 22px; }
+  .icon { width: 86px; text-align: center; color: #fff; font-size: 13px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .icon .g { width: 48px; height: 40px; margin: 0 auto 6px; border-radius: 6px; }
+  .folder { background: linear-gradient(#ffd667, #f2b52a); clip-path: polygon(0 12%, 38% 12%, 46% 0, 100% 0, 100% 100%, 0 100%); }
+  .bin { background: linear-gradient(#e9eef7, #b9c4d6); border-radius: 4px 4px 10px 10px !important; width: 38px !important; }
+  .app { background: linear-gradient(135deg, #2fb37c, #138a5b); }
+
+  .window { position: absolute; left: 360px; top: 120px; width: 1180px; height: 700px; background: #fff;
+            border-radius: 9px; box-shadow: 0 24px 60px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.08); overflow: hidden; }
+  .title { height: 40px; display: flex; align-items: center; padding-left: 14px; background: #f3f5f8; font-size: 13px; color: #222; }
+  .title .logo { width: 16px; height: 16px; border-radius: 4px; margin-right: 10px; background: linear-gradient(135deg, #2fb37c, #138a5b); }
+  .title .sp { flex: 1; }
+  .title .ctl { width: 46px; height: 40px; display: grid; place-items: center; color: #333; font-size: 14px; }
+  .toolbar { display: flex; gap: 10px; align-items: center; padding: 14px 20px; border-bottom: 1px solid #e6e8ec; }
+  .btn { padding: 7px 14px; border-radius: 6px; font-size: 13px; border: 1px solid #d5d9e0; color: #222; background: #fff; }
+  .btn.primary { background: #138a5b; border-color: #138a5b; color: #fff; }
+  .search { margin-left: auto; width: 280px; padding: 7px 12px; border-radius: 6px; border: 1px solid #d5d9e0; color: #888; font-size: 13px; }
+  h1 { font-size: 20px; font-weight: 600; padding: 18px 20px 6px; color: #1b1f24; }
+  .sub { padding: 0 20px 12px; color: #667; font-size: 13px; }
+  table { width: calc(100% - 40px); margin: 0 20px; border-collapse: collapse; font-size: 13px; color: #222; }
+  th { text-align: left; font-weight: 600; color: #556; padding: 9px 10px; border-bottom: 2px solid #e6e8ec; background: #fafbfc; }
+  td { padding: 9px 10px; border-bottom: 1px solid #eef0f3; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .b { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 12px; }
+  .ok { background: #e3f6ec; color: #13744d; } .wait { background: #fff4d6; color: #8a6100; } .late { background: #fde4e4; color: #a11d1d; }
+
+  .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: rgba(238,242,250,.82);
+             backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,.5); display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .tb { width: 40px; height: 40px; border-radius: 6px; display: grid; place-items: center; }
+  .tb.on { background: rgba(255,255,255,.7); }
+  .tb i { display: block; width: 24px; height: 24px; border-radius: 6px; }
+  .start i { border-radius: 50%; background: conic-gradient(#3a7bff, #22c1c3, #3a7bff); }
+  .pill { width: 200px; height: 34px; border-radius: 17px; background: #fff; color: #666; font-size: 13px; display: flex; align-items: center; padding-left: 14px; margin: 0 4px; }
+  .tray { position: absolute; right: 14px; top: 0; height: 48px; display: flex; align-items: center; gap: 14px; font-size: 12px; color: #111; text-align: right; }
+  .tray .clock { line-height: 16px; }
+  .dot { width: 14px; height: 14px; border-radius: 3px; background: #555; opacity: .7; }
+</style>
+<body>
+  <div class="icons">
+    <div class="icon"><div class="g bin"></div>Recycle Bin</div>
+    <div class="icon"><div class="g folder"></div>Shared documents</div>
+    <div class="icon"><div class="g app"></div>Invoices</div>
+  </div>
+
+  <div class="window">
+    <div class="title"><span class="logo"></span>Invoices — Fiscal year 2026<span class="sp"></span>
+      <span class="ctl">—</span><span class="ctl">☐</span><span class="ctl">✕</span></div>
+    <div class="toolbar">
+      <span class="btn primary">+ New invoice</span><span class="btn">Export</span><span class="btn">Send reminder</span>
+      <span class="search">Search invoices…</span>
+    </div>
+    <h1>Customer invoices</h1>
+    <div class="sub">November 2026 · 12 invoices · $18,460.00 incl. tax</div>
+    <table>
+      <tr><th>No.</th><th>Date</th><th>Customer</th><th>Net amount</th><th>Tax</th><th>Total</th><th>Status</th></tr>
+      <tr><td>INV-2026-0412</td><td>11/02/2026</td><td>Alpha Corp</td><td class="n">$1,033.33</td><td class="n">$206.67</td><td class="n">$1,240.00</td><td><span class="b ok">Paid</span></td></tr>
+      <tr><td>INV-2026-0413</td><td>11/03/2026</td><td>Beta Workshop</td><td class="n">$2,500.00</td><td class="n">$500.00</td><td class="n">$3,000.00</td><td><span class="b ok">Paid</span></td></tr>
+      <tr><td>INV-2026-0414</td><td>11/05/2026</td><td>Gamma Services</td><td class="n">$416.67</td><td class="n">$83.33</td><td class="n">$500.00</td><td><span class="b wait">Pending</span></td></tr>
+      <tr><td>INV-2026-0415</td><td>11/07/2026</td><td>Delta Logistics</td><td class="n">$1,875.00</td><td class="n">$375.00</td><td class="n">$2,250.00</td><td><span class="b ok">Paid</span></td></tr>
+      <tr><td>INV-2026-0416</td><td>11/10/2026</td><td>Epsilon Consulting</td><td class="n">$750.00</td><td class="n">$150.00</td><td class="n">$900.00</td><td><span class="b late">Overdue</span></td></tr>
+      <tr><td>INV-2026-0417</td><td>11/12/2026</td><td>Alpha Corp</td><td class="n">$1,200.00</td><td class="n">$240.00</td><td class="n">$1,440.00</td><td><span class="b wait">Pending</span></td></tr>
+      <tr><td>INV-2026-0418</td><td>11/14/2026</td><td>Zeta Construction</td><td class="n">$3,166.67</td><td class="n">$633.33</td><td class="n">$3,800.00</td><td><span class="b ok">Paid</span></td></tr>
+      <tr><td>INV-2026-0419</td><td>11/18/2026</td><td>Eta Distribution</td><td class="n">$583.33</td><td class="n">$116.67</td><td class="n">$700.00</td><td><span class="b wait">Pending</span></td></tr>
+      <tr><td>INV-2026-0420</td><td>11/20/2026</td><td>Theta Media</td><td class="n">$1,041.67</td><td class="n">$208.33</td><td class="n">$1,250.00</td><td><span class="b ok">Paid</span></td></tr>
+      <tr><td>INV-2026-0421</td><td>11/24/2026</td><td>Beta Workshop</td><td class="n">$1,000.00</td><td class="n">$200.00</td><td class="n">$1,200.00</td><td><span class="b wait">Pending</span></td></tr>
+      <tr><td>INV-2026-0422</td><td>11/26/2026</td><td>Iota Transport</td><td class="n">$1,250.00</td><td class="n">$250.00</td><td class="n">$1,500.00</td><td><span class="b wait">Pending</span></td></tr>
+      <tr><td>INV-2026-0423</td><td>11/27/2026</td><td>Kappa Training</td><td class="n">$566.67</td><td class="n">$113.33</td><td class="n">$680.00</td><td><span class="b wait">Pending</span></td></tr>
+    </table>
+  </div>
+
+  <div class="taskbar">
+    <div class="tb start"><i></i></div>
+    <div class="pill">Search</div>
+    <div class="tb"><i style="background:linear-gradient(#ffd667,#f2b52a)"></i></div>
+    <div class="tb"><i style="background:radial-gradient(circle at 35% 35%,#7fd3ff,#1f6fd6);border-radius:50%"></i></div>
+    <div class="tb"><i style="background:linear-gradient(135deg,#4aa3ff,#1d5fd1)"></i></div>
+    <div class="tb on"><i style="background:linear-gradient(135deg,#2fb37c,#138a5b)"></i></div>
+    <div class="tray"><span class="dot"></span><span class="dot"></span><span class="clock">10:42 AM<br>11/28/2026</span></div>
+  </div>
+</body>
+</html>

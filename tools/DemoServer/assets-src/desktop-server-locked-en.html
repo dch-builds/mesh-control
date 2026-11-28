@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Écran verrouillé d'un serveur Windows fictif (Ctrl+Alt+Suppr), version
+     anglaise (--lang en). -->
+<html lang="en">
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
+  body { background: radial-gradient(1400px 900px at 30% 20%, #1f4f8a 0%, #0b2346 60%, #071730 100%); position: relative; }
+  .clock { position: absolute; left: 90px; bottom: 210px; }
+  .clock .t { font-size: 120px; font-weight: 300; line-height: 1; }
+  .clock .d { font-size: 40px; font-weight: 300; margin-top: 14px; }
+  .hint { position: absolute; left: 0; right: 0; bottom: 90px; text-align: center; font-size: 22px; opacity: .9; }
+  .name { position: absolute; right: 60px; top: 50px; font-size: 18px; opacity: .75; }
+</style>
+<body>
+  <div class="name">SRV — session locked</div>
+  <div class="clock"><div class="t">10:42</div><div class="d">Saturday, November 28</div></div>
+  <div class="hint">Press Ctrl+Alt+Delete to unlock.</div>
+</body>
+</html>

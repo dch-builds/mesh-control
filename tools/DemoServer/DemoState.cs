@@ -17,6 +17,9 @@ public sealed class DemoOptions
 
     /// <summary>Accepter les connexions venant d'autres machines (sinon : boucle locale seulement).</summary>
     public bool ListenOnNetwork { get; set; }
+
+    /// <summary>Langue des données inventées (--lang fr|en, français par défaut).</summary>
+    public DemoLanguage Language { get; set; } = DemoLanguage.French;
 }
 
 /// <summary>Un partage de machine créé pendant la démonstration.</summary>
@@ -31,8 +34,12 @@ public sealed record DemoShare(string PublicId, string NodeId, string GuestName,
 public sealed class DemoState(DemoOptions options)
 {
     public DemoOptions Options { get; } = options;
-    public List<DemoMesh> Meshes { get; } = DemoData.BuildMeshes();
-    public List<DemoNode> Nodes { get; } = DemoData.BuildNodes();
+
+    /// <summary>Jeu de données de la langue choisie au lancement.</summary>
+    public DemoData Data { get; } = DemoData.For(options.Language);
+
+    public List<DemoMesh> Meshes { get; } = DemoData.For(options.Language).BuildMeshes();
+    public List<DemoNode> Nodes { get; } = DemoData.For(options.Language).BuildNodes();
 
     private readonly ConcurrentDictionary<ControlChannel, byte> _controls = new();
 
@@ -59,10 +66,10 @@ public sealed class DemoState(DemoOptions options)
                                         || string.Equals(n.Name, idOrName, StringComparison.OrdinalIgnoreCase));
 
     public List<DemoProcess> ProcessesOf(DemoNode node)
-        => _processes.GetOrAdd(node.Id, _ => DemoProcesses.For(node));
+        => _processes.GetOrAdd(node.Id, _ => DemoProcesses.For(node, Data));
 
     public FakeFileSystem FileSystemOf(DemoNode node)
-        => _fileSystems.GetOrAdd(node.Id, _ => FakeFileSystem.For(node));
+        => _fileSystems.GetOrAdd(node.Id, _ => FakeFileSystem.For(node, Data));
 
     public static string RandomToken(int bytes = 24)
         => Convert.ToBase64String(RandomNumberGenerator.GetBytes(bytes)).Replace('+', '@').Replace('/', '$');

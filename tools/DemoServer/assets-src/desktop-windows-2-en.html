@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- Second écran fictif (machines à deux écrans), version anglaise
+     (--lang en). Données inventées. -->
+<html lang="en">
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; }
+  body { background: linear-gradient(160deg, #1f3b5c 0%, #2f6f8f 55%, #6fb3b8 100%); position: relative; }
+  .window { position: absolute; left: 140px; top: 90px; width: 1640px; height: 880px; background: #fff;
+            border-radius: 9px; box-shadow: 0 24px 60px rgba(0,0,0,.35); overflow: hidden; }
+  .title { height: 40px; display: flex; align-items: center; padding-left: 14px; background: #f3f5f8; font-size: 13px; color: #222; }
+  .title .logo { width: 16px; height: 16px; border-radius: 4px; margin-right: 10px; background: #1d6f42; }
+  .title .sp { flex: 1; } .title .ctl { width: 46px; text-align: center; }
+  .ribbon { height: 44px; border-bottom: 1px solid #e1e4e8; display: flex; gap: 22px; align-items: center; padding-left: 18px; font-size: 13px; color: #333; }
+  .ribbon b { color: #1d6f42; border-bottom: 2px solid #1d6f42; padding-bottom: 9px; margin-top: 11px; }
+  .formula { height: 32px; border-bottom: 1px solid #e1e4e8; display: flex; align-items: center; font-size: 13px; color: #444; padding-left: 10px; gap: 14px; }
+  .formula span:first-child { width: 70px; border-right: 1px solid #e1e4e8; }
+  table { border-collapse: collapse; font-size: 13px; }
+  td, th { border: 1px solid #e3e6ea; height: 26px; padding: 0 8px; min-width: 120px; }
+  th { background: #f6f7f9; color: #666; font-weight: 400; min-width: 40px; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.h td { font-weight: 600; background: #eef6f0; }
+  .tot td { font-weight: 600; border-top: 2px solid #1d6f42; }
+</style>
+<body>
+  <div class="window">
+    <div class="title"><span class="logo"></span>Budget 2027 — forecast.xlsx<span class="sp"></span>
+      <span class="ctl">—</span><span class="ctl">☐</span><span class="ctl">✕</span></div>
+    <div class="ribbon"><span>File</span><b>Home</b><span>Insert</span><span>Formulas</span><span>Data</span><span>View</span></div>
+    <div class="formula"><span>D14</span><span>=SUM(D4:D13)</span></div>
+    <table>
+      <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr>
+      <tr><th>1</th><td colspan="7" style="font-size:16px;font-weight:600;border:none">2027 budget forecast — general services</td></tr>
+      <tr><th>2</th><td colspan="7" style="border:none"></td></tr>
+      <tr class="h"><th>3</th><td>Item</td><td>Q1</td><td>Q2</td><td>Q3</td><td>Q4</td><td>Total</td><td>vs. last year</td></tr>
+      <tr><th>4</th><td>IT hardware</td><td class="n">4,200</td><td class="n">1,800</td><td class="n">2,600</td><td class="n">5,400</td><td class="n">14,000</td><td class="n">+6%</td></tr>
+      <tr><th>5</th><td>Software and licenses</td><td class="n">3,150</td><td class="n">3,150</td><td class="n">3,150</td><td class="n">3,150</td><td class="n">12,600</td><td class="n">+4%</td></tr>
+      <tr><th>6</th><td>Maintenance</td><td class="n">1,100</td><td class="n">1,100</td><td class="n">1,100</td><td class="n">1,100</td><td class="n">4,400</td><td class="n">0%</td></tr>
+      <tr><th>7</th><td>Telecoms</td><td class="n">960</td><td class="n">960</td><td class="n">960</td><td class="n">960</td><td class="n">3,840</td><td class="n">−3%</td></tr>
+      <tr><th>8</th><td>Training</td><td class="n">0</td><td class="n">2,400</td><td class="n">0</td><td class="n">1,200</td><td class="n">3,600</td><td class="n">+20%</td></tr>
+      <tr><th>9</th><td>Supplies</td><td class="n">650</td><td class="n">500</td><td class="n">500</td><td class="n">850</td><td class="n">2,500</td><td class="n">−8%</td></tr>
+      <tr><th>10</th><td>Furniture</td><td class="n">0</td><td class="n">0</td><td class="n">3,200</td><td class="n">0</td><td class="n">3,200</td><td class="n">—</td></tr>
+      <tr><th>11</th><td>Security</td><td class="n">1,400</td><td class="n">300</td><td class="n">300</td><td class="n">300</td><td class="n">2,300</td><td class="n">+15%</td></tr>
+      <tr><th>12</th><td>Energy</td><td class="n">2,100</td><td class="n">1,500</td><td class="n">1,300</td><td class="n">2,000</td><td class="n">6,900</td><td class="n">+2%</td></tr>
+      <tr><th>13</th><td>Miscellaneous</td><td class="n">300</td><td class="n">300</td><td class="n">300</td><td class="n">300</td><td class="n">1,200</td><td class="n">0%</td></tr>
+      <tr class="tot"><th>14</th><td>Total</td><td class="n">13,860</td><td class="n">12,010</td><td class="n">13,410</td><td class="n">15,260</td><td class="n">54,540</td><td class="n">+4%</td></tr>
+    </table>
+  </div>
+</body>
+</html>
