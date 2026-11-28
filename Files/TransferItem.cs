@@ -136,19 +136,20 @@ public sealed class TransferItem : INotifyPropertyChanged
 
     public string Detail => State switch
     {
-        TransferState.Pending => $"En attente · {FileRow.FormatBytes(Size)}",
+        TransferState.Pending => string.Format(Strings.Transfer_PendingDetail, FileRow.FormatBytes(Size)),
         TransferState.Running => RunningDetail(),
-        TransferState.Done => IsUpload ? $"Envoyé · {FileRow.FormatBytes(Size)}"
-                                       : $"Téléchargé · {FileRow.FormatBytes(Size)}",
-        TransferState.Failed => _error ?? "Échec",
-        _ => "Annulé",
+        TransferState.Done => string.Format(IsUpload ? Strings.Transfer_UploadedDetail
+                                                     : Strings.Transfer_DownloadedDetail,
+                                            FileRow.FormatBytes(Size)),
+        TransferState.Failed => _error ?? Strings.Transfer_Failed,
+        _ => Strings.Transfer_Cancelled,
     };
 
     private string RunningDetail()
     {
         var parts = new List<string>
         {
-            $"{FileRow.FormatBytes(_transferred)} sur {FileRow.FormatBytes(Size)}",
+            string.Format(Strings.Transfer_BytesOf, FileRow.FormatBytes(_transferred), FileRow.FormatBytes(Size)),
         };
         if (FileRow.FormatSpeed(_speed) is { Length: > 0 } speed) parts.Add(speed);
         if (FileRow.FormatRemaining(Size - _transferred, _speed) is { Length: > 0 } eta) parts.Add(eta);
@@ -187,9 +188,9 @@ public sealed class TransferItem : INotifyPropertyChanged
 
     public string ActionTooltip => State switch
     {
-        TransferState.Pending or TransferState.Running => "Annuler ce transfert",
-        TransferState.Failed or TransferState.Cancelled => "Réessayer",
-        TransferState.Done when !IsUpload => "Afficher dans l'Explorateur",
+        TransferState.Pending or TransferState.Running => Strings.Transfer_CancelThis,
+        TransferState.Failed or TransferState.Cancelled => Strings.Transfer_Retry,
+        TransferState.Done when !IsUpload => Strings.Files_RevealInExplorer,
         _ => "",
     };
 

@@ -193,6 +193,462 @@ Check that your account has the “Console” right on this device group, and th
   <data name="Conn_UrlSchemeInvalid" xml:space="preserve">
     <value>Invalid address: only http:// and https:// URLs are accepted.</value>
   </data>
+  <data name="Files_AddFiles" xml:space="preserve">
+    <value>Add files…</value>
+  </data>
+  <data name="Files_AddFolder" xml:space="preserve">
+    <value>Add folder…</value>
+  </data>
+  <data name="Files_CannotDownloadDrive" xml:space="preserve">
+    <value>A whole drive cannot be downloaded: open it and select the files or folders you want.</value>
+  </data>
+  <data name="Files_ChooseDestinationFolder" xml:space="preserve">
+    <value>Choose the destination folder</value>
+  </data>
+  <data name="Files_ChooseFilesToSend" xml:space="preserve">
+    <value>Choose files to send</value>
+  </data>
+  <data name="Files_ChooseFilesToUpload" xml:space="preserve">
+    <value>Choose files to upload</value>
+  </data>
+  <data name="Files_ChooseFoldersToSend" xml:space="preserve">
+    <value>Choose folders to send</value>
+  </data>
+  <data name="Files_CloseWhileSending" xml:space="preserve">
+    <value>Files are still being sent. Stop sending and close the window?</value>
+  </data>
+  <data name="Files_ColumnModified" xml:space="preserve">
+    <value>Modified</value>
+  </data>
+  <data name="Files_ColumnName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Files_ColumnSize" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Files_ColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Files_Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="Files_Connecting" xml:space="preserve">
+    <value>Connecting…</value>
+  </data>
+  <data name="Files_ConnectingToMachine" xml:space="preserve">
+    <value>Connecting to the machine…</value>
+  </data>
+  <data name="Files_ConnectionEnded" xml:space="preserve">
+    <value>The connection to the machine has ended.</value>
+  </data>
+  <data name="Files_CopyPath" xml:space="preserve">
+    <value>Copy path</value>
+  </data>
+  <data name="Files_Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Files_CreateFolderIfMissing" xml:space="preserve">
+    <value>Create the folder if it does not exist</value>
+  </data>
+  <data name="Files_DeleteEllipsis" xml:space="preserve">
+    <value>Delete…</value>
+  </data>
+  <data name="Files_DeleteFoldersWarning" xml:space="preserve">
+    <value>Folders will be deleted with all their contents. This action cannot be undone.</value>
+  </data>
+  <data name="Files_DeleteMany" xml:space="preserve">
+    <value>Delete these {0} items?</value>
+  </data>
+  <data name="Files_DeleteOne" xml:space="preserve">
+    <value>Delete “{0}”?</value>
+  </data>
+  <data name="Files_DeleteWarning" xml:space="preserve">
+    <value>This action cannot be undone.</value>
+  </data>
+  <data name="Files_DeliveredSummary_One" xml:space="preserve">
+    <value>{0} file delivered to {1} · {2}</value>
+  </data>
+  <data name="Files_DeliveredSummary_Other" xml:space="preserve">
+    <value>{0} files delivered to {1} · {2}</value>
+  </data>
+  <data name="Files_Destination" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="Files_DeviceConnectFailed" xml:space="preserve">
+    <value>Cannot connect to the machine.</value>
+  </data>
+  <data name="Files_DeviceCount_One" xml:space="preserve">
+    <value>{0} device</value>
+  </data>
+  <data name="Files_DeviceCount_Other" xml:space="preserve">
+    <value>{0} devices</value>
+  </data>
+  <data name="Files_Devices" xml:space="preserve">
+    <value>Devices</value>
+  </data>
+  <data name="Files_DoneOfDevices_One" xml:space="preserve">
+    <value>{0} of {1} done</value>
+  </data>
+  <data name="Files_DoneOfDevices_Other" xml:space="preserve">
+    <value>{0} of {1} done</value>
+  </data>
+  <data name="Files_Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Files_DownloadEllipsis" xml:space="preserve">
+    <value>Download…</value>
+  </data>
+  <data name="Files_DownloadItems" xml:space="preserve">
+    <value>Download these {0} items…</value>
+  </data>
+  <data name="Files_DownloadSelectionTooltip" xml:space="preserve">
+    <value>Download the selection from the machine to this folder</value>
+  </data>
+  <data name="Files_DownloadTooltip" xml:space="preserve">
+    <value>Download the selected files and folders</value>
+  </data>
+  <data name="Files_DriveTypeLocal" xml:space="preserve">
+    <value>local</value>
+  </data>
+  <data name="Files_DriveTypeNetwork" xml:space="preserve">
+    <value>network</value>
+  </data>
+  <data name="Files_DriveTypeOptical" xml:space="preserve">
+    <value>optical</value>
+  </data>
+  <data name="Files_DriveTypeRemovable" xml:space="preserve">
+    <value>removable</value>
+  </data>
+  <data name="Files_DriveTypeStartup" xml:space="preserve">
+    <value>startup</value>
+  </data>
+  <data name="Files_DriveTypeVolume" xml:space="preserve">
+    <value>volume</value>
+  </data>
+  <data name="Files_DropFilesHere" xml:space="preserve">
+    <value>Drag your files or folders here</value>
+  </data>
+  <data name="Files_DropInto" xml:space="preserve">
+    <value>into “{0}”</value>
+  </data>
+  <data name="Files_DropIntoWithFolders" xml:space="preserve">
+    <value>into “{0}” — folders are uploaded with their contents</value>
+  </data>
+  <data name="Files_DropToAdd" xml:space="preserve">
+    <value>Drop to add to the files to send</value>
+  </data>
+  <data name="Files_DropToDownload" xml:space="preserve">
+    <value>Drop to download</value>
+  </data>
+  <data name="Files_DropToUpload" xml:space="preserve">
+    <value>Drop to upload</value>
+  </data>
+  <data name="Files_DualPane" xml:space="preserve">
+    <value>Dual pane</value>
+  </data>
+  <data name="Files_DualPaneTooltip" xml:space="preserve">
+    <value>Show this computer's folders on the left, and the machine's on the right</value>
+  </data>
+  <data name="Files_EditAndResend" xml:space="preserve">
+    <value>Edit and send again</value>
+  </data>
+  <data name="Files_FileCount_One" xml:space="preserve">
+    <value>{0} file</value>
+  </data>
+  <data name="Files_FileCount_Other" xml:space="preserve">
+    <value>{0} files</value>
+  </data>
+  <data name="Files_FolderCreateFailed" xml:space="preserve">
+    <value>The folder “{0}” could not be created.</value>
+  </data>
+  <data name="Files_FolderDetail_One" xml:space="preserve">
+    <value>Folder · {0} file · {1}</value>
+  </data>
+  <data name="Files_FolderDetail_Other" xml:space="preserve">
+    <value>Folder · {0} files · {1}</value>
+  </data>
+  <data name="Files_FolderEmpty" xml:space="preserve">
+    <value>This folder is empty</value>
+  </data>
+  <data name="Files_FolderEmptyHint" xml:space="preserve">
+    <value>Drag files or folders here to upload them.</value>
+  </data>
+  <data name="Files_FolderMissingOnDevice" xml:space="preserve">
+    <value>The folder “{0}” does not exist on this machine.</value>
+  </data>
+  <data name="Files_FolderReadFailed" xml:space="preserve">
+    <value>The folder “{0}” could not be read.</value>
+  </data>
+  <data name="Files_FoldersSentWithTree" xml:space="preserve">
+    <value>Folders are sent with all their subfolders.</value>
+  </data>
+  <data name="Files_FolderUnreadable" xml:space="preserve">
+    <value>This folder could not be read.</value>
+  </data>
+  <data name="Files_FolderUnreadableHint" xml:space="preserve">
+    <value>Insufficient permissions, or the path no longer exists.</value>
+  </data>
+  <data name="Files_FolderUnreadableTitle" xml:space="preserve">
+    <value>This folder could not be read</value>
+  </data>
+  <data name="Files_FreeSpace" xml:space="preserve">
+    <value>{0} free</value>
+  </data>
+  <data name="Files_InvalidServerAddress" xml:space="preserve">
+    <value>Invalid server address.</value>
+  </data>
+  <data name="Files_ItemCount_One" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
+  <data name="Files_ItemCount_Other" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="Files_KindDrive" xml:space="preserve">
+    <value>Drive</value>
+  </data>
+  <data name="Files_KindDriveWithType" xml:space="preserve">
+    <value>Drive ({0})</value>
+  </data>
+  <data name="Files_KindFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Files_KindFileWithExtension" xml:space="preserve">
+    <value>{0} file</value>
+  </data>
+  <data name="Files_KindFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Files_LocalFolderUnreadable" xml:space="preserve">
+    <value>Local folder unreadable</value>
+  </data>
+  <data name="Files_MachineNotResponding" xml:space="preserve">
+    <value>The machine is not responding.</value>
+  </data>
+  <data name="Files_MultiDevice" xml:space="preserve">
+    <value>Multiple devices…</value>
+  </data>
+  <data name="Files_MultiDeviceTooltip" xml:space="preserve">
+    <value>Send files to this machine and others, in parallel</value>
+  </data>
+  <data name="Files_NewFolder" xml:space="preserve">
+    <value>New folder</value>
+  </data>
+  <data name="Files_NewFolderPrompt" xml:space="preserve">
+    <value>Name of the new folder:</value>
+  </data>
+  <data name="Files_NewFolderTooltip" xml:space="preserve">
+    <value>Create a folder on the remote machine</value>
+  </data>
+  <data name="Files_NoDeviceMatch" xml:space="preserve">
+    <value>No device matches the search.</value>
+  </data>
+  <data name="Files_NoFileToUpload" xml:space="preserve">
+    <value>No files to upload in this folder</value>
+  </data>
+  <data name="Files_NoFolder" xml:space="preserve">
+    <value>No folder</value>
+  </data>
+  <data name="Files_NoneSelected" xml:space="preserve">
+    <value>None selected</value>
+  </data>
+  <data name="Files_NoOnlineDevice" xml:space="preserve">
+    <value>No online machine with an agent: there is no possible recipient for now.</value>
+  </data>
+  <data name="Files_OfflineNotListed_One" xml:space="preserve">
+    <value>{0} offline device not listed</value>
+  </data>
+  <data name="Files_OfflineNotListed_Other" xml:space="preserve">
+    <value>{0} offline devices not listed</value>
+  </data>
+  <data name="Files_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Files_OpenDriveFirst" xml:space="preserve">
+    <value>Open a drive first: files cannot be placed at the root of “This PC”.</value>
+  </data>
+  <data name="Files_OpenLocalFolderFirst" xml:space="preserve">
+    <value>First open, on the left, the folder on this computer where the files should go.</value>
+  </data>
+  <data name="Files_ParentFolder" xml:space="preserve">
+    <value>Parent folder</value>
+  </data>
+  <data name="Files_ParentFolderBackspace" xml:space="preserve">
+    <value>Parent folder (Backspace)</value>
+  </data>
+  <data name="Files_PartialSuccess_One" xml:space="preserve">
+    <value>{0} succeeded, {1} to retry</value>
+  </data>
+  <data name="Files_PartialSuccess_Other" xml:space="preserve">
+    <value>{0} succeeded, {1} to retry</value>
+  </data>
+  <data name="Files_Preparing" xml:space="preserve">
+    <value>Preparing…</value>
+  </data>
+  <data name="Files_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Files_RefreshF5" xml:space="preserve">
+    <value>Refresh (F5)</value>
+  </data>
+  <data name="Files_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Files_RemoveAll" xml:space="preserve">
+    <value>Remove all</value>
+  </data>
+  <data name="Files_RenameEllipsis" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="Files_RenamePrompt" xml:space="preserve">
+    <value>New name for “{0}”:</value>
+  </data>
+  <data name="Files_ReplaceExistingHint" xml:space="preserve">
+    <value>An existing file with the same name is replaced.</value>
+  </data>
+  <data name="Files_RetryFailed" xml:space="preserve">
+    <value>Retry failed</value>
+  </data>
+  <data name="Files_RetrySkipsReceived" xml:space="preserve">
+    <value>Files already received are not sent again on retry.</value>
+  </data>
+  <data name="Files_RevealInExplorer" xml:space="preserve">
+    <value>Show in File Explorer</value>
+  </data>
+  <data name="Files_RevealInFinder" xml:space="preserve">
+    <value>Show in Finder</value>
+  </data>
+  <data name="Files_SaveFileTitle" xml:space="preserve">
+    <value>Save file</value>
+  </data>
+  <data name="Files_SearchDevices" xml:space="preserve">
+    <value>Search for a device or folder…</value>
+  </data>
+  <data name="Files_SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Files_SelectedCount_One" xml:space="preserve">
+    <value>{0} selected</value>
+  </data>
+  <data name="Files_SelectedCount_Other" xml:space="preserve">
+    <value>{0} selected</value>
+  </data>
+  <data name="Files_SelectedFoldersEmpty" xml:space="preserve">
+    <value>The selected folders do not contain any files.</value>
+  </data>
+  <data name="Files_SelectNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Files_SelectSomethingToDownload" xml:space="preserve">
+    <value>Select at least one file or folder to download.</value>
+  </data>
+  <data name="Files_Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Files_SendComplete" xml:space="preserve">
+    <value>Sending complete</value>
+  </data>
+  <data name="Files_SendFailed" xml:space="preserve">
+    <value>Sending failed</value>
+  </data>
+  <data name="Files_SendFiles" xml:space="preserve">
+    <value>Send files</value>
+  </data>
+  <data name="Files_SendingTo" xml:space="preserve">
+    <value>Sending to {0}</value>
+  </data>
+  <data name="Files_SendItemsToMachine" xml:space="preserve">
+    <value>Upload these {0} items to the machine</value>
+  </data>
+  <data name="Files_SendSelectionTooltip" xml:space="preserve">
+    <value>Upload the selection from this computer to the machine</value>
+  </data>
+  <data name="Files_SendSubtitle" xml:space="preserve">
+    <value>To one or more machines: files are sent in parallel.</value>
+  </data>
+  <data name="Files_SendToDevices" xml:space="preserve">
+    <value>Send to {0} devices</value>
+  </data>
+  <data name="Files_SendToMachine" xml:space="preserve">
+    <value>Upload to the machine</value>
+  </data>
+  <data name="Files_SendWindowTitle" xml:space="preserve">
+    <value>Send files — Mesh Control</value>
+  </data>
+  <data name="Files_SessionClosed" xml:space="preserve">
+    <value>Session closed</value>
+  </data>
+  <data name="Files_SessionEnded" xml:space="preserve">
+    <value>The file session has ended.</value>
+  </data>
+  <data name="Files_SessionNotOpen" xml:space="preserve">
+    <value>The file session is not open.</value>
+  </data>
+  <data name="Files_Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Files_StopSendingTitle" xml:space="preserve">
+    <value>Stop sending?</value>
+  </data>
+  <data name="Files_ThisComputer" xml:space="preserve">
+    <value>This PC</value>
+  </data>
+  <data name="Files_ThisComputerPane" xml:space="preserve">
+    <value>This computer</value>
+  </data>
+  <data name="Files_ThisMac" xml:space="preserve">
+    <value>This Mac</value>
+  </data>
+  <data name="Files_ThisPc" xml:space="preserve">
+    <value>This PC</value>
+  </data>
+  <data name="Files_UnitBytes" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="Files_UnitGigabytes" xml:space="preserve">
+    <value>GB</value>
+  </data>
+  <data name="Files_UnitKilobytes" xml:space="preserve">
+    <value>KB</value>
+  </data>
+  <data name="Files_UnitMegabytes" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="Files_UnitTerabytes" xml:space="preserve">
+    <value>TB</value>
+  </data>
+  <data name="Files_UnixDestinationInvalid" xml:space="preserve">
+    <value>The Linux / macOS destination must start with “/”, for example “{0}”.</value>
+  </data>
+  <data name="Files_UnreadableRemoved_One" xml:space="preserve">
+    <value>One item could not be read and was removed.</value>
+  </data>
+  <data name="Files_UnreadableRemoved_Other" xml:space="preserve">
+    <value>{0} items could not be read and were removed.</value>
+  </data>
+  <data name="Files_UnreadableSkipped_One" xml:space="preserve">
+    <value>{0} unreadable item skipped</value>
+  </data>
+  <data name="Files_UnreadableSkipped_Other" xml:space="preserve">
+    <value>{0} unreadable items skipped</value>
+  </data>
+  <data name="Files_Upload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="Files_UploadTooltip" xml:space="preserve">
+    <value>Upload files to this folder — or drag them from File Explorer</value>
+  </data>
+  <data name="Files_UploadTooltipFinder" xml:space="preserve">
+    <value>Upload files to this folder — or drag them from the Finder</value>
+  </data>
+  <data name="Files_WindowsDestinationInvalid" xml:space="preserve">
+    <value>The Windows destination must be a full path, for example “{0}”.</value>
+  </data>
+  <data name="Files_WindowTitle" xml:space="preserve">
+    <value>Files — Mesh Control</value>
+  </data>
+  <data name="Files_WindowTitleForDevice" xml:space="preserve">
+    <value>{0} — Files</value>
+  </data>
   <data name="Keys_Backspace" xml:space="preserve">
     <value>Backspace</value>
   </data>
@@ -1804,6 +2260,150 @@ Start the application again manually.</value>
   </data>
   <data name="Terminal_TypedNotRunHint" xml:space="preserve">
     <value>Typed but not run: check it, then press Enter.</value>
+  </data>
+  <data name="Transfer_AllCancelled" xml:space="preserve">
+    <value>Transfers canceled</value>
+  </data>
+  <data name="Transfer_AlreadyReceived" xml:space="preserve">
+    <value>{0} of {1} already received</value>
+  </data>
+  <data name="Transfer_AlreadyRunning" xml:space="preserve">
+    <value>A transfer is already in progress.</value>
+  </data>
+  <data name="Transfer_BytesOf" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Transfer_CancelAll" xml:space="preserve">
+    <value>Cancel all</value>
+  </data>
+  <data name="Transfer_Cancelled" xml:space="preserve">
+    <value>Canceled</value>
+  </data>
+  <data name="Transfer_CancelledHint" xml:space="preserve">
+    <value>Retry a file with ↻, or clear the list.</value>
+  </data>
+  <data name="Transfer_CancelThis" xml:space="preserve">
+    <value>Cancel this transfer</value>
+  </data>
+  <data name="Transfer_ClearList" xml:space="preserve">
+    <value>Clear list</value>
+  </data>
+  <data name="Transfer_ConnectionLost" xml:space="preserve">
+    <value>The connection was lost during the transfer.</value>
+  </data>
+  <data name="Transfer_DoneWithFailures_One" xml:space="preserve">
+    <value>{0} file transferred, {1} failed</value>
+  </data>
+  <data name="Transfer_DoneWithFailures_Other" xml:space="preserve">
+    <value>{0} files transferred, {1} failed</value>
+  </data>
+  <data name="Transfer_DownloadedCount_One" xml:space="preserve">
+    <value>{0} file downloaded</value>
+  </data>
+  <data name="Transfer_DownloadedCount_Other" xml:space="preserve">
+    <value>{0} files downloaded</value>
+  </data>
+  <data name="Transfer_DownloadedDetail" xml:space="preserve">
+    <value>Downloaded · {0}</value>
+  </data>
+  <data name="Transfer_DownloadingProgress" xml:space="preserve">
+    <value>Downloading · {0} of {1}</value>
+  </data>
+  <data name="Transfer_Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Transfer_FailedCount_One" xml:space="preserve">
+    <value>{0} transfer failed</value>
+  </data>
+  <data name="Transfer_FailedCount_Other" xml:space="preserve">
+    <value>{0} transfers failed</value>
+  </data>
+  <data name="Transfer_FailedHint" xml:space="preserve">
+    <value>Hover over a row for details, or retry it with ↻.</value>
+  </data>
+  <data name="Transfer_FileReadFailed" xml:space="preserve">
+    <value>Cannot read the file: {0}</value>
+  </data>
+  <data name="Transfer_FilesReceived_One" xml:space="preserve">
+    <value>File received</value>
+  </data>
+  <data name="Transfer_FilesReceived_Other" xml:space="preserve">
+    <value>{0} files received</value>
+  </data>
+  <data name="Transfer_HideDetails" xml:space="preserve">
+    <value>Hide details</value>
+  </data>
+  <data name="Transfer_PendingDetail" xml:space="preserve">
+    <value>Waiting · {0}</value>
+  </data>
+  <data name="Transfer_Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="Transfer_PreparationInterrupted" xml:space="preserve">
+    <value>Preparation interrupted</value>
+  </data>
+  <data name="Transfer_PreparingDownload" xml:space="preserve">
+    <value>Preparing download…</value>
+  </data>
+  <data name="Transfer_PreparingUpload" xml:space="preserve">
+    <value>Preparing upload…</value>
+  </data>
+  <data name="Transfer_RemainingHours" xml:space="preserve">
+    <value>{0} h {1:00} min left</value>
+  </data>
+  <data name="Transfer_RemainingLessThanSecond" xml:space="preserve">
+    <value>less than a second</value>
+  </data>
+  <data name="Transfer_RemainingMinutes" xml:space="preserve">
+    <value>{0} min left</value>
+  </data>
+  <data name="Transfer_RemainingMinutesSeconds" xml:space="preserve">
+    <value>{0} min {1:00} s left</value>
+  </data>
+  <data name="Transfer_RemainingSeconds" xml:space="preserve">
+    <value>{0} s left</value>
+  </data>
+  <data name="Transfer_Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="Transfer_ShowDetails" xml:space="preserve">
+    <value>Show details</value>
+  </data>
+  <data name="Transfer_TooDeep" xml:space="preserve">
+    <value>More than {0} folder levels: probably a loop, download stopped.</value>
+  </data>
+  <data name="Transfer_TooManyFiles" xml:space="preserve">
+    <value>More than {0:N0} files: choose more specific folders.</value>
+  </data>
+  <data name="Transfer_TotalSize" xml:space="preserve">
+    <value>{0} in total</value>
+  </data>
+  <data name="Transfer_TransferredCount_One" xml:space="preserve">
+    <value>{0} file transferred</value>
+  </data>
+  <data name="Transfer_TransferredCount_Other" xml:space="preserve">
+    <value>{0} files transferred</value>
+  </data>
+  <data name="Transfer_TransferringProgress" xml:space="preserve">
+    <value>Transferring · {0} of {1}</value>
+  </data>
+  <data name="Transfer_UploadedCount_One" xml:space="preserve">
+    <value>{0} file uploaded</value>
+  </data>
+  <data name="Transfer_UploadedCount_Other" xml:space="preserve">
+    <value>{0} files uploaded</value>
+  </data>
+  <data name="Transfer_UploadedDetail" xml:space="preserve">
+    <value>Uploaded · {0}</value>
+  </data>
+  <data name="Transfer_UploadingProgress" xml:space="preserve">
+    <value>Uploading · {0} of {1}</value>
+  </data>
+  <data name="Transfer_UploadRejected" xml:space="preserve">
+    <value>The remote machine refused the upload.</value>
+  </data>
+  <data name="Transfer_Waiting" xml:space="preserve">
+    <value>Waiting</value>
   </data>
   <data name="Update_Available" xml:space="preserve">
     <value>Mesh Control {0} is available</value>

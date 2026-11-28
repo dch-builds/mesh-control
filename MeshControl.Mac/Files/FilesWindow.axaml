@@ -1,6 +1,7 @@
 <local:ChromeWindow xmlns="https://github.com/avaloniaui"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:local="using:MeshControl.Mac"
+                   xmlns:loc="using:MeshControl"
                    x:Class="MeshControl.Mac.FilesWindow"
                    Width="960" Height="680" MinWidth="640" MinHeight="420"
                    WindowStartupLocation="CenterScreen">
@@ -80,38 +81,38 @@
 
           <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
             <Button x:Name="DualPaneButton" Classes="header" Click="DualPane_Click" Margin="0,0,14,0"
-                    ToolTip.Tip="Afficher les dossiers de ce poste à gauche, ceux de la machine à droite">
+                    ToolTip.Tip="{x:Static loc:Strings.Files_DualPaneTooltip}">
               <StackPanel Orientation="Horizontal">
                 <local:Icon Kind="Sidebar" Size="12" VerticalAlignment="Center" Margin="0,0,7,0" />
-                <TextBlock Text="Double volet" VerticalAlignment="Center" />
+                <TextBlock Text="{x:Static loc:Strings.Files_DualPane}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
             <Button x:Name="UploadButton" Classes="accentTool" Padding="12,7" Click="Upload_Click" Margin="0,0,6,0"
-                    ToolTip.Tip="Envoyer des fichiers dans ce dossier — ou les glisser depuis le Finder">
+                    ToolTip.Tip="{x:Static loc:Strings.Files_UploadTooltipFinder}">
               <StackPanel Orientation="Horizontal">
                 <local:Icon Kind="Upload" Size="12" VerticalAlignment="Center" Margin="0,0,7,0" />
-                <TextBlock Text="Envoyer" VerticalAlignment="Center" />
+                <TextBlock Text="{x:Static loc:Strings.Files_Upload}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
             <Button x:Name="DownloadButton" Classes="header" Click="Download_Click" Margin="0,0,6,0"
-                    ToolTip.Tip="Télécharger les fichiers et dossiers sélectionnés">
+                    ToolTip.Tip="{x:Static loc:Strings.Files_DownloadTooltip}">
               <StackPanel Orientation="Horizontal">
                 <local:Icon Kind="Download" Size="12" VerticalAlignment="Center" Margin="0,0,7,0" />
-                <TextBlock Text="Télécharger" VerticalAlignment="Center" />
+                <TextBlock Text="{x:Static loc:Strings.Files_Download}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
             <Button x:Name="NewFolderButton" Classes="header" Click="NewFolder_Click" Margin="0,0,6,0"
-                    ToolTip.Tip="Créer un dossier sur la machine distante">
+                    ToolTip.Tip="{x:Static loc:Strings.Files_NewFolderTooltip}">
               <StackPanel Orientation="Horizontal">
                 <local:Icon Kind="NewFolder" Size="12" VerticalAlignment="Center" Margin="0,0,7,0" />
-                <TextBlock Text="Nouveau dossier" VerticalAlignment="Center" />
+                <TextBlock Text="{x:Static loc:Strings.Files_NewFolder}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
             <Button x:Name="MultiDeviceButton" Classes="header" Click="SendToDevices_Click"
-                    ToolTip.Tip="Envoyer des fichiers vers cette machine et d'autres, en parallèle">
+                    ToolTip.Tip="{x:Static loc:Strings.Files_MultiDeviceTooltip}">
               <StackPanel Orientation="Horizontal">
                 <local:Icon Kind="Devices" Size="12" VerticalAlignment="Center" Margin="0,0,7,0" />
-                <TextBlock Text="Plusieurs appareils…" VerticalAlignment="Center" />
+                <TextBlock Text="{x:Static loc:Strings.Files_MultiDevice}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
           </StackPanel>
@@ -134,12 +135,12 @@
               <TextBlock x:Name="TransferSubtitle" Classes="caption" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-              <Button x:Name="ClearFinishedButton" Content="Effacer la liste" Classes="subtle" Margin="0,0,6,0"
-                      Click="ClearFinished_Click" />
-              <Button x:Name="CancelTransferButton" Content="Tout annuler" Classes="header" Padding="10,5"
-                      Foreground="{DynamicResource DangerBrush}" Margin="0,0,6,0" Click="CancelTransfer_Click" />
+              <Button x:Name="ClearFinishedButton" Content="{x:Static loc:Strings.Transfer_ClearList}" Classes="subtle"
+                      Margin="0,0,6,0" Click="ClearFinished_Click" />
+              <Button x:Name="CancelTransferButton" Content="{x:Static loc:Strings.Transfer_CancelAll}" Classes="header"
+                      Padding="10,5" Foreground="{DynamicResource DangerBrush}" Margin="0,0,6,0" Click="CancelTransfer_Click" />
               <Button x:Name="ToggleTransfersButton" Classes="icon" Click="ToggleTransfers_Click"
-                      ToolTip.Tip="Masquer le détail">
+                      ToolTip.Tip="{x:Static loc:Strings.Transfer_HideDetails}">
                 <local:Icon x:Name="ToggleTransfersGlyph" Kind="ChevronDown" Size="10" />
               </Button>
             </StackPanel>
@@ -201,16 +202,16 @@
                 <StackPanel Orientation="Horizontal" Margin="4,0,0,8">
                   <local:Icon Kind="Computer" Size="12" Foreground="{DynamicResource TextSecondaryBrush}"
                               VerticalAlignment="Center" Margin="0,0,7,0" />
-                  <TextBlock x:Name="LocalPaneTitle" Text="Ce poste" FontSize="12" FontWeight="SemiBold"
+                  <TextBlock x:Name="LocalPaneTitle" Text="{x:Static loc:Strings.Files_ThisComputerPane}" FontSize="12" FontWeight="SemiBold"
                              Foreground="{DynamicResource TextSecondaryBrush}" />
                 </StackPanel>
                 <Grid ColumnDefinitions="Auto,Auto,*">
                   <Button x:Name="LocalUpButton" Classes="header" Click="LocalUp_Click" Padding="9,8" Margin="0,0,6,0"
-                          ToolTip.Tip="Dossier parent">
+                          ToolTip.Tip="{x:Static loc:Strings.Files_ParentFolder}">
                     <local:Icon Kind="ArrowUp" Size="12" />
                   </Button>
                   <Button Grid.Column="1" Classes="header" Click="LocalRefresh_Click" Padding="9,8" Margin="0,0,8,0"
-                          ToolTip.Tip="Actualiser">
+                          ToolTip.Tip="{x:Static loc:Strings.Files_Refresh}">
                     <local:Icon Kind="Refresh" Size="12" />
                   </Button>
                   <Border Grid.Column="2" Background="{DynamicResource SubtleFillBrush}" CornerRadius="8"
@@ -224,10 +225,10 @@
               </StackPanel>
 
               <Grid DockPanel.Dock="Top" ColumnDefinitions="*,80,125,110" Margin="6,0,17,0">
-                <TextBlock Text="Nom" Classes="columnHeader" Margin="16,10,8,8" />
-                <TextBlock Grid.Column="1" Text="Taille" Classes="columnHeader" Margin="10,10,8,8" />
-                <TextBlock Grid.Column="2" Text="Modifié le" Classes="columnHeader" Margin="10,10,8,8" />
-                <TextBlock Grid.Column="3" Text="Type" Classes="columnHeader" Margin="10,10,8,8" />
+                <TextBlock Text="{x:Static loc:Strings.Files_ColumnName}" Classes="columnHeader" Margin="16,10,8,8" />
+                <TextBlock Grid.Column="1" Text="{x:Static loc:Strings.Files_ColumnSize}" Classes="columnHeader" Margin="10,10,8,8" />
+                <TextBlock Grid.Column="2" Text="{x:Static loc:Strings.Files_ColumnModified}" Classes="columnHeader" Margin="10,10,8,8" />
+                <TextBlock Grid.Column="3" Text="{x:Static loc:Strings.Files_ColumnType}" Classes="columnHeader" Margin="10,10,8,8" />
                 <Border Grid.ColumnSpan="4" Height="1" VerticalAlignment="Bottom"
                         Background="{DynamicResource SeparatorBrush}" />
               </Grid>
@@ -239,11 +240,12 @@
                          SelectionChanged="PaneSelection_Changed">
                   <ListBox.ContextMenu>
                     <ContextMenu Opening="LocalMenu_Opening">
-                      <MenuItem x:Name="LocalMenuSend" Header="Envoyer vers la machine" FontWeight="SemiBold"
-                                Click="SendLocal_Click" />
-                      <MenuItem x:Name="LocalMenuOpen" Header="Ouvrir" Click="LocalMenuOpen_Click" />
+                      <MenuItem x:Name="LocalMenuSend" Header="{x:Static loc:Strings.Files_SendToMachine}"
+                                FontWeight="SemiBold" Click="SendLocal_Click" />
+                      <MenuItem x:Name="LocalMenuOpen" Header="{x:Static loc:Strings.Files_Open}" Click="LocalMenuOpen_Click" />
                       <Separator />
-                      <MenuItem x:Name="LocalMenuReveal" Header="Afficher dans le Finder" Click="LocalMenuReveal_Click" />
+                      <MenuItem x:Name="LocalMenuReveal" Header="{x:Static loc:Strings.Files_RevealInFinder}"
+                                Click="LocalMenuReveal_Click" />
                     </ContextMenu>
                   </ListBox.ContextMenu>
                 </ListBox>
@@ -273,7 +275,7 @@
                 <local:Icon Kind="Download" Size="22" Foreground="White" HorizontalAlignment="Center"
                             VerticalAlignment="Center" />
               </Border>
-              <TextBlock Text="Déposer pour télécharger" FontSize="15" FontWeight="SemiBold"
+              <TextBlock Text="{x:Static loc:Strings.Files_DropToDownload}" FontSize="15" FontWeight="SemiBold"
                          Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,12,0,0" />
               <TextBlock x:Name="LocalDropOverlayText" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
                          Margin="0,5,0,0" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="320" />
@@ -285,11 +287,11 @@
         <StackPanel x:Name="BridgePanel" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center"
                     IsVisible="False">
           <Button x:Name="SendLocalButton" Classes="paneTransfer" Click="SendLocal_Click" Margin="0,0,0,10"
-                  ToolTip.Tip="Envoyer la sélection de ce poste vers la machine">
+                  ToolTip.Tip="{x:Static loc:Strings.Files_SendSelectionTooltip}">
             <local:Icon Kind="ArrowRight" Size="14" />
           </Button>
           <Button x:Name="DownloadHereButton" Classes="paneTransfer" Click="DownloadHere_Click"
-                  ToolTip.Tip="Télécharger la sélection de la machine dans ce dossier">
+                  ToolTip.Tip="{x:Static loc:Strings.Files_DownloadSelectionTooltip}">
             <local:Icon Kind="ArrowLeft" Size="14" />
           </Button>
         </StackPanel>
@@ -307,11 +309,11 @@
                 </StackPanel>
                 <Grid ColumnDefinitions="Auto,Auto,*">
                   <Button x:Name="UpButton" Classes="header" Click="Up_Click" Padding="9,8" Margin="0,0,6,0"
-                          ToolTip.Tip="Dossier parent (Retour arrière)">
+                          ToolTip.Tip="{x:Static loc:Strings.Files_ParentFolderBackspace}">
                     <local:Icon Kind="ArrowUp" Size="12" />
                   </Button>
                   <Button x:Name="RefreshButton" Grid.Column="1" Classes="header" Click="Refresh_Click" Padding="9,8"
-                          Margin="0,0,8,0" ToolTip.Tip="Actualiser (F5)">
+                          Margin="0,0,8,0" ToolTip.Tip="{x:Static loc:Strings.Files_RefreshF5}">
                     <local:Icon Kind="Refresh" Size="12" />
                   </Button>
                   <Border Grid.Column="2" Background="{DynamicResource SubtleFillBrush}" CornerRadius="8"
@@ -325,10 +327,10 @@
               </StackPanel>
 
               <Grid x:Name="RemoteHeader" DockPanel.Dock="Top" ColumnDefinitions="*,110,150,150" Margin="6,0,17,0">
-                <TextBlock Text="Nom" Classes="columnHeader" Margin="16,10,8,8" />
-                <TextBlock Grid.Column="1" Text="Taille" Classes="columnHeader" Margin="10,10,8,8" />
-                <TextBlock Grid.Column="2" Text="Modifié le" Classes="columnHeader" Margin="10,10,8,8" />
-                <TextBlock Grid.Column="3" Text="Type" Classes="columnHeader" Margin="10,10,8,8" />
+                <TextBlock Text="{x:Static loc:Strings.Files_ColumnName}" Classes="columnHeader" Margin="16,10,8,8" />
+                <TextBlock Grid.Column="1" Text="{x:Static loc:Strings.Files_ColumnSize}" Classes="columnHeader" Margin="10,10,8,8" />
+                <TextBlock Grid.Column="2" Text="{x:Static loc:Strings.Files_ColumnModified}" Classes="columnHeader" Margin="10,10,8,8" />
+                <TextBlock Grid.Column="3" Text="{x:Static loc:Strings.Files_ColumnType}" Classes="columnHeader" Margin="10,10,8,8" />
                 <Border Grid.ColumnSpan="4" Height="1" VerticalAlignment="Bottom"
                         Background="{DynamicResource SeparatorBrush}" />
               </Grid>
@@ -340,13 +342,18 @@
                          SelectionChanged="PaneSelection_Changed">
                   <ListBox.ContextMenu>
                     <ContextMenu Opening="FileMenu_Opening">
-                      <MenuItem x:Name="MenuOpen" Header="Ouvrir" FontWeight="SemiBold" Click="MenuOpen_Click" />
-                      <MenuItem x:Name="MenuDownload" Header="Télécharger…" Click="Download_Click" />
+                      <MenuItem x:Name="MenuOpen" Header="{x:Static loc:Strings.Files_Open}" FontWeight="SemiBold"
+                                Click="MenuOpen_Click" />
+                      <MenuItem x:Name="MenuDownload" Header="{x:Static loc:Strings.Files_DownloadEllipsis}"
+                                Click="Download_Click" />
                       <Separator />
-                      <MenuItem x:Name="MenuRename" Header="Renommer…" Click="MenuRename_Click" />
-                      <MenuItem x:Name="MenuDelete" Header="Supprimer…" Click="MenuDelete_Click" />
+                      <MenuItem x:Name="MenuRename" Header="{x:Static loc:Strings.Files_RenameEllipsis}"
+                                Click="MenuRename_Click" />
+                      <MenuItem x:Name="MenuDelete" Header="{x:Static loc:Strings.Files_DeleteEllipsis}"
+                                Click="MenuDelete_Click" />
                       <Separator />
-                      <MenuItem x:Name="MenuCopyPath" Header="Copier le chemin" Click="MenuCopyPath_Click" />
+                      <MenuItem x:Name="MenuCopyPath" Header="{x:Static loc:Strings.Files_CopyPath}"
+                                Click="MenuCopyPath_Click" />
                     </ContextMenu>
                   </ListBox.ContextMenu>
                 </ListBox>
@@ -380,7 +387,7 @@
                 <local:Icon Kind="Upload" Size="24" Foreground="White" HorizontalAlignment="Center"
                             VerticalAlignment="Center" />
               </Border>
-              <TextBlock Text="Déposer pour envoyer" FontSize="16" FontWeight="SemiBold"
+              <TextBlock Text="{x:Static loc:Strings.Files_DropToUpload}" FontSize="16" FontWeight="SemiBold"
                          Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,14,0,0" />
               <TextBlock x:Name="DropOverlayText" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
                          Margin="0,5,0,0" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"

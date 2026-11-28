@@ -1,6 +1,7 @@
 <local:ChromeWindow xmlns="https://github.com/avaloniaui"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:local="using:MeshControl.Mac"
+                   xmlns:loc="using:MeshControl"
                    x:Class="MeshControl.Mac.SendFilesWindow"
                    Width="1000" Height="720" MinWidth="780" MinHeight="560"
                    WindowStartupLocation="CenterScreen">
@@ -52,7 +53,8 @@
   </local:ChromeWindow.Styles>
 
   <DockPanel>
-    <local:TitleBar x:Name="WindowTitleBar" DockPanel.Dock="Top" Title="Envoyer des fichiers — Mesh Control" />
+    <local:TitleBar x:Name="WindowTitleBar" DockPanel.Dock="Top"
+                    Title="{x:Static loc:Strings.Files_SendWindowTitle}" />
 
     <Panel x:Name="RootGrid" Background="Transparent" DragDrop.AllowDrop="True">
       <DockPanel Margin="20,16,20,18">
@@ -64,10 +66,10 @@
                         HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
           <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
-            <TextBlock Text="Envoyer des fichiers" FontSize="18" FontWeight="Bold"
+            <TextBlock Text="{x:Static loc:Strings.Files_SendFiles}" FontSize="18" FontWeight="Bold"
                        Foreground="{DynamicResource TextPrimaryBrush}" />
             <TextBlock Classes="caption" FontSize="12" Margin="0,2,0,0"
-                       Text="Vers une ou plusieurs machines : les envois partent en parallèle." />
+                       Text="{x:Static loc:Strings.Files_SendSubtitle}" />
           </StackPanel>
         </Grid>
 
@@ -79,7 +81,7 @@
             </Border>
 
             <StackPanel Grid.Column="1" Margin="0,0,18,0">
-              <TextBlock Text="Destination" FontSize="13" FontWeight="SemiBold"
+              <TextBlock Text="{x:Static loc:Strings.Files_Destination}" FontSize="13" FontWeight="SemiBold"
                          Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2,0,10" />
 
               <Grid x:Name="WindowsDestinationRow" ColumnDefinitions="120,*" Margin="0,0,0,8">
@@ -103,9 +105,10 @@
               </Grid>
 
               <StackPanel Orientation="Horizontal" Margin="120,2,0,0">
-                <CheckBox x:Name="CreateFolderCheck" IsChecked="True" Content="Créer le dossier s'il n'existe pas" />
+                <CheckBox x:Name="CreateFolderCheck" IsChecked="True"
+                          Content="{x:Static loc:Strings.Files_CreateFolderIfMissing}" />
                 <TextBlock Classes="caption" VerticalAlignment="Center" Margin="14,0,0,0"
-                           Text="Un fichier du même nom déjà présent est remplacé." />
+                           Text="{x:Static loc:Strings.Files_ReplaceExistingHint}" />
               </StackPanel>
             </StackPanel>
 
@@ -113,7 +116,7 @@
                     VerticalAlignment="Bottom" HorizontalAlignment="Right" Click="Send_Click" IsEnabled="False">
               <StackPanel Orientation="Horizontal">
                 <local:Icon Kind="Send" Size="13" Foreground="White" VerticalAlignment="Center" Margin="0,0,9,0" />
-                <TextBlock x:Name="SendButtonText" Text="Envoyer" VerticalAlignment="Center" />
+                <TextBlock x:Name="SendButtonText" Text="{x:Static loc:Strings.Files_Send}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
           </Grid>
@@ -125,19 +128,21 @@
                   Click="NewBatch_Click">
             <StackPanel Orientation="Horizontal">
               <local:Icon Kind="ArrowLeft" Size="11" VerticalAlignment="Center" Margin="0,0,8,0" />
-              <TextBlock Text="Modifier et renvoyer" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static loc:Strings.Files_EditAndResend}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <Button x:Name="RetryAllButton" Classes="tool" Padding="12,8" Margin="0,0,8,0" Click="RetryAll_Click">
               <StackPanel Orientation="Horizontal">
                 <local:Icon Kind="Refresh" Size="11" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <TextBlock Text="Réessayer les échecs" VerticalAlignment="Center" />
+                <TextBlock Text="{x:Static loc:Strings.Files_RetryFailed}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
-            <Button x:Name="CancelAllButton" Classes="tool" Padding="12,8" Margin="0,0,8,0" Content="Tout annuler"
+            <Button x:Name="CancelAllButton" Classes="tool" Padding="12,8" Margin="0,0,8,0"
+                    Content="{x:Static loc:Strings.Transfer_CancelAll}"
                     Foreground="{DynamicResource DangerBrush}" Click="CancelAll_Click" />
-            <Button x:Name="CloseButton" Classes="primary" Padding="22,8" Content="Fermer" Click="Close_Click" />
+            <Button x:Name="CloseButton" Classes="primary" Padding="22,8" Content="{x:Static loc:Strings.Common_Close}"
+                    Click="Close_Click" />
           </StackPanel>
         </Grid>
 
@@ -153,7 +158,7 @@
                     <Border Classes="stepBadge">
                       <TextBlock Text="1" Classes="stepNumber" />
                     </Border>
-                    <TextBlock Text="Fichiers" FontSize="13" FontWeight="SemiBold"
+                    <TextBlock Text="{x:Static loc:Strings.Common_Files}" FontSize="13" FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                   </StackPanel>
                   <TextBlock x:Name="FilesSummary" Classes="caption" HorizontalAlignment="Right"
@@ -167,18 +172,18 @@
                       <Button Classes="subtle" Padding="8,4" Click="AddFiles_Click">
                         <StackPanel Orientation="Horizontal">
                           <local:Icon Kind="Add" Size="10" VerticalAlignment="Center" Margin="0,0,6,0" />
-                          <TextBlock Text="Ajouter des fichiers…" />
+                          <TextBlock Text="{x:Static loc:Strings.Files_AddFiles}" />
                         </StackPanel>
                       </Button>
                       <Button Classes="subtle" Padding="8,4" Click="AddFolder_Click">
                         <StackPanel Orientation="Horizontal">
                           <local:Icon Kind="NewFolder" Size="11" VerticalAlignment="Center" Margin="0,0,6,0" />
-                          <TextBlock Text="Ajouter un dossier…" />
+                          <TextBlock Text="{x:Static loc:Strings.Files_AddFolder}" />
                         </StackPanel>
                       </Button>
                     </StackPanel>
                     <Button x:Name="ClearFilesButton" Classes="subtle" Padding="8,4" HorizontalAlignment="Right"
-                            Foreground="{DynamicResource TextSecondaryBrush}" Content="Tout retirer"
+                            Foreground="{DynamicResource TextSecondaryBrush}" Content="{x:Static loc:Strings.Files_RemoveAll}"
                             Click="ClearFiles_Click" />
                   </Grid>
                 </Border>
@@ -195,12 +200,12 @@
                         <local:Icon Kind="Upload" Size="22" Foreground="{DynamicResource AccentBrush}"
                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
                       </Border>
-                      <TextBlock Text="Glissez vos fichiers ou dossiers ici" FontSize="13.5" FontWeight="SemiBold"
+                      <TextBlock Text="{x:Static loc:Strings.Files_DropFilesHere}" FontSize="13.5" FontWeight="SemiBold"
                                  Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"
                                  Margin="0,14,0,0" />
                       <TextBlock Classes="caption" FontSize="12" HorizontalAlignment="Center" TextAlignment="Center"
                                  TextWrapping="Wrap" Margin="0,5,0,0" MaxWidth="280"
-                                 Text="Les dossiers sont envoyés avec toute leur arborescence." />
+                                 Text="{x:Static loc:Strings.Files_FoldersSentWithTree}" />
                     </StackPanel>
                   </Panel>
 
@@ -218,7 +223,8 @@
                             <TextBlock Text="{Binding Detail}" FontSize="11"
                                        Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,0" />
                           </StackPanel>
-                          <Button Grid.Column="2" Classes="icon" ToolTip.Tip="Retirer" Click="RemoveEntry_Click"
+                          <Button Grid.Column="2" Classes="icon" ToolTip.Tip="{x:Static loc:Strings.Files_Remove}"
+                                  Click="RemoveEntry_Click"
                                   VerticalAlignment="Center">
                             <local:Icon Kind="Close" Size="10" />
                           </Button>
@@ -238,7 +244,7 @@
                     <Border Classes="stepBadge">
                       <TextBlock Text="2" Classes="stepNumber" />
                     </Border>
-                    <TextBlock Text="Appareils" FontSize="13" FontWeight="SemiBold"
+                    <TextBlock Text="{x:Static loc:Strings.Files_Devices}" FontSize="13" FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                   </StackPanel>
                   <TextBlock x:Name="DevicesSummary" Classes="caption" HorizontalAlignment="Right"
@@ -254,7 +260,7 @@
                     <Panel Grid.Column="1" Margin="8,0,8,0">
                       <TextBox x:Name="DeviceSearchBox" Classes="bare" FontSize="13"
                                TextChanged="DeviceSearch_TextChanged" />
-                      <TextBlock x:Name="DeviceSearchPlaceholder" Text="Rechercher un appareil ou un dossier…"
+                      <TextBlock x:Name="DeviceSearchPlaceholder" Text="{x:Static loc:Strings.Files_SearchDevices}"
                                  FontSize="13" Foreground="{DynamicResource PlaceholderBrush}"
                                  VerticalAlignment="Center" IsHitTestVisible="False" />
                     </Panel>
@@ -263,10 +269,12 @@
 
                 <Grid DockPanel.Dock="Top" Margin="14,0,14,4">
                   <StackPanel Orientation="Horizontal">
-                    <Button Classes="subtle" Padding="2,3" Content="Tout sélectionner" Click="SelectAll_Click" />
+                    <Button Classes="subtle" Padding="2,3" Content="{x:Static loc:Strings.Files_SelectAll}"
+                            Click="SelectAll_Click" />
                     <TextBlock Text="·" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"
                                Margin="6,0" />
-                    <Button Classes="subtle" Padding="2,3" Content="Aucun" Click="SelectNone_Click" />
+                    <Button Classes="subtle" Padding="2,3" Content="{x:Static loc:Strings.Files_SelectNone}"
+                            Click="SelectNone_Click" />
                   </StackPanel>
                   <TextBlock x:Name="OfflineHint" Classes="caption" HorizontalAlignment="Right"
                              VerticalAlignment="Center" />
@@ -371,7 +379,7 @@
                                 VerticalAlignment="Center">
                           <StackPanel Orientation="Horizontal">
                             <local:Icon Kind="Refresh" Size="10" VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <TextBlock Text="Réessayer" FontSize="11.5" />
+                            <TextBlock Text="{x:Static loc:Strings.Transfer_Retry}" FontSize="11.5" />
                           </StackPanel>
                         </Button>
                       </Grid>
@@ -394,7 +402,7 @@
             <local:Icon Kind="Add" Size="22" Foreground="White"
                         HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
-          <TextBlock Text="Déposer pour ajouter à l'envoi" FontSize="16" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:Strings.Files_DropToAdd}" FontSize="16" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"
                      Margin="0,14,0,0" />
         </StackPanel>

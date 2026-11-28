@@ -36,7 +36,8 @@ public sealed class OutgoingEntry
     public string Name => System.IO.Path.GetFileName(Path.TrimEnd('\\', '/'));
 
     public string Detail => IsDirectory
-        ? $"Dossier · {Files.Count} fichier{(Files.Count > 1 ? "s" : "")} · {FileRow.FormatBytes(TotalSize)}"
+        ? string.Format(FileRow.PluralForm(Files.Count, Strings.Files_FolderDetail_One, Strings.Files_FolderDetail_Other),
+                        Files.Count, FileRow.FormatBytes(TotalSize))
         : FileRow.FormatBytes(TotalSize);
 
     private readonly FileIcon _icon;
@@ -221,12 +222,13 @@ public sealed class TargetDevice : INotifyPropertyChanged
 
     public string StatusText => State switch
     {
-        DeviceSendState.Waiting => "En attente",
-        DeviceSendState.Connecting => "Connexion…",
+        DeviceSendState.Waiting => Strings.Transfer_Waiting,
+        DeviceSendState.Connecting => Strings.Files_Connecting,
         DeviceSendState.Sending => $"{Delivered.Count + 1} / {FilesTotal} · {_currentFile}",
-        DeviceSendState.Done => FilesTotal == 1 ? "Fichier reçu" : $"{FilesTotal} fichiers reçus",
-        DeviceSendState.Failed => _error ?? "Échec",
-        _ => "Annulé",
+        DeviceSendState.Done => FilesTotal == 1 ? Strings.Transfer_FilesReceived_One
+                                                : string.Format(Strings.Transfer_FilesReceived_Other, FilesTotal),
+        DeviceSendState.Failed => _error ?? Strings.Transfer_Failed,
+        _ => Strings.Transfer_Cancelled,
     };
 
     public string DetailText
@@ -236,10 +238,13 @@ public sealed class TargetDevice : INotifyPropertyChanged
             if (State == DeviceSendState.Done) return FileRow.FormatBytes(BytesTotal);
             if (State != DeviceSendState.Sending)
                 return Delivered.Count > 0
-                    ? $"{Delivered.Count} sur {FilesTotal} déjà reçus"
+                    ? string.Format(Strings.Transfer_AlreadyReceived, Delivered.Count, FilesTotal)
                     : FileRow.FormatBytes(BytesTotal);
 
-            var parts = new List<string> { $"{FileRow.FormatBytes(BytesDone)} sur {FileRow.FormatBytes(BytesTotal)}" };
+            var parts = new List<string>
+            {
+                string.Format(Strings.Transfer_BytesOf, FileRow.FormatBytes(BytesDone), FileRow.FormatBytes(BytesTotal)),
+            };
             if (FileRow.FormatSpeed(_speed) is { Length: > 0 } rate) parts.Add(rate);
             return string.Join(" · ", parts);
         }

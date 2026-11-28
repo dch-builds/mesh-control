@@ -1,0 +1,220 @@
+# Fichiers et transferts : Files/ (WPF) et MeshControl.Mac/Files/ (Avalonia)
+# clé	français	anglais
+
+# Fenêtre des fichiers : en-tête et volets
+Files_WindowTitle	Fichiers — Mesh Control	Files — Mesh Control
+Files_WindowTitleForDevice	{0} — Fichiers	{0} — Files
+Files_DualPane	Double volet	Dual pane
+Files_DualPaneTooltip	Afficher les dossiers de ce poste à gauche, ceux de la machine à droite	Show this computer's folders on the left, and the machine's on the right
+Files_Upload	Envoyer	Upload
+Files_UploadTooltip	Envoyer des fichiers dans ce dossier — ou les glisser depuis l'Explorateur	Upload files to this folder — or drag them from File Explorer
+Files_UploadTooltipFinder	Envoyer des fichiers dans ce dossier — ou les glisser depuis le Finder	Upload files to this folder — or drag them from the Finder
+Files_Download	Télécharger	Download
+Files_DownloadTooltip	Télécharger les fichiers et dossiers sélectionnés	Download the selected files and folders
+Files_NewFolder	Nouveau dossier	New folder
+Files_NewFolderTooltip	Créer un dossier sur la machine distante	Create a folder on the remote machine
+Files_MultiDevice	Plusieurs appareils…	Multiple devices…
+Files_MultiDeviceTooltip	Envoyer des fichiers vers cette machine et d'autres, en parallèle	Send files to this machine and others, in parallel
+Files_ThisComputerPane	Ce poste	This computer
+Files_ThisComputer	Cet ordinateur	This PC
+Files_ThisPc	Ce PC	This PC
+Files_ThisMac	Ce Mac	This Mac
+Files_ParentFolder	Dossier parent	Parent folder
+Files_ParentFolderBackspace	Dossier parent (Retour arrière)	Parent folder (Backspace)
+Files_Refresh	Actualiser	Refresh
+Files_RefreshF5	Actualiser (F5)	Refresh (F5)
+Files_ColumnName	Nom	Name
+Files_ColumnSize	Taille	Size
+Files_ColumnModified	Modifié le	Modified
+Files_ColumnType	Type	Type
+Files_SendToMachine	Envoyer vers la machine	Upload to the machine
+Files_SendItemsToMachine	Envoyer ces {0} éléments vers la machine	Upload these {0} items to the machine
+Files_Open	Ouvrir	Open
+Files_RevealInExplorer	Afficher dans l'Explorateur	Show in File Explorer
+Files_RevealInFinder	Afficher dans le Finder	Show in Finder
+Files_DropToDownload	Déposer pour télécharger	Drop to download
+Files_DropToUpload	Déposer pour envoyer	Drop to upload
+Files_DropInto	dans « {0} »	into “{0}”
+Files_DropIntoWithFolders	dans « {0} » — les dossiers sont envoyés avec leur contenu	into “{0}” — folders are uploaded with their contents
+Files_SendSelectionTooltip	Envoyer la sélection de ce poste vers la machine	Upload the selection from this computer to the machine
+Files_DownloadSelectionTooltip	Télécharger la sélection de la machine dans ce dossier	Download the selection from the machine to this folder
+Files_DownloadEllipsis	Télécharger…	Download…
+Files_DownloadItems	Télécharger ces {0} éléments…	Download these {0} items…
+Files_RenameEllipsis	Renommer…	Rename…
+Files_DeleteEllipsis	Supprimer…	Delete…
+Files_CopyPath	Copier le chemin	Copy path
+
+# Fenêtre des fichiers : états
+Files_Connecting	Connexion…	Connecting…
+Files_ConnectingToMachine	Connexion à la machine…	Connecting to the machine…
+Files_Connected	Connecté	Connected
+Files_SessionClosed	Session fermée	Session closed
+Files_ConnectionEnded	La connexion à la machine a pris fin.	The connection to the machine has ended.
+Files_FolderUnreadableTitle	Ce dossier n'a pas pu être lu	This folder could not be read
+Files_FolderUnreadableHint	Droits insuffisants, ou le chemin n'existe plus.	Insufficient permissions, or the path no longer exists.
+Files_FolderEmpty	Ce dossier est vide	This folder is empty
+Files_FolderEmptyHint	Glissez des fichiers ou des dossiers ici pour les envoyer.	Drag files or folders here to upload them.
+Files_ItemCount_One	{0} élément	{0} item
+Files_ItemCount_Other	{0} éléments	{0} items
+Files_LocalFolderUnreadable	Dossier local illisible	Local folder unreadable
+
+# Fenêtre des fichiers : envoi et téléchargement
+Files_ChooseFilesToUpload	Choisir les fichiers à envoyer	Choose files to upload
+Files_OpenDriveFirst	Ouvrez d'abord un lecteur : on ne peut pas déposer un fichier à la racine de « Cet ordinateur ».	Open a drive first: files cannot be placed at the root of “This PC”.
+Files_NoFileToUpload	Aucun fichier à envoyer dans ce dossier	No files to upload in this folder
+Files_UnreadableSkipped_One	{0} élément illisible ignoré	{0} unreadable item skipped
+Files_UnreadableSkipped_Other	{0} éléments illisibles ignorés	{0} unreadable items skipped
+Files_SaveFileTitle	Enregistrer le fichier	Save file
+Files_ChooseDestinationFolder	Choisir le dossier de destination	Choose the destination folder
+Files_CannotDownloadDrive	Un lecteur entier ne se télécharge pas : ouvrez-le et sélectionnez les fichiers ou dossiers voulus.	A whole drive cannot be downloaded: open it and select the files or folders you want.
+Files_SelectSomethingToDownload	Sélectionnez au moins un fichier ou un dossier à télécharger.	Select at least one file or folder to download.
+Files_SelectedFoldersEmpty	Les dossiers sélectionnés ne contiennent aucun fichier.	The selected folders do not contain any files.
+Files_FolderReadFailed	Le dossier « {0} » n'a pas pu être lu.	The folder “{0}” could not be read.
+Files_OpenLocalFolderFirst	Ouvrez d'abord, à gauche, le dossier de ce poste où déposer les fichiers.	First open, on the left, the folder on this computer where the files should go.
+
+# Fenêtre des fichiers : opérations
+Files_NewFolderPrompt	Nom du nouveau dossier :	Name of the new folder:
+Files_Create	Créer	Create
+Files_RenamePrompt	Nouveau nom de « {0} » :	New name for “{0}”:
+Files_DeleteOne	Supprimer « {0} » ?	Delete “{0}”?
+Files_DeleteMany	Supprimer ces {0} éléments ?	Delete these {0} items?
+Files_DeleteFoldersWarning	Les dossiers seront supprimés avec tout leur contenu. Cette action est irréversible.	Folders will be deleted with all their contents. This action cannot be undone.
+Files_DeleteWarning	Cette action est irréversible.	This action cannot be undone.
+
+# Lignes de fichiers : type, taille
+Files_KindDrive	Lecteur	Drive
+Files_KindDriveWithType	Lecteur ({0})	Drive ({0})
+Files_KindFolder	Dossier	Folder
+Files_KindFile	Fichier	File
+Files_KindFileWithExtension	Fichier {0}	{0} file
+Files_FreeSpace	{0} libres	{0} free
+Files_DriveTypeLocal	local	local
+Files_DriveTypeRemovable	amovible	removable
+Files_DriveTypeNetwork	réseau	network
+Files_DriveTypeOptical	optique	optical
+Files_DriveTypeStartup	démarrage	startup
+Files_DriveTypeVolume	volume	volume
+Files_UnitBytes	o	B
+Files_UnitKilobytes	Ko	KB
+Files_UnitMegabytes	Mo	MB
+Files_UnitGigabytes	Go	GB
+Files_UnitTerabytes	To	TB
+
+# Session de fichiers (cœur partagé)
+Files_SessionNotOpen	La session de fichiers n'est pas ouverte.	The file session is not open.
+Files_MachineNotResponding	La machine ne répond pas.	The machine is not responding.
+Files_FolderCreateFailed	Le dossier « {0} » n'a pas pu être créé.	The folder “{0}” could not be created.
+Files_InvalidServerAddress	Adresse de serveur invalide.	Invalid server address.
+Files_SessionEnded	La session de fichiers s'est terminée.	The file session has ended.
+Files_FolderUnreadable	Ce dossier n'a pas pu être lu.	This folder could not be read.
+Transfer_AlreadyRunning	Un transfert est déjà en cours.	A transfer is already in progress.
+Transfer_FileReadFailed	Lecture du fichier impossible : {0}	Cannot read the file: {0}
+Transfer_ConnectionLost	La connexion a été perdue pendant le transfert.	The connection was lost during the transfer.
+Transfer_UploadRejected	L'envoi a été refusé par la machine distante.	The remote machine refused the upload.
+
+# File de transferts
+Transfer_PendingDetail	En attente · {0}	Waiting · {0}
+Transfer_UploadedDetail	Envoyé · {0}	Uploaded · {0}
+Transfer_DownloadedDetail	Téléchargé · {0}	Downloaded · {0}
+Transfer_Failed	Échec	Failed
+Transfer_Cancelled	Annulé	Canceled
+Transfer_BytesOf	{0} sur {1}	{0} of {1}
+Transfer_CancelThis	Annuler ce transfert	Cancel this transfer
+Transfer_Retry	Réessayer	Retry
+Transfer_ClearList	Effacer la liste	Clear list
+Transfer_CancelAll	Tout annuler	Cancel all
+Transfer_HideDetails	Masquer le détail	Hide details
+Transfer_ShowDetails	Afficher le détail	Show details
+Transfer_UploadingProgress	Envoi en cours · {0} sur {1}	Uploading · {0} of {1}
+Transfer_DownloadingProgress	Téléchargement en cours · {0} sur {1}	Downloading · {0} of {1}
+Transfer_TransferringProgress	Transfert en cours · {0} sur {1}	Transferring · {0} of {1}
+Transfer_FailedCount_One	{0} transfert en échec	{0} transfer failed
+Transfer_FailedCount_Other	{0} transferts en échec	{0} transfers failed
+Transfer_DoneWithFailures_One	{0} fichier transféré, {1} en échec	{0} file transferred, {1} failed
+Transfer_DoneWithFailures_Other	{0} fichiers transférés, {1} en échec	{0} files transferred, {1} failed
+Transfer_FailedHint	Survolez une ligne pour le détail, ou relancez-la avec ↻.	Hover over a row for details, or retry it with ↻.
+Transfer_UploadedCount_One	{0} fichier envoyé	{0} file uploaded
+Transfer_UploadedCount_Other	{0} fichiers envoyés	{0} files uploaded
+Transfer_DownloadedCount_One	{0} fichier téléchargé	{0} file downloaded
+Transfer_DownloadedCount_Other	{0} fichiers téléchargés	{0} files downloaded
+Transfer_TransferredCount_One	{0} fichier transféré	{0} file transferred
+Transfer_TransferredCount_Other	{0} fichiers transférés	{0} files transferred
+Transfer_TotalSize	{0} au total	{0} in total
+Transfer_AllCancelled	Transferts annulés	Transfers canceled
+Transfer_CancelledHint	Relancez un fichier avec ↻, ou effacez la liste.	Retry a file with ↻, or clear the list.
+Transfer_PreparingUpload	Préparation de l'envoi…	Preparing upload…
+Transfer_PreparingDownload	Préparation du téléchargement…	Preparing download…
+Transfer_PreparationInterrupted	Préparation interrompue	Preparation interrupted
+Transfer_TooDeep	Plus de {0} niveaux de dossiers : boucle probable, téléchargement interrompu.	More than {0} folder levels: probably a loop, download stopped.
+Transfer_TooManyFiles	Plus de {0:N0} fichiers : choisissez des dossiers plus précis.	More than {0:N0} files: choose more specific folders.
+Transfer_RemainingLessThanSecond	moins d'une seconde	less than a second
+Transfer_RemainingSeconds	{0} s restantes	{0} s left
+Transfer_RemainingMinutesSeconds	{0} min {1:00} s restantes	{0} min {1:00} s left
+Transfer_RemainingMinutes	{0} min restantes	{0} min left
+Transfer_RemainingHours	{0} h {1:00} restantes	{0} h {1:00} min left
+Transfer_Percent	{0} %	{0}%
+
+# Envoyer des fichiers (plusieurs appareils)
+Files_SendWindowTitle	Envoyer des fichiers — Mesh Control	Send files — Mesh Control
+Files_SendFiles	Envoyer des fichiers	Send files
+Files_SendSubtitle	Vers une ou plusieurs machines : les envois partent en parallèle.	To one or more machines: files are sent in parallel.
+Files_Destination	Destination	Destination
+Files_CreateFolderIfMissing	Créer le dossier s'il n'existe pas	Create the folder if it does not exist
+Files_ReplaceExistingHint	Un fichier du même nom déjà présent est remplacé.	An existing file with the same name is replaced.
+Files_Send	Envoyer	Send
+Files_SendToDevices	Envoyer vers {0} appareils	Send to {0} devices
+Files_EditAndResend	Modifier et renvoyer	Edit and send again
+Files_RetryFailed	Réessayer les échecs	Retry failed
+Files_AddFiles	Ajouter des fichiers…	Add files…
+Files_AddFolder	Ajouter un dossier…	Add folder…
+Files_RemoveAll	Tout retirer	Remove all
+Files_Remove	Retirer	Remove
+Files_DropFilesHere	Glissez vos fichiers ou dossiers ici	Drag your files or folders here
+Files_FoldersSentWithTree	Les dossiers sont envoyés avec toute leur arborescence.	Folders are sent with all their subfolders.
+Files_Devices	Appareils	Devices
+Files_SearchDevices	Rechercher un appareil ou un dossier…	Search for a device or folder…
+Files_SelectAll	Tout sélectionner	Select all
+Files_SelectNone	Aucun	None
+Files_DropToAdd	Déposer pour ajouter à l'envoi	Drop to add to the files to send
+Files_NoFolder	Sans dossier	No folder
+Files_OfflineNotListed_One	{0} hors ligne non listé	{0} offline device not listed
+Files_OfflineNotListed_Other	{0} hors ligne non listés	{0} offline devices not listed
+Files_ChooseFilesToSend	Choisir les fichiers à envoyer	Choose files to send
+Files_ChooseFoldersToSend	Choisir les dossiers à envoyer	Choose folders to send
+Files_UnreadableRemoved_One	Un élément n'a pas pu être lu et a été écarté.	One item could not be read and was removed.
+Files_UnreadableRemoved_Other	{0} éléments n'ont pas pu être lus et ont été écartés.	{0} items could not be read and were removed.
+Files_Preparing	Préparation…	Preparing…
+Files_FileCount_One	{0} fichier	{0} file
+Files_FileCount_Other	{0} fichiers	{0} files
+Files_FolderDetail_One	Dossier · {0} fichier · {1}	Folder · {0} file · {1}
+Files_FolderDetail_Other	Dossier · {0} fichiers · {1}	Folder · {0} files · {1}
+Files_NoneSelected	Aucun sélectionné	None selected
+Files_SelectedCount_One	{0} sélectionné	{0} selected
+Files_SelectedCount_Other	{0} sélectionnés	{0} selected
+Files_NoOnlineDevice	Aucune machine en ligne avec un agent : il n'y a pour l'instant aucun destinataire possible.	No online machine with an agent: there is no possible recipient for now.
+Files_NoDeviceMatch	Aucun appareil ne correspond à la recherche.	No device matches the search.
+Files_WindowsDestinationInvalid	La destination Windows doit être un chemin complet, par exemple « {0} ».	The Windows destination must be a full path, for example “{0}”.
+Files_UnixDestinationInvalid	La destination Linux / macOS doit commencer par « / », par exemple « {0} ».	The Linux / macOS destination must start with “/”, for example “{0}”.
+Files_DeviceConnectFailed	Connexion à la machine impossible.	Cannot connect to the machine.
+Files_FolderMissingOnDevice	Le dossier « {0} » n'existe pas sur cette machine.	The folder “{0}” does not exist on this machine.
+Files_DeviceCount_One	{0} appareil	{0} device
+Files_DeviceCount_Other	{0} appareils	{0} devices
+Files_SendingTo	Envoi vers {0}	Sending to {0}
+Files_DoneOfDevices_One	{0} terminé sur {1}	{0} of {1} done
+Files_DoneOfDevices_Other	{0} terminés sur {1}	{0} of {1} done
+Files_SendComplete	Envoi terminé	Sending complete
+Files_DeliveredSummary_One	{0} fichier livré sur {1} · {2}	{0} file delivered to {1} · {2}
+Files_DeliveredSummary_Other	{0} fichiers livrés sur {1} · {2}	{0} files delivered to {1} · {2}
+Files_SendFailed	L'envoi n'a pas abouti	Sending failed
+Files_PartialSuccess_One	{0} réussi, {1} à reprendre	{0} succeeded, {1} to retry
+Files_PartialSuccess_Other	{0} réussis, {1} à reprendre	{0} succeeded, {1} to retry
+Files_RetrySkipsReceived	Les fichiers déjà reçus ne sont pas renvoyés lors d'une nouvelle tentative.	Files already received are not sent again on retry.
+Files_CloseWhileSending	Des envois sont encore en cours. Les interrompre et fermer la fenêtre ?	Files are still being sent. Stop sending and close the window?
+Files_StopSendingTitle	Interrompre les envois ?	Stop sending?
+Files_Stop	Interrompre	Stop
+
+# Envoyer des fichiers : cartes d'appareil
+Transfer_Waiting	En attente	Waiting
+Transfer_FilesReceived_One	Fichier reçu	File received
+Transfer_FilesReceived_Other	{0} fichiers reçus	{0} files received
+Transfer_AlreadyReceived	{0} sur {1} déjà reçus	{0} of {1} already received
