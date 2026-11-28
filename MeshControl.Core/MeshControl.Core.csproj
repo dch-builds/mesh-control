@@ -23,6 +23,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Core\AppPaths.cs" Link="Core\AppPaths.cs" />
     <Compile Include="..\Core\BinaryData.cs" Link="Core\BinaryData.cs" />
     <Compile Include="..\Core\CertificateTrust.cs" Link="Core\CertificateTrust.cs" />
     <Compile Include="..\Core\ICertificatePinStore.cs" Link="Core\ICertificatePinStore.cs" />

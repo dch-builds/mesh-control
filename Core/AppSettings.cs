@@ -317,9 +317,7 @@ public sealed class AppSettings
     {
         get
         {
-            var dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "Mesh Control");
+            var dir = AppPaths.Roaming;
             Directory.CreateDirectory(dir);
             return Path.Combine(dir, "settings.json");
         }

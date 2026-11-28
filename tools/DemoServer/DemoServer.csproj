@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Serveur MeshCentral de démonstration : il ne contient que des données
+       inventées et sert à produire les captures d'écran de la documentation
+       sans jamais montrer un vrai serveur, un vrai compte ou une vraie machine.
+       Ce n'est pas un serveur MeshCentral : il imite seulement la partie du
+       protocole que Mesh Control utilise (voir docs/protocol-*.md). -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MeshControl.DemoServer</RootNamespace>
+    <AssemblyName>MeshControl.DemoServer</AssemblyName>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="assets\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
