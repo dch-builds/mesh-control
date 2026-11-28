@@ -218,28 +218,31 @@ public sealed class TerminalControl : Control
             return item;
         }
 
-        _copyItem = Item("Copier", "Ctrl+C", () => CopyToClipboard(selectionOnly: true));
-        _searchItem = Item("Rechercher…", "Ctrl+Maj+R", () => SearchRequested?.Invoke());
+        // Ctrl+Maj+… : « Maj » suit la langue de l'interface (Shift en anglais).
+        static string CtrlShift(string key) => string.Format(Strings.Terminal_GestureCtrlShift, key);
+
+        _copyItem = Item(Strings.Common_Copy, "Ctrl+C", () => CopyToClipboard(selectionOnly: true));
+        _searchItem = Item(Strings.Terminal_SearchEllipsis, CtrlShift("R"), () => SearchRequested?.Invoke());
         // Différé : le menu contextuel doit être refermé avant d'ouvrir celui
         // des commandes, sans quoi la fermeture du premier emporte le second.
-        _commandsItem = Item("Commandes…", "Ctrl+Maj+K", () =>
+        _commandsItem = Item(Strings.Terminal_CommandsEllipsis, CtrlShift("K"), () =>
             Dispatcher.BeginInvoke(() => CommandsRequested?.Invoke(),
                                    System.Windows.Threading.DispatcherPriority.Input));
-        _reconnectItem = Item("Reconnecter", null, () => ReconnectRequested?.Invoke());
+        _reconnectItem = Item(Strings.Terminal_Reconnect, null, () => ReconnectRequested?.Invoke());
         _reconnectSeparator = new Separator();
 
         var menu = new ContextMenu();
         menu.Items.Add(_copyItem);
-        menu.Items.Add(Item("Coller", "Ctrl+Maj+V", () => PasteRequested?.Invoke()));
-        menu.Items.Add(Item("Tout copier", null, () => CopyToClipboard(selectionOnly: false)));
+        menu.Items.Add(Item(Strings.Common_Paste, CtrlShift("V"), () => PasteRequested?.Invoke()));
+        menu.Items.Add(Item(Strings.Terminal_CopyAll, null, () => CopyToClipboard(selectionOnly: false)));
         menu.Items.Add(new Separator());
         menu.Items.Add(_commandsItem);
         menu.Items.Add(_searchItem);
-        menu.Items.Add(Item("Effacer l'écran", null, Clear));
+        menu.Items.Add(Item(Strings.Terminal_ClearScreen, null, Clear));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Item("Texte plus grand", "Ctrl+Maj++", () => ZoomBy(+1)));
-        menu.Items.Add(Item("Texte plus petit", "Ctrl+Maj+-", () => ZoomBy(-1)));
-        menu.Items.Add(Item("Taille par défaut", "Ctrl+Maj+0", ResetZoom));
+        menu.Items.Add(Item(Strings.Terminal_TextLarger, CtrlShift("+"), () => ZoomBy(+1)));
+        menu.Items.Add(Item(Strings.Terminal_TextSmaller, CtrlShift("-"), () => ZoomBy(-1)));
+        menu.Items.Add(Item(Strings.Terminal_TextDefaultSize, CtrlShift("0"), ResetZoom));
         menu.Items.Add(_reconnectSeparator);
         menu.Items.Add(_reconnectItem);
 

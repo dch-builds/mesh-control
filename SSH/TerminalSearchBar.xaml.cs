@@ -76,7 +76,7 @@ public partial class TerminalSearchBar : UserControl
         CountText.Text = QueryBox.Text.Length == 0
             ? ""
             : total == 0
-                ? "Aucun résultat"
+                ? Strings.Terminal_SearchNoResults
                 : $"{_terminal.CurrentMatchNumber} / {total}";
 
         PreviousButton.IsEnabled = NextButton.IsEnabled = total > 0;

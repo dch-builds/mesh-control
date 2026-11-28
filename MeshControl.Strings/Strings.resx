@@ -396,6 +396,183 @@
   <data name="Main_WindowRestore" xml:space="preserve">
     <value>Restaurer</value>
   </data>
+  <data name="QuickCmd_AptUpdates" xml:space="preserve">
+    <value>Mises à jour disponibles (Debian, Ubuntu)</value>
+  </data>
+  <data name="QuickCmd_CancelShutdown" xml:space="preserve">
+    <value>Annuler un arrêt programmé</value>
+  </data>
+  <data name="QuickCmd_CleanWindowsTemp" xml:space="preserve">
+    <value>Nettoyer le Temp de Windows</value>
+  </data>
+  <data name="QuickCmd_CleanWindowsTempNote" xml:space="preserve">
+    <value>Les fichiers en cours d'utilisation sont ignorés.</value>
+  </data>
+  <data name="QuickCmd_ClearPrintQueue" xml:space="preserve">
+    <value>Vider la file d'impression</value>
+  </data>
+  <data name="QuickCmd_ClearPrintQueueNote" xml:space="preserve">
+    <value>Supprime tous les documents en attente d'impression.</value>
+  </data>
+  <data name="QuickCmd_DiskSpace" xml:space="preserve">
+    <value>Espace disque</value>
+  </data>
+  <data name="QuickCmd_Dism" xml:space="preserve">
+    <value>Réparer l'image Windows (DISM)</value>
+  </data>
+  <data name="QuickCmd_DismNote" xml:space="preserve">
+    <value>Plusieurs minutes, accès à Windows Update. Droits administrateur requis.</value>
+  </data>
+  <data name="QuickCmd_Downloads" xml:space="preserve">
+    <value>Téléchargements</value>
+  </data>
+  <data name="QuickCmd_DriveRoot" xml:space="preserve">
+    <value>Racine du disque (C:\)</value>
+  </data>
+  <data name="QuickCmd_ErrorsSinceBoot" xml:space="preserve">
+    <value>Erreurs depuis le démarrage</value>
+  </data>
+  <data name="QuickCmd_FailedServices" xml:space="preserve">
+    <value>Services en échec</value>
+  </data>
+  <data name="QuickCmd_FlushDns" xml:space="preserve">
+    <value>Vider le cache DNS</value>
+  </data>
+  <data name="QuickCmd_Folders" xml:space="preserve">
+    <value>Dossiers</value>
+  </data>
+  <data name="QuickCmd_GpUpdate" xml:space="preserve">
+    <value>Forcer les stratégies de groupe</value>
+  </data>
+  <data name="QuickCmd_HomeFolder" xml:space="preserve">
+    <value>Dossier personnel</value>
+  </data>
+  <data name="QuickCmd_HostsFolder" xml:space="preserve">
+    <value>Dossier du fichier hosts</value>
+  </data>
+  <data name="QuickCmd_Info" xml:space="preserve">
+    <value>Informations</value>
+  </data>
+  <data name="QuickCmd_InstalledSoftware" xml:space="preserve">
+    <value>Logiciels installés</value>
+  </data>
+  <data name="QuickCmd_LastBoot" xml:space="preserve">
+    <value>Dernier démarrage</value>
+  </data>
+  <data name="QuickCmd_ListeningPorts" xml:space="preserve">
+    <value>Ports en écoute</value>
+  </data>
+  <data name="QuickCmd_LoggedInUsers" xml:space="preserve">
+    <value>Utilisateurs connectés</value>
+  </data>
+  <data name="QuickCmd_Logs" xml:space="preserve">
+    <value>Journaux (/var/log)</value>
+  </data>
+  <data name="QuickCmd_Memory" xml:space="preserve">
+    <value>Mémoire</value>
+  </data>
+  <data name="QuickCmd_Network" xml:space="preserve">
+    <value>Réseau</value>
+  </data>
+  <data name="QuickCmd_NetworkAddresses" xml:space="preserve">
+    <value>Adresses réseau</value>
+  </data>
+  <data name="QuickCmd_NetworkConfig" xml:space="preserve">
+    <value>Configuration réseau</value>
+  </data>
+  <data name="QuickCmd_NetworkDrives" xml:space="preserve">
+    <value>Lecteurs réseau connectés</value>
+  </data>
+  <data name="QuickCmd_PingInternet" xml:space="preserve">
+    <value>Tester Internet (ping)</value>
+  </data>
+  <data name="QuickCmd_Printers" xml:space="preserve">
+    <value>Imprimantes</value>
+  </data>
+  <data name="QuickCmd_RecentSystemErrors" xml:space="preserve">
+    <value>Erreurs système récentes</value>
+  </data>
+  <data name="QuickCmd_RecentUpdates" xml:space="preserve">
+    <value>Dernières mises à jour installées</value>
+  </data>
+  <data name="QuickCmd_RestartExplorer" xml:space="preserve">
+    <value>Relancer l'Explorateur Windows</value>
+  </data>
+  <data name="QuickCmd_RestartExplorerNote" xml:space="preserve">
+    <value>Windows relance l'Explorateur de lui-même. Ferme les fenêtres de dossiers ouvertes.</value>
+  </data>
+  <data name="QuickCmd_RestartIn5Min" xml:space="preserve">
+    <value>Redémarrer dans 5 minutes</value>
+  </data>
+  <data name="QuickCmd_RestartIn5MinNoteUnix" xml:space="preserve">
+    <value>« Annuler un arrêt programmé » l'interrompt.</value>
+  </data>
+  <data name="QuickCmd_RestartIn5MinNoteWindows" xml:space="preserve">
+    <value>L'utilisateur est prévenu. « Annuler un arrêt programmé » l'interrompt.</value>
+  </data>
+  <data name="QuickCmd_RestartService" xml:space="preserve">
+    <value>Redémarrer un service</value>
+  </data>
+  <data name="QuickCmd_RestartServiceNote" xml:space="preserve">
+    <value>Remplacez « nom-du-service » avant de valider.</value>
+  </data>
+  <data name="QuickCmd_RestartSpooler" xml:space="preserve">
+    <value>Redémarrer le spouleur d'impression</value>
+  </data>
+  <data name="QuickCmd_RoutingTable" xml:space="preserve">
+    <value>Table de routage</value>
+  </data>
+  <data name="QuickCmd_Sfc" xml:space="preserve">
+    <value>Vérifier les fichiers système (SFC)</value>
+  </data>
+  <data name="QuickCmd_SfcNote" xml:space="preserve">
+    <value>Plusieurs minutes. Droits administrateur requis.</value>
+  </data>
+  <data name="QuickCmd_StoppedAutoServices" xml:space="preserve">
+    <value>Services automatiques arrêtés</value>
+  </data>
+  <data name="QuickCmd_System" xml:space="preserve">
+    <value>Système</value>
+  </data>
+  <data name="QuickCmd_Temp" xml:space="preserve">
+    <value>Temporaires (/tmp)</value>
+  </data>
+  <data name="QuickCmd_TestDns" xml:space="preserve">
+    <value>Tester la résolution DNS</value>
+  </data>
+  <data name="QuickCmd_TestPort" xml:space="preserve">
+    <value>Tester un port</value>
+  </data>
+  <data name="QuickCmd_TestPortNote" xml:space="preserve">
+    <value>Remplacez « serveur » et le port avant de valider.</value>
+  </data>
+  <data name="QuickCmd_TopMemoryProcesses" xml:space="preserve">
+    <value>Processus les plus gourmands (mémoire)</value>
+  </data>
+  <data name="QuickCmd_Uptime" xml:space="preserve">
+    <value>Durée de fonctionnement</value>
+  </data>
+  <data name="QuickCmd_UserFolder" xml:space="preserve">
+    <value>Dossier de l'utilisateur</value>
+  </data>
+  <data name="QuickCmd_UserFolderNote" xml:space="preserve">
+    <value>Dossier de l'utilisateur connecté à la console de la machine (pas d'une session Bureau à distance).</value>
+  </data>
+  <data name="QuickCmd_UsersFolder" xml:space="preserve">
+    <value>Utilisateurs (C:\Users)</value>
+  </data>
+  <data name="QuickCmd_UsersHome" xml:space="preserve">
+    <value>Utilisateurs (/home)</value>
+  </data>
+  <data name="QuickCmd_UserTemp" xml:space="preserve">
+    <value>Temp de l'utilisateur</value>
+  </data>
+  <data name="QuickCmd_VacuumJournal" xml:space="preserve">
+    <value>Purger les journaux de plus de 7 jours</value>
+  </data>
+  <data name="QuickCmd_WindowsTemp" xml:space="preserve">
+    <value>Temp de Windows</value>
+  </data>
   <data name="Settings_Account" xml:space="preserve">
     <value>Compte</value>
   </data>
@@ -751,5 +928,275 @@ Relancez l'application à la main.</value>
   </data>
   <data name="Settings_VerboseLogHint" xml:space="preserve">
     <value>Enregistre aussi les échanges de protocole. Plus volumineux.</value>
+  </data>
+  <data name="Ssh_AuthRejected" xml:space="preserve">
+    <value>Authentification refusée — vérifiez l'identifiant et le mot de passe.</value>
+  </data>
+  <data name="Ssh_Credentials" xml:space="preserve">
+    <value>Identifiants SSH</value>
+  </data>
+  <data name="Ssh_EnterUsername" xml:space="preserve">
+    <value>Renseignez un nom d'utilisateur.</value>
+  </data>
+  <data name="Ssh_KeyPassphraseTitle" xml:space="preserve">
+    <value>Phrase de passe de la clé SSH</value>
+  </data>
+  <data name="Ssh_Passphrase" xml:space="preserve">
+    <value>Phrase de passe</value>
+  </data>
+  <data name="Ssh_Password" xml:space="preserve">
+    <value>Mot de passe</value>
+  </data>
+  <data name="Ssh_PasteTip" xml:space="preserve">
+    <value>Coller le presse-papiers dans le terminal (Ctrl+Maj+V, ou clic du milieu)</value>
+  </data>
+  <data name="Ssh_RememberOnServer" xml:space="preserve">
+    <value>Mémoriser sur le serveur</value>
+  </data>
+  <data name="Ssh_RememberOnServerTip" xml:space="preserve">
+    <value>Enregistre les identifiants côté MeshCentral pour les prochaines sessions</value>
+  </data>
+  <data name="Ssh_SessionEnded" xml:space="preserve">
+    <value>La session SSH s'est terminée.</value>
+  </data>
+  <data name="Ssh_SignIn" xml:space="preserve">
+    <value>Se connecter</value>
+  </data>
+  <data name="Ssh_StatusAuthenticating" xml:space="preserve">
+    <value>Authentification…</value>
+  </data>
+  <data name="Ssh_StatusAuthRequired" xml:space="preserve">
+    <value>Authentification requise</value>
+  </data>
+  <data name="Ssh_Terminal" xml:space="preserve">
+    <value>Terminal SSH</value>
+  </data>
+  <data name="Ssh_Timeout" xml:space="preserve">
+    <value>Délai dépassé. Le service SSH est-il actif sur la machine ?</value>
+  </data>
+  <data name="Ssh_Unreachable" xml:space="preserve">
+    <value>Le serveur n'a pas pu joindre la machine en SSH.</value>
+  </data>
+  <data name="Ssh_Username" xml:space="preserve">
+    <value>Utilisateur</value>
+  </data>
+  <data name="Terminal_AddCommand" xml:space="preserve">
+    <value>Ajouter une commande…</value>
+  </data>
+  <data name="Terminal_AddSelectionToMyCommands" xml:space="preserve">
+    <value>Ajouter la sélection à mes commandes…</value>
+  </data>
+  <data name="Terminal_AgentDenied" xml:space="preserve">
+    <value>Accès refusé par l'utilisateur de la machine.</value>
+  </data>
+  <data name="Terminal_AgentMessage" xml:space="preserve">
+    <value>Agent : {0}</value>
+  </data>
+  <data name="Terminal_AgentTimeout" xml:space="preserve">
+    <value>L'utilisateur de la machine n'a pas répondu à temps.</value>
+  </data>
+  <data name="Terminal_AgentWaitingForUser" xml:space="preserve">
+    <value>En attente de l'accord de l'utilisateur de la machine…</value>
+  </data>
+  <data name="Terminal_AllShells" xml:space="preserve">
+    <value>Tous les shells</value>
+  </data>
+  <data name="Terminal_Clear" xml:space="preserve">
+    <value>Effacer</value>
+  </data>
+  <data name="Terminal_ClearScreen" xml:space="preserve">
+    <value>Effacer l'écran</value>
+  </data>
+  <data name="Terminal_ClearTip" xml:space="preserve">
+    <value>Effacer l'écran et l'historique</value>
+  </data>
+  <data name="Terminal_Command" xml:space="preserve">
+    <value>Commande</value>
+  </data>
+  <data name="Terminal_CommandLabel" xml:space="preserve">
+    <value>Libellé</value>
+  </data>
+  <data name="Terminal_CommandNotSent" xml:space="preserve">
+    <value>Session non connectée : la commande n'a pas été envoyée.</value>
+  </data>
+  <data name="Terminal_CommandsButton" xml:space="preserve">
+    <value>Commandes ▾</value>
+  </data>
+  <data name="Terminal_CommandsEllipsis" xml:space="preserve">
+    <value>Commandes…</value>
+  </data>
+  <data name="Terminal_CommandsTip" xml:space="preserve">
+    <value>Commandes courantes : dossiers, informations, réseau, maintenance (Ctrl+Maj+K)</value>
+  </data>
+  <data name="Terminal_ConnectingTo" xml:space="preserve">
+    <value>Connexion à {0} — {1}…</value>
+  </data>
+  <data name="Terminal_CopyAll" xml:space="preserve">
+    <value>Tout copier</value>
+  </data>
+  <data name="Terminal_CopyTip" xml:space="preserve">
+    <value>Copier la sélection, ou tout le terminal à défaut (Ctrl+Maj+C)</value>
+  </data>
+  <data name="Terminal_CustomCommandsSavedHint" xml:space="preserve">
+    <value>Enregistrées dans vos réglages, sur ce poste. Les commandes vides sont ignorées.</value>
+  </data>
+  <data name="Terminal_CustomCommandsTitle" xml:space="preserve">
+    <value>Mes commandes — Mesh Control</value>
+  </data>
+  <data name="Terminal_DeleteCommandTip" xml:space="preserve">
+    <value>Supprimer la commande</value>
+  </data>
+  <data name="Terminal_DesktopButton" xml:space="preserve">
+    <value>Bureau ▾</value>
+  </data>
+  <data name="Terminal_DesktopTip" xml:space="preserve">
+    <value>Bureau à distance : en vignette dans le terminal, ou dans un onglet (Ctrl+Maj+D)</value>
+  </data>
+  <data name="Terminal_ExitFullScreenTip" xml:space="preserve">
+    <value>Quitter le plein écran (Ctrl+Maj+F)</value>
+  </data>
+  <data name="Terminal_FullScreenHint" xml:space="preserve">
+    <value>Plein écran — Ctrl+Maj+F pour revenir</value>
+  </data>
+  <data name="Terminal_FullScreenTip" xml:space="preserve">
+    <value>Plein écran (Ctrl+Maj+F)</value>
+  </data>
+  <data name="Terminal_GestureCtrlShift" xml:space="preserve">
+    <value>Ctrl+Maj+{0}</value>
+  </data>
+  <data name="Terminal_IdentityLoggedInUser" xml:space="preserve">
+    <value>utilisateur connecté</value>
+  </data>
+  <data name="Terminal_IdentityManualLogin" xml:space="preserve">
+    <value>connexion manuelle</value>
+  </data>
+  <data name="Terminal_ManageMyCommands" xml:space="preserve">
+    <value>Gérer mes commandes…</value>
+  </data>
+  <data name="Terminal_MoveDownTip" xml:space="preserve">
+    <value>Descendre dans le menu</value>
+  </data>
+  <data name="Terminal_MoveUpTip" xml:space="preserve">
+    <value>Monter dans le menu</value>
+  </data>
+  <data name="Terminal_MyCommands" xml:space="preserve">
+    <value>Mes commandes</value>
+  </data>
+  <data name="Terminal_NewCommand" xml:space="preserve">
+    <value>Nouvelle</value>
+  </data>
+  <data name="Terminal_NewCommandPlaceholder" xml:space="preserve">
+    <value>(nouvelle commande)</value>
+  </data>
+  <data name="Terminal_NewCommandTip" xml:space="preserve">
+    <value>Nouvelle commande</value>
+  </data>
+  <data name="Terminal_NoCustomCommands" xml:space="preserve">
+    <value>Aucune commande. « Nouvelle » pour en ajouter une.</value>
+  </data>
+  <data name="Terminal_NoOutputHint" xml:space="preserve">
+    <value>Aucune sortie de la machine pour l'instant. Appuyez sur Entrée pour réafficher l'invite, ou changez de shell.</value>
+  </data>
+  <data name="Terminal_PasteCaption" xml:space="preserve">
+    <value>Coller dans le terminal</value>
+  </data>
+  <data name="Terminal_PasteLinesDetail" xml:space="preserve">
+    <value>Le shell exécutera chaque ligne comme une commande, dès sa réception.</value>
+  </data>
+  <data name="Terminal_PasteLinesQuestion" xml:space="preserve">
+    <value>Coller {0} lignes ?</value>
+  </data>
+  <data name="Terminal_PasteTip" xml:space="preserve">
+    <value>Coller le presse-papiers (Ctrl+Maj+V, ou clic du milieu)</value>
+  </data>
+  <data name="Terminal_PressEnterToReconnect" xml:space="preserve">
+    <value>Appuyez sur Entrée pour vous reconnecter.</value>
+  </data>
+  <data name="Terminal_Reconnect" xml:space="preserve">
+    <value>Reconnecter</value>
+  </data>
+  <data name="Terminal_ReconnectTip" xml:space="preserve">
+    <value>Rouvrir la session (Entrée, une fois la session fermée)</value>
+  </data>
+  <data name="Terminal_RunDirectly" xml:space="preserve">
+    <value>Exécuter directement (sinon la commande est seulement tapée, à valider par Entrée)</value>
+  </data>
+  <data name="Terminal_RunDirectlyHint" xml:space="preserve">
+    <value>Laissez décoché pour tout ce qui modifie la machine. Une commande sur plusieurs lignes envoie chaque ligne avec Entrée, sauf la dernière si elle n'est que tapée.</value>
+  </data>
+  <data name="Terminal_Search" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="Terminal_SearchCloseShortTip" xml:space="preserve">
+    <value>Fermer (Échap)</value>
+  </data>
+  <data name="Terminal_SearchCloseTip" xml:space="preserve">
+    <value>Fermer la recherche (Échap)</value>
+  </data>
+  <data name="Terminal_SearchEllipsis" xml:space="preserve">
+    <value>Rechercher…</value>
+  </data>
+  <data name="Terminal_SearchNextTip" xml:space="preserve">
+    <value>Occurrence suivante (Entrée)</value>
+  </data>
+  <data name="Terminal_SearchNoResults" xml:space="preserve">
+    <value>Aucun résultat</value>
+  </data>
+  <data name="Terminal_SearchPreviousTip" xml:space="preserve">
+    <value>Occurrence précédente (Maj+Entrée)</value>
+  </data>
+  <data name="Terminal_SearchTip" xml:space="preserve">
+    <value>Rechercher dans l'historique (Ctrl+Maj+R)</value>
+  </data>
+  <data name="Terminal_SessionEnded" xml:space="preserve">
+    <value>La session terminal s'est terminée.</value>
+  </data>
+  <data name="Terminal_ShellAdminPowerShellTip" xml:space="preserve">
+    <value>PowerShell avec les droits de l'agent (NT AUTHORITY\SYSTEM)</value>
+  </data>
+  <data name="Terminal_ShellAdminTip" xml:space="preserve">
+    <value>Invite de commandes avec les droits de l'agent (NT AUTHORITY\SYSTEM)</value>
+  </data>
+  <data name="Terminal_ShellLoginTip" xml:space="preserve">
+    <value>Invite de connexion (login/mot de passe) dans la console, comme sur une console physique</value>
+  </data>
+  <data name="Terminal_ShellRootTip" xml:space="preserve">
+    <value>Shell avec les droits de l'agent (root)</value>
+  </data>
+  <data name="Terminal_ShellUserPowerShellTip" xml:space="preserve">
+    <value>PowerShell dans le contexte de l'utilisateur connecté</value>
+  </data>
+  <data name="Terminal_ShellUserTip" xml:space="preserve">
+    <value>Invite de commandes dans le contexte de l'utilisateur connecté</value>
+  </data>
+  <data name="Terminal_ShellUserUnixTip" xml:space="preserve">
+    <value>Shell dans le contexte de l'utilisateur connecté</value>
+  </data>
+  <data name="Terminal_ShellWindowsCmd" xml:space="preserve">
+    <value>Windows — invite de commandes (cmd)</value>
+  </data>
+  <data name="Terminal_StatusClosed" xml:space="preserve">
+    <value>Session fermée</value>
+  </data>
+  <data name="Terminal_StatusConnected" xml:space="preserve">
+    <value>Connecté</value>
+  </data>
+  <data name="Terminal_StatusConnecting" xml:space="preserve">
+    <value>Connexion…</value>
+  </data>
+  <data name="Terminal_TextDefaultSize" xml:space="preserve">
+    <value>Taille par défaut</value>
+  </data>
+  <data name="Terminal_TextLarger" xml:space="preserve">
+    <value>Texte plus grand</value>
+  </data>
+  <data name="Terminal_TextSmaller" xml:space="preserve">
+    <value>Texte plus petit</value>
+  </data>
+  <data name="Terminal_TypedCommandLegend" xml:space="preserve">
+    <value>« … » : commande tapée, à valider par Entrée</value>
+  </data>
+  <data name="Terminal_TypedNotRunHint" xml:space="preserve">
+    <value>Tapée sans être exécutée : vérifiez-la, puis Entrée.</value>
   </data>
 </root>

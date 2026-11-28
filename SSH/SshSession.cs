@@ -190,7 +190,7 @@ public sealed class SshSession : IDisposable
                 {
                     if (State != SshSessionState.Closed)
                     {
-                        CloseReason = "La session SSH s'est terminée.";
+                        CloseReason = Strings.Ssh_SessionEnded;
                         SetState(SshSessionState.Closed);
                     }
                     return;
@@ -266,18 +266,18 @@ public sealed class SshSession : IDisposable
 
             case "autherror":
                 KeyPassOnly = false;
-                AuthError = "Authentification refusée — vérifiez l'identifiant et le mot de passe.";
+                AuthError = Strings.Ssh_AuthRejected;
                 SetState(SshSessionState.NeedsCredentials);
                 break;
 
             case "sessiontimeout":
-                CloseReason = "Délai dépassé. Le service SSH est-il actif sur la machine ?";
+                CloseReason = Strings.Ssh_Timeout;
                 SetState(SshSessionState.Closed);
                 break;
 
             case "sessionerror":
             case "connectionerror":
-                CloseReason = "Le serveur n'a pas pu joindre la machine en SSH.";
+                CloseReason = Strings.Ssh_Unreachable;
                 SetState(SshSessionState.Closed);
                 break;
         }

@@ -1,0 +1,154 @@
+# clé	français	anglais
+# Terminal (par l'agent et SSH) : SSH/ et MeshControl.Mac/Terminal/
+Terminal_StatusConnecting	Connexion…	Connecting…
+Terminal_StatusConnected	Connecté	Connected
+Terminal_StatusClosed	Session fermée	Session closed
+Terminal_ConnectingTo	Connexion à {0} — {1}…	Connecting to {0} — {1}…
+Terminal_PressEnterToReconnect	Appuyez sur Entrée pour vous reconnecter.	Press Enter to reconnect.
+Terminal_CommandNotSent	Session non connectée : la commande n'a pas été envoyée.	Session not connected: the command was not sent.
+Terminal_NoOutputHint	Aucune sortie de la machine pour l'instant. Appuyez sur Entrée pour réafficher l'invite, ou changez de shell.	No output from the machine yet. Press Enter to show the prompt again, or switch to another shell.
+Terminal_SessionEnded	La session terminal s'est terminée.	The terminal session has ended.
+Terminal_AgentWaitingForUser	En attente de l'accord de l'utilisateur de la machine…	Waiting for the machine's user to grant access…
+Terminal_AgentDenied	Accès refusé par l'utilisateur de la machine.	Access denied by the machine's user.
+Terminal_AgentTimeout	L'utilisateur de la machine n'a pas répondu à temps.	The machine's user did not respond in time.
+Terminal_AgentMessage	Agent : {0}	Agent: {0}
+Terminal_ShellAdminTip	Invite de commandes avec les droits de l'agent (NT AUTHORITY\SYSTEM)	Command prompt with the agent's rights (NT AUTHORITY\SYSTEM)
+Terminal_ShellAdminPowerShellTip	PowerShell avec les droits de l'agent (NT AUTHORITY\SYSTEM)	PowerShell with the agent's rights (NT AUTHORITY\SYSTEM)
+Terminal_ShellUserTip	Invite de commandes dans le contexte de l'utilisateur connecté	Command prompt in the logged-in user's context
+Terminal_ShellUserPowerShellTip	PowerShell dans le contexte de l'utilisateur connecté	PowerShell in the logged-in user's context
+Terminal_ShellRootTip	Shell avec les droits de l'agent (root)	Shell with the agent's rights (root)
+Terminal_ShellUserUnixTip	Shell dans le contexte de l'utilisateur connecté	Shell in the logged-in user's context
+Terminal_ShellLoginTip	Invite de connexion (login/mot de passe) dans la console, comme sur une console physique	Login prompt (username/password) in the console, as on a physical console
+Terminal_IdentityLoggedInUser	utilisateur connecté	logged-in user
+Terminal_IdentityManualLogin	connexion manuelle	manual login
+Terminal_DesktopTip	Bureau à distance : en vignette dans le terminal, ou dans un onglet (Ctrl+Maj+D)	Remote desktop: as a thumbnail in the terminal, or in a tab (Ctrl+Shift+D)
+Terminal_DesktopButton	Bureau ▾	Desktop ▾
+Terminal_CommandsTip	Commandes courantes : dossiers, informations, réseau, maintenance (Ctrl+Maj+K)	Common commands: folders, information, network, maintenance (Ctrl+Shift+K)
+Terminal_CommandsButton	Commandes ▾	Commands ▾
+Terminal_PasteTip	Coller le presse-papiers (Ctrl+Maj+V, ou clic du milieu)	Paste the clipboard (Ctrl+Shift+V, or middle-click)
+Terminal_CopyTip	Copier la sélection, ou tout le terminal à défaut (Ctrl+Maj+C)	Copy the selection, or the whole terminal if nothing is selected (Ctrl+Shift+C)
+Terminal_SearchTip	Rechercher dans l'historique (Ctrl+Maj+R)	Search the scrollback (Ctrl+Shift+R)
+Terminal_Search	Rechercher	Search
+Terminal_ClearTip	Effacer l'écran et l'historique	Clear the screen and the scrollback
+Terminal_Clear	Effacer	Clear
+Terminal_ReconnectTip	Rouvrir la session (Entrée, une fois la session fermée)	Reopen the session (Enter, once the session is closed)
+Terminal_Reconnect	Reconnecter	Reconnect
+Terminal_FullScreenTip	Plein écran (Ctrl+Maj+F)	Full screen (Ctrl+Shift+F)
+Terminal_ExitFullScreenTip	Quitter le plein écran (Ctrl+Maj+F)	Exit full screen (Ctrl+Shift+F)
+Terminal_FullScreenHint	Plein écran — Ctrl+Maj+F pour revenir	Full screen — Ctrl+Shift+F to exit
+Terminal_MyCommands	Mes commandes	My commands
+Terminal_AddCommand	Ajouter une commande…	Add a command…
+Terminal_AddSelectionToMyCommands	Ajouter la sélection à mes commandes…	Add the selection to my commands…
+Terminal_ManageMyCommands	Gérer mes commandes…	Manage my commands…
+Terminal_TypedCommandLegend	« … » : commande tapée, à valider par Entrée	“…”: the command is typed, press Enter to run it
+Terminal_TypedNotRunHint	Tapée sans être exécutée : vérifiez-la, puis Entrée.	Typed but not run: check it, then press Enter.
+Terminal_SearchEllipsis	Rechercher…	Search…
+Terminal_CommandsEllipsis	Commandes…	Commands…
+Terminal_CopyAll	Tout copier	Copy all
+Terminal_ClearScreen	Effacer l'écran	Clear screen
+Terminal_TextLarger	Texte plus grand	Larger text
+Terminal_TextSmaller	Texte plus petit	Smaller text
+Terminal_TextDefaultSize	Taille par défaut	Default size
+Terminal_GestureCtrlShift	Ctrl+Maj+{0}	Ctrl+Shift+{0}
+Terminal_SearchPreviousTip	Occurrence précédente (Maj+Entrée)	Previous match (Shift+Enter)
+Terminal_SearchNextTip	Occurrence suivante (Entrée)	Next match (Enter)
+Terminal_SearchCloseTip	Fermer la recherche (Échap)	Close search (Esc)
+Terminal_SearchCloseShortTip	Fermer (Échap)	Close (Esc)
+Terminal_SearchNoResults	Aucun résultat	No results
+Terminal_PasteCaption	Coller dans le terminal	Paste into the terminal
+Terminal_PasteLinesQuestion	Coller {0} lignes ?	Paste {0} lines?
+Terminal_PasteLinesDetail	Le shell exécutera chaque ligne comme une commande, dès sa réception.	The shell will run each line as a command as soon as it receives it.
+# Commandes personnalisées (« Mes commandes »)
+Terminal_CustomCommandsTitle	Mes commandes — Mesh Control	My commands — Mesh Control
+Terminal_CustomCommandsSavedHint	Enregistrées dans vos réglages, sur ce poste. Les commandes vides sont ignorées.	Saved in your settings, on this computer. Empty commands are ignored.
+Terminal_NewCommandTip	Nouvelle commande	New command
+Terminal_NewCommand	Nouvelle	New
+Terminal_DeleteCommandTip	Supprimer la commande	Delete the command
+Terminal_MoveUpTip	Monter dans le menu	Move up in the menu
+Terminal_MoveDownTip	Descendre dans le menu	Move down in the menu
+Terminal_NoCustomCommands	Aucune commande. « Nouvelle » pour en ajouter une.	No commands. Click “New” to add one.
+Terminal_CommandLabel	Libellé	Label
+Terminal_AllShells	Tous les shells	All shells
+Terminal_ShellWindowsCmd	Windows — invite de commandes (cmd)	Windows — command prompt (cmd)
+Terminal_Command	Commande	Command
+Terminal_RunDirectly	Exécuter directement (sinon la commande est seulement tapée, à valider par Entrée)	Run directly (otherwise the command is only typed, to be confirmed with Enter)
+Terminal_RunDirectlyHint	Laissez décoché pour tout ce qui modifie la machine. Une commande sur plusieurs lignes envoie chaque ligne avec Entrée, sauf la dernière si elle n'est que tapée.	Leave unchecked for anything that changes the machine. A multi-line command sends each line with Enter, except the last one if it is only typed.
+Terminal_NewCommandPlaceholder	(nouvelle commande)	(new command)
+# SSH
+Ssh_Terminal	Terminal SSH	SSH terminal
+Ssh_SessionEnded	La session SSH s'est terminée.	The SSH session has ended.
+Ssh_AuthRejected	Authentification refusée — vérifiez l'identifiant et le mot de passe.	Authentication failed — check the username and password.
+Ssh_Timeout	Délai dépassé. Le service SSH est-il actif sur la machine ?	Timed out. Is the SSH service running on the machine?
+Ssh_Unreachable	Le serveur n'a pas pu joindre la machine en SSH.	The server could not reach the machine over SSH.
+Ssh_StatusAuthRequired	Authentification requise	Authentication required
+Ssh_StatusAuthenticating	Authentification…	Authenticating…
+Ssh_Credentials	Identifiants SSH	SSH credentials
+Ssh_KeyPassphraseTitle	Phrase de passe de la clé SSH	SSH key passphrase
+Ssh_Passphrase	Phrase de passe	Passphrase
+Ssh_Username	Utilisateur	Username
+Ssh_Password	Mot de passe	Password
+Ssh_RememberOnServer	Mémoriser sur le serveur	Remember on the server
+Ssh_RememberOnServerTip	Enregistre les identifiants côté MeshCentral pour les prochaines sessions	Saves the credentials on the MeshCentral server for future sessions
+Ssh_SignIn	Se connecter	Sign in
+Ssh_EnterUsername	Renseignez un nom d'utilisateur.	Enter a username.
+Ssh_PasteTip	Coller le presse-papiers dans le terminal (Ctrl+Maj+V, ou clic du milieu)	Paste the clipboard into the terminal (Ctrl+Shift+V, or middle-click)
+# Commandes rapides (menu « Commandes ») : seuls les libellés et les notes
+QuickCmd_Folders	Dossiers	Folders
+QuickCmd_Info	Informations	Information
+QuickCmd_Network	Réseau	Network
+QuickCmd_UserFolderNote	Dossier de l'utilisateur connecté à la console de la machine (pas d'une session Bureau à distance).	Folder of the user logged in at the machine's console (not of a Remote Desktop session).
+QuickCmd_UserFolder	Dossier de l'utilisateur	User folder
+QuickCmd_Downloads	Téléchargements	Downloads
+QuickCmd_UserTemp	Temp de l'utilisateur	User Temp
+QuickCmd_UsersFolder	Utilisateurs (C:\Users)	Users (C:\Users)
+QuickCmd_WindowsTemp	Temp de Windows	Windows Temp
+QuickCmd_HostsFolder	Dossier du fichier hosts	Hosts file folder
+QuickCmd_DriveRoot	Racine du disque (C:\)	Drive root (C:\)
+QuickCmd_LoggedInUsers	Utilisateurs connectés	Logged-in users
+QuickCmd_LastBoot	Dernier démarrage	Last startup
+QuickCmd_DiskSpace	Espace disque	Disk space
+QuickCmd_TopMemoryProcesses	Processus les plus gourmands (mémoire)	Top processes by memory
+QuickCmd_StoppedAutoServices	Services automatiques arrêtés	Stopped automatic services
+QuickCmd_InstalledSoftware	Logiciels installés	Installed software
+QuickCmd_RecentUpdates	Dernières mises à jour installées	Latest installed updates
+QuickCmd_RecentSystemErrors	Erreurs système récentes	Recent system errors
+QuickCmd_Printers	Imprimantes	Printers
+QuickCmd_NetworkConfig	Configuration réseau	Network configuration
+QuickCmd_PingInternet	Tester Internet (ping)	Test Internet access (ping)
+QuickCmd_TestDns	Tester la résolution DNS	Test DNS resolution
+QuickCmd_TestPort	Tester un port	Test a port
+QuickCmd_TestPortNote	Remplacez « serveur » et le port avant de valider.	Replace “serveur” and the port before pressing Enter.
+QuickCmd_ListeningPorts	Ports en écoute	Listening ports
+QuickCmd_RoutingTable	Table de routage	Routing table
+QuickCmd_NetworkDrives	Lecteurs réseau connectés	Mapped network drives
+QuickCmd_FlushDns	Vider le cache DNS	Flush the DNS cache
+QuickCmd_Sfc	Vérifier les fichiers système (SFC)	Check system files (SFC)
+QuickCmd_SfcNote	Plusieurs minutes. Droits administrateur requis.	Takes several minutes. Administrator rights required.
+QuickCmd_Dism	Réparer l'image Windows (DISM)	Repair the Windows image (DISM)
+QuickCmd_DismNote	Plusieurs minutes, accès à Windows Update. Droits administrateur requis.	Takes several minutes and needs Windows Update access. Administrator rights required.
+QuickCmd_GpUpdate	Forcer les stratégies de groupe	Force a Group Policy update
+QuickCmd_RestartSpooler	Redémarrer le spouleur d'impression	Restart the print spooler
+QuickCmd_ClearPrintQueue	Vider la file d'impression	Clear the print queue
+QuickCmd_ClearPrintQueueNote	Supprime tous les documents en attente d'impression.	Deletes all documents waiting to be printed.
+QuickCmd_CleanWindowsTemp	Nettoyer le Temp de Windows	Clean up the Windows Temp folder
+QuickCmd_CleanWindowsTempNote	Les fichiers en cours d'utilisation sont ignorés.	Files in use are skipped.
+QuickCmd_RestartExplorer	Relancer l'Explorateur Windows	Restart Windows Explorer
+QuickCmd_RestartExplorerNote	Windows relance l'Explorateur de lui-même. Ferme les fenêtres de dossiers ouvertes.	Windows restarts Explorer on its own. Closes any open folder windows.
+QuickCmd_RestartIn5Min	Redémarrer dans 5 minutes	Restart in 5 minutes
+QuickCmd_RestartIn5MinNoteWindows	L'utilisateur est prévenu. « Annuler un arrêt programmé » l'interrompt.	The user is notified. “Cancel a scheduled shutdown” stops it.
+QuickCmd_CancelShutdown	Annuler un arrêt programmé	Cancel a scheduled shutdown
+QuickCmd_HomeFolder	Dossier personnel	Home folder
+QuickCmd_UsersHome	Utilisateurs (/home)	Users (/home)
+QuickCmd_Logs	Journaux (/var/log)	Logs (/var/log)
+QuickCmd_Temp	Temporaires (/tmp)	Temporary files (/tmp)
+QuickCmd_System	Système	System
+QuickCmd_Uptime	Durée de fonctionnement	Uptime
+QuickCmd_Memory	Mémoire	Memory
+QuickCmd_FailedServices	Services en échec	Failed services
+QuickCmd_ErrorsSinceBoot	Erreurs depuis le démarrage	Errors since startup
+QuickCmd_NetworkAddresses	Adresses réseau	Network addresses
+QuickCmd_AptUpdates	Mises à jour disponibles (Debian, Ubuntu)	Available updates (Debian, Ubuntu)
+QuickCmd_RestartService	Redémarrer un service	Restart a service
+QuickCmd_RestartServiceNote	Remplacez « nom-du-service » avant de valider.	Replace “nom-du-service” before pressing Enter.
+QuickCmd_VacuumJournal	Purger les journaux de plus de 7 jours	Purge logs older than 7 days
+QuickCmd_RestartIn5MinNoteUnix	« Annuler un arrêt programmé » l'interrompt.	“Cancel a scheduled shutdown” stops it.

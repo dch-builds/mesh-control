@@ -154,25 +154,28 @@ public sealed class TerminalControl : Control, ICustomHitTest
             return item;
         }
 
-        _copyItem = Item("Copier", Gesture("Ctrl+C", "⌘C"), () => _ = CopyToClipboardAsync(selectionOnly: true));
-        _searchItem = Item("Rechercher…", Gesture("Ctrl+Maj+R", "⌘F"), () => SearchRequested?.Invoke());
-        _commandsItem = Item("Commandes…", Gesture("Ctrl+Maj+K", "⇧⌘K"), () =>
+        // Ctrl+Maj+… : « Maj » suit la langue de l'interface (Shift en anglais).
+        static string CtrlShift(string key) => string.Format(Strings.Terminal_GestureCtrlShift, key);
+
+        _copyItem = Item(Strings.Common_Copy, Gesture("Ctrl+C", "⌘C"), () => _ = CopyToClipboardAsync(selectionOnly: true));
+        _searchItem = Item(Strings.Terminal_SearchEllipsis, Gesture(CtrlShift("R"), "⌘F"), () => SearchRequested?.Invoke());
+        _commandsItem = Item(Strings.Terminal_CommandsEllipsis, Gesture(CtrlShift("K"), "⇧⌘K"), () =>
             Dispatcher.UIThread.Post(() => CommandsRequested?.Invoke(), DispatcherPriority.Input));
-        _reconnectItem = Item("Reconnecter", null, () => ReconnectRequested?.Invoke());
+        _reconnectItem = Item(Strings.Terminal_Reconnect, null, () => ReconnectRequested?.Invoke());
         _reconnectSeparator = new Separator();
 
         var menu = new ContextMenu();
         menu.Items.Add(_copyItem);
-        menu.Items.Add(Item("Coller", Gesture("Ctrl+Maj+V", "⌘V"), () => PasteRequested?.Invoke()));
-        menu.Items.Add(Item("Tout copier", null, () => _ = CopyToClipboardAsync(selectionOnly: false)));
+        menu.Items.Add(Item(Strings.Common_Paste, Gesture(CtrlShift("V"), "⌘V"), () => PasteRequested?.Invoke()));
+        menu.Items.Add(Item(Strings.Terminal_CopyAll, null, () => _ = CopyToClipboardAsync(selectionOnly: false)));
         menu.Items.Add(new Separator());
         menu.Items.Add(_commandsItem);
         menu.Items.Add(_searchItem);
-        menu.Items.Add(Item("Effacer l'écran", OperatingSystem.IsMacOS() ? "⌘K" : null, Clear));
+        menu.Items.Add(Item(Strings.Terminal_ClearScreen, OperatingSystem.IsMacOS() ? "⌘K" : null, Clear));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Item("Texte plus grand", Gesture("Ctrl+Maj++", "⌘+"), () => ZoomBy(+1)));
-        menu.Items.Add(Item("Texte plus petit", Gesture("Ctrl+Maj+-", "⌘-"), () => ZoomBy(-1)));
-        menu.Items.Add(Item("Taille par défaut", Gesture("Ctrl+Maj+0", "⌘0"), ResetZoom));
+        menu.Items.Add(Item(Strings.Terminal_TextLarger, Gesture(CtrlShift("+"), "⌘+"), () => ZoomBy(+1)));
+        menu.Items.Add(Item(Strings.Terminal_TextSmaller, Gesture(CtrlShift("-"), "⌘-"), () => ZoomBy(-1)));
+        menu.Items.Add(Item(Strings.Terminal_TextDefaultSize, Gesture(CtrlShift("0"), "⌘0"), ResetZoom));
         menu.Items.Add(_reconnectSeparator);
         menu.Items.Add(_reconnectItem);
 
@@ -188,8 +191,8 @@ public sealed class TerminalControl : Control, ICustomHitTest
     }
 
     /// <summary>
-    /// Libellé de menu avec son raccourci en retrait à droite, rédigé en
-    /// français (« Ctrl+Maj+V »), comme dans la version Windows.
+    /// Libellé de menu avec son raccourci en retrait à droite, rédigé comme
+    /// dans la version Windows (« Ctrl+Maj+V » en français).
     /// </summary>
     public static Control MenuHeader(string label, string? gesture)
     {

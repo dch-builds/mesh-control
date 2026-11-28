@@ -1,6 +1,7 @@
 <local:ChromeWindow xmlns="https://github.com/avaloniaui"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:local="using:MeshControl.Mac"
+                   xmlns:loc="using:MeshControl"
                    x:Class="MeshControl.Mac.TerminalWindow"
                    Width="920" Height="620" MinWidth="520" MinHeight="300"
                    WindowStartupLocation="CenterScreen" Background="#1B1B1F">
@@ -36,56 +37,56 @@
         <StackPanel x:Name="ToolbarControls" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
                     VerticalAlignment="Center">
           <Button x:Name="DesktopButton" Classes="tool" Focusable="False" Margin="0,0,6,0" Click="Desktop_Click"
-                  ToolTip.Tip="Bureau à distance : en vignette dans le terminal, ou dans un onglet (Ctrl+Maj+D)">
+                  ToolTip.Tip="{x:Static loc:Strings.Terminal_DesktopTip}">
             <StackPanel Orientation="Horizontal">
               <local:Icon Kind="Desktop" Size="12" VerticalAlignment="Center" Margin="0,1,6,0" />
-              <TextBlock Text="Bureau" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static loc:Strings.Common_Desktop}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button x:Name="CommandsButton" Classes="tool" Focusable="False" Margin="0,0,6,0" Click="Commands_Click"
-                  ToolTip.Tip="Commandes courantes : dossiers, informations, réseau, maintenance (Ctrl+Maj+K)">
+                  ToolTip.Tip="{x:Static loc:Strings.Terminal_CommandsTip}">
             <StackPanel Orientation="Horizontal">
               <local:Icon Kind="Terminal" Size="12" VerticalAlignment="Center" Margin="0,1,6,0" />
-              <TextBlock Text="Commandes ▾" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static loc:Strings.Terminal_CommandsButton}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button Classes="tool" Focusable="False" Margin="0,0,6,0" Click="Paste_Click"
-                  ToolTip.Tip="Coller le presse-papiers (Ctrl+Maj+V, ou clic du milieu)">
+                  ToolTip.Tip="{x:Static loc:Strings.Terminal_PasteTip}">
             <StackPanel Orientation="Horizontal">
               <local:Icon Kind="Paste" Size="12" VerticalAlignment="Center" Margin="0,1,6,0" />
-              <TextBlock Text="Coller" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static loc:Strings.Common_Paste}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button Classes="tool" Focusable="False" Margin="0,0,6,0" Click="CopyAll_Click"
-                  ToolTip.Tip="Copier la sélection, ou tout le terminal à défaut (Ctrl+Maj+C)">
+                  ToolTip.Tip="{x:Static loc:Strings.Terminal_CopyTip}">
             <StackPanel Orientation="Horizontal">
               <local:Icon Kind="Copy" Size="12" VerticalAlignment="Center" Margin="0,1,6,0" />
-              <TextBlock Text="Copier" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static loc:Strings.Common_Copy}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button Classes="tool" Focusable="False" Margin="0,0,6,0" Click="Search_Click"
-                  ToolTip.Tip="Rechercher dans l'historique (Ctrl+Maj+R)">
+                  ToolTip.Tip="{x:Static loc:Strings.Terminal_SearchTip}">
             <StackPanel Orientation="Horizontal">
               <local:Icon Kind="Search" Size="12" VerticalAlignment="Center" Margin="0,1,6,0" />
-              <TextBlock Text="Rechercher" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static loc:Strings.Terminal_Search}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button x:Name="ClearButton" Classes="tool" Focusable="False" Margin="0,0,6,0" Click="Clear_Click"
-                  IsVisible="False" ToolTip.Tip="Effacer l'écran et l'historique">
+                  IsVisible="False" ToolTip.Tip="{x:Static loc:Strings.Terminal_ClearTip}">
             <StackPanel Orientation="Horizontal">
               <local:Icon Kind="Close" Size="11" VerticalAlignment="Center" Margin="0,1,6,0" />
-              <TextBlock Text="Effacer" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static loc:Strings.Terminal_Clear}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button x:Name="ReconnectButton" Classes="tool" Focusable="False" Margin="0,0,6,0" Click="Reconnect_Click"
-                  ToolTip.Tip="Rouvrir la session (Entrée, une fois la session fermée)">
+                  ToolTip.Tip="{x:Static loc:Strings.Terminal_ReconnectTip}">
             <StackPanel Orientation="Horizontal">
               <local:Icon Kind="Refresh" Size="12" VerticalAlignment="Center" Margin="0,1,6,0" />
-              <TextBlock Text="Reconnecter" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static loc:Strings.Terminal_Reconnect}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button x:Name="FullscreenButton" Classes="tool" Focusable="False" Padding="9,5" Click="Fullscreen_Click"
-                  ToolTip.Tip="Plein écran (Ctrl+Maj+F)">
+                  ToolTip.Tip="{x:Static loc:Strings.Terminal_FullScreenTip}">
             <local:Icon Kind="FullScreen" Size="13" />
           </Button>
         </StackPanel>
@@ -97,22 +98,22 @@
             BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,0,0,1" Padding="16,14"
             IsVisible="False">
       <StackPanel>
-        <TextBlock x:Name="AuthTitle" Text="Identifiants SSH" FontSize="13" FontWeight="SemiBold"
+        <TextBlock x:Name="AuthTitle" Text="{x:Static loc:Strings.Ssh_Credentials}" FontSize="13" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10" />
         <StackPanel Orientation="Horizontal">
           <StackPanel x:Name="UsernameGroup" Margin="0,0,12,0">
-            <TextBlock Text="Utilisateur" Classes="caption" Margin="0,0,0,4" />
+            <TextBlock Text="{x:Static loc:Strings.Ssh_Username}" Classes="caption" Margin="0,0,0,4" />
             <TextBox x:Name="SshUserBox" Width="180" KeyDown="AuthField_KeyDown" />
           </StackPanel>
           <StackPanel Margin="0,0,12,0">
-            <TextBlock x:Name="PasswordLabel" Text="Mot de passe" Classes="caption" Margin="0,0,0,4" />
+            <TextBlock x:Name="PasswordLabel" Text="{x:Static loc:Strings.Ssh_Password}" Classes="caption" Margin="0,0,0,4" />
             <TextBox x:Name="SshPassBox" Width="200" PasswordChar="●" KeyDown="AuthField_KeyDown" />
           </StackPanel>
           <StackPanel VerticalAlignment="Bottom" Margin="0,0,12,0">
-            <CheckBox x:Name="SshRememberCheck" Content="Mémoriser sur le serveur" Margin="0,0,0,7"
-                      ToolTip.Tip="Enregistre les identifiants côté MeshCentral pour les prochaines sessions" />
+            <CheckBox x:Name="SshRememberCheck" Content="{x:Static loc:Strings.Ssh_RememberOnServer}" Margin="0,0,0,7"
+                      ToolTip.Tip="{x:Static loc:Strings.Ssh_RememberOnServerTip}" />
           </StackPanel>
-          <Button Content="Se connecter" Classes="primary" HorizontalAlignment="Left" Click="Authenticate_Click"
+          <Button Content="{x:Static loc:Strings.Ssh_SignIn}" Classes="primary" HorizontalAlignment="Left" Click="Authenticate_Click"
                   VerticalAlignment="Bottom" Padding="16,7" Margin="0,0,0,1" />
         </StackPanel>
         <TextBlock x:Name="AuthError" Classes="caption" Foreground="{DynamicResource DangerBrush}"
@@ -129,7 +130,7 @@
       <Border x:Name="FullscreenHint" IsVisible="False" IsHitTestVisible="False" Background="#D9000000"
               CornerRadius="8" Padding="14,8" VerticalAlignment="Top" HorizontalAlignment="Center"
               Margin="0,18,0,0">
-        <TextBlock Text="Plein écran — Ctrl+Maj+F pour revenir" Foreground="#E4E6EA" FontSize="12" />
+        <TextBlock Text="{x:Static loc:Strings.Terminal_FullScreenHint}" Foreground="#E4E6EA" FontSize="12" />
       </Border>
     </Panel>
   </DockPanel>
