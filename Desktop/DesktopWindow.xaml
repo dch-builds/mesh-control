@@ -127,7 +127,7 @@
                     <!-- Libellés retirés au profit d'info-bulles : les valeurs
                          affichées se suffisent, et la barre reste lisible sur
                          une fenêtre étroite. -->
-                    <ComboBox x:Name="QualityCombo" Width="104" FontSize="12"
+                    <ComboBox x:Name="QualityCombo" Width="126" FontSize="12"
                               VerticalContentAlignment="Center"
                               ToolTip="{x:Static loc:Strings.Desktop_QualityTip}"
                               SelectionChanged="QualityCombo_SelectionChanged">
