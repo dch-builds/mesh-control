@@ -436,6 +436,16 @@ public partial class MainWindow : ChromeWindow
                 StatusText.Text = Strings.App_TwoFactorRequiredAgain;
                 return;
             }
+            catch (MeshException ex) when (ex.RejectsAccount)
+            {
+                // Compte refusé (mot de passe, IP bannie…) : comme la version
+                // Windows, ne pas insister, au risque d'un bannissement d'IP.
+                connection.Dispose();
+                DisposeConnection();
+                ShowLogin();
+                StatusText.Text = ex.Message;
+                return;
+            }
             catch
             {
                 connection.Dispose();

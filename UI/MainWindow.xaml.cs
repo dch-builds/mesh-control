@@ -1330,11 +1330,8 @@ public partial class MainWindow : ChromeWindow
 
         // Ne pas insister si le serveur a rejeté le compte : réessayer avec les
         // mêmes identifiants échouerait et pourrait déclencher un bannissement d'IP.
-        var error = _connection?.LastError ?? "";
-        if (error.Contains("mot de passe", StringComparison.OrdinalIgnoreCase)
-            || error.Contains("deux facteurs", StringComparison.OrdinalIgnoreCase)
-            || error.Contains("bannie", StringComparison.OrdinalIgnoreCase)
-            || error.Contains("clients API", StringComparison.OrdinalIgnoreCase))
+        // Indicateur du cœur, et non le texte du message : celui-ci dépend de la langue.
+        if (_connection?.LastErrorRejectsAccount == true)
             return false;
 
         return true;
@@ -1429,8 +1426,9 @@ public partial class MainWindow : ChromeWindow
                         return;
                     }
 
-                    // Identifiants refusés : inutile d'insister.
-                    if (ex is MeshException && !ex.Message.Contains("joindre", StringComparison.OrdinalIgnoreCase))
+                    // Refus du serveur (identifiants, clé d'accès…) : inutile
+                    // d'insister. Un réseau injoignable n'est pas une MeshException.
+                    if (ex is MeshException)
                     {
                         SetStatus(ex.Message, isError: true);
                         ShowLogin();
