@@ -2,7 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime"
                     xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-                    xmlns:ui="clr-namespace:MeshControl.UI">
+                    xmlns:ui="clr-namespace:MeshControl.UI"
+                    xmlns:loc="clr-namespace:MeshControl;assembly=MeshControl.Strings">
 
     <!-- Les couleurs viennent de Palette.Light.xaml ou Palette.Dark.xaml,
          chargée avant ce dictionnaire (voir UI/Palette.cs). Aucune couleur
@@ -1026,15 +1027,15 @@
                                 <StackPanel Grid.Column="1" Orientation="Horizontal"
                                             shell:WindowChrome.IsHitTestVisibleInChrome="True">
                                     <Button x:Name="MinBtn" Style="{DynamicResource WindowButton}"
-                                            Content="&#xE921;" ToolTip="Réduire"
+                                            Content="&#xE921;" ToolTip="{x:Static loc:Strings.Main_WindowMinimize}"
                                             Command="{x:Static SystemCommands.MinimizeWindowCommand}"/>
                                     <Button x:Name="MaxBtn" Style="{DynamicResource WindowButton}"
-                                            ToolTip="Agrandir"
+                                            ToolTip="{x:Static loc:Strings.Main_WindowMaximize}"
                                             Command="{x:Static SystemCommands.MaximizeWindowCommand}">
                                         <TextBlock x:Name="MaxGlyph" Text="&#xE922;"/>
                                     </Button>
                                     <Button Style="{DynamicResource WindowCloseButton}"
-                                            Content="&#xE8BB;" ToolTip="Fermer"
+                                            Content="&#xE8BB;" ToolTip="{x:Static loc:Strings.Common_Close}"
                                             Command="{x:Static SystemCommands.CloseWindowCommand}"/>
                                 </StackPanel>
                             </Grid>
@@ -1055,7 +1056,7 @@
                              seul le pictogramme bascule. -->
                         <Trigger Property="WindowState" Value="Maximized">
                             <Setter TargetName="MaxGlyph" Property="Text" Value="&#xE923;"/>
-                            <Setter TargetName="MaxBtn" Property="ToolTip" Value="Restaurer"/>
+                            <Setter TargetName="MaxBtn" Property="ToolTip" Value="{x:Static loc:Strings.Main_WindowRestore}"/>
                         </Trigger>
                         <!-- Titre textuel tant que la fenêtre ne loge rien
                              dans la barre ; sinon c'est son contenu qui la

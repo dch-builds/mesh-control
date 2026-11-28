@@ -24,22 +24,22 @@
                        Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
             <StackPanel x:Name="HotkeyHintBadge" Orientation="Horizontal" VerticalAlignment="Center"
                         Margin="18,3,0,0" IsVisible="False"
-                        ToolTip.Tip="Ouvre la recherche rapide depuis n'importe quelle application">
+                        ToolTip.Tip="{x:Static loc:Strings.Main_QuickSearchHintTooltip}">
               <Border Background="{DynamicResource ControlBrush}" BorderBrush="{DynamicResource SeparatorBrush}"
                       BorderThickness="1,1,1,2" CornerRadius="5" Padding="7,1,7,2">
                 <TextBlock x:Name="HotkeyHintText" FontSize="11" FontWeight="SemiBold"
                            Foreground="{DynamicResource TextPrimaryBrush}" />
               </Border>
-              <TextBlock Text="recherche rapide" FontSize="11.5" Margin="7,0,0,0"
+              <TextBlock Text="{x:Static loc:Strings.Main_QuickSearchHint}" FontSize="11.5" Margin="7,0,0,0"
                          Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
             </StackPanel>
           </StackPanel>
 
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-            <Button x:Name="RefreshButton" Classes="tool" Content="Rafraîchir" Click="RefreshButton_Click"
+            <Button x:Name="RefreshButton" Classes="tool" Content="{x:Static loc:Strings.Common_Refresh}" Click="RefreshButton_Click"
                     IsVisible="False" Margin="0,0,8,0" />
             <Button x:Name="SettingsButton" Classes="tool" Click="SettingsButton_Click"
-                    ToolTip.Tip="Réglages du serveur et du compte" Padding="9,6">
+                    ToolTip.Tip="{x:Static loc:Strings.Main_SettingsTooltip}" Padding="9,6">
               <TextBlock Text="⚙" FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}" />
             </Button>
           </StackPanel>
@@ -52,17 +52,17 @@
           <Border x:Name="ServerPanel" Classes="card" IsVisible="False" Width="380"
                   VerticalAlignment="Center" HorizontalAlignment="Center" Padding="26,24">
             <StackPanel>
-              <TextBlock x:Name="ServerTitle" Text="Bienvenue" FontSize="17" FontWeight="Bold"
+              <TextBlock x:Name="ServerTitle" Text="{x:Static loc:Strings.Login_Welcome}" FontSize="17" FontWeight="Bold"
                          Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,3" />
               <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,18"
-                         Text="Indiquez l'adresse de votre serveur MeshCentral pour commencer." />
-              <TextBlock Text="Adresse du serveur" Classes="caption" Margin="0,0,0,5" />
+                         Text="{x:Static loc:Strings.Login_ServerIntro}" />
+              <TextBlock Text="{x:Static loc:Strings.Login_ServerAddress}" Classes="caption" Margin="0,0,0,5" />
               <TextBox x:Name="ServerHostBox" Margin="0,0,0,5" KeyDown="ServerHostBox_KeyDown" />
               <TextBlock Classes="fieldHint" TextWrapping="Wrap" Margin="0,0,0,12"
-                         Text="Par exemple meshcentral.mondomaine.fr, ou 192.168.1.10:4430 si le serveur écoute sur un autre port." />
-              <CheckBox x:Name="ServerSelfSignedCheck" Content="Le serveur utilise un certificat auto-signé"
+                         Text="{x:Static loc:Strings.Login_ServerExample}" />
+              <CheckBox x:Name="ServerSelfSignedCheck" Content="{x:Static loc:Strings.Login_ServerSelfSigned}"
                         Margin="0,0,0,18" />
-              <Button x:Name="ServerContinueButton" Classes="primary" Content="Continuer"
+              <Button x:Name="ServerContinueButton" Classes="primary" Content="{x:Static loc:Strings.Login_Continue}"
                       Click="ServerContinue_Click" />
               <TextBlock x:Name="ServerStatusText" Classes="caption" Margin="0,14,0,0"
                          TextWrapping="Wrap" TextAlignment="Center" />
@@ -73,36 +73,36 @@
           <Border x:Name="LoginPanel" Classes="card" IsVisible="False" Width="380"
                   VerticalAlignment="Center" HorizontalAlignment="Center" Padding="26,24">
             <StackPanel>
-              <TextBlock Text="Connexion" FontSize="17" FontWeight="Bold"
+              <TextBlock Text="{x:Static loc:Strings.Login_Title}" FontSize="17" FontWeight="Bold"
                          Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,3" />
               <DockPanel Margin="0,0,0,18">
                 <Button x:Name="ChangeServerButton" DockPanel.Dock="Right" Classes="subtle" Padding="6,0"
-                        Content="Changer" VerticalAlignment="Center" Click="ChangeServer_Click" />
+                        Content="{x:Static loc:Strings.Login_ChangeServer}" VerticalAlignment="Center" Click="ChangeServer_Click" />
                 <TextBlock x:Name="LoginServerLabel" Classes="caption" TextTrimming="CharacterEllipsis"
                            VerticalAlignment="Center" />
               </DockPanel>
 
-              <TextBlock Text="Utilisateur" Classes="caption" Margin="0,0,0,5" />
+              <TextBlock Text="{x:Static loc:Strings.Login_Username}" Classes="caption" Margin="0,0,0,5" />
               <TextBox x:Name="UserBox" Margin="0,0,0,12" />
 
-              <TextBlock Text="Mot de passe" Classes="caption" Margin="0,0,0,5" />
+              <TextBlock Text="{x:Static loc:Strings.Login_Password}" Classes="caption" Margin="0,0,0,5" />
               <TextBox x:Name="PassBox" PasswordChar="●" Margin="0,0,0,12" KeyDown="PassBox_KeyDown" />
 
               <StackPanel x:Name="TwoFactorPanel" IsVisible="False" Margin="0,0,0,14">
-                <TextBlock Text="Code à deux facteurs" Classes="caption" Margin="0,0,0,5" />
+                <TextBlock Text="{x:Static loc:Strings.Login_TwoFactorCode}" Classes="caption" Margin="0,0,0,5" />
                 <TextBox x:Name="TokenBox" Margin="0,0,0,10" KeyDown="PassBox_KeyDown" />
-                <CheckBox x:Name="TrustDeviceCheck" Content="Ne plus demander de code sur ce poste"
+                <CheckBox x:Name="TrustDeviceCheck" Content="{x:Static loc:Strings.Login_TrustDevice}"
                           IsChecked="True" IsEnabled="{Binding #RememberCheck.IsChecked}" />
                 <TextBlock x:Name="TrustDeviceHint" Classes="fieldHint" Margin="24,4,0,0" TextWrapping="Wrap" />
-                <Button x:Name="SendCodeButton" Classes="subtle" Content="Recevoir un code par courriel"
+                <Button x:Name="SendCodeButton" Classes="subtle" Content="{x:Static loc:Strings.Login_SendCodeEmail}"
                         Margin="0,10,0,0" Padding="12,6" HorizontalAlignment="Left" IsVisible="False"
                         Click="SendCode_Click" />
               </StackPanel>
 
-              <CheckBox x:Name="RememberCheck" Content="Rester connecté sur ce poste" IsChecked="True"
+              <CheckBox x:Name="RememberCheck" Content="{x:Static loc:Strings.Login_StaySignedIn}" IsChecked="True"
                         Margin="0,0,0,18" />
 
-              <Button x:Name="ConnectButton" Classes="primary" Content="Se connecter" Click="ConnectButton_Click" />
+              <Button x:Name="ConnectButton" Classes="primary" Content="{x:Static loc:Strings.Login_SignIn}" Click="ConnectButton_Click" />
 
               <TextBlock x:Name="StatusText" Classes="caption" Margin="0,14,0,0" TextWrapping="Wrap"
                          TextAlignment="Center" />
@@ -124,13 +124,13 @@
                     <Panel Grid.Column="1" Margin="8,0,0,0">
                       <TextBox x:Name="FolderFilterBox" Classes="bare" FontSize="12"
                                TextChanged="FolderFilterBox_TextChanged" KeyDown="FolderFilterBox_KeyDown" />
-                      <TextBlock x:Name="FolderFilterPlaceholder" Text="Filtrer les dossiers" FontSize="12"
+                      <TextBlock x:Name="FolderFilterPlaceholder" Text="{x:Static loc:Strings.Main_FolderFilterPlaceholder}" FontSize="12"
                                  Foreground="{DynamicResource PlaceholderBrush}" VerticalAlignment="Center"
                                  IsHitTestVisible="False" />
                     </Panel>
                     <Button x:Name="ClearFolderFilterButton" Grid.Column="2" Classes="bare" Width="20" Height="20"
                             Margin="0,0,6,0" IsVisible="False" Click="ClearFolderFilter_Click"
-                            ToolTip.Tip="Effacer" Foreground="{DynamicResource TextSecondaryBrush}">
+                            ToolTip.Tip="{x:Static loc:Strings.Main_Clear}" Foreground="{DynamicResource TextSecondaryBrush}">
                       <local:Icon Kind="Close" Size="9" />
                     </Button>
                   </Grid>
@@ -163,7 +163,7 @@
             <Thumb x:Name="FolderPaneResizer" Grid.Column="0" Width="10" HorizontalAlignment="Right"
                    Margin="0,0,2,0" Cursor="SizeWestEast" IsVisible="{Binding #FolderPane.IsVisible}"
                    DragDelta="FolderPaneResizer_DragDelta" DragCompleted="FolderPaneResizer_DragCompleted"
-                   ToolTip.Tip="Tirer pour élargir le volet">
+                   ToolTip.Tip="{x:Static loc:Strings.Main_FolderPaneResizeTooltip}">
               <Thumb.Template>
                 <ControlTemplate>
                   <Border Background="Transparent" />
@@ -199,7 +199,7 @@
                     <Panel Grid.Column="1" Margin="10,0,0,0">
                       <TextBox x:Name="SearchBox" Classes="bare" FontSize="13.5"
                                TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown" />
-                      <TextBlock x:Name="SearchPlaceholder" Text="Rechercher par nom, adresse IP, système ou utilisateur"
+                      <TextBlock x:Name="SearchPlaceholder" Text="{x:Static loc:Strings.Main_SearchPlaceholder}"
                                  FontSize="13.5" TextTrimming="CharacterEllipsis"
                                  Foreground="{DynamicResource PlaceholderBrush}" VerticalAlignment="Center"
                                  IsHitTestVisible="False" />
@@ -210,7 +210,7 @@
                                  Foreground="{DynamicResource TextSecondaryBrush}" />
                     </Border>
                     <Button x:Name="ClearSearchButton" Grid.Column="2" Classes="icon" Margin="0,0,6,0"
-                            IsVisible="False" Click="ClearSearch_Click" ToolTip.Tip="Effacer (Échap)">
+                            IsVisible="False" Click="ClearSearch_Click" ToolTip.Tip="{x:Static loc:Strings.Main_ClearSearchTooltip}">
                       <local:Icon Kind="Close" Size="10" />
                     </Button>
                   </Grid>
@@ -219,29 +219,29 @@
                 <StackPanel x:Name="ToolbarRight" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                   <TextBlock x:Name="CountText" Classes="caption" VerticalAlignment="Center" />
                   <Button x:Name="SortButton" Classes="tool" Margin="12,0,0,0" Padding="9,5"
-                          ToolTip.Tip="Trier les machines">
+                          ToolTip.Tip="{x:Static loc:Strings.Main_SortTooltip}">
                     <StackPanel Orientation="Horizontal">
                       <local:Icon Kind="Sort" Size="11" Foreground="{DynamicResource TextSecondaryBrush}"
                                   VerticalAlignment="Center" Margin="0,0,6,0" />
-                      <TextBlock x:Name="SortLabel" Text="Nom" FontSize="11.5"
+                      <TextBlock x:Name="SortLabel" Text="{x:Static loc:Strings.Main_Name}" FontSize="11.5"
                                  Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                     </StackPanel>
                     <Button.Flyout>
                       <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                        <MenuItem Header="Nom" Tag="0" ToggleType="CheckBox" Click="SortChoice_Click" />
-                        <MenuItem Header="En ligne d'abord" Tag="1" ToggleType="CheckBox" Click="SortChoice_Click" />
-                        <MenuItem Header="Dernière présence" Tag="2" ToggleType="CheckBox" Click="SortChoice_Click" />
-                        <MenuItem Header="Système" Tag="3" ToggleType="CheckBox" Click="SortChoice_Click" />
+                        <MenuItem Header="{x:Static loc:Strings.Main_Name}" Tag="0" ToggleType="CheckBox" Click="SortChoice_Click" />
+                        <MenuItem Header="{x:Static loc:Strings.Main_SortOnlineFirst}" Tag="1" ToggleType="CheckBox" Click="SortChoice_Click" />
+                        <MenuItem Header="{x:Static loc:Strings.Main_SortLastSeen}" Tag="2" ToggleType="CheckBox" Click="SortChoice_Click" />
+                        <MenuItem Header="{x:Static loc:Strings.Main_System}" Tag="3" ToggleType="CheckBox" Click="SortChoice_Click" />
                       </MenuFlyout>
                     </Button.Flyout>
                   </Button>
                   <Button x:Name="ToggleViewButton" Classes="tool" Click="ToggleView_Click" Margin="12,0,0,0"
-                          Padding="8,5" ToolTip.Tip="Afficher les dossiers à gauche">
+                          Padding="8,5" ToolTip.Tip="{x:Static loc:Strings.Main_ShowFoldersTooltip}">
                     <local:Icon x:Name="ToggleViewGlyph" Kind="Sidebar" Size="12"
                                 Foreground="{DynamicResource TextSecondaryBrush}" />
                   </Button>
                   <Button x:Name="ToggleGroupsButton" Classes="tool" Click="ToggleGroups_Click" Margin="12,0,0,0"
-                          Padding="8,5" ToolTip.Tip="Replier tous les dossiers">
+                          Padding="8,5" ToolTip.Tip="{x:Static loc:Strings.Main_CollapseAllFolders}">
                     <local:Icon x:Name="ToggleGroupsGlyph" Kind="ChevronUp" Size="9"
                                 Foreground="{DynamicResource TextSecondaryBrush}" />
                   </Button>
@@ -260,26 +260,26 @@
                           Padding="12,6,6,6" Margin="0,6,0,0">
                     <DockPanel>
                       <Button DockPanel.Dock="Right" Classes="icon" Margin="4,0,0,0" Click="ClearSelection_Click"
-                              ToolTip.Tip="Désélectionner (Échap)">
+                              ToolTip.Tip="{x:Static loc:Strings.Main_DeselectTooltip}">
                         <local:Icon Kind="Close" Size="10" />
                       </Button>
                       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <Button x:Name="BulkWakeButton" Classes="tool" Padding="10,5" Margin="0,0,6,0"
-                                Content="Réveiller" Click="BulkWake_Click"
-                                ToolTip.Tip="Envoyer un signal Wake-on-LAN aux machines hors ligne" />
+                                Content="{x:Static loc:Strings.Common_WakeUp}" Click="BulkWake_Click"
+                                ToolTip.Tip="{x:Static loc:Strings.Main_BulkWakeTooltip}" />
                         <Button x:Name="BulkRebootButton" Classes="tool" Padding="10,5" Margin="0,0,6,0"
-                                Content="Redémarrer…" Click="BulkReboot_Click" />
+                                Content="{x:Static loc:Strings.Main_RestartEllipsis}" Click="BulkReboot_Click" />
                         <Button x:Name="BulkPowerOffButton" Classes="tool" Padding="10,5" Margin="0,0,6,0"
-                                Content="Éteindre…" Click="BulkPowerOff_Click" />
+                                Content="{x:Static loc:Strings.Main_ShutDownEllipsis}" Click="BulkPowerOff_Click" />
                         <Button x:Name="BulkFavoriteButton" Classes="tool" Padding="10,5" Margin="0,0,6,0"
-                                Content="Ajouter aux favoris" Click="BulkFavorite_Click" />
+                                Content="{x:Static loc:Strings.Main_AddToFavorites}" Click="BulkFavorite_Click" />
                         <Button x:Name="BulkSendFilesButton" Classes="accentTool" Padding="10,5"
                                 Click="BulkSendFiles_Click"
-                                ToolTip.Tip="Envoyer des fichiers aux machines en ligne de la sélection">
+                                ToolTip.Tip="{x:Static loc:Strings.Main_BulkSendFilesTooltip}">
                           <StackPanel Orientation="Horizontal">
                             <local:Icon Kind="Upload" Size="11" Foreground="{Binding $parent[Button].Foreground}"
                                         VerticalAlignment="Center" Margin="0,0,7,0" />
-                            <TextBlock Text="Envoyer des fichiers" FontSize="11.5" VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Static loc:Strings.Main_SendFiles}" FontSize="11.5" VerticalAlignment="Center" />
                           </StackPanel>
                         </Button>
                       </StackPanel>
@@ -296,23 +296,23 @@
                     <Grid ColumnDefinitions="22,2.4*,1.3*,*,*,72,150"
                           TextElement.FontSize="11.5" TextElement.Foreground="{DynamicResource TextSecondaryBrush}">
                       <StackPanel Grid.Column="1" Orientation="Horizontal" Tag="0" Background="Transparent"
-                                  Cursor="Hand" PointerReleased="ColumnHeader_Click" ToolTip.Tip="Trier par nom">
-                        <TextBlock Text="Nom" />
+                                  Cursor="Hand" PointerReleased="ColumnHeader_Click" ToolTip.Tip="{x:Static loc:Strings.Main_SortByNameTooltip}">
+                        <TextBlock Text="{x:Static loc:Strings.Main_Name}" />
                         <local:Icon x:Name="SortArrowName" Kind="ChevronDown" Size="8" Margin="6,1,0,0"
                                     VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" IsVisible="False" />
                       </StackPanel>
                       <StackPanel Grid.Column="2" Orientation="Horizontal" Tag="3" Background="Transparent"
-                                  Cursor="Hand" PointerReleased="ColumnHeader_Click" ToolTip.Tip="Trier par système">
-                        <TextBlock Text="Système" />
+                                  Cursor="Hand" PointerReleased="ColumnHeader_Click" ToolTip.Tip="{x:Static loc:Strings.Main_SortBySystemTooltip}">
+                        <TextBlock Text="{x:Static loc:Strings.Main_System}" />
                         <local:Icon x:Name="SortArrowSystem" Kind="ChevronDown" Size="8" Margin="6,1,0,0"
                                     VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" IsVisible="False" />
                       </StackPanel>
-                      <TextBlock Grid.Column="3" Text="Adresse IP" />
-                      <TextBlock Grid.Column="4" Text="Utilisateur" />
+                      <TextBlock Grid.Column="3" Text="{x:Static loc:Strings.Main_ColumnIpAddress}" />
+                      <TextBlock Grid.Column="4" Text="{x:Static loc:Strings.Main_ColumnUser}" />
                       <StackPanel Grid.Column="5" Orientation="Horizontal" Tag="2" Background="Transparent"
                                   Cursor="Hand" PointerReleased="ColumnHeader_Click"
-                                  ToolTip.Tip="Trier par dernière présence (en ligne d'abord)">
-                        <TextBlock Text="Vu" />
+                                  ToolTip.Tip="{x:Static loc:Strings.Main_SortBySeenTooltip}">
+                        <TextBlock Text="{x:Static loc:Strings.Main_ColumnSeen}" />
                         <local:Icon x:Name="SortArrowSeen" Kind="ChevronDown" Size="8" Margin="6,1,0,0"
                                     VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" IsVisible="False" />
                       </StackPanel>
@@ -326,40 +326,40 @@
                              ContainerPrepared="DeviceList_ContainerPrepared">
                       <ListBox.ContextMenu>
                         <ContextMenu x:Name="DeviceMenu" Opening="DeviceMenu_Opening">
-                          <MenuItem x:Name="MenuDesktop" Header="Bureau à distance" InputGesture="Enter"
+                          <MenuItem x:Name="MenuDesktop" Header="{x:Static loc:Strings.Common_RemoteDesktop}" InputGesture="Enter"
                                     FontWeight="SemiBold" Click="MenuDesktop_Click" />
-                          <MenuItem x:Name="MenuTerminal" Header="Terminal" InputGesture="Ctrl+T"
+                          <MenuItem x:Name="MenuTerminal" Header="{x:Static loc:Strings.Common_Terminal}" InputGesture="Ctrl+T"
                                     Click="MenuTerminal_Click"
-                                    ToolTip.Tip="Invite de commandes / PowerShell via l'agent" />
-                          <MenuItem x:Name="MenuFiles" Header="Fichiers" InputGesture="Ctrl+E"
-                                    Click="MenuFiles_Click" ToolTip.Tip="Parcourir et transférer des fichiers" />
-                          <MenuItem x:Name="MenuSendFiles" Header="Envoyer des fichiers…" Click="MenuSendFiles_Click"
-                                    ToolTip.Tip="Vers cette machine et d'autres, en parallèle" />
-                          <MenuItem x:Name="MenuSsh" Header="Terminal SSH" Click="MenuSsh_Click"
-                                    ToolTip.Tip="Nécessite SSH activé sur le serveur MeshCentral" />
+                                    ToolTip.Tip="{x:Static loc:Strings.Main_MenuTerminalTooltip}" />
+                          <MenuItem x:Name="MenuFiles" Header="{x:Static loc:Strings.Common_Files}" InputGesture="Ctrl+E"
+                                    Click="MenuFiles_Click" ToolTip.Tip="{x:Static loc:Strings.Main_MenuFilesTooltip}" />
+                          <MenuItem x:Name="MenuSendFiles" Header="{x:Static loc:Strings.Main_SendFilesEllipsis}" Click="MenuSendFiles_Click"
+                                    ToolTip.Tip="{x:Static loc:Strings.Main_MenuSendFilesTooltip}" />
+                          <MenuItem x:Name="MenuSsh" Header="{x:Static loc:Strings.Main_SshTerminal}" Click="MenuSsh_Click"
+                                    ToolTip.Tip="{x:Static loc:Strings.Main_MenuSshTooltip}" />
                           <Separator />
-                          <MenuItem x:Name="MenuWake" Header="Réveiller (Wake-on-LAN)" Click="MenuWake_Click" />
-                          <MenuItem x:Name="MenuWatch" Header="Me prévenir à son retour" Click="MenuWatch_Click"
-                                    ToolTip.Tip="Notification dès que la machine se reconnecte" />
-                          <MenuItem x:Name="MenuReboot" Header="Redémarrer…" Click="MenuReboot_Click" />
-                          <MenuItem x:Name="MenuSleep" Header="Mettre en veille…" Click="MenuSleep_Click" />
-                          <MenuItem x:Name="MenuPowerOff" Header="Éteindre…" Click="MenuPowerOff_Click" />
+                          <MenuItem x:Name="MenuWake" Header="{x:Static loc:Strings.Main_WakeOnLan}" Click="MenuWake_Click" />
+                          <MenuItem x:Name="MenuWatch" Header="{x:Static loc:Strings.Main_NotifyWhenBack}" Click="MenuWatch_Click"
+                                    ToolTip.Tip="{x:Static loc:Strings.Main_MenuWatchTooltipMac}" />
+                          <MenuItem x:Name="MenuReboot" Header="{x:Static loc:Strings.Main_RestartEllipsis}" Click="MenuReboot_Click" />
+                          <MenuItem x:Name="MenuSleep" Header="{x:Static loc:Strings.Main_SleepEllipsis}" Click="MenuSleep_Click" />
+                          <MenuItem x:Name="MenuPowerOff" Header="{x:Static loc:Strings.Main_ShutDownEllipsis}" Click="MenuPowerOff_Click" />
                           <Separator />
-                          <MenuItem x:Name="MenuProcesses" Header="Processus…" Click="MenuProcesses_Click"
-                                    ToolTip.Tip="Voir et arrêter les processus de la machine" />
-                          <MenuItem x:Name="MenuOpenUrl" Header="Ouvrir une URL…" Click="MenuOpenUrl_Click"
-                                    ToolTip.Tip="Lancer le navigateur de la machine sur une adresse" />
+                          <MenuItem x:Name="MenuProcesses" Header="{x:Static loc:Strings.Main_ProcessesEllipsis}" Click="MenuProcesses_Click"
+                                    ToolTip.Tip="{x:Static loc:Strings.Main_MenuProcessesTooltip}" />
+                          <MenuItem x:Name="MenuOpenUrl" Header="{x:Static loc:Strings.Main_OpenUrlEllipsis}" Click="MenuOpenUrl_Click"
+                                    ToolTip.Tip="{x:Static loc:Strings.Main_MenuOpenUrlTooltip}" />
                           <Separator />
-                          <MenuItem x:Name="MenuFavorite" Header="Ajouter aux favoris" Click="MenuFavorite_Click" />
-                          <MenuItem x:Name="MenuShare" Header="Partager un lien…" Click="MenuShare_Click"
-                                    ToolTip.Tip="Créer un lien public temporaire (et son code iframe)" />
-                          <MenuItem x:Name="MenuRename" Header="Renommer…" InputGesture="F2"
-                                    Click="MenuRename_Click" ToolTip.Tip="Changer le nom affiché dans MeshCentral" />
-                          <MenuItem x:Name="MenuCopyName" Header="Copier le nom" Click="MenuCopyName_Click" />
-                          <MenuItem x:Name="MenuInfo" Header="Informations système…" Click="MenuInfo_Click"
-                                    ToolTip.Tip="Processeur, mémoire, disques, BIOS" />
-                          <MenuItem x:Name="MenuWebPage" Header="Ouvrir la page web…" Click="MenuWebPage_Click"
-                                    ToolTip.Tip="Voir cette machine dans MeshCentral" />
+                          <MenuItem x:Name="MenuFavorite" Header="{x:Static loc:Strings.Main_AddToFavorites}" Click="MenuFavorite_Click" />
+                          <MenuItem x:Name="MenuShare" Header="{x:Static loc:Strings.Main_ShareLinkEllipsis}" Click="MenuShare_Click"
+                                    ToolTip.Tip="{x:Static loc:Strings.Main_MenuShareTooltip}" />
+                          <MenuItem x:Name="MenuRename" Header="{x:Static loc:Strings.Main_RenameEllipsis}" InputGesture="F2"
+                                    Click="MenuRename_Click" ToolTip.Tip="{x:Static loc:Strings.Main_MenuRenameTooltip}" />
+                          <MenuItem x:Name="MenuCopyName" Header="{x:Static loc:Strings.Main_CopyName}" Click="MenuCopyName_Click" />
+                          <MenuItem x:Name="MenuInfo" Header="{x:Static loc:Strings.Main_SystemInfoEllipsis}" Click="MenuInfo_Click"
+                                    ToolTip.Tip="{x:Static loc:Strings.Main_MenuInfoTooltip}" />
+                          <MenuItem x:Name="MenuWebPage" Header="{x:Static loc:Strings.Main_OpenWebPageEllipsis}" Click="MenuWebPage_Click"
+                                    ToolTip.Tip="{x:Static loc:Strings.Main_MenuWebPageTooltip}" />
                         </ContextMenu>
                       </ListBox.ContextMenu>
 
@@ -367,7 +367,7 @@
                         <!-- En-tête de dossier : clic = replier / déplier -->
                         <DataTemplate x:Key="GroupHeaderTemplate" DataType="local:GroupHeaderRow">
                           <Border Classes="groupHeader" HorizontalAlignment="Left" CornerRadius="6" Padding="7,4"
-                                  Cursor="Hand" ToolTip.Tip="Replier ou déplier ce dossier"
+                                  Cursor="Hand" ToolTip.Tip="{x:Static loc:Strings.Main_GroupHeaderTooltip}"
                                   Tapped="GroupHeader_Tapped">
                             <StackPanel Orientation="Horizontal">
                               <local:Icon Kind="{Binding Chevron}" Size="8"
@@ -402,19 +402,19 @@
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                               <StackPanel Classes="hoverActions" Orientation="Horizontal" Margin="0,0,6,0">
                                 <Button Classes="rowAction" Tag="Desktop" Click="RowAction_Click"
-                                        IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="Bureau à distance">
+                                        IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="{x:Static loc:Strings.Common_RemoteDesktop}">
                                   <local:Icon Kind="Desktop" Size="12" />
                                 </Button>
                                 <Button Classes="rowAction" Tag="Terminal" Click="RowAction_Click"
-                                        IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="Terminal">
+                                        IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="{x:Static loc:Strings.Common_Terminal}">
                                   <local:Icon Kind="Terminal" Size="12" />
                                 </Button>
                                 <Button Classes="rowAction" Tag="Files" Click="RowAction_Click"
-                                        IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="Fichiers">
+                                        IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="{x:Static loc:Strings.Common_Files}">
                                   <local:Icon Kind="Folder" Size="12" />
                                 </Button>
                                 <Button Classes="rowAction" Tag="Wake" Click="RowAction_Click"
-                                        IsVisible="{Binding WakeActionVisible}" ToolTip.Tip="Réveiller (Wake-on-LAN)">
+                                        IsVisible="{Binding WakeActionVisible}" ToolTip.Tip="{x:Static loc:Strings.Main_WakeOnLan}">
                                   <local:Icon Kind="Power" Size="12" />
                                 </Button>
                                 <Button Classes="rowAction" Tag="Watch" Click="RowAction_Click"
@@ -433,7 +433,7 @@
 
                               <TextBlock Text="{Binding PresenceText}" Foreground="{Binding PresenceColor}" FontSize="11"
                                          VerticalAlignment="Center" Margin="0,0,10,0" IsVisible="{Binding IsOffline}"
-                                         ToolTip.Tip="Dernière connexion au serveur" />
+                                         ToolTip.Tip="{x:Static loc:Strings.Main_PresenceTooltip}" />
 
                               <Panel Width="14" VerticalAlignment="Center">
                                 <Ellipse Classes="status" Classes.online="{Binding IsStatusOnline}"
@@ -443,12 +443,12 @@
                                          ToolTip.Tip="{Binding StatusTooltip}" />
                                 <local:Icon Kind="Bell" Size="12" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
                                             IsVisible="{Binding WatchIndicatorVisible}"
-                                            ToolTip.Tip="Vous serez prévenu dès son retour en ligne" />
+                                            ToolTip.Tip="{x:Static loc:Strings.Main_WatchIndicatorTooltip}" />
                               </Panel>
 
                               <Button Classes="bare" Content="{Binding FavoriteGlyph}" Foreground="{Binding FavoriteColor}"
                                       FontSize="15" Width="26" Height="26" Margin="6,0,2,0"
-                                      Click="Favorite_Click" ToolTip.Tip="Épingler / retirer des favoris" />
+                                      Click="Favorite_Click" ToolTip.Tip="{x:Static loc:Strings.Main_FavoriteTooltip}" />
                             </StackPanel>
                           </Grid>
                         </DataTemplate>
@@ -464,7 +464,7 @@
                                        ToolTip.Tip="{Binding StatusTooltip}" />
                               <local:Icon Kind="Bell" Size="11" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
                                           IsVisible="{Binding WatchIndicatorVisible}"
-                                          ToolTip.Tip="Vous serez prévenu dès son retour en ligne" />
+                                          ToolTip.Tip="{x:Static loc:Strings.Main_WatchIndicatorTooltip}" />
                             </Panel>
                             <TextBlock Grid.Column="1" local:Highlight.Text="{Binding Name}" FontSize="12.5"
                                        FontWeight="SemiBold" Foreground="{Binding NameBrush}"
@@ -494,19 +494,19 @@
                                         VerticalAlignment="Center">
                               <StackPanel Classes="hoverActions" Orientation="Horizontal">
                                 <Button Classes="rowAction" Tag="Desktop" Click="RowAction_Click" Width="28" Height="26"
-                                        IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="Bureau à distance">
+                                        IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="{x:Static loc:Strings.Common_RemoteDesktop}">
                                   <local:Icon Kind="Desktop" Size="12" />
                                 </Button>
                                 <Button Classes="rowAction" Tag="Terminal" Click="RowAction_Click" Width="28" Height="26"
-                                        IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="Terminal">
+                                        IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="{x:Static loc:Strings.Common_Terminal}">
                                   <local:Icon Kind="Terminal" Size="12" />
                                 </Button>
                                 <Button Classes="rowAction" Tag="Files" Click="RowAction_Click" Width="28" Height="26"
-                                        IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="Fichiers">
+                                        IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="{x:Static loc:Strings.Common_Files}">
                                   <local:Icon Kind="Folder" Size="12" />
                                 </Button>
                                 <Button Classes="rowAction" Tag="Wake" Click="RowAction_Click" Width="28" Height="26"
-                                        IsVisible="{Binding WakeActionVisible}" ToolTip.Tip="Réveiller (Wake-on-LAN)">
+                                        IsVisible="{Binding WakeActionVisible}" ToolTip.Tip="{x:Static loc:Strings.Main_WakeOnLan}">
                                   <local:Icon Kind="Power" Size="12" />
                                 </Button>
                                 <Button Classes="rowAction" Tag="Watch" Click="RowAction_Click" Width="28" Height="26"
@@ -516,7 +516,7 @@
                               </StackPanel>
                               <Button Classes="bare" Content="{Binding FavoriteGlyph}" Foreground="{Binding FavoriteColor}"
                                       FontSize="14" Width="24" Height="24" Margin="2,0,0,0"
-                                      Click="Favorite_Click" ToolTip.Tip="Épingler / retirer des favoris" />
+                                      Click="Favorite_Click" ToolTip.Tip="{x:Static loc:Strings.Main_FavoriteTooltip}" />
                             </StackPanel>
                           </Grid>
                         </DataTemplate>
@@ -528,13 +528,13 @@
                                 VerticalAlignment="Center" Margin="24">
                       <local:Icon Kind="Search" Size="28" Foreground="{DynamicResource PlaceholderBrush}"
                                   HorizontalAlignment="Center" Margin="0,0,0,12" />
-                      <TextBlock x:Name="EmptyStateTitle" Text="Aucune machine ne correspond" FontSize="14"
+                      <TextBlock x:Name="EmptyStateTitle" Text="{x:Static loc:Strings.Main_EmptyNoMatch}" FontSize="14"
                                  FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
                                  HorizontalAlignment="Center" TextAlignment="Center" />
                       <TextBlock x:Name="EmptyStateDetail" Classes="caption" HorizontalAlignment="Center"
                                  TextAlignment="Center" TextWrapping="Wrap" MaxWidth="340" Margin="0,4,0,0" />
                       <Button x:Name="EmptyStateClearButton" Classes="accentTool"
-                              Content="Effacer la recherche et les filtres" HorizontalAlignment="Center"
+                              Content="{x:Static loc:Strings.Main_ClearSearchAndFilters}" HorizontalAlignment="Center"
                               Padding="12,6" Margin="0,14,0,0" Click="ClearFilters_Click" />
                     </StackPanel>
                   </Panel>
@@ -547,7 +547,7 @@
           <Border x:Name="LoadingPanel" Classes="card" IsVisible="False" Padding="22,20">
             <StackPanel>
               <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                <TextBlock Text="Connexion au serveur…" FontSize="13" FontWeight="SemiBold"
+                <TextBlock Text="{x:Static loc:Strings.Main_ConnectingToServer}" FontSize="13" FontWeight="SemiBold"
                            Foreground="{DynamicResource TextSecondaryBrush}" />
                 <TextBlock x:Name="LoadingDetail" Classes="caption" VerticalAlignment="Center" Margin="10,0,0,0" />
               </StackPanel>
@@ -599,11 +599,11 @@
                   BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,0,0,1" Padding="20,16">
             <Grid>
               <StackPanel>
-                <TextBlock Text="Réglages" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="{x:Static loc:Strings.Settings_Title}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
                 <TextBlock x:Name="SettingsSubtitle" Classes="caption" Margin="0,2,0,0" />
               </StackPanel>
               <Button Classes="tool" Content="✕" HorizontalAlignment="Right" VerticalAlignment="Top"
-                      Padding="8,4" FontSize="12" Click="CloseSettings_Click" ToolTip.Tip="Fermer (Échap)" />
+                      Padding="8,4" FontSize="12" Click="CloseSettings_Click" ToolTip.Tip="{x:Static loc:Strings.Settings_CloseTooltip}" />
             </Grid>
           </Border>
 
@@ -613,8 +613,8 @@
               <TextBlock x:Name="SettingsFeedback" Classes="caption" VerticalAlignment="Center"
                          TextWrapping="Wrap" MaxWidth="200" HorizontalAlignment="Left" />
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Annuler" Classes="tool" Padding="16,8" Margin="0,0,8,0" Click="CloseSettings_Click" />
-                <Button Content="Enregistrer" Classes="primary" HorizontalAlignment="Right" Padding="18,8"
+                <Button Content="{x:Static loc:Strings.Common_Cancel}" Classes="tool" Padding="16,8" Margin="0,0,8,0" Click="CloseSettings_Click" />
+                <Button Content="{x:Static loc:Strings.Common_Save}" Classes="primary" HorizontalAlignment="Right" Padding="18,8"
                         Click="SaveSettings_Click" />
               </StackPanel>
             </Grid>
@@ -622,80 +622,80 @@
 
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="18,18,18,20">
-              <TextBlock Text="Bureau à distance" Classes="panelSectionTitle" />
-              <TextBlock Text="Valeurs appliquées à chaque nouvelle session." Classes="caption" Margin="0,0,0,8" />
+              <TextBlock Text="{x:Static loc:Strings.Common_RemoteDesktop}" Classes="panelSectionTitle" />
+              <TextBlock Text="{x:Static loc:Strings.Settings_DesktopIntro}" Classes="caption" Margin="0,0,0,8" />
               <Border Classes="panelSection">
                 <StackPanel>
-                  <TextBlock Text="Qualité d'image" Classes="fieldLabel" />
+                  <TextBlock Text="{x:Static loc:Strings.Settings_ImageQuality}" Classes="fieldLabel" />
                   <ComboBox x:Name="DefaultQualityCombo" HorizontalAlignment="Stretch" Margin="0,0,0,14">
-                    <ComboBoxItem Content="Dépannage — liaison très lente" Tag="3" />
-                    <ComboBoxItem Content="Basse — réseau lent" Tag="0" />
-                    <ComboBoxItem Content="Équilibrée" Tag="1" />
-                    <ComboBoxItem Content="Haute — image nette" Tag="2" />
-                    <ComboBoxItem Content="Fluide — vidéo" Tag="4" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_QualityTroubleshoot}" Tag="3" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_QualityLow}" Tag="0" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_QualityBalanced}" Tag="1" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_QualityHigh}" Tag="2" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_QualityFluid}" Tag="4" />
                   </ComboBox>
                   <TextBlock Classes="fieldHint" Margin="0,-10,0,14"
-                             Text="Dépannage : compression maximale, image réduite et 5 img/s au plus, pour garder la main sur une connexion faible. Fluide : 40 img/s en bonne qualité, pour suivre une vidéo." />
+                             Text="{x:Static loc:Strings.Settings_QualityHint}" />
 
-                  <TextBlock Text="Fluidité" Classes="fieldLabel" />
+                  <TextBlock Text="{x:Static loc:Strings.Settings_FrameRate}" Classes="fieldLabel" />
                   <ComboBox x:Name="DefaultFrameRateCombo" HorizontalAlignment="Stretch">
-                    <ComboBoxItem Content="5 images/s" Tag="5" />
-                    <ComboBoxItem Content="10 images/s" Tag="10" />
-                    <ComboBoxItem Content="15 images/s" Tag="15" />
-                    <ComboBoxItem Content="20 images/s" Tag="20" />
-                    <ComboBoxItem Content="25 images/s" Tag="25" />
-                    <ComboBoxItem Content="30 images/s" Tag="30" />
-                    <ComboBoxItem Content="40 images/s" Tag="40" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_FrameRate5}" Tag="5" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_FrameRate10}" Tag="10" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_FrameRate15}" Tag="15" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_FrameRate20}" Tag="20" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_FrameRate25}" Tag="25" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_FrameRate30}" Tag="30" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_FrameRate40}" Tag="40" />
                   </ComboBox>
                   <TextBlock Classes="fieldHint"
-                             Text="Au-delà de 30 img/s, l'agent et le réseau deviennent souvent le facteur limitant." />
+                             Text="{x:Static loc:Strings.Settings_FrameRateHint}" />
 
-                  <TextBlock Text="Échelle de l'image" Classes="caption" Margin="0,14,0,5" />
+                  <TextBlock Text="{x:Static loc:Strings.Settings_Scale}" Classes="caption" Margin="0,14,0,5" />
                   <ComboBox x:Name="DefaultScaleCombo" HorizontalAlignment="Stretch">
-                    <ComboBoxItem Content="100 % — taille réelle" Tag="100" />
-                    <ComboBoxItem Content="75 %" Tag="75" />
-                    <ComboBoxItem Content="50 %" Tag="50" />
-                    <ComboBoxItem Content="33 %" Tag="33" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_Scale100}" Tag="100" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_Scale75}" Tag="75" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_Scale50}" Tag="50" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_Scale33}" Tag="33" />
                   </ComboBox>
                   <TextBlock Classes="fieldHint"
-                             Text="L'agent encode moins de pixels : c'est le réglage le plus efficace sur les liaisons lentes. Modifiable par session dans le menu « ⋯ »." />
+                             Text="{x:Static loc:Strings.Settings_ScaleHint}" />
 
                   <Border Height="1" Background="{DynamicResource SeparatorBrush}" Margin="0,14,0,14" />
 
-                  <CheckBox x:Name="DefaultFitCheck" Content="Ajuster l'écran à la fenêtre" />
+                  <CheckBox x:Name="DefaultFitCheck" Content="{x:Static loc:Strings.Settings_FitToWindow}" />
 
-                  <TextBlock Text="Ouverture des sessions" Classes="caption" Margin="0,14,0,5" />
+                  <TextBlock Text="{x:Static loc:Strings.Settings_OpenMode}" Classes="caption" Margin="0,14,0,5" />
                   <ComboBox x:Name="DesktopOpenModeCombo" HorizontalAlignment="Stretch">
-                    <ComboBoxItem Content="Fenêtre habituelle" />
-                    <ComboBoxItem Content="Plein écran fenêtré (agrandie)" />
-                    <ComboBoxItem Content="Plein écran" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_OpenModeWindow}" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_OpenModeMaximized}" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_OpenModeFullScreen}" />
                   </ComboBox>
                   <TextBlock Classes="fieldHint"
-                             Text="En plein écran : souris en haut de l'écran pour la barre d'outils, Ctrl+Maj+F pour revenir." />
+                             Text="{x:Static loc:Strings.Settings_OpenModeHint}" />
 
                   <Border Height="1" Background="{DynamicResource SeparatorBrush}" Margin="0,14,0,14" />
 
-                  <CheckBox x:Name="TabbedSessionsCheck" Content="Regrouper les sessions en onglets" />
+                  <CheckBox x:Name="TabbedSessionsCheck" Content="{x:Static loc:Strings.Settings_TabbedSessions}" />
                   <TextBlock Classes="fieldHint" Margin="24,4,0,0"
-                             Text="Décochez pour ouvrir chaque session dans sa propre fenêtre. S'applique aux nouvelles sessions." />
+                             Text="{x:Static loc:Strings.Settings_TabbedSessionsHint}" />
 
                   <Border Height="1" Background="{DynamicResource SeparatorBrush}" Margin="0,14,0,14" />
 
-                  <TextBlock Text="Densité de la liste" Classes="caption" Margin="0,0,0,5" />
+                  <TextBlock Text="{x:Static loc:Strings.Settings_Density}" Classes="caption" Margin="0,0,0,5" />
                   <ComboBox x:Name="DensityCombo" HorizontalAlignment="Stretch"
                             SelectionChanged="DensityCombo_SelectionChanged">
-                    <ComboBoxItem Content="Compact" />
-                    <ComboBoxItem Content="Normal" />
-                    <ComboBoxItem Content="Confortable" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_DensityCompact}" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_DensityNormal}" />
+                    <ComboBoxItem Content="{x:Static loc:Strings.Settings_DensityComfortable}" />
                   </ComboBox>
-                  <TextBlock Classes="fieldHint" Text="Le mode compact affiche davantage de machines à l'écran." />
+                  <TextBlock Classes="fieldHint" Text="{x:Static loc:Strings.Settings_DensityHint}" />
 
                   <Border Height="1" Background="{DynamicResource SeparatorBrush}" Margin="0,14,0,14" />
 
-                  <CheckBox x:Name="DarkModeCheck" Content="Thème sombre" IsCheckedChanged="DarkMode_Changed" />
+                  <CheckBox x:Name="DarkModeCheck" Content="{x:Static loc:Strings.Settings_DarkTheme}" IsCheckedChanged="DarkMode_Changed" />
                   <TextBlock x:Name="DarkModeHint" Classes="fieldHint" Margin="24,4,0,0"
-                             Text="Pour toutes les fenêtres de l'application. S'applique au prochain démarrage." />
-                  <Button x:Name="RestartForThemeButton" Classes="subtle" Content="Redémarrer maintenant"
+                             Text="{x:Static loc:Strings.Settings_DarkThemeHint}" />
+                  <Button x:Name="RestartForThemeButton" Classes="subtle" Content="{x:Static loc:Strings.Common_RestartNow}"
                           HorizontalAlignment="Left" Margin="18,4,0,0" IsVisible="False"
                           Click="RestartForTheme_Click" />
 
@@ -717,93 +717,93 @@
                 </StackPanel>
               </Border>
 
-              <TextBlock Text="Recherche rapide" Classes="panelSectionTitle" />
-              <TextBlock Text="Ouvre une palette de recherche par-dessus vos autres applications."
+              <TextBlock Text="{x:Static loc:Strings.Settings_QuickSearch}" Classes="panelSectionTitle" />
+              <TextBlock Text="{x:Static loc:Strings.Settings_QuickSearchIntro}"
                          Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8" />
               <Border Classes="panelSection">
                 <StackPanel>
-                  <CheckBox x:Name="QuickSearchCheck" Content="Activer le raccourci global"
+                  <CheckBox x:Name="QuickSearchCheck" Content="{x:Static loc:Strings.Settings_EnableGlobalShortcut}"
                             IsCheckedChanged="QuickSearch_Changed" Margin="0,0,0,14" />
-                  <TextBlock Text="Raccourci clavier" Classes="fieldLabel" />
+                  <TextBlock Text="{x:Static loc:Strings.Settings_KeyboardShortcut}" Classes="fieldLabel" />
                   <TextBox x:Name="HotkeyBox" IsReadOnly="True" Cursor="Hand" FontSize="12" TextAlignment="Center"
                            KeyDown="HotkeyBox_KeyDown" GotFocus="HotkeyBox_GotFocus" LostFocus="HotkeyBox_LostFocus" />
                   <TextBlock x:Name="HotkeyHint" Classes="fieldHint"
-                             Text="Cliquez puis pressez la combinaison voulue (avec Ctrl, Alt, Maj ou Win)." />
+                             Text="{x:Static loc:Strings.Settings_HotkeyHint}" />
                   <TextBlock x:Name="HotkeyWarning" Classes="fieldHint" Foreground="{DynamicResource DangerBrush}"
                              TextWrapping="Wrap" IsVisible="False" />
                 </StackPanel>
               </Border>
 
-              <TextBlock Text="Comportement" Classes="panelSectionTitle" />
+              <TextBlock Text="{x:Static loc:Strings.Settings_Behavior}" Classes="panelSectionTitle" />
               <Border Classes="panelSection" Margin="0,8,0,14">
                 <StackPanel>
-                  <CheckBox x:Name="TrayCheck" Content="Garder l'application dans la barre des menus" />
+                  <CheckBox x:Name="TrayCheck" Content="{x:Static loc:Strings.Settings_KeepInMenuBar}" />
                   <TextBlock Classes="fieldHint" Margin="24,4,0,14"
-                             Text="Fermer la fenêtre garde l'application active, joignable par son icône et par le raccourci de recherche rapide." />
-                  <CheckBox x:Name="AutoStartCheck" Content="Ouvrir à la connexion de session" Margin="0,0,0,12" />
-                  <CheckBox x:Name="StartMinimizedCheck" Content="Démarrer réduit dans la barre des menus" />
+                             Text="{x:Static loc:Strings.Settings_KeepInMenuBarHint}" />
+                  <CheckBox x:Name="AutoStartCheck" Content="{x:Static loc:Strings.Settings_OpenAtLogin}" Margin="0,0,0,12" />
+                  <CheckBox x:Name="StartMinimizedCheck" Content="{x:Static loc:Strings.Settings_StartMinimizedMenuBar}" />
                   <TextBlock x:Name="StartupWarning" Classes="fieldHint" Foreground="{DynamicResource DangerBrush}"
                              IsVisible="False" />
                 </StackPanel>
               </Border>
 
-              <TextBlock Text="Serveur" Classes="panelSectionTitle" />
+              <TextBlock Text="{x:Static loc:Strings.Settings_Server}" Classes="panelSectionTitle" />
               <Border Classes="panelSection" Margin="0,8,0,14">
                 <StackPanel>
-                  <TextBlock Text="Adresse" Classes="fieldLabel" />
+                  <TextBlock Text="{x:Static loc:Strings.Settings_Address}" Classes="fieldLabel" />
                   <TextBox x:Name="HostBox" Margin="0,0,0,14" />
-                  <CheckBox x:Name="SelfSignedCheck" Content="Autoriser un certificat auto-signé" />
+                  <CheckBox x:Name="SelfSignedCheck" Content="{x:Static loc:Strings.Settings_AllowSelfSigned}" />
                   <TextBlock Classes="fieldHint" Margin="24,4,0,0"
-                             Text="Le certificat présenté à la première connexion est retenu ; un certificat différent sera ensuite refusé." />
-                  <TextBlock Classes="fieldHint" Margin="24,4,0,0" Text="Modifier l'adresse impose de se reconnecter." />
+                             Text="{x:Static loc:Strings.Settings_SelfSignedHint}" />
+                  <TextBlock Classes="fieldHint" Margin="24,4,0,0" Text="{x:Static loc:Strings.Settings_AddressChangeHint}" />
                 </StackPanel>
               </Border>
 
-              <TextBlock Text="Compte" Classes="panelSectionTitle" />
+              <TextBlock Text="{x:Static loc:Strings.Settings_Account}" Classes="panelSectionTitle" />
               <Border Classes="panelSection" Margin="0,8,0,14">
                 <StackPanel>
                   <TextBlock x:Name="AccountText" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,14" />
-                  <CheckBox x:Name="RememberSettingCheck" Content="Mémoriser les identifiants" />
+                  <CheckBox x:Name="RememberSettingCheck" Content="{x:Static loc:Strings.Settings_RememberCredentials}" />
                   <TextBlock x:Name="RememberSettingHint" Classes="fieldHint" Margin="24,4,0,0"
-                             Text="Le mot de passe est conservé dans le Trousseau de votre session." />
+                             Text="{x:Static loc:Strings.Settings_PasswordKeychainSession}" />
 
                   <Border Height="1" Background="{DynamicResource SeparatorBrush}" Margin="0,14,0,14" />
 
                   <!-- Second facteur : état de l'autorisation de ce poste -->
-                  <TextBlock Text="Code à deux facteurs" Classes="fieldLabel" Margin="0,0,0,6" />
+                  <TextBlock Text="{x:Static loc:Strings.Login_TwoFactorCode}" Classes="fieldLabel" Margin="0,0,0,6" />
                   <TextBlock x:Name="TrustStateText" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,10" />
                   <StackPanel Orientation="Horizontal">
-                    <Button x:Name="TrustDeviceButton" Content="Autoriser ce poste sans limite" Classes="tool"
+                    <Button x:Name="TrustDeviceButton" Content="{x:Static loc:Strings.Settings_TrustDeviceButton}" Classes="tool"
                             Click="TrustDevice_Click" Padding="14,7" Margin="0,0,8,0" />
-                    <Button x:Name="ForgetDeviceButton" Content="Oublier ce poste" Classes="tool"
+                    <Button x:Name="ForgetDeviceButton" Content="{x:Static loc:Strings.Settings_ForgetDevice}" Classes="tool"
                             Click="ForgetDevice_Click" Padding="14,7" />
                   </StackPanel>
                   <TextBlock Classes="fieldHint" Margin="0,6,0,0" TextWrapping="Wrap"
-                             Text="Un jeton de connexion propre à ce poste remplace le code à deux facteurs et n'expire pas. Il se révoque ici, ou depuis « Mon compte » sur le serveur." />
+                             Text="{x:Static loc:Strings.Settings_LoginTokenHint}" />
                   <Border Height="1" Background="{DynamicResource SeparatorBrush}" Margin="0,14,0,14" />
-                  <Button x:Name="LogoutButton" Content="Se déconnecter" Classes="tool" Click="Logout_Click"
+                  <Button x:Name="LogoutButton" Content="{x:Static loc:Strings.Settings_SignOut}" Classes="tool" Click="Logout_Click"
                           Padding="14,7" HorizontalAlignment="Left" Foreground="{DynamicResource DangerBrush}" />
-                  <TextBlock Classes="fieldHint" Text="Ferme la session et efface le mot de passe mémorisé." />
+                  <TextBlock Classes="fieldHint" Text="{x:Static loc:Strings.Settings_SignOutHint}" />
                 </StackPanel>
               </Border>
 
-              <TextBlock Text="Mises à jour" Classes="panelSectionTitle" />
+              <TextBlock Text="{x:Static loc:Strings.Settings_Updates}" Classes="panelSectionTitle" />
               <Border Classes="panelSection" Margin="0,8,0,14">
                 <StackPanel>
-                  <CheckBox x:Name="CheckUpdatesCheck" Content="Rechercher les mises à jour au démarrage" />
-                  <TextBlock Classes="fieldHint" Margin="24,4,0,14" Text="L'installation ferme puis relance l'application." />
-                  <Button Content="Rechercher maintenant" Classes="tool" Click="CheckUpdates_Click" Padding="12,7"
+                  <CheckBox x:Name="CheckUpdatesCheck" Content="{x:Static loc:Strings.Settings_CheckUpdatesAtStartup}" />
+                  <TextBlock Classes="fieldHint" Margin="24,4,0,14" Text="{x:Static loc:Strings.Settings_UpdateInstallHint}" />
+                  <Button Content="{x:Static loc:Strings.Settings_CheckNow}" Classes="tool" Click="CheckUpdates_Click" Padding="12,7"
                           HorizontalAlignment="Left" />
                 </StackPanel>
               </Border>
 
-              <TextBlock Text="Diagnostic" Classes="panelSectionTitle" />
+              <TextBlock Text="{x:Static loc:Strings.Settings_Diagnostics}" Classes="panelSectionTitle" />
               <Border Classes="panelSection" Margin="0,8,0,14">
                 <StackPanel>
-                  <CheckBox x:Name="VerboseLogCheck" Content="Journal détaillé" />
+                  <CheckBox x:Name="VerboseLogCheck" Content="{x:Static loc:Strings.Settings_VerboseLog}" />
                   <TextBlock Classes="fieldHint" Margin="24,4,0,14"
-                             Text="Enregistre aussi les échanges de protocole. Plus volumineux." />
-                  <Button Content="Ouvrir le dossier des journaux" Classes="tool" Click="OpenLogs_Click"
+                             Text="{x:Static loc:Strings.Settings_VerboseLogHint}" />
+                  <Button Content="{x:Static loc:Strings.Settings_OpenLogFolder}" Classes="tool" Click="OpenLogs_Click"
                           Padding="12,7" HorizontalAlignment="Left" />
                 </StackPanel>
               </Border>

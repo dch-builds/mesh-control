@@ -12,37 +12,42 @@ public readonly record struct HotkeyCombo(KeyModifiers Modifiers, Key Key)
 {
     public static readonly HotkeyCombo Default = new(KeyModifiers.Control | KeyModifiers.Alt, Key.W);
 
-    /// <summary>Forme enregistrée dans les réglages.</summary>
-    public override string ToString()
-    {
-        var parts = new List<string>();
-        if (Modifiers.HasFlag(KeyModifiers.Control)) parts.Add("Ctrl");
-        if (Modifiers.HasFlag(KeyModifiers.Alt)) parts.Add("Alt");
-        if (Modifiers.HasFlag(KeyModifiers.Shift)) parts.Add("Maj");
-        if (Modifiers.HasFlag(KeyModifiers.Meta)) parts.Add("Win");
-        parts.Add(KeyName(Key));
-        return string.Join("+", parts);
-    }
+    /// <summary>
+    /// Forme enregistrée dans les réglages. Valeur technique, indépendante de
+    /// la langue de l'interface : « Maj » et « Espace » restent en français.
+    /// </summary>
+    public override string ToString() => Format("Maj", "Espace");
 
-    /// <summary>Forme affichée : symboles sous macOS, noms ailleurs.</summary>
+    /// <summary>Forme affichée : symboles sous macOS, noms dans la langue de l'interface ailleurs.</summary>
     public string Display
     {
         get
         {
-            if (!OperatingSystem.IsMacOS()) return ToString();
+            if (!OperatingSystem.IsMacOS()) return Format(Strings.Keys_Shift, Strings.Keys_Space);
             var text = "";
             if (Modifiers.HasFlag(KeyModifiers.Control)) text += "⌃";
             if (Modifiers.HasFlag(KeyModifiers.Alt)) text += "⌥";
             if (Modifiers.HasFlag(KeyModifiers.Shift)) text += "⇧";
             if (Modifiers.HasFlag(KeyModifiers.Meta)) text += "⌘";
-            return text + KeyName(Key);
+            return text + KeyName(Key, Strings.Keys_Space);
         }
     }
 
-    private static string KeyName(Key key) => key switch
+    private string Format(string shift, string space)
+    {
+        var parts = new List<string>();
+        if (Modifiers.HasFlag(KeyModifiers.Control)) parts.Add("Ctrl");
+        if (Modifiers.HasFlag(KeyModifiers.Alt)) parts.Add("Alt");
+        if (Modifiers.HasFlag(KeyModifiers.Shift)) parts.Add(shift);
+        if (Modifiers.HasFlag(KeyModifiers.Meta)) parts.Add("Win");
+        parts.Add(KeyName(Key, space));
+        return string.Join("+", parts);
+    }
+
+    private static string KeyName(Key key, string space) => key switch
     {
         >= Key.D0 and <= Key.D9 => ((char)('0' + (key - Key.D0))).ToString(),
-        Key.Space => "Espace",
+        Key.Space => space,
         _ => key.ToString(),
     };
 

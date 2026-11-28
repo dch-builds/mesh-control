@@ -90,6 +90,468 @@
   <data name="Common_Yes" xml:space="preserve">
     <value>Oui</value>
   </data>
+  <data name="Keys_Backspace" xml:space="preserve">
+    <value>Retour</value>
+  </data>
+  <data name="Keys_Del" xml:space="preserve">
+    <value>Suppr</value>
+  </data>
+  <data name="Keys_End" xml:space="preserve">
+    <value>Fin</value>
+  </data>
+  <data name="Keys_Enter" xml:space="preserve">
+    <value>Entrée</value>
+  </data>
+  <data name="Keys_Esc" xml:space="preserve">
+    <value>Échap</value>
+  </data>
+  <data name="Keys_Home" xml:space="preserve">
+    <value>Début</value>
+  </data>
+  <data name="Keys_Ins" xml:space="preserve">
+    <value>Inser</value>
+  </data>
+  <data name="Keys_PageDown" xml:space="preserve">
+    <value>Page↓</value>
+  </data>
+  <data name="Keys_PageUp" xml:space="preserve">
+    <value>Page↑</value>
+  </data>
+  <data name="Keys_Shift" xml:space="preserve">
+    <value>Maj</value>
+  </data>
+  <data name="Keys_Space" xml:space="preserve">
+    <value>Espace</value>
+  </data>
+  <data name="Login_ChangeServer" xml:space="preserve">
+    <value>Changer</value>
+  </data>
+  <data name="Login_Continue" xml:space="preserve">
+    <value>Continuer</value>
+  </data>
+  <data name="Login_Password" xml:space="preserve">
+    <value>Mot de passe</value>
+  </data>
+  <data name="Login_SendCodeEmail" xml:space="preserve">
+    <value>Recevoir un code par courriel</value>
+  </data>
+  <data name="Login_ServerAddress" xml:space="preserve">
+    <value>Adresse du serveur</value>
+  </data>
+  <data name="Login_ServerExample" xml:space="preserve">
+    <value>Par exemple meshcentral.mondomaine.fr, ou 192.168.1.10:4430 si le serveur écoute sur un autre port.</value>
+  </data>
+  <data name="Login_ServerIntro" xml:space="preserve">
+    <value>Indiquez l'adresse de votre serveur MeshCentral pour commencer.</value>
+  </data>
+  <data name="Login_ServerSelfSigned" xml:space="preserve">
+    <value>Le serveur utilise un certificat auto-signé</value>
+  </data>
+  <data name="Login_SignIn" xml:space="preserve">
+    <value>Se connecter</value>
+  </data>
+  <data name="Login_StaySignedIn" xml:space="preserve">
+    <value>Rester connecté sur ce poste</value>
+  </data>
+  <data name="Login_Title" xml:space="preserve">
+    <value>Connexion</value>
+  </data>
+  <data name="Login_TrustDevice" xml:space="preserve">
+    <value>Ne plus demander de code sur ce poste</value>
+  </data>
+  <data name="Login_TwoFactorCode" xml:space="preserve">
+    <value>Code à deux facteurs</value>
+  </data>
+  <data name="Login_Username" xml:space="preserve">
+    <value>Utilisateur</value>
+  </data>
+  <data name="Login_Welcome" xml:space="preserve">
+    <value>Bienvenue</value>
+  </data>
+  <data name="Main_AddToFavorites" xml:space="preserve">
+    <value>Ajouter aux favoris</value>
+  </data>
+  <data name="Main_BulkSendFilesTooltip" xml:space="preserve">
+    <value>Envoyer des fichiers aux machines en ligne de la sélection</value>
+  </data>
+  <data name="Main_BulkWakeTooltip" xml:space="preserve">
+    <value>Envoyer un signal Wake-on-LAN aux machines hors ligne</value>
+  </data>
+  <data name="Main_Clear" xml:space="preserve">
+    <value>Effacer</value>
+  </data>
+  <data name="Main_ClearSearchAndFilters" xml:space="preserve">
+    <value>Effacer la recherche et les filtres</value>
+  </data>
+  <data name="Main_ClearSearchTooltip" xml:space="preserve">
+    <value>Effacer (Échap)</value>
+  </data>
+  <data name="Main_CollapseAllFolders" xml:space="preserve">
+    <value>Replier tous les dossiers</value>
+  </data>
+  <data name="Main_ColumnIpAddress" xml:space="preserve">
+    <value>Adresse IP</value>
+  </data>
+  <data name="Main_ColumnSeen" xml:space="preserve">
+    <value>Vu</value>
+  </data>
+  <data name="Main_ColumnUser" xml:space="preserve">
+    <value>Utilisateur</value>
+  </data>
+  <data name="Main_ConnectingToServer" xml:space="preserve">
+    <value>Connexion au serveur…</value>
+  </data>
+  <data name="Main_CopyName" xml:space="preserve">
+    <value>Copier le nom</value>
+  </data>
+  <data name="Main_DeselectTooltip" xml:space="preserve">
+    <value>Désélectionner (Échap)</value>
+  </data>
+  <data name="Main_EmptyNoMatch" xml:space="preserve">
+    <value>Aucune machine ne correspond</value>
+  </data>
+  <data name="Main_FavoriteTooltip" xml:space="preserve">
+    <value>Épingler / retirer des favoris</value>
+  </data>
+  <data name="Main_FolderFilterPlaceholder" xml:space="preserve">
+    <value>Filtrer les dossiers</value>
+  </data>
+  <data name="Main_FolderHiddenToast" xml:space="preserve">
+    <value>« {0} » est masqué. Il reste accessible sous « dossiers masqués », en bas du volet.</value>
+  </data>
+  <data name="Main_FolderHide" xml:space="preserve">
+    <value>Masquer ce dossier</value>
+  </data>
+  <data name="Main_FolderPaneResizeTooltip" xml:space="preserve">
+    <value>Tirer pour élargir le volet</value>
+  </data>
+  <data name="Main_FolderPin" xml:space="preserve">
+    <value>Épingler en haut du volet</value>
+  </data>
+  <data name="Main_FolderSendFilesOnline" xml:space="preserve">
+    <value>Envoyer des fichiers aux machines en ligne ({0})</value>
+  </data>
+  <data name="Main_FolderUnhide" xml:space="preserve">
+    <value>Réafficher « {0} »</value>
+  </data>
+  <data name="Main_FolderUnhideAll" xml:space="preserve">
+    <value>Tout réafficher</value>
+  </data>
+  <data name="Main_FolderUnpin" xml:space="preserve">
+    <value>Désépingler</value>
+  </data>
+  <data name="Main_FolderUnwatchOffline" xml:space="preserve">
+    <value>Ne plus me prévenir de leur retour ({0})</value>
+  </data>
+  <data name="Main_FolderWakeOffline" xml:space="preserve">
+    <value>Réveiller les machines hors ligne ({0})</value>
+  </data>
+  <data name="Main_FolderWatchOffline" xml:space="preserve">
+    <value>Me prévenir du retour des machines hors ligne ({0})</value>
+  </data>
+  <data name="Main_GroupHeaderTooltip" xml:space="preserve">
+    <value>Replier ou déplier ce dossier</value>
+  </data>
+  <data name="Main_HeaderDefault" xml:space="preserve">
+    <value>Contrôle à distance</value>
+  </data>
+  <data name="Main_MenuFilesTooltip" xml:space="preserve">
+    <value>Parcourir et transférer des fichiers</value>
+  </data>
+  <data name="Main_MenuInfoTooltip" xml:space="preserve">
+    <value>Processeur, mémoire, disques, BIOS</value>
+  </data>
+  <data name="Main_MenuOpenUrlTooltip" xml:space="preserve">
+    <value>Lancer le navigateur de la machine sur une adresse</value>
+  </data>
+  <data name="Main_MenuProcessesTooltip" xml:space="preserve">
+    <value>Voir et arrêter les processus de la machine</value>
+  </data>
+  <data name="Main_MenuRenameTooltip" xml:space="preserve">
+    <value>Changer le nom affiché dans MeshCentral</value>
+  </data>
+  <data name="Main_MenuSendFilesTooltip" xml:space="preserve">
+    <value>Vers cette machine et d'autres, en parallèle</value>
+  </data>
+  <data name="Main_MenuShareTooltip" xml:space="preserve">
+    <value>Créer un lien public temporaire (et son code iframe)</value>
+  </data>
+  <data name="Main_MenuSshTooltip" xml:space="preserve">
+    <value>Nécessite SSH activé sur le serveur MeshCentral</value>
+  </data>
+  <data name="Main_MenuTerminalTooltip" xml:space="preserve">
+    <value>Invite de commandes / PowerShell via l'agent</value>
+  </data>
+  <data name="Main_MenuWatchTooltip" xml:space="preserve">
+    <value>Notification Windows dès que la machine se reconnecte</value>
+  </data>
+  <data name="Main_MenuWatchTooltipMac" xml:space="preserve">
+    <value>Notification dès que la machine se reconnecte</value>
+  </data>
+  <data name="Main_MenuWebPageGesture" xml:space="preserve">
+    <value>Ctrl+Maj+W</value>
+  </data>
+  <data name="Main_MenuWebPageTooltip" xml:space="preserve">
+    <value>Voir cette machine dans MeshCentral</value>
+  </data>
+  <data name="Main_Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Main_NotifyWhenBack" xml:space="preserve">
+    <value>Me prévenir à son retour</value>
+  </data>
+  <data name="Main_OpenUrlEllipsis" xml:space="preserve">
+    <value>Ouvrir une URL…</value>
+  </data>
+  <data name="Main_OpenWebPageEllipsis" xml:space="preserve">
+    <value>Ouvrir la page web…</value>
+  </data>
+  <data name="Main_PresenceTooltip" xml:space="preserve">
+    <value>Dernière connexion au serveur</value>
+  </data>
+  <data name="Main_ProcessesEllipsis" xml:space="preserve">
+    <value>Processus…</value>
+  </data>
+  <data name="Main_QuickSearchHint" xml:space="preserve">
+    <value>recherche rapide</value>
+  </data>
+  <data name="Main_QuickSearchHintTooltip" xml:space="preserve">
+    <value>Ouvre la recherche rapide depuis n'importe quelle application</value>
+  </data>
+  <data name="Main_RenameEllipsis" xml:space="preserve">
+    <value>Renommer…</value>
+  </data>
+  <data name="Main_RestartEllipsis" xml:space="preserve">
+    <value>Redémarrer…</value>
+  </data>
+  <data name="Main_SearchPlaceholder" xml:space="preserve">
+    <value>Rechercher par nom, adresse IP, système ou utilisateur</value>
+  </data>
+  <data name="Main_SendFiles" xml:space="preserve">
+    <value>Envoyer des fichiers</value>
+  </data>
+  <data name="Main_SendFilesEllipsis" xml:space="preserve">
+    <value>Envoyer des fichiers…</value>
+  </data>
+  <data name="Main_SendFilesTooltip" xml:space="preserve">
+    <value>Envoyer des fichiers vers une ou plusieurs machines — ou glissez-les sur une machine de la liste</value>
+  </data>
+  <data name="Main_SettingsTooltip" xml:space="preserve">
+    <value>Réglages du serveur et du compte</value>
+  </data>
+  <data name="Main_ShareLinkEllipsis" xml:space="preserve">
+    <value>Partager un lien…</value>
+  </data>
+  <data name="Main_ShowFoldersTooltip" xml:space="preserve">
+    <value>Afficher les dossiers à gauche</value>
+  </data>
+  <data name="Main_ShutDownEllipsis" xml:space="preserve">
+    <value>Éteindre…</value>
+  </data>
+  <data name="Main_SleepEllipsis" xml:space="preserve">
+    <value>Mettre en veille…</value>
+  </data>
+  <data name="Main_SortByNameTooltip" xml:space="preserve">
+    <value>Trier par nom</value>
+  </data>
+  <data name="Main_SortBySeenTooltip" xml:space="preserve">
+    <value>Trier par dernière présence (en ligne d'abord)</value>
+  </data>
+  <data name="Main_SortBySystemTooltip" xml:space="preserve">
+    <value>Trier par système</value>
+  </data>
+  <data name="Main_SortLastSeen" xml:space="preserve">
+    <value>Dernière présence</value>
+  </data>
+  <data name="Main_SortOnlineFirst" xml:space="preserve">
+    <value>En ligne d'abord</value>
+  </data>
+  <data name="Main_SortTooltip" xml:space="preserve">
+    <value>Trier les machines</value>
+  </data>
+  <data name="Main_SshTerminal" xml:space="preserve">
+    <value>Terminal SSH</value>
+  </data>
+  <data name="Main_System" xml:space="preserve">
+    <value>Système</value>
+  </data>
+  <data name="Main_SystemInfoEllipsis" xml:space="preserve">
+    <value>Informations système…</value>
+  </data>
+  <data name="Main_WakeOnLan" xml:space="preserve">
+    <value>Réveiller (Wake-on-LAN)</value>
+  </data>
+  <data name="Main_WakeSignalSent" xml:space="preserve">
+    <value>Signal de réveil envoyé à {0}.</value>
+  </data>
+  <data name="Main_WatchIndicatorTooltip" xml:space="preserve">
+    <value>Vous serez prévenu dès son retour en ligne</value>
+  </data>
+  <data name="Main_WindowMaximize" xml:space="preserve">
+    <value>Agrandir</value>
+  </data>
+  <data name="Main_WindowMinimize" xml:space="preserve">
+    <value>Réduire</value>
+  </data>
+  <data name="Main_WindowRestore" xml:space="preserve">
+    <value>Restaurer</value>
+  </data>
+  <data name="Settings_Account" xml:space="preserve">
+    <value>Compte</value>
+  </data>
+  <data name="Settings_Address" xml:space="preserve">
+    <value>Adresse</value>
+  </data>
+  <data name="Settings_AddressChangeHint" xml:space="preserve">
+    <value>Modifier l'adresse impose de se reconnecter.</value>
+  </data>
+  <data name="Settings_AllowSelfSigned" xml:space="preserve">
+    <value>Autoriser un certificat auto-signé</value>
+  </data>
+  <data name="Settings_AlreadyToken" xml:space="preserve">
+    <value>Cette session est déjà ouverte avec un jeton.</value>
+  </data>
+  <data name="Settings_AutoStartFailed" xml:space="preserve">
+    <value>Impossible de modifier le démarrage automatique (accès au registre refusé). Les autres réglages sont enregistrés.</value>
+  </data>
+  <data name="Settings_Behavior" xml:space="preserve">
+    <value>Comportement</value>
+  </data>
+  <data name="Settings_CheckNow" xml:space="preserve">
+    <value>Rechercher maintenant</value>
+  </data>
+  <data name="Settings_CheckUpdatesAtStartup" xml:space="preserve">
+    <value>Rechercher les mises à jour au démarrage</value>
+  </data>
+  <data name="Settings_CloseTooltip" xml:space="preserve">
+    <value>Fermer (Échap)</value>
+  </data>
+  <data name="Settings_ConnectFirst" xml:space="preserve">
+    <value>Connectez-vous d'abord au serveur.</value>
+  </data>
+  <data name="Settings_DarkTheme" xml:space="preserve">
+    <value>Thème sombre</value>
+  </data>
+  <data name="Settings_DarkThemeHint" xml:space="preserve">
+    <value>Pour toutes les fenêtres de l'application. S'applique au prochain démarrage.</value>
+  </data>
+  <data name="Settings_DarkThemePending" xml:space="preserve">
+    <value>Le nouveau thème s'appliquera au prochain démarrage de l'application.</value>
+  </data>
+  <data name="Settings_Density" xml:space="preserve">
+    <value>Densité de la liste</value>
+  </data>
+  <data name="Settings_DensityComfortable" xml:space="preserve">
+    <value>Confortable</value>
+  </data>
+  <data name="Settings_DensityCompact" xml:space="preserve">
+    <value>Compact</value>
+  </data>
+  <data name="Settings_DensityHint" xml:space="preserve">
+    <value>Le mode compact affiche davantage de machines à l'écran.</value>
+  </data>
+  <data name="Settings_DensityNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Settings_DesktopIntro" xml:space="preserve">
+    <value>Valeurs appliquées à chaque nouvelle session.</value>
+  </data>
+  <data name="Settings_Diagnostics" xml:space="preserve">
+    <value>Diagnostic</value>
+  </data>
+  <data name="Settings_EnableGlobalShortcut" xml:space="preserve">
+    <value>Activer le raccourci global</value>
+  </data>
+  <data name="Settings_EnterServerAddress" xml:space="preserve">
+    <value>Renseignez l'adresse du serveur.</value>
+  </data>
+  <data name="Settings_Failed" xml:space="preserve">
+    <value>Échec : {0}</value>
+  </data>
+  <data name="Settings_FitToWindow" xml:space="preserve">
+    <value>Ajuster l'écran à la fenêtre</value>
+  </data>
+  <data name="Settings_ForgetDevice" xml:space="preserve">
+    <value>Oublier ce poste</value>
+  </data>
+  <data name="Settings_Forgotten" xml:space="preserve">
+    <value>Ce poste est oublié.</value>
+  </data>
+  <data name="Settings_ForgottenRevoked" xml:space="preserve">
+    <value>Ce poste est oublié, le jeton est révoqué.</value>
+  </data>
+  <data name="Settings_ForgottenRevokeLater" xml:space="preserve">
+    <value>Ce poste est oublié. Le jeton reste à révoquer depuis « Mon compte » sur le serveur.</value>
+  </data>
+  <data name="Settings_FrameRate" xml:space="preserve">
+    <value>Fluidité</value>
+  </data>
+  <data name="Settings_FrameRate10" xml:space="preserve">
+    <value>10 images/s</value>
+  </data>
+  <data name="Settings_FrameRate15" xml:space="preserve">
+    <value>15 images/s</value>
+  </data>
+  <data name="Settings_FrameRate20" xml:space="preserve">
+    <value>20 images/s</value>
+  </data>
+  <data name="Settings_FrameRate25" xml:space="preserve">
+    <value>25 images/s</value>
+  </data>
+  <data name="Settings_FrameRate30" xml:space="preserve">
+    <value>30 images/s</value>
+  </data>
+  <data name="Settings_FrameRate40" xml:space="preserve">
+    <value>40 images/s</value>
+  </data>
+  <data name="Settings_FrameRate5" xml:space="preserve">
+    <value>5 images/s</value>
+  </data>
+  <data name="Settings_FrameRateHint" xml:space="preserve">
+    <value>Au-delà de 30 img/s, l'agent et le réseau deviennent souvent le facteur limitant.</value>
+  </data>
+  <data name="Settings_HotkeyHint" xml:space="preserve">
+    <value>Cliquez puis pressez la combinaison voulue (avec Ctrl, Alt, Maj ou Win).</value>
+  </data>
+  <data name="Settings_HotkeyHintMac" xml:space="preserve">
+    <value>Cliquez puis pressez la combinaison voulue (avec ⌃, ⌥, ⇧ ou ⌘).</value>
+  </data>
+  <data name="Settings_HotkeyInvalid" xml:space="preserve">
+    <value>Raccourci invalide. Pressez une combinaison avec au moins un modificateur.</value>
+  </data>
+  <data name="Settings_HotkeyKeyUnsupported" xml:space="preserve">
+    <value>Choisissez une lettre, un chiffre, une touche de fonction ou Espace.</value>
+  </data>
+  <data name="Settings_HotkeyNeedsModifier" xml:space="preserve">
+    <value>Ajoutez au moins un modificateur (Ctrl, Alt, Maj ou Win) : sans cela, la touche serait capturée dans toutes les applications.</value>
+  </data>
+  <data name="Settings_HotkeyNeedsModifierMac" xml:space="preserve">
+    <value>Ajoutez au moins un modificateur (⌃, ⌥, ⇧ ou ⌘) : sans cela, la touche serait capturée dans toutes les applications.</value>
+  </data>
+  <data name="Settings_HotkeyPress" xml:space="preserve">
+    <value>Pressez la combinaison…</value>
+  </data>
+  <data name="Settings_HotkeyUnavailable" xml:space="preserve">
+    <value>Raccourci {0} indisponible : déjà utilisé par une autre application.</value>
+  </data>
+  <data name="Settings_ImageQuality" xml:space="preserve">
+    <value>Qualité d'image</value>
+  </data>
+  <data name="Settings_KeepInMenuBar" xml:space="preserve">
+    <value>Garder l'application dans la barre des menus</value>
+  </data>
+  <data name="Settings_KeepInMenuBarHint" xml:space="preserve">
+    <value>Fermer la fenêtre garde l'application active, joignable par son icône et par le raccourci de recherche rapide.</value>
+  </data>
+  <data name="Settings_KeepInTray" xml:space="preserve">
+    <value>Garder l'application dans la zone de notification</value>
+  </data>
+  <data name="Settings_KeepInTrayHint" xml:space="preserve">
+    <value>La croix réduit l'application au lieu de la quitter.</value>
+  </data>
+  <data name="Settings_KeyboardShortcut" xml:space="preserve">
+    <value>Raccourci clavier</value>
+  </data>
   <data name="Settings_Language" xml:space="preserve">
     <value>Langue</value>
   </data>
@@ -107,5 +569,187 @@
   </data>
   <data name="Settings_LanguagePending" xml:space="preserve">
     <value>La nouvelle langue s'appliquera au prochain démarrage de l'application.</value>
+  </data>
+  <data name="Settings_LogFolder" xml:space="preserve">
+    <value>Dossier : {0}</value>
+  </data>
+  <data name="Settings_LoginTokenHint" xml:space="preserve">
+    <value>Un jeton de connexion propre à ce poste remplace le code à deux facteurs et n'expire pas. Il se révoque ici, ou depuis « Mon compte » sur le serveur.</value>
+  </data>
+  <data name="Settings_NoAccount" xml:space="preserve">
+    <value>Aucun compte mémorisé.</value>
+  </data>
+  <data name="Settings_OpenAtLogin" xml:space="preserve">
+    <value>Ouvrir à la connexion de session</value>
+  </data>
+  <data name="Settings_OpenLogFolder" xml:space="preserve">
+    <value>Ouvrir le dossier des journaux</value>
+  </data>
+  <data name="Settings_OpenMode" xml:space="preserve">
+    <value>Ouverture des sessions</value>
+  </data>
+  <data name="Settings_OpenModeFullScreen" xml:space="preserve">
+    <value>Plein écran</value>
+  </data>
+  <data name="Settings_OpenModeHint" xml:space="preserve">
+    <value>En plein écran : souris en haut de l'écran pour la barre d'outils, Ctrl+Maj+F pour revenir.</value>
+  </data>
+  <data name="Settings_OpenModeMaximized" xml:space="preserve">
+    <value>Plein écran fenêtré (agrandie)</value>
+  </data>
+  <data name="Settings_OpenModeWindow" xml:space="preserve">
+    <value>Fenêtre habituelle</value>
+  </data>
+  <data name="Settings_PasswordEncryptedWindows" xml:space="preserve">
+    <value>Le mot de passe est chiffré pour votre session Windows.</value>
+  </data>
+  <data name="Settings_PasswordKeychainSession" xml:space="preserve">
+    <value>Le mot de passe est conservé dans le Trousseau de votre session.</value>
+  </data>
+  <data name="Settings_QualityBalanced" xml:space="preserve">
+    <value>Équilibrée</value>
+  </data>
+  <data name="Settings_QualityFluid" xml:space="preserve">
+    <value>Fluide — vidéo</value>
+  </data>
+  <data name="Settings_QualityHigh" xml:space="preserve">
+    <value>Haute — image nette</value>
+  </data>
+  <data name="Settings_QualityHint" xml:space="preserve">
+    <value>Dépannage : compression maximale, image réduite et 5 img/s au plus, pour garder la main sur une connexion faible. Fluide : 40 img/s en bonne qualité, pour suivre une vidéo.</value>
+  </data>
+  <data name="Settings_QualityLow" xml:space="preserve">
+    <value>Basse — réseau lent</value>
+  </data>
+  <data name="Settings_QualityTroubleshoot" xml:space="preserve">
+    <value>Dépannage — liaison très lente</value>
+  </data>
+  <data name="Settings_QuickSearch" xml:space="preserve">
+    <value>Recherche rapide</value>
+  </data>
+  <data name="Settings_QuickSearchIntro" xml:space="preserve">
+    <value>Ouvre une palette de recherche par-dessus vos autres applications.</value>
+  </data>
+  <data name="Settings_RememberCredentials" xml:space="preserve">
+    <value>Mémoriser les identifiants</value>
+  </data>
+  <data name="Settings_RestartClosesWindows" xml:space="preserve">
+    <value>Les sessions et fenêtres ouvertes seront fermées.</value>
+  </data>
+  <data name="Settings_RestartFailed" xml:space="preserve">
+    <value>Le redémarrage a échoué : {0}
+
+Relancez l'application à la main.</value>
+  </data>
+  <data name="Settings_RestartNowQuestion" xml:space="preserve">
+    <value>Redémarrer maintenant ?</value>
+  </data>
+  <data name="Settings_Scale" xml:space="preserve">
+    <value>Échelle de l'image</value>
+  </data>
+  <data name="Settings_Scale100" xml:space="preserve">
+    <value>100 % — taille réelle</value>
+  </data>
+  <data name="Settings_Scale33" xml:space="preserve">
+    <value>33 %</value>
+  </data>
+  <data name="Settings_Scale50" xml:space="preserve">
+    <value>50 %</value>
+  </data>
+  <data name="Settings_Scale75" xml:space="preserve">
+    <value>75 %</value>
+  </data>
+  <data name="Settings_ScaleHint" xml:space="preserve">
+    <value>L'agent encode moins de pixels : c'est le réglage le plus efficace sur les liaisons lentes. Modifiable par session dans le menu « ⋯ ».</value>
+  </data>
+  <data name="Settings_SelfSignedHint" xml:space="preserve">
+    <value>Le certificat présenté à la première connexion est retenu ; un certificat différent sera ensuite refusé.</value>
+  </data>
+  <data name="Settings_Server" xml:space="preserve">
+    <value>Serveur</value>
+  </data>
+  <data name="Settings_ServerChanged" xml:space="preserve">
+    <value>Le serveur a changé : reconnectez-vous.</value>
+  </data>
+  <data name="Settings_SignedInAs" xml:space="preserve">
+    <value>Connecté en tant que « {0} »</value>
+  </data>
+  <data name="Settings_SignedOut" xml:space="preserve">
+    <value>Vous êtes déconnecté.</value>
+  </data>
+  <data name="Settings_SignOut" xml:space="preserve">
+    <value>Se déconnecter</value>
+  </data>
+  <data name="Settings_SignOutConfirmTitle" xml:space="preserve">
+    <value>Se déconnecter ?</value>
+  </data>
+  <data name="Settings_SignOutHint" xml:space="preserve">
+    <value>Ferme la session et efface le mot de passe mémorisé.</value>
+  </data>
+  <data name="Settings_SignOutPasswordNote" xml:space="preserve">
+    <value>Le mot de passe mémorisé sera effacé : il faudra le ressaisir à la prochaine connexion.</value>
+  </data>
+  <data name="Settings_SignOutSessions_One" xml:space="preserve">
+    <value>{0} session(s) en cours seront fermées.</value>
+  </data>
+  <data name="Settings_SignOutSessions_Other" xml:space="preserve">
+    <value>{0} session(s) en cours seront fermées.</value>
+  </data>
+  <data name="Settings_SignOutTrustNote" xml:space="preserve">
+    <value>L'autorisation de ce poste sera retirée : un code à deux facteurs sera redemandé.</value>
+  </data>
+  <data name="Settings_StartMinimized" xml:space="preserve">
+    <value>Démarrer réduit dans la zone de notification</value>
+  </data>
+  <data name="Settings_StartMinimizedMenuBar" xml:space="preserve">
+    <value>Démarrer réduit dans la barre des menus</value>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>Démarrer avec Windows</value>
+  </data>
+  <data name="Settings_TabbedSessions" xml:space="preserve">
+    <value>Regrouper les sessions en onglets</value>
+  </data>
+  <data name="Settings_TabbedSessionsHint" xml:space="preserve">
+    <value>Décochez pour ouvrir chaque session dans sa propre fenêtre. S'applique aux nouvelles sessions.</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Réglages</value>
+  </data>
+  <data name="Settings_TokenRefused" xml:space="preserve">
+    <value>Le serveur refuse les jetons de connexion pour ce compte.</value>
+  </data>
+  <data name="Settings_TrustCookie" xml:space="preserve">
+    <value>Ce poste est mémorisé : le code n'est pas redemandé.</value>
+  </data>
+  <data name="Settings_TrustCookieUntil" xml:space="preserve">
+    <value>Ce poste est mémorisé jusqu'au {0:d}.</value>
+  </data>
+  <data name="Settings_TrustDeviceButton" xml:space="preserve">
+    <value>Autoriser ce poste sans limite</value>
+  </data>
+  <data name="Settings_TrustDone" xml:space="preserve">
+    <value>Ce poste est autorisé : plus aucun code à saisir.</value>
+  </data>
+  <data name="Settings_TrustNone" xml:space="preserve">
+    <value>Le code à deux facteurs est demandé à chaque connexion.</value>
+  </data>
+  <data name="Settings_TrustToken" xml:space="preserve">
+    <value>Ce poste est autorisé sans limite de durée.</value>
+  </data>
+  <data name="Settings_TrustTokenNamed" xml:space="preserve">
+    <value>Ce poste est autorisé sans limite de durée (jeton « {0} »).</value>
+  </data>
+  <data name="Settings_UpdateInstallHint" xml:space="preserve">
+    <value>L'installation ferme puis relance l'application.</value>
+  </data>
+  <data name="Settings_Updates" xml:space="preserve">
+    <value>Mises à jour</value>
+  </data>
+  <data name="Settings_VerboseLog" xml:space="preserve">
+    <value>Journal détaillé</value>
+  </data>
+  <data name="Settings_VerboseLogHint" xml:space="preserve">
+    <value>Enregistre aussi les échanges de protocole. Plus volumineux.</value>
   </data>
 </root>

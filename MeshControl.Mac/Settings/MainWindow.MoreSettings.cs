@@ -30,8 +30,8 @@ public partial class MainWindow
         HotkeyBox.IsEnabled = Settings.QuickSearchEnabled;
         HotkeyWarning.IsVisible = false;
         HotkeyHint.Text = OperatingSystem.IsMacOS()
-            ? "Cliquez puis pressez la combinaison voulue (avec ⌃, ⌥, ⇧ ou ⌘)."
-            : "Cliquez puis pressez la combinaison voulue (avec Ctrl, Alt, Maj ou Win).";
+            ? Strings.Settings_HotkeyHintMac
+            : Strings.Settings_HotkeyHint;
         _pendingHotkey = null;
 
         VerboseLogCheck.IsChecked = Settings.VerboseLogging;
@@ -109,7 +109,7 @@ public partial class MainWindow
         {
             // Presque toujours un conflit avec une autre application : on le
             // signale sans bloquer le reste de l'application.
-            ShowToast($"Raccourci {CurrentHotkeyCombo.Display} indisponible : déjà utilisé par une autre application.");
+            ShowToast(string.Format(Strings.Settings_HotkeyUnavailable, CurrentHotkeyCombo.Display));
         }
         HotkeyHintBadge.IsVisible = _hotkey.IsRegistered;
         HotkeyHintText.Text = HotkeyLabel;
@@ -122,7 +122,7 @@ public partial class MainWindow
         HotkeyBox.IsEnabled = QuickSearchCheck.IsChecked == true;
     }
 
-    private void HotkeyBox_GotFocus(object? sender, FocusChangedEventArgs e) => HotkeyBox.Text = "Pressez la combinaison…";
+    private void HotkeyBox_GotFocus(object? sender, FocusChangedEventArgs e) => HotkeyBox.Text = Strings.Settings_HotkeyPress;
 
     private void HotkeyBox_LostFocus(object? sender, RoutedEventArgs e)
         => HotkeyBox.Text = (_pendingHotkey ?? CurrentHotkeyCombo).Display;
@@ -137,13 +137,13 @@ public partial class MainWindow
         if (e.KeyModifiers == KeyModifiers.None)
         {
             ShowHotkeyWarning(OperatingSystem.IsMacOS()
-                ? "Ajoutez au moins un modificateur (⌃, ⌥, ⇧ ou ⌘) : sans cela, la touche serait capturée dans toutes les applications."
-                : "Ajoutez au moins un modificateur (Ctrl, Alt, Maj ou Win) : sans cela, la touche serait capturée dans toutes les applications.");
+                ? Strings.Settings_HotkeyNeedsModifierMac
+                : Strings.Settings_HotkeyNeedsModifier);
             return;
         }
         if (HotkeyCombo.MacKeyCode(e.Key) is null || HotkeyCombo.VirtualKey(e.Key) == 0)
         {
-            ShowHotkeyWarning("Choisissez une lettre, un chiffre, une touche de fonction ou Espace.");
+            ShowHotkeyWarning(Strings.Settings_HotkeyKeyUnsupported);
             return;
         }
 
@@ -232,20 +232,20 @@ public partial class MainWindow
         if (StoredLoginToken(host, user) is not null)
         {
             TrustStateText.Text = string.IsNullOrEmpty(Settings.LoginTokenName)
-                ? "Ce poste est autorisé sans limite de durée."
-                : $"Ce poste est autorisé sans limite de durée (jeton « {Settings.LoginTokenName} »).";
+                ? Strings.Settings_TrustToken
+                : string.Format(Strings.Settings_TrustTokenNamed, Settings.LoginTokenName);
             TrustDeviceButton.IsVisible = false;
             ForgetDeviceButton.IsVisible = true;
         }
         else if (!string.IsNullOrEmpty(Keychain.Read(CookieAccount(host, user))))
         {
-            TrustStateText.Text = "Ce poste est mémorisé : le code n'est pas redemandé.";
+            TrustStateText.Text = Strings.Settings_TrustCookie;
             TrustDeviceButton.IsVisible = canCreate;
             ForgetDeviceButton.IsVisible = true;
         }
         else
         {
-            TrustStateText.Text = "Le code à deux facteurs est demandé à chaque connexion.";
+            TrustStateText.Text = Strings.Settings_TrustNone;
             TrustDeviceButton.IsVisible = canCreate;
             ForgetDeviceButton.IsVisible = false;
         }
@@ -259,12 +259,12 @@ public partial class MainWindow
     {
         if (_connection is not { State: ConnectionState.Connected } connection)
         {
-            ShowSettingsFeedback("Connectez-vous d'abord au serveur.", isError: true);
+            ShowSettingsFeedback(Strings.Settings_ConnectFirst, isError: true);
             return;
         }
         if (!connection.CanCreateLoginToken)
         {
-            ShowSettingsFeedback("Cette session est déjà ouverte avec un jeton.", isError: true);
+            ShowSettingsFeedback(Strings.Settings_AlreadyToken, isError: true);
             return;
         }
 
@@ -276,7 +276,7 @@ public partial class MainWindow
             var token = await connection.CreateLoginTokenAsync($"Mesh Control — {Environment.MachineName}");
             if (token is null)
             {
-                ShowSettingsFeedback("Le serveur refuse les jetons de connexion pour ce compte.", isError: true);
+                ShowSettingsFeedback(Strings.Settings_TokenRefused, isError: true);
                 return;
             }
 
@@ -287,11 +287,11 @@ public partial class MainWindow
 
             Log.Info($"Jeton de connexion créé pour ce poste : {token.Name}", "Serveur");
             UpdateTrustStateUi();
-            ShowSettingsFeedback("Ce poste est autorisé : plus aucun code à saisir.");
+            ShowSettingsFeedback(Strings.Settings_TrustDone);
         }
         catch (Exception ex)
         {
-            ShowSettingsFeedback($"Échec : {ex.Message}", isError: true);
+            ShowSettingsFeedback(string.Format(Strings.Settings_Failed, ex.Message), isError: true);
         }
         finally
         {
@@ -316,7 +316,7 @@ public partial class MainWindow
 
         if (string.IsNullOrEmpty(tokenUser))
         {
-            ShowSettingsFeedback("Ce poste est oublié.");
+            ShowSettingsFeedback(Strings.Settings_Forgotten);
             return;
         }
 
@@ -324,10 +324,10 @@ public partial class MainWindow
         // serveur qui dit si le jeton est bien mort.
         if (_connection is { State: ConnectionState.Connected } connection && await connection.RevokeLoginTokenAsync(tokenUser))
         {
-            ShowSettingsFeedback("Ce poste est oublié, le jeton est révoqué.");
+            ShowSettingsFeedback(Strings.Settings_ForgottenRevoked);
             return;
         }
-        ShowSettingsFeedback("Ce poste est oublié. Le jeton reste à révoquer depuis « Mon compte » sur le serveur.");
+        ShowSettingsFeedback(Strings.Settings_ForgottenRevokeLater);
     }
 
     private void ShowSettingsFeedback(string message, bool isError = false)
@@ -344,8 +344,8 @@ public partial class MainWindow
         var pending = (DarkModeCheck.IsChecked == true) != Palette.IsDark;
         RestartForThemeButton.IsVisible = pending;
         DarkModeHint.Text = pending
-            ? "Le nouveau thème s'appliquera au prochain démarrage de l'application."
-            : "Pour toutes les fenêtres de l'application. S'applique au prochain démarrage.";
+            ? Strings.Settings_DarkThemePending
+            : Strings.Settings_DarkThemeHint;
     }
 
     /// <summary>
@@ -356,8 +356,8 @@ public partial class MainWindow
     {
         var others = Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime life
                      && life.Windows.Any(w => w != this && w.IsVisible);
-        if (others && !await Dialogs.ConfirmAsync(this, "Redémarrer maintenant ?",
-                "Les sessions et fenêtres ouvertes seront fermées.", "Redémarrer", danger: false))
+        if (others && !await Dialogs.ConfirmAsync(this, Strings.Settings_RestartNowQuestion,
+                Strings.Settings_RestartClosesWindows, Strings.Common_Restart, danger: false))
             return;
 
         Settings.DarkMode = DarkModeCheck.IsChecked == true;
@@ -378,7 +378,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             Log.Warning($"Redémarrage impossible : {ex.Message}", "Réglages");
-            await Dialogs.InformAsync(this, $"Le redémarrage a échoué : {ex.Message}\n\nRelancez l'application à la main.");
+            await Dialogs.InformAsync(this, string.Format(Strings.Settings_RestartFailed, ex.Message));
             return;
         }
 
