@@ -161,9 +161,7 @@ public static class Keychain
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static class WindowsSecrets
     {
-        private static string FilePath => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Mesh Control", "secrets-mac.json");
+        private static string FilePath => Path.Combine(AppPaths.Local, "secrets-mac.json");
 
         private static Dictionary<string, string> Load()
         {

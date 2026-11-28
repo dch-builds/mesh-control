@@ -126,9 +126,7 @@ public sealed class MacSettings : ICertificatePinStore
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Mesh Control", "settings-mac.json");
+    private static string FilePath => Path.Combine(AppPaths.Local, "settings-mac.json");
 
     public static MacSettings Load()
     {

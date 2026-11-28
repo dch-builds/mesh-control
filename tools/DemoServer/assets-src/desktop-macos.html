@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- Bureau macOS fictif (1920 × 1080). Données inventées. -->
+<html lang="fr">
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; font-family: -apple-system, "Segoe UI", system-ui, sans-serif; }
+  body { background:
+      radial-gradient(1100px 700px at 25% 30%, #f6a96b 0%, transparent 60%),
+      radial-gradient(1000px 700px at 80% 70%, #b06ad9 0%, transparent 60%),
+      linear-gradient(160deg, #3b2a6b 0%, #8a4fb0 50%, #f08a5d 100%); position: relative; }
+  .menubar { height: 30px; background: rgba(255,255,255,.35); backdrop-filter: blur(20px); display: flex; align-items: center;
+             padding: 0 16px; gap: 22px; font-size: 14px; color: #111; }
+  .menubar b { font-weight: 700; }
+  .menubar .logo { width: 14px; height: 14px; border-radius: 50%; background: #222; }
+  .menubar .sp { flex: 1; }
+  .window { position: absolute; left: 420px; top: 150px; width: 1080px; height: 640px; background: #fff; border-radius: 12px;
+            box-shadow: 0 30px 70px rgba(0,0,0,.35); overflow: hidden; }
+  .wt { height: 52px; background: #f4f4f6; border-bottom: 1px solid #ddd; display: flex; align-items: center; padding-left: 18px; gap: 8px; }
+  .wt i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .wt span { margin-left: 18px; font-size: 14px; font-weight: 600; color: #333; }
+  table { margin: 26px; border-collapse: collapse; font-size: 14px; width: calc(100% - 52px); }
+  th { text-align: left; color: #666; font-weight: 600; padding: 10px; border-bottom: 2px solid #e5e5ea; }
+  td { padding: 10px; border-bottom: 1px solid #f0f0f3; color: #222; }
+  td.n { text-align: right; }
+  .dock { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); height: 74px; padding: 9px 12px;
+          background: rgba(255,255,255,.3); backdrop-filter: blur(20px); border-radius: 22px; display: flex; gap: 10px; }
+  .dock i { width: 56px; height: 56px; border-radius: 14px; display: block; }
+</style>
+<body>
+  <div class="menubar"><span class="logo"></span><b>Tableur</b><span>Fichier</span><span>Édition</span><span>Insérer</span>
+    <span>Tableau</span><span>Présentation</span><span>Fenêtre</span><span>Aide</span><span class="sp"></span><span>sam. 28 nov.  10:42</span></div>
+  <div class="window">
+    <div class="wt"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>Tarifs 2027</span></div>
+    <table>
+      <tr><th>Référence</th><th>Prestation</th><th>Unité</th><th>Tarif 2026</th><th>Tarif 2027</th></tr>
+      <tr><td>P-101</td><td>Audit initial</td><td>forfait</td><td class="n">850 €</td><td class="n">890 €</td></tr>
+      <tr><td>P-102</td><td>Accompagnement</td><td>jour</td><td class="n">620 €</td><td class="n">640 €</td></tr>
+      <tr><td>P-103</td><td>Formation sur site</td><td>jour</td><td class="n">980 €</td><td class="n">1 010 €</td></tr>
+      <tr><td>P-104</td><td>Maintenance annuelle</td><td>an</td><td class="n">1 450 €</td><td class="n">1 490 €</td></tr>
+      <tr><td>P-105</td><td>Assistance à distance</td><td>heure</td><td class="n">75 €</td><td class="n">78 €</td></tr>
+      <tr><td>P-106</td><td>Déplacement</td><td>forfait</td><td class="n">60 €</td><td class="n">60 €</td></tr>
+      <tr><td>P-107</td><td>Rapport détaillé</td><td>forfait</td><td class="n">320 €</td><td class="n">330 €</td></tr>
+    </table>
+  </div>
+  <div class="dock">
+    <i style="background:linear-gradient(#5ac8fa,#1e7bf2)"></i><i style="background:linear-gradient(#ffd60a,#ff9f0a)"></i>
+    <i style="background:linear-gradient(#34c759,#1a9e3e)"></i><i style="background:linear-gradient(#ff6482,#e0245e)"></i>
+    <i style="background:linear-gradient(#bf5af2,#8e2de2)"></i><i style="background:linear-gradient(#e5e5ea,#a1a1a6)"></i>
+  </div>
+</body>
+</html>

@@ -22,9 +22,7 @@ public static class Log
     private static readonly BlockingCollection<string> Queue = new(new ConcurrentQueue<string>());
     private static readonly Lazy<string> DirectoryPath = new(() =>
     {
-        var path = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Mesh Control", "logs");
+        var path = Path.Combine(AppPaths.Local, "logs");
         Directory.CreateDirectory(path);
         return path;
     });
