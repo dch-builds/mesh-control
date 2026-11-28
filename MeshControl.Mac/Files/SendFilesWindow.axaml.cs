@@ -64,7 +64,7 @@ public partial class SendFilesWindow : ChromeWindow
         _rememberDestinations = rememberDestinations;
 
         InitializeComponent();
-        Title = "Envoyer des fichiers — Mesh Control";
+        Title = Strings.Files_SendWindowTitle;
 
         var preselectedNodes = preselected?.ToList() ?? [];
         var preselectedIds = preselectedNodes.Select(n => n.Id).ToHashSet();
@@ -75,7 +75,7 @@ public partial class SendFilesWindow : ChromeWindow
         var nodes = connection.Nodes.Values.ToList();
         _devices = nodes
             .Where(n => n is { IsOnline: true, HasAgent: true })
-            .Select(n => new TargetDevice(n, groups.GetValueOrDefault(n.MeshId, "Sans dossier")))
+            .Select(n => new TargetDevice(n, groups.GetValueOrDefault(n.MeshId, Strings.Files_NoFolder)))
             .OrderByDescending(d => preselectedIds.Contains(d.Node.Id))
             .ThenBy(d => d.GroupName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
@@ -88,7 +88,9 @@ public partial class SendFilesWindow : ChromeWindow
         }
 
         var unreachable = nodes.Count - _devices.Count;
-        OfflineHint.Text = unreachable > 0 ? $"{unreachable} hors ligne non listé{(unreachable > 1 ? "s" : "")}" : "";
+        OfflineHint.Text = unreachable > 0
+            ? Plural(unreachable, Strings.Files_OfflineNotListed_One, Strings.Files_OfflineNotListed_Other)
+            : "";
 
         var settings = App.Settings;
         WindowsPathBox.Text = string.IsNullOrWhiteSpace(settings.TransferWindowsFolder)
@@ -122,8 +124,9 @@ public partial class SendFilesWindow : ChromeWindow
         return windows.Length == 2 && windows[1] == ':' ? windows + "\\" : windows;
     }
 
-    private static string Plural(int count, string singular, string plural)
-        => $"{count} {(count > 1 ? plural : singular)}";
+    /// <param name="one">Texte du singulier, le nombre en {0}.</param>
+    /// <param name="other">Texte du pluriel, le nombre en {0}.</param>
+    private static string Plural(int count, string one, string other) => FileRow.Plural(count, one, other);
 
     // MARK: - Étape 1 : les fichiers
 
@@ -131,7 +134,7 @@ public partial class SendFilesWindow : ChromeWindow
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Choisir les fichiers à envoyer",
+            Title = Strings.Files_ChooseFilesToSend,
             AllowMultiple = true,
         });
         var paths = files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
@@ -142,7 +145,7 @@ public partial class SendFilesWindow : ChromeWindow
     {
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Choisir les dossiers à envoyer",
+            Title = Strings.Files_ChooseFoldersToSend,
             AllowMultiple = true,
         });
         var paths = folders.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
@@ -171,8 +174,8 @@ public partial class SendFilesWindow : ChromeWindow
         var unreadable = prepared.Count(e => e is null);
         if (unreadable > 0)
             await Dialogs.InformAsync(this, unreadable == 1
-                ? "Un élément n'a pas pu être lu et a été écarté."
-                : $"{unreadable} éléments n'ont pas pu être lus et ont été écartés.");
+                ? Strings.Files_UnreadableRemoved_One
+                : string.Format(Strings.Files_UnreadableRemoved_Other, unreadable));
     }
 
     private void RefreshFileList()
@@ -250,25 +253,25 @@ public partial class SendFilesWindow : ChromeWindow
 
         var fileCount = _entries.Sum(e => e.Files.Count);
         var size = _entries.Sum(e => e.TotalSize);
-        FilesSummary.Text = _preparing ? "Préparation…"
+        FilesSummary.Text = _preparing ? Strings.Files_Preparing
                           : fileCount == 0 ? ""
-                          : $"{Plural(fileCount, "fichier", "fichiers")} · {FileRow.FormatBytes(size)}";
+                          : $"{Plural(fileCount, Strings.Files_FileCount_One, Strings.Files_FileCount_Other)} · {FileRow.FormatBytes(size)}";
         FilesDropZone.IsVisible = _entries.Count == 0;
         FileListBox.IsVisible = _entries.Count > 0;
         ClearFilesButton.IsVisible = _entries.Count > 1;
 
         var selected = _devices.Where(d => d.IsSelected).ToList();
-        DevicesSummary.Text = selected.Count == 0 ? "Aucun sélectionné"
-                            : Plural(selected.Count, "sélectionné", "sélectionnés");
+        DevicesSummary.Text = selected.Count == 0 ? Strings.Files_NoneSelected
+                            : Plural(selected.Count, Strings.Files_SelectedCount_One, Strings.Files_SelectedCount_Other);
 
         if (_devices.Count == 0)
         {
-            NoDeviceText.Text = "Aucune machine en ligne avec un agent : il n'y a pour l'instant aucun destinataire possible.";
+            NoDeviceText.Text = Strings.Files_NoOnlineDevice;
             NoDeviceText.IsVisible = true;
         }
         else if (_visibleDevices.Count == 0)
         {
-            NoDeviceText.Text = "Aucun appareil ne correspond à la recherche.";
+            NoDeviceText.Text = Strings.Files_NoDeviceMatch;
             NoDeviceText.IsVisible = true;
         }
         else
@@ -287,7 +290,8 @@ public partial class SendFilesWindow : ChromeWindow
                                  && (!anyUnix || (UnixPathBox.Text?.Trim().Length ?? 0) > 0);
 
         SendButton.IsEnabled = fileCount > 0 && selected.Count > 0 && destinationsFilled && !_preparing;
-        SendButtonText.Text = selected.Count > 1 ? $"Envoyer vers {selected.Count} appareils" : "Envoyer";
+        SendButtonText.Text = selected.Count > 1 ? string.Format(Strings.Files_SendToDevices, selected.Count)
+                                                 : Strings.Files_Send;
     }
 
     // MARK: - Envoi
@@ -305,15 +309,13 @@ public partial class SendFilesWindow : ChromeWindow
         if (selected.Any(d => d.IsWindows)
             && !(windowsRoot.Length >= 2 && windowsRoot[1] == ':') && !windowsRoot.StartsWith(@"\\"))
         {
-            await Dialogs.InformAsync(this, "La destination Windows doit être un chemin complet, par exemple "
-                                            + $"« {DefaultWindowsFolder} ».");
+            await Dialogs.InformAsync(this, string.Format(Strings.Files_WindowsDestinationInvalid, DefaultWindowsFolder));
             WindowsPathBox.Focus();
             return;
         }
         if (selected.Any(d => !d.IsWindows) && !unixRoot.StartsWith('/'))
         {
-            await Dialogs.InformAsync(this, "La destination Linux / macOS doit commencer par « / », par exemple "
-                                            + $"« {DefaultUnixFolder} ».");
+            await Dialogs.InformAsync(this, string.Format(Strings.Files_UnixDestinationInvalid, DefaultUnixFolder));
             UnixPathBox.Focus();
             return;
         }
@@ -409,14 +411,14 @@ public partial class SendFilesWindow : ChromeWindow
             target.Connecting();
             await session.StartAsync(listOnStart: false);
             if (session.State != FilesSessionState.Ready)
-                throw new MeshException(session.CloseReason ?? "Connexion à la machine impossible.");
+                throw new MeshException(session.CloseReason ?? Strings.Files_DeviceConnectFailed);
             ct.ThrowIfCancellationRequested();
 
             var root = target.Destination;
             if (_createFolders)
                 await session.EnsureDirectoryAsync(root, ct);
             else if (await session.ListDirectoryAsync(root, ct) is null)
-                throw new MeshException($"Le dossier « {root} » n'existe pas sur cette machine.");
+                throw new MeshException(string.Format(Strings.Files_FolderMissingOnDevice, root));
 
             // Chaque sous-dossier n'est vérifié qu'une fois par machine.
             var ensured = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { root };
@@ -437,7 +439,7 @@ public partial class SendFilesWindow : ChromeWindow
             }
 
             target.Complete();
-            Log.Info($"{Plural(_files.Count, "fichier envoyé", "fichiers envoyés")} à {target.Name} "
+            Log.Info($"{_files.Count} {(_files.Count > 1 ? "fichiers envoyés" : "fichier envoyé")} à {target.Name} "
                    + $"({target.Destination})", "Fichiers");
         }
         catch (OperationCanceledException)
@@ -483,16 +485,17 @@ public partial class SendFilesWindow : ChromeWindow
         var speed = _targets.Sum(t => t.BytesPerSecond);
 
         OverallBar.Value = fraction;
-        OverallPercent.Text = $"{Math.Floor(fraction * 100)} %";
+        OverallPercent.Text = string.Format(Strings.Transfer_Percent, Math.Floor(fraction * 100));
 
-        var devices = Plural(_targets.Count, "appareil", "appareils");
+        var devices = Plural(_targets.Count, Strings.Files_DeviceCount_One, Strings.Files_DeviceCount_Other);
         if (_running > 0)
         {
-            OverallTitle.Text = $"Envoi vers {devices}";
+            OverallTitle.Text = string.Format(Strings.Files_SendingTo, devices);
             var parts = new List<string>
             {
-                $"{done} terminé{(done > 1 ? "s" : "")} sur {_targets.Count}",
-                $"{FileRow.FormatBytes(sent)} sur {FileRow.FormatBytes(total)}",
+                string.Format(FileRow.PluralForm(done, Strings.Files_DoneOfDevices_One, Strings.Files_DoneOfDevices_Other),
+                              done, _targets.Count),
+                string.Format(Strings.Transfer_BytesOf, FileRow.FormatBytes(sent), FileRow.FormatBytes(total)),
             };
             if (FileRow.FormatSpeed(speed) is { Length: > 0 } rate) parts.Add(rate);
             if (FileRow.FormatRemaining(total - sent, speed) is { Length: > 0 } eta) parts.Add(eta);
@@ -501,17 +504,19 @@ public partial class SendFilesWindow : ChromeWindow
         }
         else if (toRetry == 0)
         {
-            OverallTitle.Text = "Envoi terminé";
-            OverallSubtitle.Text = $"{Plural(_files.Count, "fichier livré", "fichiers livrés")} "
-                                 + $"sur {devices} · {FileRow.FormatBytes(total)}";
+            OverallTitle.Text = Strings.Files_SendComplete;
+            OverallSubtitle.Text = string.Format(
+                FileRow.PluralForm(_files.Count, Strings.Files_DeliveredSummary_One, Strings.Files_DeliveredSummary_Other),
+                _files.Count, devices, FileRow.FormatBytes(total));
             SetOverallBadge(IconKind.Check, "#E4F8E8", "#248A3D", "#34C759");
         }
         else
         {
             OverallTitle.Text = done == 0
-                ? "L'envoi n'a pas abouti"
-                : $"{done} réussi{(done > 1 ? "s" : "")}, {toRetry} à reprendre";
-            OverallSubtitle.Text = "Les fichiers déjà reçus ne sont pas renvoyés lors d'une nouvelle tentative.";
+                ? Strings.Files_SendFailed
+                : string.Format(FileRow.PluralForm(done, Strings.Files_PartialSuccess_One, Strings.Files_PartialSuccess_Other),
+                                done, toRetry);
+            OverallSubtitle.Text = Strings.Files_RetrySkipsReceived;
             SetOverallBadge(IconKind.Warning, "#FFF4E5", "#B25E09", "#FF9F0A");
         }
 
@@ -564,8 +569,8 @@ public partial class SendFilesWindow : ChromeWindow
         if (_running == 0 || _closeConfirmed) return;
         e.Cancel = true;
 
-        if (!await Dialogs.ConfirmAsync(this, "Interrompre les envois ?",
-                "Des envois sont encore en cours. Les interrompre et fermer la fenêtre ?", "Interrompre"))
+        if (!await Dialogs.ConfirmAsync(this, Strings.Files_StopSendingTitle,
+                Strings.Files_CloseWhileSending, Strings.Files_Stop))
             return;
         _closeConfirmed = true;
         _cancellation?.Cancel();

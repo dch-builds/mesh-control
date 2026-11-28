@@ -41,13 +41,13 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
 
         InitializeComponent();
 
-        Title = $"{node.Name} — Fichiers";
-        WindowTitleBar.Title = "Fichiers — Mesh Control";
+        Title = string.Format(Strings.Files_WindowTitleForDevice, node.Name);
+        WindowTitleBar.Title = Strings.Files_WindowTitle;
         TitleText.Text = node.Name;
         RemotePaneTitleText.Text = node.Name;
-        LocalMenuReveal.Header = OperatingSystem.IsMacOS() ? "Afficher dans le Finder" : "Afficher dans l'Explorateur";
-        SetStatus("Connexion…", "#EFEFF4", "#8A8A8E");
-        ShowEmptyState(IconKind.Folder, "Connexion à la machine…", "", loading: true);
+        LocalMenuReveal.Header = OperatingSystem.IsMacOS() ? Strings.Files_RevealInFinder : Strings.Files_RevealInExplorer;
+        SetStatus(Strings.Files_Connecting, "#EFEFF4", "#8A8A8E");
+        ShowEmptyState(IconKind.Folder, Strings.Files_ConnectingToMachine, "", loading: true);
         TransferList.ItemsSource = _transfers;
         UpdateBreadcrumb();
 
@@ -100,15 +100,15 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         switch (_session.State)
         {
             case FilesSessionState.Connecting:
-                SetStatus("Connexion…", "#EFEFF4", "#8A8A8E");
+                SetStatus(Strings.Files_Connecting, "#EFEFF4", "#8A8A8E");
                 break;
             case FilesSessionState.Ready:
-                SetStatus("Connecté", "#E4F8E8", "#248A3D");
+                SetStatus(Strings.Files_Connected, "#E4F8E8", "#248A3D");
                 break;
             case FilesSessionState.Closed:
-                SetStatus("Session fermée", "#FDE8E7", "#C0392B");
-                ShowEmptyState(IconKind.Error, "Session fermée",
-                    _session.CloseReason ?? "La connexion à la machine a pris fin.");
+                SetStatus(Strings.Files_SessionClosed, "#FDE8E7", "#C0392B");
+                ShowEmptyState(IconKind.Error, Strings.Files_SessionClosed,
+                    _session.CloseReason ?? Strings.Files_ConnectionEnded);
                 FileList.ItemsSource = null;
                 break;
         }
@@ -124,17 +124,18 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         if (_session.LastError is { } error)
         {
             SetStatus(error, "#FFF4E5", "#B25E09");
-            ShowEmptyState(IconKind.Warning, "Ce dossier n'a pas pu être lu",
-                "Droits insuffisants, ou le chemin n'existe plus.");
+            ShowEmptyState(IconKind.Warning, Strings.Files_FolderUnreadableTitle,
+                Strings.Files_FolderUnreadableHint);
         }
         else
         {
             if (_session.State == FilesSessionState.Ready)
-                SetStatus(Plural(_session.Entries.Count, "élément", "éléments"), "#E4F8E8", "#248A3D");
+                SetStatus(Plural(_session.Entries.Count, Strings.Files_ItemCount_One, Strings.Files_ItemCount_Other),
+                          "#E4F8E8", "#248A3D");
 
             if (_session.Entries.Count == 0)
-                ShowEmptyState(IconKind.Folder, "Ce dossier est vide",
-                    CanUploadHereSilently() ? "Glissez des fichiers ou des dossiers ici pour les envoyer." : "");
+                ShowEmptyState(IconKind.Folder, Strings.Files_FolderEmpty,
+                    CanUploadHereSilently() ? Strings.Files_FolderEmptyHint : "");
             else
                 EmptyState.IsVisible = false;
         }
@@ -163,8 +164,9 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         EmptyState.IsVisible = true;
     }
 
-    private static string Plural(int count, string singular, string plural)
-        => $"{count} {(count > 1 ? plural : singular)}";
+    /// <param name="one">Texte du singulier, le nombre en {0}.</param>
+    /// <param name="other">Texte du pluriel, le nombre en {0}.</param>
+    private static string Plural(int count, string one, string other) => FileRow.Plural(count, one, other);
 
     private Task InformAsync(string message)
         => Dialogs.InformAsync(Host, message);
@@ -215,7 +217,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
     {
         var components = _session.PathComponents;
         BuildBreadcrumb(BreadcrumbPanel, BreadcrumbScroller,
-            _session.IsWindows ? "Cet ordinateur" : "/", _session.IsWindows ? IconKind.Computer : IconKind.Drive,
+            _session.IsWindows ? Strings.Files_ThisComputer : "/", _session.IsWindows ? IconKind.Computer : IconKind.Drive,
             components, index => _session.GoToAsync(index),
             index => string.Join("/", components.Take(index + 1)));
     }
@@ -359,7 +361,8 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         var failed = _transfers.Count(t => t.State == TransferState.Failed);
         if (failed > 0)
         {
-            SetStatus($"{Plural(failed, "transfert", "transferts")} en échec", "#FFF4E5", "#B25E09");
+            SetStatus(Plural(failed, Strings.Transfer_FailedCount_One, Strings.Transfer_FailedCount_Other),
+                      "#FFF4E5", "#B25E09");
             SetTransfersExpanded(true);
         }
 
@@ -416,7 +419,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         _transfersExpanded = expanded;
         TransferListHost.IsVisible = expanded;
         ToggleTransfersGlyph.Kind = expanded ? IconKind.ChevronDown : IconKind.ChevronUp;
-        ToolTip.SetTip(ToggleTransfersButton, expanded ? "Masquer le détail" : "Afficher le détail");
+        ToolTip.SetTip(ToggleTransfersButton, expanded ? Strings.Transfer_HideDetails : Strings.Transfer_ShowDetails);
     }
 
     /// <summary>Résumé du lot : où il en est, à quel débit, pour combien de temps encore.</summary>
@@ -449,11 +452,16 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
 
         if (_queueRunning)
         {
-            var verb = uploads ? "Envoi" : downloads ? "Téléchargement" : "Transfert";
+            var title = uploads ? Strings.Transfer_UploadingProgress
+                      : downloads ? Strings.Transfer_DownloadingProgress
+                      : Strings.Transfer_TransferringProgress;
             var total = done + failed + waiting;
-            TransferTitle.Text = $"{verb} en cours · {Math.Min(done + failed + 1, total)} sur {total}";
+            TransferTitle.Text = string.Format(title, Math.Min(done + failed + 1, total), total);
             var speed = _current?.BytesPerSecond ?? 0;
-            var parts = new List<string> { $"{FileRow.FormatBytes(doneBytes)} sur {FileRow.FormatBytes(totalBytes)}" };
+            var parts = new List<string>
+            {
+                string.Format(Strings.Transfer_BytesOf, FileRow.FormatBytes(doneBytes), FileRow.FormatBytes(totalBytes)),
+            };
             if (FileRow.FormatSpeed(speed) is { Length: > 0 } rate) parts.Add(rate);
             if (FileRow.FormatRemaining(totalBytes - doneBytes, speed) is { Length: > 0 } eta) parts.Add(eta);
             TransferSubtitle.Text = string.Join(" · ", parts);
@@ -462,24 +470,26 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         }
         else if (failed > 0)
         {
-            TransferTitle.Text = $"{Plural(done, "fichier transféré", "fichiers transférés")}, {failed} en échec";
-            TransferSubtitle.Text = "Survolez une ligne pour le détail, ou relancez-la avec ↻.";
+            TransferTitle.Text = string.Format(
+                FileRow.PluralForm(done, Strings.Transfer_DoneWithFailures_One, Strings.Transfer_DoneWithFailures_Other),
+                done, failed);
+            TransferSubtitle.Text = Strings.Transfer_FailedHint;
             SetTransferBadge(IconKind.Warning, "#FFF4E5", "#B25E09");
             TransferBar.Foreground = Palette.Brush("#FF9F0A");
         }
         else if (done > 0)
         {
-            TransferTitle.Text = uploads ? Plural(done, "fichier envoyé", "fichiers envoyés")
-                               : downloads ? Plural(done, "fichier téléchargé", "fichiers téléchargés")
-                               : Plural(done, "fichier transféré", "fichiers transférés");
-            TransferSubtitle.Text = $"{FileRow.FormatBytes(totalBytes)} au total";
+            TransferTitle.Text = uploads ? Plural(done, Strings.Transfer_UploadedCount_One, Strings.Transfer_UploadedCount_Other)
+                               : downloads ? Plural(done, Strings.Transfer_DownloadedCount_One, Strings.Transfer_DownloadedCount_Other)
+                               : Plural(done, Strings.Transfer_TransferredCount_One, Strings.Transfer_TransferredCount_Other);
+            TransferSubtitle.Text = string.Format(Strings.Transfer_TotalSize, FileRow.FormatBytes(totalBytes));
             SetTransferBadge(IconKind.Check, "#E4F8E8", "#248A3D");
             TransferBar.Foreground = Palette.Resource("OnlineBrush");
         }
         else
         {
-            TransferTitle.Text = "Transferts annulés";
-            TransferSubtitle.Text = "Relancez un fichier avec ↻, ou effacez la liste.";
+            TransferTitle.Text = Strings.Transfer_AllCancelled;
+            TransferSubtitle.Text = Strings.Transfer_CancelledHint;
             SetTransferBadge(IconKind.Close, "#EFEFF4", "#8A8A8E");
             TransferBar.Foreground = Palette.Resource("OfflineBrush");
         }
@@ -499,7 +509,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         if (!await CanUploadHereAsync()) return;
         var files = await Host.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Choisir les fichiers à envoyer",
+            Title = Strings.Files_ChooseFilesToUpload,
             AllowMultiple = true,
         });
         var paths = files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
@@ -512,7 +522,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
     private async Task<bool> CanUploadHereAsync()
     {
         if (CanUploadHereSilently()) return true;
-        await InformAsync("Ouvrez d'abord un lecteur : on ne peut pas déposer un fichier à la racine de « Cet ordinateur ».");
+        await InformAsync(Strings.Files_OpenDriveFirst);
         return false;
     }
 
@@ -521,15 +531,16 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
     {
         var target = _session.CurrentPath;
         var hasDirectories = paths.Any(Directory.Exists);
-        if (hasDirectories) SetStatus("Préparation de l'envoi…", "#E8F2FE", "#0A84FF");
+        if (hasDirectories) SetStatus(Strings.Transfer_PreparingUpload, "#E8F2FE", "#0A84FF");
 
         var (items, unreadable) = await Task.Run(() => PlanUploads(paths, target));
         Enqueue(items);
 
         if (unreadable > 0)
-            SetStatus(Plural(unreadable, "élément illisible ignoré", "éléments illisibles ignorés"), "#FFF4E5", "#B25E09");
+            SetStatus(Plural(unreadable, Strings.Files_UnreadableSkipped_One, Strings.Files_UnreadableSkipped_Other),
+                      "#FFF4E5", "#B25E09");
         else if (items.Count == 0 && hasDirectories)
-            SetStatus("Aucun fichier à envoyer dans ce dossier", "#EFEFF4", "#8A8A8E");
+            SetStatus(Strings.Files_NoFileToUpload, "#EFEFF4", "#8A8A8E");
     }
 
     private (List<TransferItem> Items, int Unreadable) PlanUploads(IEnumerable<string> paths, string target)
@@ -606,7 +617,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         {
             var file = await Host.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
-                Title = "Enregistrer le fichier",
+                Title = Strings.Files_SaveFileTitle,
                 SuggestedFileName = SafeLocalName(single.Name),
             });
             if (file?.TryGetLocalPath() is not { } destination) return;
@@ -616,7 +627,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
 
         var folders = await Host.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Choisir le dossier de destination",
+            Title = Strings.Files_ChooseDestinationFolder,
         });
         if (folders.FirstOrDefault()?.TryGetLocalPath() is not { } folder) return;
         await DownloadToFolderAsync(selection, folder);
@@ -628,8 +639,8 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         var selection = SelectedRows.Where(r => r.Entry.Kind != FileKind.Drive).ToList();
         if (selection.Count > 0) return selection;
         await InformAsync(SelectedRows.Count > 0
-            ? "Un lecteur entier ne se télécharge pas : ouvrez-le et sélectionnez les fichiers ou dossiers voulus."
-            : "Sélectionnez au moins un fichier ou un dossier à télécharger.");
+            ? Strings.Files_CannotDownloadDrive
+            : Strings.Files_SelectSomethingToDownload);
         return null;
     }
 
@@ -646,7 +657,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         var directories = selection.Where(r => r.IsDirectory).ToList();
         if (directories.Count > 0)
         {
-            SetStatus("Préparation du téléchargement…", "#E8F2FE", "#0A84FF");
+            SetStatus(Strings.Transfer_PreparingDownload, "#E8F2FE", "#0A84FF");
             try
             {
                 foreach (var row in directories)
@@ -657,16 +668,17 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
             }
             catch (Exception ex)
             {
-                SetStatus("Préparation interrompue", "#FFF4E5", "#B25E09");
+                SetStatus(Strings.Transfer_PreparationInterrupted, "#FFF4E5", "#B25E09");
                 await InformAsync(ex.Message);
                 return;
             }
-            SetStatus(Plural(_session.Entries.Count, "élément", "éléments"), "#E4F8E8", "#248A3D");
+            SetStatus(Plural(_session.Entries.Count, Strings.Files_ItemCount_One, Strings.Files_ItemCount_Other),
+                      "#E4F8E8", "#248A3D");
         }
 
         if (items.Count == 0)
         {
-            await InformAsync("Les dossiers sélectionnés ne contiennent aucun fichier.");
+            await InformAsync(Strings.Files_SelectedFoldersEmpty);
             return;
         }
         Enqueue(items);
@@ -676,10 +688,10 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
                                                List<TransferItem> items, int depth)
     {
         if (depth > MaxFolderDownloadDepth)
-            throw new MeshException($"Plus de {MaxFolderDownloadDepth} niveaux de dossiers : boucle probable, téléchargement interrompu.");
+            throw new MeshException(string.Format(Strings.Transfer_TooDeep, MaxFolderDownloadDepth));
 
         var entries = await _session.ListDirectoryAsync(remoteDirectory)
-                      ?? throw new MeshException($"Le dossier « {remoteDirectory} » n'a pas pu être lu.");
+                      ?? throw new MeshException(string.Format(Strings.Files_FolderReadFailed, remoteDirectory));
 
         // Deux noms qui ne diffèrent que par la casse ne doivent pas s'écraser.
         var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -700,7 +712,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
             {
                 items.Add(TransferItem.Download(entry, remotePath, localPath));
                 if (items.Count > MaxFolderDownloadFiles)
-                    throw new MeshException($"Plus de {MaxFolderDownloadFiles:N0} fichiers : choisissez des dossiers plus précis.");
+                    throw new MeshException(string.Format(Strings.Transfer_TooManyFiles, MaxFolderDownloadFiles));
             }
             else if (entry.Kind == FileKind.Directory)
             {
@@ -818,7 +830,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
     {
         if (_localPath is null)
         {
-            await InformAsync("Ouvrez d'abord, à gauche, le dossier de ce poste où déposer les fichiers.");
+            await InformAsync(Strings.Files_OpenLocalFolderFirst);
             return;
         }
         if (await DownloadableSelectionAsync() is { } selection) await DownloadToFolderAsync(selection, _localPath);
@@ -845,7 +857,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         }
         catch (Exception ex)
         {
-            SetStatus("Dossier local illisible", "#FFF4E5", "#B25E09");
+            SetStatus(Strings.Files_LocalFolderUnreadable, "#FFF4E5", "#B25E09");
             Log.Warning($"Lecture de {path} : {ex.Message}", "Fichiers");
             if (!_localLoaded && path is not null) await LoadLocalAsync(null);
             return;
@@ -856,7 +868,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         LocalList.ItemsSource = entries.Select(entry => new FileRow(entry)).ToList();
         LocalUpButton.IsEnabled = path is not null;
         UpdateLocalBreadcrumb();
-        LocalEmptyText.Text = "Ce dossier est vide";
+        LocalEmptyText.Text = Strings.Files_FolderEmpty;
         LocalEmptyState.IsVisible = entries.Count == 0;
 
         if (path is not null)
@@ -900,10 +912,10 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
                 Kind = FileKind.Drive,
                 DriveType = drive.DriveType switch
                 {
-                    DriveType.Fixed => "local",
-                    DriveType.Removable => "amovible",
-                    DriveType.Network => "réseau",
-                    DriveType.CDRom => "optique",
+                    DriveType.Fixed => Strings.Files_DriveTypeLocal,
+                    DriveType.Removable => Strings.Files_DriveTypeRemovable,
+                    DriveType.Network => Strings.Files_DriveTypeNetwork,
+                    DriveType.CDRom => Strings.Files_DriveTypeOptical,
                     _ => null,
                 },
                 FreeBytes = FreeSpace(drive),
@@ -912,13 +924,13 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         var roots = new List<FileEntry>
         {
             new() { Name = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Kind = FileKind.Directory },
-            new() { Name = "/", Kind = FileKind.Drive, DriveType = "démarrage", FreeBytes = FreeSpace(new DriveInfo("/")) },
+            new() { Name = "/", Kind = FileKind.Drive, DriveType = Strings.Files_DriveTypeStartup, FreeBytes = FreeSpace(new DriveInfo("/")) },
         };
         try
         {
             if (Directory.Exists("/Volumes"))
                 foreach (var volume in new DirectoryInfo("/Volumes").EnumerateDirectories())
-                    roots.Add(new FileEntry { Name = volume.FullName, Kind = FileKind.Drive, DriveType = "volume" });
+                    roots.Add(new FileEntry { Name = volume.FullName, Kind = FileKind.Drive, DriveType = Strings.Files_DriveTypeVolume });
         }
         catch { /* volumes illisibles : seule la base est proposée */ }
         return roots;
@@ -944,7 +956,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
 
         string PathAt(int index) => index == 0 ? root! : Path.Combine([root!, .. components.Skip(1).Take(index)]);
 
-        var label = OperatingSystem.IsMacOS() ? "Ce Mac" : "Ce PC";
+        var label = OperatingSystem.IsMacOS() ? Strings.Files_ThisMac : Strings.Files_ThisPc;
         BuildBreadcrumb(LocalBreadcrumbPanel, LocalBreadcrumbScroller, label, IconKind.Computer,
             components, index => LoadLocalAsync(index < 0 ? null : PathAt(index)), PathAt);
     }
@@ -1012,7 +1024,8 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
     {
         var sendable = LocalSelectedPaths().Count;
         LocalMenuSend.IsEnabled = sendable > 0 && _session.State == FilesSessionState.Ready && CanUploadHereSilently();
-        LocalMenuSend.Header = sendable > 1 ? $"Envoyer ces {sendable} éléments vers la machine" : "Envoyer vers la machine";
+        LocalMenuSend.Header = sendable > 1 ? string.Format(Strings.Files_SendItemsToMachine, sendable)
+                                            : Strings.Files_SendToMachine;
         var count = LocalSelectedRows.Count;
         LocalMenuOpen.IsEnabled = count == 1;
         LocalMenuReveal.IsEnabled = count == 1 && _localPath is not null;
@@ -1047,7 +1060,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         if (!acceptable) LocalDropOverlay.IsVisible = false;
         else if (!LocalDropOverlay.IsVisible)
         {
-            LocalDropOverlayText.Text = $"dans « {_localPath} »";
+            LocalDropOverlayText.Text = string.Format(Strings.Files_DropInto, _localPath);
             LocalDropOverlay.IsVisible = true;
         }
     }
@@ -1089,7 +1102,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
     private void ShowDropOverlay()
     {
         if (DropOverlay.IsVisible) return;
-        DropOverlayText.Text = $"dans « {_session.DisplayPath} » — les dossiers sont envoyés avec leur contenu";
+        DropOverlayText.Text = string.Format(Strings.Files_DropIntoWithFolders, _session.DisplayPath);
         DropOverlay.IsVisible = true;
     }
 
@@ -1099,7 +1112,8 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
 
     private async void NewFolder_Click(object? sender, RoutedEventArgs e)
     {
-        var name = await Dialogs.PromptAsync(Host, "Nouveau dossier", "Nom du nouveau dossier :", "Nouveau dossier", "Créer");
+        var name = await Dialogs.PromptAsync(Host, Strings.Files_NewFolder, Strings.Files_NewFolderPrompt,
+                                             Strings.Files_NewFolder, Strings.Files_Create);
         if (string.IsNullOrWhiteSpace(name)) return;
         await _session.CreateFolderAsync(name);
         // Les mutations ne renvoient rien : on relit le dossier.
@@ -1110,7 +1124,8 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
     private async void MenuRename_Click(object? sender, RoutedEventArgs e)
     {
         if (SelectedRow is not { } row) return;
-        var name = await Dialogs.PromptAsync(Host, "Renommer", $"Nouveau nom de « {row.Name} » :", row.Name, "Renommer");
+        var name = await Dialogs.PromptAsync(Host, Strings.Common_Rename, string.Format(Strings.Files_RenamePrompt, row.Name),
+                                             row.Name, Strings.Common_Rename);
         if (string.IsNullOrWhiteSpace(name) || name == row.Name) return;
         await _session.RenameAsync(row.Name, name);
         await Task.Delay(300);
@@ -1122,11 +1137,12 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         var rows = SelectedRows;
         if (rows.Count == 0) return;
         var hasDirectory = rows.Any(r => r.IsDirectory);
-        var description = rows.Count == 1 ? $"Supprimer « {rows[0].Name} » ?" : $"Supprimer ces {rows.Count} éléments ?";
+        var description = rows.Count == 1 ? string.Format(Strings.Files_DeleteOne, rows[0].Name)
+                                          : string.Format(Strings.Files_DeleteMany, rows.Count);
         var detail = hasDirectory
-            ? "Les dossiers seront supprimés avec tout leur contenu. Cette action est irréversible."
-            : "Cette action est irréversible.";
-        if (!await Dialogs.ConfirmAsync(Host, description, detail, "Supprimer")) return;
+            ? Strings.Files_DeleteFoldersWarning
+            : Strings.Files_DeleteWarning;
+        if (!await Dialogs.ConfirmAsync(Host, description, detail, Strings.Common_Delete)) return;
 
         await _session.DeleteAsync(rows.Select(r => r.Name), recursive: hasDirectory);
         await Task.Delay(300);
@@ -1145,9 +1161,10 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         var count = SelectedRows.Count;
         var downloadable = SelectedRows.Count(r => r.Entry.Kind != FileKind.Drive);
         MenuOpen.IsEnabled = count == 1;
-        MenuOpen.Header = row?.IsDirectory == true ? "Ouvrir" : "Télécharger";
+        MenuOpen.Header = row?.IsDirectory == true ? Strings.Files_Open : Strings.Files_Download;
         MenuDownload.IsEnabled = downloadable > 0;
-        MenuDownload.Header = downloadable > 1 ? $"Télécharger ces {downloadable} éléments…" : "Télécharger…";
+        MenuDownload.Header = downloadable > 1 ? string.Format(Strings.Files_DownloadItems, downloadable)
+                                               : Strings.Files_DownloadEllipsis;
         MenuRename.IsEnabled = count == 1;
         MenuDelete.IsEnabled = count >= 1;
         MenuCopyPath.IsEnabled = count == 1;

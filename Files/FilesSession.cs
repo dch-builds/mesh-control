@@ -164,7 +164,7 @@ public sealed class FilesSession : IDisposable
         _pathComponents.Count == 0 ? (IsWindows ? "" : "/") : string.Join("/", _pathComponents);
 
     public string DisplayPath =>
-        _pathComponents.Count == 0 ? (IsWindows ? "Cet ordinateur" : "/")
+        _pathComponents.Count == 0 ? (IsWindows ? Strings.Files_ThisComputer : "/")
                                    : string.Join("/", _pathComponents);
 
     private int NextRequestId() => Interlocked.Increment(ref _requestCounter);
@@ -270,7 +270,7 @@ public sealed class FilesSession : IDisposable
                                                                    CancellationToken ct = default)
     {
         if (State != FilesSessionState.Ready)
-            throw new MeshException(CloseReason ?? "La session de fichiers n'est pas ouverte.");
+            throw new MeshException(CloseReason ?? Strings.Files_SessionNotOpen);
 
         var reqid = NextRequestId();
         var probe = new TaskCompletionSource<List<FileEntry>?>(
@@ -290,7 +290,7 @@ public sealed class FilesSession : IDisposable
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested && !_stopped)
         {
-            throw new MeshException("La machine ne répond pas.");
+            throw new MeshException(Strings.Files_MachineNotResponding);
         }
         finally
         {
@@ -315,7 +315,7 @@ public sealed class FilesSession : IDisposable
         await SendJsonAsync(new { action = "mkdir", reqid = NextRequestId(), path }).ConfigureAwait(false);
 
         if (await ListDirectoryAsync(path, ct).ConfigureAwait(false) is null)
-            throw new MeshException($"Le dossier « {path} » n'a pas pu être créé.");
+            throw new MeshException(string.Format(Strings.Files_FolderCreateFailed, path));
     }
 
     /// <summary>
@@ -400,11 +400,11 @@ public sealed class FilesSession : IDisposable
                                     CancellationToken ct = default)
     {
         if (Transfer is not null)
-            throw new MeshException("Un transfert est déjà en cours.");
+            throw new MeshException(Strings.Transfer_AlreadyRunning);
 
         var (auth, _) = await _connection.RelayCookiesAsync().ConfigureAwait(false);
         var baseUri = _connection.Profile.BaseUri
-                      ?? throw new MeshException("Adresse de serveur invalide.");
+                      ?? throw new MeshException(Strings.Files_InvalidServerAddress);
 
         // Les identifiants mesh/node ne transmettent que leur 3e segment.
         var meshPart = LastSegment(Node.MeshId);
@@ -496,9 +496,9 @@ public sealed class FilesSession : IDisposable
                                   CancellationToken ct = default)
     {
         if (Transfer is not null)
-            throw new MeshException("Un transfert est déjà en cours.");
+            throw new MeshException(Strings.Transfer_AlreadyRunning);
         if (State != FilesSessionState.Ready)
-            throw new MeshException(CloseReason ?? "La session de fichiers n'est pas ouverte.");
+            throw new MeshException(CloseReason ?? Strings.Files_SessionNotOpen);
 
         ct.ThrowIfCancellationRequested();
 
@@ -608,7 +608,7 @@ public sealed class FilesSession : IDisposable
                 // ce qu'il a déjà écrit.
                 _ = SendJsonAsync(new { action = "uploadcancel", reqid = _uploadReqId });
                 _uploadCompletion?.TrySetException(
-                    new MeshException($"Lecture du fichier impossible : {ex.Message}"));
+                    new MeshException(string.Format(Strings.Transfer_FileReadFailed, ex.Message)));
                 _uploadCompletion = null;
                 _uploadStream = null;
                 return;
@@ -695,7 +695,7 @@ public sealed class FilesSession : IDisposable
                 catch
                 {
                     // Libérer un envoi en cours pour ne pas laisser l'interface figée.
-                    var lost = new MeshException("La connexion a été perdue pendant le transfert.");
+                    var lost = new MeshException(Strings.Transfer_ConnectionLost);
                     lock (_uploadLock)
                     {
                         _uploadCompletion?.TrySetException(lost);
@@ -706,7 +706,7 @@ public sealed class FilesSession : IDisposable
                     SetTransfer(null);
                     if (State != FilesSessionState.Closed)
                     {
-                        CloseReason = "La session de fichiers s'est terminée.";
+                        CloseReason = Strings.Files_SessionEnded;
                         SetState(FilesSessionState.Closed);
                     }
                     return;
@@ -788,7 +788,7 @@ public sealed class FilesSession : IDisposable
             else
             {
                 // dir:null → dossier illisible (droits insuffisants, chemin absent).
-                LastError = "Ce dossier n'a pas pu être lu.";
+                LastError = Strings.Files_FolderUnreadable;
             }
 
             IsLoading = false;
@@ -822,7 +822,7 @@ public sealed class FilesSession : IDisposable
                 lock (_uploadLock)
                 {
                     _uploadCompletion?.TrySetException(
-                        new MeshException("L'envoi a été refusé par la machine distante."));
+                        new MeshException(Strings.Transfer_UploadRejected));
                     _uploadCompletion = null;
                 }
                 break;

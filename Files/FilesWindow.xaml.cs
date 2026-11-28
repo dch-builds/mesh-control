@@ -58,9 +58,9 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
 
         TitleText.Text = node.Name;
         RemotePaneTitleText.Text = node.Name;
-        Title = $"{node.Name} — Fichiers";
-        SetStatus("Connexion…", "#EFEFF4", "#8A8A8E");
-        ShowEmptyState("\uF12B", "Connexion à la machine…", "", loading: true);
+        Title = string.Format(Strings.Files_WindowTitleForDevice, node.Name);
+        SetStatus(Strings.Files_Connecting, "#EFEFF4", "#8A8A8E");
+        ShowEmptyState("\uF12B", Strings.Files_ConnectingToMachine, "", loading: true);
         TransferList.ItemsSource = _transfers;
         UpdateBreadcrumb();
 
@@ -98,15 +98,15 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         switch (_session.State)
         {
             case FilesSessionState.Connecting:
-                SetStatus("Connexion…", "#EFEFF4", "#8A8A8E");
+                SetStatus(Strings.Files_Connecting, "#EFEFF4", "#8A8A8E");
                 break;
             case FilesSessionState.Ready:
-                SetStatus("Connecté", "#E4F8E8", "#248A3D");
+                SetStatus(Strings.Files_Connected, "#E4F8E8", "#248A3D");
                 break;
             case FilesSessionState.Closed:
-                SetStatus("Session fermée", "#FDE8E7", "#C0392B");
-                ShowEmptyState("\uE783", "Session fermée",
-                    _session.CloseReason ?? "La connexion à la machine a pris fin.");
+                SetStatus(Strings.Files_SessionClosed, "#FDE8E7", "#C0392B");
+                ShowEmptyState("\uE783", Strings.Files_SessionClosed,
+                    _session.CloseReason ?? Strings.Files_ConnectionEnded);
                 FileList.ItemsSource = null;
                 if (!string.IsNullOrEmpty(_session.CloseReason))
                     MessageBox.Show(_session.CloseReason, "Mesh Control",
@@ -125,19 +125,18 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         if (_session.LastError is { } error)
         {
             SetStatus(error, "#FFF4E5", "#B25E09");
-            ShowEmptyState("\uE72E", "Ce dossier n'a pas pu être lu",
-                "Droits insuffisants, ou le chemin n'existe plus.");
+            ShowEmptyState("\uE72E", Strings.Files_FolderUnreadableTitle,
+                Strings.Files_FolderUnreadableHint);
         }
         else
         {
             if (_session.State == FilesSessionState.Ready)
-                SetStatus(Plural(_session.Entries.Count, "élément", "éléments"), "#E4F8E8", "#248A3D");
+                SetStatus(Plural(_session.Entries.Count, Strings.Files_ItemCount_One, Strings.Files_ItemCount_Other),
+                          "#E4F8E8", "#248A3D");
 
             if (_session.Entries.Count == 0)
-                ShowEmptyState("\uF12B", "Ce dossier est vide",
-                    CanUploadHereSilently()
-                        ? "Glissez des fichiers ou des dossiers ici pour les envoyer."
-                        : "");
+                ShowEmptyState("\uF12B", Strings.Files_FolderEmpty,
+                    CanUploadHereSilently() ? Strings.Files_FolderEmptyHint : "");
             else
                 EmptyState.Visibility = Visibility.Collapsed;
         }
@@ -169,8 +168,9 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
     private static SolidColorBrush MakeBrush(string hex) =>
         new((Color)ColorConverter.ConvertFromString(MeshControl.UI.Palette.Adapt(hex)));
 
-    private static string Plural(int count, string singular, string plural)
-        => $"{count} {(count > 1 ? plural : singular)}";
+    /// <param name="one">Texte du singulier, le nombre en {0}.</param>
+    /// <param name="other">Texte du pluriel, le nombre en {0}.</param>
+    private static string Plural(int count, string one, string other) => FileRow.Plural(count, one, other);
 
     // MARK: - Navigation
 
@@ -224,7 +224,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
     {
         var components = _session.PathComponents;
         BuildBreadcrumb(BreadcrumbPanel, BreadcrumbScroller,
-            _session.IsWindows ? "Cet ordinateur" : "/", _session.IsWindows ? "\uE7F8" : "\uEDA2",
+            _session.IsWindows ? Strings.Files_ThisComputer : "/", _session.IsWindows ? "\uE7F8" : "\uEDA2",
             components, index => _session.GoToAsync(index),
             index => string.Join("/", components.Take(index + 1)));
     }
@@ -421,7 +421,8 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         var failed = _transfers.Count(t => t.State == TransferState.Failed);
         if (failed > 0)
         {
-            SetStatus($"{Plural(failed, "transfert", "transferts")} en échec", "#FFF4E5", "#B25E09");
+            SetStatus(Plural(failed, Strings.Transfer_FailedCount_One, Strings.Transfer_FailedCount_Other),
+                      "#FFF4E5", "#B25E09");
             // Le détail doit se voir : c'est là que se lisent les causes.
             SetTransfersExpanded(true);
         }
@@ -493,7 +494,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         _transfersExpanded = expanded;
         TransferListHost.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
         ToggleTransfersButton.Content = expanded ? "\uE70D" : "\uE70E";
-        ToggleTransfersButton.ToolTip = expanded ? "Masquer le détail" : "Afficher le détail";
+        ToggleTransfersButton.ToolTip = expanded ? Strings.Transfer_HideDetails : Strings.Transfer_ShowDetails;
     }
 
     /// <summary>
@@ -530,14 +531,16 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
 
         if (_queueRunning)
         {
-            var verb = uploads ? "Envoi" : downloads ? "Téléchargement" : "Transfert";
+            var title = uploads ? Strings.Transfer_UploadingProgress
+                      : downloads ? Strings.Transfer_DownloadingProgress
+                      : Strings.Transfer_TransferringProgress;
             var total = done + failed + waiting;
-            TransferTitle.Text = $"{verb} en cours · {Math.Min(done + failed + 1, total)} sur {total}";
+            TransferTitle.Text = string.Format(title, Math.Min(done + failed + 1, total), total);
 
             var speed = _current?.BytesPerSecond ?? 0;
             var parts = new List<string>
             {
-                $"{FileRow.FormatBytes(doneBytes)} sur {FileRow.FormatBytes(totalBytes)}",
+                string.Format(Strings.Transfer_BytesOf, FileRow.FormatBytes(doneBytes), FileRow.FormatBytes(totalBytes)),
             };
             if (FileRow.FormatSpeed(speed) is { Length: > 0 } rate) parts.Add(rate);
             if (FileRow.FormatRemaining(totalBytes - doneBytes, speed) is { Length: > 0 } eta) parts.Add(eta);
@@ -548,25 +551,26 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         }
         else if (failed > 0)
         {
-            TransferTitle.Text = $"{Plural(done, "fichier transféré", "fichiers transférés")}, "
-                               + $"{failed} en échec";
-            TransferSubtitle.Text = "Survolez une ligne pour le détail, ou relancez-la avec ↻.";
+            TransferTitle.Text = string.Format(
+                FileRow.PluralForm(done, Strings.Transfer_DoneWithFailures_One, Strings.Transfer_DoneWithFailures_Other),
+                done, failed);
+            TransferSubtitle.Text = Strings.Transfer_FailedHint;
             SetTransferBadge("\uE7BA", "#FFF4E5", "#B25E09");
             TransferBar.Foreground = MakeBrush("#FF9F0A");
         }
         else if (done > 0)
         {
-            TransferTitle.Text = uploads ? $"{Plural(done, "fichier envoyé", "fichiers envoyés")}"
-                               : downloads ? $"{Plural(done, "fichier téléchargé", "fichiers téléchargés")}"
-                               : $"{Plural(done, "fichier transféré", "fichiers transférés")}";
-            TransferSubtitle.Text = $"{FileRow.FormatBytes(totalBytes)} au total";
+            TransferTitle.Text = uploads ? Plural(done, Strings.Transfer_UploadedCount_One, Strings.Transfer_UploadedCount_Other)
+                               : downloads ? Plural(done, Strings.Transfer_DownloadedCount_One, Strings.Transfer_DownloadedCount_Other)
+                               : Plural(done, Strings.Transfer_TransferredCount_One, Strings.Transfer_TransferredCount_Other);
+            TransferSubtitle.Text = string.Format(Strings.Transfer_TotalSize, FileRow.FormatBytes(totalBytes));
             SetTransferBadge("\uE73E", "#E4F8E8", "#248A3D");
             TransferBar.Foreground = (Brush)FindResource("OnlineBrush");
         }
         else
         {
-            TransferTitle.Text = "Transferts annulés";
-            TransferSubtitle.Text = "Relancez un fichier avec ↻, ou effacez la liste.";
+            TransferTitle.Text = Strings.Transfer_AllCancelled;
+            TransferSubtitle.Text = Strings.Transfer_CancelledHint;
             SetTransferBadge("\uE711", "#EFEFF4", "#8A8A8E");
             TransferBar.Foreground = (Brush)FindResource("OfflineBrush");
         }
@@ -587,7 +591,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
 
         var dialog = new OpenFileDialog
         {
-            Title = "Choisir les fichiers à envoyer",
+            Title = Strings.Files_ChooseFilesToUpload,
             Multiselect = true,
         };
         if (dialog.ShowDialog(DialogOwner) != true) return;
@@ -606,8 +610,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
     {
         if (CanUploadHereSilently()) return true;
 
-        MessageBox.Show("Ouvrez d'abord un lecteur : on ne peut pas déposer un fichier "
-                      + "à la racine de « Cet ordinateur ».",
+        MessageBox.Show(Strings.Files_OpenDriveFirst,
             "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Information);
         return false;
     }
@@ -621,7 +624,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
     {
         var target = _session.CurrentPath;
         var hasDirectories = paths.Any(Directory.Exists);
-        if (hasDirectories) SetStatus("Préparation de l'envoi…", "#E8F2FE", "#0A84FF");
+        if (hasDirectories) SetStatus(Strings.Transfer_PreparingUpload, "#E8F2FE", "#0A84FF");
 
         // Parcourir un gros dossier peut prendre un moment : hors du fil d'interface.
         var (items, unreadable) = await Task.Run(() => PlanUploads(paths, target));
@@ -629,10 +632,10 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         Enqueue(items);
 
         if (unreadable > 0)
-            SetStatus($"{Plural(unreadable, "élément illisible ignoré", "éléments illisibles ignorés")}",
+            SetStatus(Plural(unreadable, Strings.Files_UnreadableSkipped_One, Strings.Files_UnreadableSkipped_Other),
                       "#FFF4E5", "#B25E09");
         else if (items.Count == 0 && hasDirectories)
-            SetStatus("Aucun fichier à envoyer dans ce dossier", "#EFEFF4", "#8A8A8E");
+            SetStatus(Strings.Files_NoFileToUpload, "#EFEFF4", "#8A8A8E");
     }
 
     private (List<TransferItem> Items, int Unreadable) PlanUploads(IEnumerable<string> paths, string target)
@@ -723,7 +726,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
                 // Nom assaini : tel quel, un nom distant contenant « ..\ »
                 // proposerait un emplacement hors du dossier affiché.
                 FileName = SafeLocalName(single.Name),
-                Title = "Enregistrer le fichier",
+                Title = Strings.Files_SaveFileTitle,
             };
             if (dialog.ShowDialog(DialogOwner) != true) return;
 
@@ -732,7 +735,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
             return;
         }
 
-        var folder = new OpenFolderDialog { Title = "Choisir le dossier de destination" };
+        var folder = new OpenFolderDialog { Title = Strings.Files_ChooseDestinationFolder };
         if (folder.ShowDialog(DialogOwner) != true) return;
 
         await DownloadToFolderAsync(selection, folder.FolderName);
@@ -749,9 +752,8 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
 
         MessageBox.Show(
             SelectedRows.Count > 0
-                ? "Un lecteur entier ne se télécharge pas : ouvrez-le et sélectionnez "
-                  + "les fichiers ou dossiers voulus."
-                : "Sélectionnez au moins un fichier ou un dossier à télécharger.",
+                ? Strings.Files_CannotDownloadDrive
+                : Strings.Files_SelectSomethingToDownload,
             "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Information);
         return null;
     }
@@ -774,7 +776,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         var directories = selection.Where(r => r.IsDirectory).ToList();
         if (directories.Count > 0)
         {
-            SetStatus("Préparation du téléchargement…", "#E8F2FE", "#0A84FF");
+            SetStatus(Strings.Transfer_PreparingDownload, "#E8F2FE", "#0A84FF");
             try
             {
                 foreach (var row in directories)
@@ -785,17 +787,18 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
             }
             catch (Exception ex)
             {
-                SetStatus("Préparation interrompue", "#FFF4E5", "#B25E09");
+                SetStatus(Strings.Transfer_PreparationInterrupted, "#FFF4E5", "#B25E09");
                 MessageBox.Show(ex.Message, "Mesh Control",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            SetStatus(Plural(_session.Entries.Count, "élément", "éléments"), "#E4F8E8", "#248A3D");
+            SetStatus(Plural(_session.Entries.Count, Strings.Files_ItemCount_One, Strings.Files_ItemCount_Other),
+                      "#E4F8E8", "#248A3D");
         }
 
         if (items.Count == 0)
         {
-            MessageBox.Show("Les dossiers sélectionnés ne contiennent aucun fichier.",
+            MessageBox.Show(Strings.Files_SelectedFoldersEmpty,
                 "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -813,11 +816,10 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         // Une arborescence plus profonde ne peut venir que d'un lien qui
         // boucle sur lui-même, ou d'un agent qui invente des dossiers.
         if (depth > MaxFolderDownloadDepth)
-            throw new MeshException(
-                $"Plus de {MaxFolderDownloadDepth} niveaux de dossiers : boucle probable, téléchargement interrompu.");
+            throw new MeshException(string.Format(Strings.Transfer_TooDeep, MaxFolderDownloadDepth));
 
         var entries = await _session.ListDirectoryAsync(remoteDirectory)
-                      ?? throw new MeshException($"Le dossier « {remoteDirectory} » n'a pas pu être lu.");
+                      ?? throw new MeshException(string.Format(Strings.Files_FolderReadFailed, remoteDirectory));
 
         // Deux noms qui ne diffèrent que par la casse (possible sous Linux) ne
         // doivent pas s'écraser l'un l'autre sous Windows.
@@ -841,8 +843,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
             {
                 items.Add(TransferItem.Download(entry, remotePath, localPath));
                 if (items.Count > MaxFolderDownloadFiles)
-                    throw new MeshException(
-                        $"Plus de {MaxFolderDownloadFiles:N0} fichiers : choisissez des dossiers plus précis.");
+                    throw new MeshException(string.Format(Strings.Transfer_TooManyFiles, MaxFolderDownloadFiles));
             }
             else if (entry.Kind == FileKind.Directory)
             {
@@ -1014,7 +1015,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
     {
         if (_localPath is null)
         {
-            MessageBox.Show("Ouvrez d'abord, à gauche, le dossier de ce poste où déposer les fichiers.",
+            MessageBox.Show(Strings.Files_OpenLocalFolderFirst,
                 "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -1045,7 +1046,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         }
         catch (Exception ex)
         {
-            SetStatus("Dossier local illisible", "#FFF4E5", "#B25E09");
+            SetStatus(Strings.Files_LocalFolderUnreadable, "#FFF4E5", "#B25E09");
             Log.Warning($"Lecture de {path} : {ex.Message}", "Fichiers");
             // Premier affichage d'un dossier disparu depuis : on repart des lecteurs.
             if (!_localLoaded && path is not null) await LoadLocalAsync(null);
@@ -1058,7 +1059,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         LocalUpButton.IsEnabled = path is not null;
         UpdateLocalBreadcrumb();
 
-        LocalEmptyText.Text = "Ce dossier est vide";
+        LocalEmptyText.Text = Strings.Files_FolderEmpty;
         LocalEmptyState.Visibility = entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         if (_settings is not null && path is not null)
@@ -1083,10 +1084,10 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
                 Kind = FileKind.Drive,
                 DriveType = drive.DriveType switch
                 {
-                    DriveType.Fixed => "local",
-                    DriveType.Removable => "amovible",
-                    DriveType.Network => "réseau",
-                    DriveType.CDRom => "optique",
+                    DriveType.Fixed => Strings.Files_DriveTypeLocal,
+                    DriveType.Removable => Strings.Files_DriveTypeRemovable,
+                    DriveType.Network => Strings.Files_DriveTypeNetwork,
+                    DriveType.CDRom => Strings.Files_DriveTypeOptical,
                     _ => null,
                 },
                 FreeBytes = FreeSpace(drive),
@@ -1128,7 +1129,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
             ? root!
             : Path.Combine([root!, .. components.Skip(1).Take(index)]);
 
-        BuildBreadcrumb(LocalBreadcrumbPanel, LocalBreadcrumbScroller, "Ce PC", "\uE7F8",
+        BuildBreadcrumb(LocalBreadcrumbPanel, LocalBreadcrumbScroller, Strings.Files_ThisPc,"\uE7F8",
             components, index => LoadLocalAsync(index < 0 ? null : PathAt(index)), PathAt);
     }
 
@@ -1199,8 +1200,8 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         var sendable = LocalSelectedPaths().Count;
         LocalMenuSend.IsEnabled = sendable > 0 && _session.State == FilesSessionState.Ready
                                   && CanUploadHereSilently();
-        LocalMenuSend.Header = sendable > 1 ? $"Envoyer ces {sendable} éléments vers la machine"
-                                            : "Envoyer vers la machine";
+        LocalMenuSend.Header = sendable > 1 ? string.Format(Strings.Files_SendItemsToMachine, sendable)
+                                            : Strings.Files_SendToMachine;
         LocalMenuOpen.IsEnabled = LocalList.SelectedItems.Count == 1;
         LocalMenuReveal.IsEnabled = LocalList.SelectedItems.Count == 1 && _localPath is not null;
     }
@@ -1243,7 +1244,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         }
         else if (LocalDropOverlay.Visibility != Visibility.Visible)
         {
-            LocalDropOverlayText.Text = $"dans « {_localPath} »";
+            LocalDropOverlayText.Text = string.Format(Strings.Files_DropInto, _localPath);
             LocalDropOverlay.Visibility = Visibility.Visible;
         }
     }
@@ -1298,7 +1299,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         // libellé qu'au premier passage.
         if (DropOverlay.Visibility == Visibility.Visible) return;
 
-        DropOverlayText.Text = $"dans « {_session.DisplayPath} » — les dossiers sont envoyés avec leur contenu";
+        DropOverlayText.Text = string.Format(Strings.Files_DropIntoWithFolders, _session.DisplayPath);
         DropOverlay.Visibility = Visibility.Visible;
     }
 
@@ -1308,8 +1309,8 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
 
     private async void NewFolder_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new TextPromptDialog("Nouveau dossier",
-            "Nom du nouveau dossier :", "Nouveau dossier", "Créer") { Owner = DialogOwner };
+        var dialog = new TextPromptDialog(Strings.Files_NewFolder,
+            Strings.Files_NewFolderPrompt, Strings.Files_NewFolder, Strings.Files_Create) { Owner = DialogOwner };
         if (dialog.ShowDialog() != true || dialog.Value is null) return;
 
         await _session.CreateFolderAsync(dialog.Value);
@@ -1322,8 +1323,8 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
     {
         if (SelectedRow is not { } row) return;
 
-        var dialog = new TextPromptDialog("Renommer",
-            $"Nouveau nom de « {row.Name} » :", row.Name, "Renommer") { Owner = DialogOwner };
+        var dialog = new TextPromptDialog(Strings.Common_Rename,
+            string.Format(Strings.Files_RenamePrompt, row.Name), row.Name, Strings.Common_Rename) { Owner = DialogOwner };
         if (dialog.ShowDialog() != true || dialog.Value is null) return;
         if (dialog.Value == row.Name) return;
 
@@ -1339,11 +1340,11 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
 
         var hasDirectory = rows.Any(r => r.IsDirectory);
         var description = rows.Count == 1
-            ? $"Supprimer « {rows[0].Name} » ?"
-            : $"Supprimer ces {rows.Count} éléments ?";
+            ? string.Format(Strings.Files_DeleteOne, rows[0].Name)
+            : string.Format(Strings.Files_DeleteMany, rows.Count);
         var detail = hasDirectory
-            ? "Les dossiers seront supprimés avec tout leur contenu. Cette action est irréversible."
-            : "Cette action est irréversible.";
+            ? Strings.Files_DeleteFoldersWarning
+            : Strings.Files_DeleteWarning;
 
         // Suppression définitive côté machine distante : confirmation explicite.
         if (MessageBox.Show(detail, description,
@@ -1368,10 +1369,11 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         var downloadable = SelectedRows.Count(r => r.Entry.Kind != FileKind.Drive);
 
         MenuOpen.IsEnabled = count == 1;
-        MenuOpen.Header = row?.IsDirectory == true ? "Ouvrir" : "Télécharger";
+        MenuOpen.Header = row?.IsDirectory == true ? Strings.Files_Open : Strings.Files_Download;
 
         MenuDownload.IsEnabled = downloadable > 0;
-        MenuDownload.Header = downloadable > 1 ? $"Télécharger ces {downloadable} éléments…" : "Télécharger…";
+        MenuDownload.Header = downloadable > 1 ? string.Format(Strings.Files_DownloadItems, downloadable)
+                                               : Strings.Files_DownloadEllipsis;
 
         MenuRename.IsEnabled = count == 1;
         MenuDelete.IsEnabled = count >= 1;

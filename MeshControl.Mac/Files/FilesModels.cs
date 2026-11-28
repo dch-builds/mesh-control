@@ -63,27 +63,41 @@ public sealed class FileRow(FileEntry entry)
 
     public string KindText => Entry.Kind switch
     {
-        FileKind.Drive => Entry.DriveType is { } dt ? $"Lecteur ({dt})" : "Lecteur",
-        FileKind.Directory => "Dossier",
+        FileKind.Drive => Entry.DriveType is { } dt
+            ? string.Format(Strings.Files_KindDriveWithType, dt) : Strings.Files_KindDrive,
+        FileKind.Directory => Strings.Files_KindFolder,
         _ => Path.GetExtension(Entry.Name) is { Length: > 0 } ext
-            ? $"Fichier {ext.TrimStart('.').ToUpperInvariant()}"
-            : "Fichier",
+            ? string.Format(Strings.Files_KindFileWithExtension, ext.TrimStart('.').ToUpperInvariant())
+            : Strings.Files_KindFile,
     };
 
     public string SizeText => Entry.Kind switch
     {
-        FileKind.Drive => Entry.FreeBytes is { } free ? $"{FormatBytes(free)} libres" : "",
+        FileKind.Drive => Entry.FreeBytes is { } free ? string.Format(Strings.Files_FreeSpace, FormatBytes(free)) : "",
         FileKind.Directory => "",
         _ => FormatBytes(Entry.Size),
     };
 
-    public string ModifiedText => Entry.Modified?.ToString("dd/MM/yyyy HH:mm") ?? "";
+    /// <summary>Date et heure courtes, au format des réglages régionaux du système.</summary>
+    public string ModifiedText => Entry.Modified?.ToString("g") ?? "";
     public bool IsDirectory => Entry.Kind != FileKind.File;
+
+    /// <summary>
+    /// Forme du singulier ou du pluriel selon le nombre : en français, 0 et 1
+    /// sont au singulier (« 0 élément ») ; en anglais, seul 1 l'est (« 0 items »).
+    /// </summary>
+    public static string PluralForm(int count, string one, string other)
+        => count == 1 || (count == 0 && UiLanguage.Current == UiLanguage.French) ? one : other;
+
+    /// <summary>Nombre et nom accordé : <paramref name="one"/> et <paramref name="other"/> reçoivent le nombre en {0}.</summary>
+    public static string Plural(int count, string one, string other)
+        => string.Format(PluralForm(count, one, other), count);
 
     public static string FormatBytes(long bytes)
     {
         if (bytes < 0) return "";
-        string[] units = ["o", "Ko", "Mo", "Go", "To"];
+        string[] units = [Strings.Files_UnitBytes, Strings.Files_UnitKilobytes, Strings.Files_UnitMegabytes,
+                          Strings.Files_UnitGigabytes, Strings.Files_UnitTerabytes];
         double value = bytes;
         int unit = 0;
         while (value >= 1024 && unit < units.Length - 1)
@@ -103,15 +117,16 @@ public sealed class FileRow(FileEntry entry)
     {
         if (bytesPerSecond < 1 || remainingBytes <= 0) return "";
         var seconds = remainingBytes / bytesPerSecond;
-        if (seconds < 1) return "moins d'une seconde";
-        if (seconds < 60) return $"{(int)Math.Ceiling(seconds)} s restantes";
+        if (seconds < 1) return Strings.Transfer_RemainingLessThanSecond;
+        if (seconds < 60) return string.Format(Strings.Transfer_RemainingSeconds, (int)Math.Ceiling(seconds));
         if (seconds < 3600)
         {
             var minutes = (int)(seconds / 60);
             var rest = (int)(seconds % 60);
-            return minutes < 10 && rest > 0 ? $"{minutes} min {rest:00} s restantes" : $"{minutes} min restantes";
+            return minutes < 10 && rest > 0 ? string.Format(Strings.Transfer_RemainingMinutesSeconds, minutes, rest)
+                                            : string.Format(Strings.Transfer_RemainingMinutes, minutes);
         }
-        return $"{(int)(seconds / 3600)} h {(int)(seconds % 3600 / 60):00} restantes";
+        return string.Format(Strings.Transfer_RemainingHours, (int)(seconds / 3600), (int)(seconds % 3600 / 60));
     }
 }
 
@@ -220,17 +235,21 @@ public sealed class TransferItem : INotifyPropertyChanged
 
     public string Detail => State switch
     {
-        TransferState.Pending => $"En attente · {FileRow.FormatBytes(Size)}",
+        TransferState.Pending => string.Format(Strings.Transfer_PendingDetail, FileRow.FormatBytes(Size)),
         TransferState.Running => RunningDetail(),
-        TransferState.Done => IsUpload ? $"Envoyé · {FileRow.FormatBytes(Size)}"
-                                       : $"Téléchargé · {FileRow.FormatBytes(Size)}",
-        TransferState.Failed => _error ?? "Échec",
-        _ => "Annulé",
+        TransferState.Done => string.Format(IsUpload ? Strings.Transfer_UploadedDetail
+                                                     : Strings.Transfer_DownloadedDetail,
+                                            FileRow.FormatBytes(Size)),
+        TransferState.Failed => _error ?? Strings.Transfer_Failed,
+        _ => Strings.Transfer_Cancelled,
     };
 
     private string RunningDetail()
     {
-        var parts = new List<string> { $"{FileRow.FormatBytes(_transferred)} sur {FileRow.FormatBytes(Size)}" };
+        var parts = new List<string>
+        {
+            string.Format(Strings.Transfer_BytesOf, FileRow.FormatBytes(_transferred), FileRow.FormatBytes(Size)),
+        };
         if (FileRow.FormatSpeed(_speed) is { Length: > 0 } speed) parts.Add(speed);
         if (FileRow.FormatRemaining(Size - _transferred, _speed) is { Length: > 0 } eta) parts.Add(eta);
         return string.Join(" · ", parts);
@@ -259,9 +278,10 @@ public sealed class TransferItem : INotifyPropertyChanged
 
     public string? ActionTooltip => State switch
     {
-        TransferState.Pending or TransferState.Running => "Annuler ce transfert",
-        TransferState.Failed or TransferState.Cancelled => "Réessayer",
-        TransferState.Done when !IsUpload => OperatingSystem.IsMacOS() ? "Afficher dans le Finder" : "Afficher dans l'Explorateur",
+        TransferState.Pending or TransferState.Running => Strings.Transfer_CancelThis,
+        TransferState.Failed or TransferState.Cancelled => Strings.Transfer_Retry,
+        TransferState.Done when !IsUpload => OperatingSystem.IsMacOS() ? Strings.Files_RevealInFinder
+                                                                       : Strings.Files_RevealInExplorer,
         _ => null,
     };
 
