@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Robot de capture de la documentation : lance le serveur de démonstration
+       et Mesh Control, joue des scénarios par UI Automation et enregistre les
+       captures d'écran, en français et en anglais. Chaque image passe un
+       contrôle d'anonymisation par OCR avant d'être conservée.
+       Voir tools/DocShots/README.md. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Version de Windows minimale pour l'OCR intégré (Windows.Media.Ocr). -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <!-- UI Automation (UIAutomationClient) et System.Drawing. -->
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>MeshControl.DocShots</RootNamespace>
+    <AssemblyName>MeshControl.DocShots</AssemblyName>
+  </PropertyGroup>
+
+  <!-- Les textes de l'application, pour retrouver un menu ou un bouton par son
+       libellé dans la langue de la capture. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\MeshControl.Strings\MeshControl.Strings.csproj" />
+  </ItemGroup>
+
+</Project>
