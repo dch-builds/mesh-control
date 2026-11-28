@@ -2655,6 +2655,12 @@ On “{1}”. The processes will be ended without saving their work.</value>
   <data name="Settings_AlreadyToken" xml:space="preserve">
     <value>This session is already open with a token.</value>
   </data>
+  <data name="Settings_Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Settings_AppearanceIntro" xml:space="preserve">
+    <value>Language, theme and list density, for the whole application.</value>
+  </data>
   <data name="Settings_AutoStartFailed" xml:space="preserve">
     <value>Could not change automatic startup (registry access denied). The other settings are saved.</value>
   </data>
