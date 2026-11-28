@@ -95,9 +95,7 @@ public partial class App : Application
     /// </summary>
     private static void ShowFriendlyError(Exception exception)
     {
-        var text = $"Une erreur inattendue s'est produite :\n\n{exception.Message}\n\n"
-                 + "L'application reste utilisable. Le détail technique a été enregistré dans :\n"
-                 + Log.Folder;
+        var text = string.Format(Strings.App_UnexpectedError, exception.Message, Log.Folder);
 
         MessageBox.Show(text, "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Warning);
     }

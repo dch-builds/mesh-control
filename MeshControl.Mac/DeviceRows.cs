@@ -172,7 +172,7 @@ public sealed class DeviceRow : INotifyPropertyChanged
     {
         get
         {
-            var system = string.IsNullOrEmpty(Node.OsDescription) ? "Système non renseigné" : Node.OsDescription!;
+            var system = string.IsNullOrEmpty(Node.OsDescription) ? Strings.SysInfo_NoOs : Node.OsDescription!;
             return string.IsNullOrEmpty(Node.Ip) ? system : $"{system} · {Node.Ip}";
         }
     }
@@ -182,17 +182,26 @@ public sealed class DeviceRow : INotifyPropertyChanged
     /// <summary>Compte connecté avec cette application : ses sessions s'affichent « vous ».</summary>
     public static string? CurrentUserName { get; set; }
 
-    private List<(string Name, List<string> Kinds)> SessionUsers()
+    /// <summary>
+    /// Utilisateurs ayant une session ouverte. IsMe repère le compte de cette
+    /// application : c'est lui, et non le texte affiché (« vous », « you »),
+    /// qui décide de l'ordre et des couleurs.
+    /// </summary>
+    private List<(string User, bool IsMe, string Name, List<string> Kinds)> SessionUsers()
         => Node.Sessions
             .GroupBy(s => s.UserName, StringComparer.OrdinalIgnoreCase)
-            .Select(g => (Name: DisplayName(g.Key), Kinds: g.Select(s => s.KindLabel).Distinct().ToList()))
-            .OrderBy(u => u.Name == "vous")
+            .Select(g =>
+            {
+                var isMe = IsCurrentUser(g.Key);
+                return (User: g.Key, IsMe: isMe, Name: isMe ? Strings.Device_You : g.Key,
+                        Kinds: g.Select(s => s.KindLabel).Distinct().ToList());
+            })
+            .OrderBy(u => u.IsMe)
             .ThenBy(u => u.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-    private static string DisplayName(string user)
-        => CurrentUserName is { } me && string.Equals(user, me, StringComparison.OrdinalIgnoreCase)
-            ? "vous" : user;
+    private static bool IsCurrentUser(string user)
+        => CurrentUserName is { } me && string.Equals(user, me, StringComparison.OrdinalIgnoreCase);
 
     public string SessionLabel
     {
@@ -210,7 +219,7 @@ public sealed class DeviceRow : INotifyPropertyChanged
         {
             var users = SessionUsers();
             if (users.Count == 0) return "";
-            var initials = InitialsOf(users[0].Name == "vous" ? CurrentUserName ?? "vous" : users[0].Name);
+            var initials = InitialsOf(users[0].IsMe ? CurrentUserName ?? users[0].User : users[0].User);
             return users.Count > 1 ? $"{initials}+{users.Count - 1}" : initials;
         }
     }
@@ -223,7 +232,7 @@ public sealed class DeviceRow : INotifyPropertyChanged
         return single.Length >= 2 ? single[..2].ToUpperInvariant() : single.ToUpperInvariant();
     }
 
-    private bool SessionIsMine => SessionUsers() is { Count: > 0 } users && users[0].Name == "vous" && users.Count == 1;
+    private bool SessionIsMine => SessionUsers() is { Count: > 0 } users && users[0].IsMe && users.Count == 1;
 
     public IBrush SessionAvatarBackground => Palette.Brush(SessionIsMine ? "#E8F2FE" : "#FFF4E5");
     public IBrush SessionAvatarForeground => Palette.Brush(SessionIsMine ? "#0A84FF" : "#B25E09");
@@ -235,7 +244,7 @@ public sealed class DeviceRow : INotifyPropertyChanged
             var users = SessionUsers();
             return users.Count == 0
                 ? null
-                : "Connecté via MeshCentral :\n"
+                : Strings.Device_SessionsTooltip + "\n"
                   + string.Join("\n", users.Select(u => $"{u.Name} — {string.Join(", ", u.Kinds)}"));
         }
     }
@@ -255,10 +264,10 @@ public sealed class DeviceRow : INotifyPropertyChanged
     public string GroupLabel => $"📁 {RealGroupName}";
 
     /// <summary>Légende de la recherche rapide : dossier, précédé de « Récente ».</summary>
-    public string PaletteCaption => IsRecent ? $"🕘 Récente  ·  {GroupLabel}" : GroupLabel;
+    public string PaletteCaption => IsRecent ? string.Format(Strings.Device_RecentCaption, GroupLabel) : GroupLabel;
 
     public IBrush StatusBrush => Palette.Brush(IsOnline ? "#34C759" : "#C7C7CC");
-    public string StatusLabel => IsOnline ? "En ligne" : "Hors ligne";
+    public string StatusLabel => IsOnline ? Strings.SysInfo_Online : Strings.SysInfo_Offline;
     public IBrush BadgeForeground => Palette.Brush(IsOnline ? "#248A3D" : "#8A8A8E");
 
     // MARK: - Alerte de retour en ligne
@@ -283,7 +292,7 @@ public sealed class DeviceRow : INotifyPropertyChanged
     /// <summary>Cloche pour poser l'alerte, cloche barrée pour la retirer.</summary>
     public IconKind WatchGlyph => IsWatched ? IconKind.BellOff : IconKind.Bell;
 
-    public string WatchTooltip => IsWatched ? "Ne plus me prévenir de son retour" : "Me prévenir à son retour en ligne";
+    public string WatchTooltip => IsWatched ? Strings.Device_UnwatchOne : Strings.Device_WatchOneTooltip;
 
     public bool WatchIndicatorVisible => IsWatched && !IsOnline;
 
@@ -304,26 +313,27 @@ public sealed class DeviceRow : INotifyPropertyChanged
 
     public string StatusTooltip => StatusKind switch
     {
-        "Session" => "En ligne, un utilisateur MeshCentral est connecté",
-        "Online" => "En ligne",
-        "Inactive" => $"Inactive : hors ligne {Node.LastSeenLabel}",
-        _ => $"Hors ligne, vue {Node.LastSeenLabel}",
+        "Session" => Strings.Device_StatusSession,
+        "Online" => Strings.SysInfo_Online,
+        "Inactive" => string.Format(Strings.Device_StatusInactive, Node.LastSeenLabel),
+        _ => string.Format(Strings.Device_StatusOffline, Node.LastSeenLabel),
     };
 
-    public string PresenceText => IsOnline ? "en ligne" : Node.LastSeenLabel;
+    public string PresenceText => IsOnline ? Strings.Device_PresenceOnline : Node.LastSeenLabel;
 
     public string PresenceShort
     {
         get
         {
-            if (IsOnline) return "en ligne";
+            if (IsOnline) return Strings.Device_PresenceOnline;
             if (Node.LastConnect is not { } seen) return "—";
             var span = DateTime.Now - seen;
-            if (span.TotalHours < 1) return $"{Math.Max(1, (int)span.TotalMinutes)} min";
-            if (span.TotalDays < 1) return $"{(int)span.TotalHours} h";
-            if (span.TotalDays < 31) return $"{(int)span.TotalDays} j";
-            if (span.TotalDays < 365) return $"{(int)(span.TotalDays / 30)} mois";
-            return $"{(int)(span.TotalDays / 365)} an{((int)(span.TotalDays / 365) > 1 ? "s" : "")}";
+            if (span.TotalHours < 1) return string.Format(Strings.Device_PresenceMinutes, Math.Max(1, (int)span.TotalMinutes));
+            if (span.TotalDays < 1) return string.Format(Strings.Device_PresenceHours, (int)span.TotalHours);
+            if (span.TotalDays < 31) return string.Format(Strings.Device_PresenceDays, (int)span.TotalDays);
+            if (span.TotalDays < 365) return string.Format(Strings.Device_PresenceMonths, (int)(span.TotalDays / 30));
+            var years = (int)(span.TotalDays / 365);
+            return string.Format(years > 1 ? Strings.Device_PresenceYears_Other : Strings.Device_PresenceYears_One, years);
         }
     }
 
@@ -366,8 +376,15 @@ public sealed class DeviceRow : INotifyPropertyChanged
 }
 
 /// <summary>En-tête de dossier dans la liste (portage de UI/GroupHeaderRow.cs).</summary>
-public sealed class GroupHeaderRow(string name) : INotifyPropertyChanged
+public sealed class GroupHeaderRow(string key, string name) : INotifyPropertyChanged
 {
+    /// <summary>
+    /// Identifie le dossier (repli) : son nom, ou la clé fixe d'une section
+    /// virtuelle (Favoris, Récentes), indépendante de la langue.
+    /// </summary>
+    public string Key { get; } = key;
+
+    /// <summary>Titre affiché.</summary>
     public string Name { get; } = name;
 
     private int _count;
@@ -411,7 +428,16 @@ public sealed class FolderRow : INotifyPropertyChanged
     public const string HiddenKey = "\u0000hidden";
     public const string RecentKey = "\u0000recent";
     public const string SessionKey = "\u0000session";
+
+    /// <summary>
+    /// Clé de la section Favoris (volet et liste). Valeur technique, jamais
+    /// affichée : elle est enregistrée dans les réglages et ne doit pas changer
+    /// avec la langue (titre : Strings.List_FavoritesSection).
+    /// </summary>
     public const string FavoritesKey = "★  Favoris";
+
+    /// <summary>Clé de la section des machines récentes dans la liste (titre : Strings.List_RecentSection).</summary>
+    public const string RecentGroupKey = "🕘  Récentes";
 
     public static FolderRow Section(string title)
         => new("\u0000section:" + title, title, IconKind.None, "#8A8A8E", 0, 0) { IsSection = true };
@@ -460,12 +486,13 @@ public sealed class FolderRow : INotifyPropertyChanged
     public string TotalLabel => $" / {Total}";
 
     public string Tooltip => Total == 0
-        ? $"{Name} : aucune machine"
+        ? string.Format(Strings.List_FolderTooltipEmpty, Name)
         : IsFiltered
-            ? $"{Name} : {Matching} sur {Total} répondent aux filtres"
+            ? string.Format(Strings.List_FolderTooltipFiltered, Name, Matching, Total)
             : Total == Matching
-                ? $"{Name} : {Total} machine(s), toutes en ligne"
-                : $"{Name} : {Matching} en ligne sur {Total}";
+                ? string.Format(Total == 1 ? Strings.List_FolderTooltipAllOnline_One
+                                           : Strings.List_FolderTooltipAllOnline_Other, Name, Total)
+                : string.Format(Strings.List_FolderTooltipOnline, Name, Matching, Total);
 
     /// <summary>Dossier sans aucune machine comptée : en retrait.</summary>
     public double ContentOpacity => IsSection || Matching > 0 ? 1.0 : 0.5;

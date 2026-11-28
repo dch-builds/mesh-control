@@ -13,6 +13,106 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="App_AccountName" xml:space="preserve">
+    <value>Account: {0}.</value>
+  </data>
+  <data name="App_BrowserOpenFailed" xml:space="preserve">
+    <value>Could not open the browser: {0}
+
+The address was copied to the clipboard.</value>
+  </data>
+  <data name="App_ChangeServer" xml:space="preserve">
+    <value>Change server</value>
+  </data>
+  <data name="App_CodeSent" xml:space="preserve">
+    <value>Code sent.</value>
+  </data>
+  <data name="App_ConnectedToServer" xml:space="preserve">
+    <value>Connected to the server</value>
+  </data>
+  <data name="App_ConnectionLost" xml:space="preserve">
+    <value>Connection lost.</value>
+  </data>
+  <data name="App_CredentialsRequired" xml:space="preserve">
+    <value>Enter the username and password.</value>
+  </data>
+  <data name="App_HotkeyUnavailable" xml:space="preserve">
+    <value>shortcut {0} unavailable (already in use)</value>
+  </data>
+  <data name="App_LoginItemFailed" xml:space="preserve">
+    <value>Could not change the open-at-login setting (see the log).</value>
+  </data>
+  <data name="App_MacVersion" xml:space="preserve">
+    <value>Mesh Control for macOS {0} — prototype</value>
+  </data>
+  <data name="App_NotSignedIn" xml:space="preserve">
+    <value>Not signed in.</value>
+  </data>
+  <data name="App_PasswordInKeychain" xml:space="preserve">
+    <value>The password is stored in the macOS Keychain.</value>
+  </data>
+  <data name="App_Reconnecting" xml:space="preserve">
+    <value>reconnecting…</value>
+  </data>
+  <data name="App_ReconnectingIn" xml:space="preserve">
+    <value>reconnecting in {0} s…</value>
+  </data>
+  <data name="App_SendCodeMessenger" xml:space="preserve">
+    <value>Send me a code by message</value>
+  </data>
+  <data name="App_SendCodeSms" xml:space="preserve">
+    <value>Text me a code</value>
+  </data>
+  <data name="App_ServerAddressInvalid" xml:space="preserve">
+    <value>This address is not valid.</value>
+  </data>
+  <data name="App_ServerAddressMissing" xml:space="preserve">
+    <value>Enter the server address.</value>
+  </data>
+  <data name="App_ServerAddressUnavailable" xml:space="preserve">
+    <value>Server address unavailable.</value>
+  </data>
+  <data name="App_ServerChecking" xml:space="preserve">
+    <value>Checking {0}…</value>
+  </data>
+  <data name="App_ServerCheckingGeneric" xml:space="preserve">
+    <value>Checking the server…</value>
+  </data>
+  <data name="App_SettingsSaved" xml:space="preserve">
+    <value>Settings saved.</value>
+  </data>
+  <data name="App_SignedInAs" xml:space="preserve">
+    <value>Signed in as {0}.</value>
+  </data>
+  <data name="App_SignedInAsWithEmail" xml:space="preserve">
+    <value>Signed in as {0} ({1}).</value>
+  </data>
+  <data name="App_TrustDays" xml:space="preserve">
+    <value>The server can remember this computer for {0} days.</value>
+  </data>
+  <data name="App_TrustDaysWithHint" xml:space="preserve">
+    <value>The server can remember this computer for {0} days. Settings then let you remember it with no time limit.</value>
+  </data>
+  <data name="App_TrustOneDay" xml:space="preserve">
+    <value>The server can remember this computer for one day.</value>
+  </data>
+  <data name="App_TrustRefused" xml:space="preserve">
+    <value>The server does not allow remembering this computer.</value>
+  </data>
+  <data name="App_TwoFactorRequired" xml:space="preserve">
+    <value>The server requires a two-factor code.</value>
+  </data>
+  <data name="App_TwoFactorRequiredAgain" xml:space="preserve">
+    <value>The server is asking for the two-factor code again.</value>
+  </data>
+  <data name="App_UnexpectedError" xml:space="preserve">
+    <value>An unexpected error occurred:
+
+{0}
+
+The application is still usable. Technical details were saved in:
+{1}</value>
+  </data>
   <data name="Common_AppName" xml:space="preserve">
     <value>Mesh Control</value>
   </data>
@@ -85,6 +185,572 @@
   <data name="Common_Yes" xml:space="preserve">
     <value>Yes</value>
   </data>
+  <data name="Device_ActionCopyNameDetail" xml:space="preserve">
+    <value>Copy the machine's name</value>
+  </data>
+  <data name="Device_ActionDesktopDetail" xml:space="preserve">
+    <value>Take control of the screen</value>
+  </data>
+  <data name="Device_ActionFailed" xml:space="preserve">
+    <value>Action failed: {0}</value>
+  </data>
+  <data name="Device_ActionFavoritesDetail" xml:space="preserve">
+    <value>Pin to or remove from favorites</value>
+  </data>
+  <data name="Device_ActionOpenUrl" xml:space="preserve">
+    <value>Open a URL</value>
+  </data>
+  <data name="Device_ActionOpenUrlDetail" xml:space="preserve">
+    <value>Launch the machine's browser</value>
+  </data>
+  <data name="Device_ActionProcessesDetail" xml:space="preserve">
+    <value>View and end processes</value>
+  </data>
+  <data name="Device_ActionRefused" xml:space="preserve">
+    <value>Action refused: {0}</value>
+  </data>
+  <data name="Device_ActionRestartDetail" xml:space="preserve">
+    <value>The machine will restart</value>
+  </data>
+  <data name="Device_ActionShare" xml:space="preserve">
+    <value>Share a link</value>
+  </data>
+  <data name="Device_ActionShareDetail" xml:space="preserve">
+    <value>Create a temporary public link</value>
+  </data>
+  <data name="Device_ActionShutDownDetail" xml:space="preserve">
+    <value>Shut down the machine</value>
+  </data>
+  <data name="Device_ActionSleepDetail" xml:space="preserve">
+    <value>Suspend the machine</value>
+  </data>
+  <data name="Device_ActionSshDetail" xml:space="preserve">
+    <value>Requires SSH to be enabled on the server</value>
+  </data>
+  <data name="Device_ActionWakeDetail" xml:space="preserve">
+    <value>Wake-on-LAN signal</value>
+  </data>
+  <data name="Device_ActionWebPage" xml:space="preserve">
+    <value>Open web page</value>
+  </data>
+  <data name="Device_ActionWebPageDetail" xml:space="preserve">
+    <value>View the machine in MeshCentral</value>
+  </data>
+  <data name="Device_AddedToFavorites" xml:space="preserve">
+    <value>{0} added to favorites.</value>
+  </data>
+  <data name="Device_AddFavoriteMany" xml:space="preserve">
+    <value>Add to favorites ({0})</value>
+  </data>
+  <data name="Device_BackOnlineClickHint" xml:space="preserve">
+    <value>Click here to open remote desktop.</value>
+  </data>
+  <data name="Device_BackOnlineReachable" xml:space="preserve">
+    <value>The machine is reachable again.</value>
+  </data>
+  <data name="Device_BackOnlineTitleMany" xml:space="preserve">
+    <value>{0} machines are online</value>
+  </data>
+  <data name="Device_BackOnlineTitleOne" xml:space="preserve">
+    <value>“{0}” is online</value>
+  </data>
+  <data name="Device_BackOnlineToast" xml:space="preserve">
+    <value>“{0}” is back online.</value>
+  </data>
+  <data name="Device_BulkSkipped_One" xml:space="preserve">
+    <value>{0} offline or without an agent will be skipped.</value>
+  </data>
+  <data name="Device_BulkSkipped_Other" xml:space="preserve">
+    <value>{0} offline or without an agent will be skipped.</value>
+  </data>
+  <data name="Device_ConfirmRestartDetail" xml:space="preserve">
+    <value>The machine will restart. Unsaved work will be lost.</value>
+  </data>
+  <data name="Device_ConfirmRestartDetailBulk" xml:space="preserve">
+    <value>Unsaved work will be lost.</value>
+  </data>
+  <data name="Device_ConfirmRestartTitle" xml:space="preserve">
+    <value>Restart {0}?</value>
+  </data>
+  <data name="Device_ConfirmShutDownDetail" xml:space="preserve">
+    <value>The machine will shut down. Turning it back on will require Wake-on-LAN or physical access.</value>
+  </data>
+  <data name="Device_ConfirmShutDownDetailBulk" xml:space="preserve">
+    <value>Turning them back on will require Wake-on-LAN or physical access.</value>
+  </data>
+  <data name="Device_ConfirmShutDownTitle" xml:space="preserve">
+    <value>Shut down {0}?</value>
+  </data>
+  <data name="Device_ConfirmSleepDetail" xml:space="preserve">
+    <value>The machine will be suspended and will not respond until it wakes up.</value>
+  </data>
+  <data name="Device_ConfirmSleepDetailBulk" xml:space="preserve">
+    <value>They will not respond until they wake up.</value>
+  </data>
+  <data name="Device_ConfirmSleepTitle" xml:space="preserve">
+    <value>Put {0} to sleep?</value>
+  </data>
+  <data name="Device_ConfirmSleepTitleBulk" xml:space="preserve">
+    <value>Put {0} to sleep?</value>
+  </data>
+  <data name="Device_CopyNames" xml:space="preserve">
+    <value>Copy names ({0})</value>
+  </data>
+  <data name="Device_InSession" xml:space="preserve">
+    <value>In session</value>
+  </data>
+  <data name="Device_Keywords_CopyName" xml:space="preserve">
+    <value>copy name clipboard</value>
+  </data>
+  <data name="Device_Keywords_Desktop" xml:space="preserve">
+    <value>remote desktop screen display control rdp kvm vnc</value>
+  </data>
+  <data name="Device_Keywords_Favorites" xml:space="preserve">
+    <value>favorite favorites pin star</value>
+  </data>
+  <data name="Device_Keywords_Files" xml:space="preserve">
+    <value>files folder explorer browse transfer upload download</value>
+  </data>
+  <data name="Device_Keywords_OpenUrl" xml:space="preserve">
+    <value>url link address browser open</value>
+  </data>
+  <data name="Device_Keywords_Processes" xml:space="preserve">
+    <value>processes tasks task manager process kill end</value>
+  </data>
+  <data name="Device_Keywords_Rename" xml:space="preserve">
+    <value>rename name change edit label</value>
+  </data>
+  <data name="Device_Keywords_Restart" xml:space="preserve">
+    <value>restart reboot</value>
+  </data>
+  <data name="Device_Keywords_SendFiles" xml:space="preserve">
+    <value>send files drop multiple machines devices upload copy</value>
+  </data>
+  <data name="Device_Keywords_Share" xml:space="preserve">
+    <value>share sharing link public iframe</value>
+  </data>
+  <data name="Device_Keywords_ShutDown" xml:space="preserve">
+    <value>shut down shutdown power off poweroff turn off</value>
+  </data>
+  <data name="Device_Keywords_Sleep" xml:space="preserve">
+    <value>sleep suspend standby</value>
+  </data>
+  <data name="Device_Keywords_SystemInfo" xml:space="preserve">
+    <value>system information info sysinfo hardware bios</value>
+  </data>
+  <data name="Device_Keywords_Terminal" xml:space="preserve">
+    <value>terminal shell cmd powershell command prompt console</value>
+  </data>
+  <data name="Device_Keywords_Wake" xml:space="preserve">
+    <value>wake up wol power on start</value>
+  </data>
+  <data name="Device_Keywords_WebPage" xml:space="preserve">
+    <value>web browser meshcentral page site url console</value>
+  </data>
+  <data name="Device_Machines_One" xml:space="preserve">
+    <value>1 machine</value>
+  </data>
+  <data name="Device_Machines_Other" xml:space="preserve">
+    <value>{0} machines</value>
+  </data>
+  <data name="Device_NamesCopied" xml:space="preserve">
+    <value>{0} names copied.</value>
+  </data>
+  <data name="Device_NewName" xml:space="preserve">
+    <value>New name</value>
+  </data>
+  <data name="Device_NoAgentDesktop" xml:space="preserve">
+    <value>“{0}” has no agent installed: remote desktop is not available.</value>
+  </data>
+  <data name="Device_NoAgentDesktopShort" xml:space="preserve">
+    <value>“{0}” has no agent: remote desktop is not available.</value>
+  </data>
+  <data name="Device_NoneReachable" xml:space="preserve">
+    <value>None of the selected machines is reachable.</value>
+  </data>
+  <data name="Device_OfflineNoFiles" xml:space="preserve">
+    <value>“{0}” is offline: files unavailable.</value>
+  </data>
+  <data name="Device_OfflineNoTerminal" xml:space="preserve">
+    <value>“{0}” is offline: terminal unavailable.</value>
+  </data>
+  <data name="Device_OfflineWakeHint" xml:space="preserve">
+    <value>“{0}” is offline.
+
+Right-click to try to wake it up (Wake-on-LAN).</value>
+  </data>
+  <data name="Device_OfflineWakeHintShort" xml:space="preserve">
+    <value>“{0}” is offline. Right-click to try to wake it up (Wake-on-LAN).</value>
+  </data>
+  <data name="Device_OpenUrlPrompt" xml:space="preserve">
+    <value>Address to open in the browser of “{0}”:</value>
+  </data>
+  <data name="Device_PresenceDays" xml:space="preserve">
+    <value>{0} d</value>
+  </data>
+  <data name="Device_PresenceHours" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="Device_PresenceMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Device_PresenceMonths" xml:space="preserve">
+    <value>{0} mo</value>
+  </data>
+  <data name="Device_PresenceOnline" xml:space="preserve">
+    <value>online</value>
+  </data>
+  <data name="Device_PresenceYears_One" xml:space="preserve">
+    <value>{0} yr</value>
+  </data>
+  <data name="Device_PresenceYears_Other" xml:space="preserve">
+    <value>{0} yrs</value>
+  </data>
+  <data name="Device_RecentCaption" xml:space="preserve">
+    <value>🕘 Recent  ·  {0}</value>
+  </data>
+  <data name="Device_RemovedFromFavorites_One" xml:space="preserve">
+    <value>{0} removed from favorites.</value>
+  </data>
+  <data name="Device_RemovedFromFavorites_Other" xml:space="preserve">
+    <value>{0} removed from favorites.</value>
+  </data>
+  <data name="Device_RemoveFavoriteMany" xml:space="preserve">
+    <value>Remove from favorites ({0})</value>
+  </data>
+  <data name="Device_Renamed" xml:space="preserve">
+    <value>“{0}” is now called “{1}”.</value>
+  </data>
+  <data name="Device_RenameFailed" xml:space="preserve">
+    <value>Could not rename: {0}</value>
+  </data>
+  <data name="Device_RenamePrompt" xml:space="preserve">
+    <value>New name for “{0}”:</value>
+  </data>
+  <data name="Device_RenameTitle" xml:space="preserve">
+    <value>Rename device</value>
+  </data>
+  <data name="Device_RenameTitleNamed" xml:space="preserve">
+    <value>Rename “{0}”</value>
+  </data>
+  <data name="Device_RenameTooLong" xml:space="preserve">
+    <value>The name cannot exceed 256 characters.</value>
+  </data>
+  <data name="Device_RestartSent" xml:space="preserve">
+    <value>Restart command sent to {0}.</value>
+  </data>
+  <data name="Device_SessionsTooltip" xml:space="preserve">
+    <value>Connected via MeshCentral:</value>
+  </data>
+  <data name="Device_ShutDownSent" xml:space="preserve">
+    <value>Shutdown command sent to {0}.</value>
+  </data>
+  <data name="Device_SleepSent" xml:space="preserve">
+    <value>Sleep command sent to {0}.</value>
+  </data>
+  <data name="Device_StatusInactive" xml:space="preserve">
+    <value>Inactive: last seen {0}</value>
+  </data>
+  <data name="Device_StatusOffline" xml:space="preserve">
+    <value>Offline, last seen {0}</value>
+  </data>
+  <data name="Device_StatusSession" xml:space="preserve">
+    <value>Online, a MeshCentral user is connected</value>
+  </data>
+  <data name="Device_UnwatchMany" xml:space="preserve">
+    <value>Stop notifying me when they are back</value>
+  </data>
+  <data name="Device_UnwatchOne" xml:space="preserve">
+    <value>Stop notifying me when it is back</value>
+  </data>
+  <data name="Device_UrlSent" xml:space="preserve">
+    <value>Address sent to “{0}”.</value>
+  </data>
+  <data name="Device_WatchMany" xml:space="preserve">
+    <value>Notify me when they are back</value>
+  </data>
+  <data name="Device_WatchManyCount" xml:space="preserve">
+    <value>Notify me when they are back ({0})</value>
+  </data>
+  <data name="Device_WatchOneTooltip" xml:space="preserve">
+    <value>Notify me when it is back online</value>
+  </data>
+  <data name="Device_WatchRemovedMany" xml:space="preserve">
+    <value>Alerts removed for {0}.</value>
+  </data>
+  <data name="Device_WatchRemovedOne" xml:space="preserve">
+    <value>Alert removed for “{0}”.</value>
+  </data>
+  <data name="Device_WatchSetMany" xml:space="preserve">
+    <value>You will be notified when {0} are back.</value>
+  </data>
+  <data name="Device_WatchSetOne" xml:space="preserve">
+    <value>You will be notified as soon as “{0}” is online.</value>
+  </data>
+  <data name="Device_You" xml:space="preserve">
+    <value>you</value>
+  </data>
+  <data name="Dialog_Confirm" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Dialog_EnterName" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="Dialog_InvalidNameChars" xml:space="preserve">
+    <value>The name cannot contain: / \ : * ? " &lt; &gt; |</value>
+  </data>
+  <data name="List_AllMachines" xml:space="preserve">
+    <value>All machines</value>
+  </data>
+  <data name="List_DeviceCount" xml:space="preserve">
+    <value>{0} devices · {1} online</value>
+  </data>
+  <data name="List_DeviceCountFiltered" xml:space="preserve">
+    <value>{0} of {1} shown · {2} online</value>
+  </data>
+  <data name="List_EmptyCauseAnd" xml:space="preserve">
+    <value>and</value>
+  </data>
+  <data name="List_EmptyCauseFilter" xml:space="preserve">
+    <value>the filter {0}</value>
+  </data>
+  <data name="List_EmptyCauseFilters" xml:space="preserve">
+    <value>the filters {0}</value>
+  </data>
+  <data name="List_EmptyCauseSearch" xml:space="preserve">
+    <value>the search “{0}”</value>
+  </data>
+  <data name="List_EmptyFolderDetail" xml:space="preserve">
+    <value>No machines are in it yet.</value>
+  </data>
+  <data name="List_EmptyFolderTitle" xml:space="preserve">
+    <value>This folder is empty</value>
+  </data>
+  <data name="List_ExpandAll" xml:space="preserve">
+    <value>Expand all folders</value>
+  </data>
+  <data name="List_Favorites" xml:space="preserve">
+    <value>Favorites</value>
+  </data>
+  <data name="List_FavoritesSection" xml:space="preserve">
+    <value>★  Favorites</value>
+  </data>
+  <data name="List_FilterAllTip" xml:space="preserve">
+    <value>Remove all filters</value>
+  </data>
+  <data name="List_FilterFavoritesTip" xml:space="preserve">
+    <value>Pinned machines</value>
+  </data>
+  <data name="List_FilterInSessionTip" xml:space="preserve">
+    <value>Machines where a MeshCentral user is connected</value>
+  </data>
+  <data name="List_FilterLinuxTip" xml:space="preserve">
+    <value>Linux machines</value>
+  </data>
+  <data name="List_FilterMacTip" xml:space="preserve">
+    <value>macOS machines</value>
+  </data>
+  <data name="List_FilterOfflineTip" xml:space="preserve">
+    <value>Machines that are off or unreachable</value>
+  </data>
+  <data name="List_FilterOnlineTip" xml:space="preserve">
+    <value>Machines connected to the server</value>
+  </data>
+  <data name="List_FilterRecent" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="List_FilterRecentTip" xml:space="preserve">
+    <value>Machines opened last, most recent first</value>
+  </data>
+  <data name="List_FilterWindowsTip" xml:space="preserve">
+    <value>Windows machines</value>
+  </data>
+  <data name="List_FolderTooltipAllOnline_One" xml:space="preserve">
+    <value>{0}: {1} machine, online</value>
+  </data>
+  <data name="List_FolderTooltipAllOnline_Other" xml:space="preserve">
+    <value>{0}: {1} machines, all online</value>
+  </data>
+  <data name="List_FolderTooltipEmpty" xml:space="preserve">
+    <value>{0}: no machines</value>
+  </data>
+  <data name="List_FolderTooltipFiltered" xml:space="preserve">
+    <value>{0}: {1} of {2} match the filters</value>
+  </data>
+  <data name="List_FolderTooltipOnline" xml:space="preserve">
+    <value>{0}: {1} of {2} online</value>
+  </data>
+  <data name="List_HiddenFolders_One" xml:space="preserve">
+    <value>1 hidden folder</value>
+  </data>
+  <data name="List_HiddenFolders_Other" xml:space="preserve">
+    <value>{0} hidden folders</value>
+  </data>
+  <data name="List_HideSidebar" xml:space="preserve">
+    <value>Hide the sidebar (column list)</value>
+  </data>
+  <data name="List_NoFolder" xml:space="preserve">
+    <value>No folder</value>
+  </data>
+  <data name="List_NoMatchDetail" xml:space="preserve">
+    <value>Nothing matches {0}.</value>
+  </data>
+  <data name="List_NoMatchDetailInFolder" xml:space="preserve">
+    <value>Nothing matches {0} in this folder.</value>
+  </data>
+  <data name="List_Recent" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="List_RecentSection" xml:space="preserve">
+    <value>🕘  Recent</value>
+  </data>
+  <data name="List_Refreshed" xml:space="preserve">
+    <value>Machine list refreshed.</value>
+  </data>
+  <data name="List_RefreshFailed" xml:space="preserve">
+    <value>Could not refresh: {0}</value>
+  </data>
+  <data name="List_SearchTitle" xml:space="preserve">
+    <value>Search “{0}”</value>
+  </data>
+  <data name="List_SectionViews" xml:space="preserve">
+    <value>Views</value>
+  </data>
+  <data name="List_SelectionCount" xml:space="preserve">
+    <value>{0} machines selected · {1} online</value>
+  </data>
+  <data name="List_ShowSidebar" xml:space="preserve">
+    <value>Show the sidebar</value>
+  </data>
+  <data name="Login_SendCodeEmail" xml:space="preserve">
+    <value>Email me a code</value>
+  </data>
+  <data name="Login_SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Login_Welcome" xml:space="preserve">
+    <value>Welcome</value>
+  </data>
+  <data name="Main_AddToFavorites" xml:space="preserve">
+    <value>Add to favorites</value>
+  </data>
+  <data name="Main_CollapseAllFolders" xml:space="preserve">
+    <value>Collapse all folders</value>
+  </data>
+  <data name="Main_CopyName" xml:space="preserve">
+    <value>Copy name</value>
+  </data>
+  <data name="Main_EmptyNoMatch" xml:space="preserve">
+    <value>No machine matches</value>
+  </data>
+  <data name="Main_FolderHiddenToast" xml:space="preserve">
+    <value>“{0}” is hidden. It remains available under “hidden folders”, at the bottom of the pane.</value>
+  </data>
+  <data name="Main_FolderHide" xml:space="preserve">
+    <value>Hide this folder</value>
+  </data>
+  <data name="Main_FolderPin" xml:space="preserve">
+    <value>Pin to the top of the pane</value>
+  </data>
+  <data name="Main_FolderSendFilesOnline" xml:space="preserve">
+    <value>Send files to online machines ({0})</value>
+  </data>
+  <data name="Main_FolderUnhide" xml:space="preserve">
+    <value>Show “{0}” again</value>
+  </data>
+  <data name="Main_FolderUnhideAll" xml:space="preserve">
+    <value>Show all again</value>
+  </data>
+  <data name="Main_FolderUnpin" xml:space="preserve">
+    <value>Unpin</value>
+  </data>
+  <data name="Main_FolderUnwatchOffline" xml:space="preserve">
+    <value>Stop notifying me when they are back ({0})</value>
+  </data>
+  <data name="Main_FolderWakeOffline" xml:space="preserve">
+    <value>Wake up offline machines ({0})</value>
+  </data>
+  <data name="Main_FolderWatchOffline" xml:space="preserve">
+    <value>Notify me when offline machines are back ({0})</value>
+  </data>
+  <data name="Main_HeaderDefault" xml:space="preserve">
+    <value>Remote control</value>
+  </data>
+  <data name="Main_MenuFilesTooltip" xml:space="preserve">
+    <value>Browse and transfer files</value>
+  </data>
+  <data name="Main_MenuInfoTooltip" xml:space="preserve">
+    <value>Processor, memory, disks, BIOS</value>
+  </data>
+  <data name="Main_MenuRenameTooltip" xml:space="preserve">
+    <value>Change the name shown in MeshCentral</value>
+  </data>
+  <data name="Main_MenuSendFilesTooltip" xml:space="preserve">
+    <value>To this machine and others, in parallel</value>
+  </data>
+  <data name="Main_MenuTerminalTooltip" xml:space="preserve">
+    <value>Command prompt / PowerShell through the agent</value>
+  </data>
+  <data name="Main_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Main_NotifyWhenBack" xml:space="preserve">
+    <value>Notify me when it is back</value>
+  </data>
+  <data name="Main_SendFiles" xml:space="preserve">
+    <value>Send files</value>
+  </data>
+  <data name="Main_SortLastSeen" xml:space="preserve">
+    <value>Last seen</value>
+  </data>
+  <data name="Main_SortOnlineFirst" xml:space="preserve">
+    <value>Online first</value>
+  </data>
+  <data name="Main_System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Main_WakeSignalSent" xml:space="preserve">
+    <value>Wake-up signal sent to {0}.</value>
+  </data>
+  <data name="Main_WindowMaximize" xml:space="preserve">
+    <value>Maximize</value>
+  </data>
+  <data name="Main_WindowMinimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="Main_WindowRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Process_AndMore" xml:space="preserve">
+    <value>… and {0} more</value>
+  </data>
+  <data name="Process_ChipAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Process_QuotedName" xml:space="preserve">
+    <value>“{0}”</value>
+  </data>
+  <data name="QuickCmd_Folders" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="QuickSearch_NameCopied" xml:space="preserve">
+    <value>“{0}” copied.</value>
+  </data>
+  <data name="QuickSearch_NodeNoAgent" xml:space="preserve">
+    <value>“{0}” has no agent installed.</value>
+  </data>
+  <data name="QuickSearch_NodeOffline" xml:space="preserve">
+    <value>“{0}” is offline.</value>
+  </data>
+  <data name="QuickSearch_RemoveFavorite" xml:space="preserve">
+    <value>Remove from favorites</value>
+  </data>
+  <data name="QuickSearch_WakeSent" xml:space="preserve">
+    <value>Wake-up signal sent to “{0}”.</value>
+  </data>
+  <data name="Settings_EnterServerAddress" xml:space="preserve">
+    <value>Enter the server address.</value>
+  </data>
   <data name="Settings_Language" xml:space="preserve">
     <value>Language</value>
   </data>
@@ -102,5 +768,65 @@
   </data>
   <data name="Settings_LanguagePending" xml:space="preserve">
     <value>The new language will apply the next time the application starts.</value>
+  </data>
+  <data name="Settings_PasswordEncryptedWindows" xml:space="preserve">
+    <value>The password is encrypted for your Windows session.</value>
+  </data>
+  <data name="Share_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Ssh_Terminal" xml:space="preserve">
+    <value>SSH terminal</value>
+  </data>
+  <data name="SysInfo_NoOs" xml:space="preserve">
+    <value>Operating system not reported</value>
+  </data>
+  <data name="SysInfo_Offline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="SysInfo_Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Terminal_StatusConnecting" xml:space="preserve">
+    <value>Connecting…</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Open Mesh Control</value>
+  </data>
+  <data name="Tray_QuickSearch" xml:space="preserve">
+    <value>Quick search…</value>
+  </data>
+  <data name="Tray_QuickSearchWithShortcut" xml:space="preserve">
+    <value>Quick search…  {0}</value>
+  </data>
+  <data name="Tray_Quit" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="Tray_StillRunningMessage" xml:space="preserve">
+    <value>The application keeps running here. Shortcut: {0}</value>
+  </data>
+  <data name="Tray_StillRunningMessageMac" xml:space="preserve">
+    <value>The application keeps running in the menu bar. Shortcut: {0}</value>
+  </data>
+  <data name="Tray_StillRunningTitle" xml:space="preserve">
+    <value>Mesh Control is still running</value>
+  </data>
+  <data name="Tray_TooltipDisconnected" xml:space="preserve">
+    <value>Mesh Control — not connected</value>
+  </data>
+  <data name="Tray_TooltipOnline_One" xml:space="preserve">
+    <value>Mesh Control — {0} machine online</value>
+  </data>
+  <data name="Tray_TooltipOnline_Other" xml:space="preserve">
+    <value>Mesh Control — {0} machines online</value>
+  </data>
+  <data name="Tray_TooltipReconnecting" xml:space="preserve">
+    <value>Mesh Control — reconnecting</value>
+  </data>
+  <data name="Update_NotInstalled" xml:space="preserve">
+    <value>Updates are only offered on an installed version.</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>Mesh Control {0} is up to date.</value>
   </data>
 </root>

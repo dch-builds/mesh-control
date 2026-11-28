@@ -21,7 +21,9 @@ public partial class MainWindow
     private void UpdateTrayMenu()
     {
         if (_traySearchItem is not null)
-            _traySearchItem.Header = _hotkey?.IsRegistered == true ? $"Recherche rapide…  {HotkeyLabel}" : "Recherche rapide…";
+            _traySearchItem.Header = _hotkey?.IsRegistered == true
+                ? string.Format(Strings.Tray_QuickSearchWithShortcut, HotkeyLabel)
+                : Strings.Tray_QuickSearch;
     }
 
     /// <summary>Vrai quand l'utilisateur quitte vraiment l'application.</summary>
@@ -34,16 +36,16 @@ public partial class MainWindow
     {
         if (_tray is not null || Application.Current is not { } app) return;
 
-        var open = new NativeMenuItem("Ouvrir Mesh Control");
+        var open = new NativeMenuItem(Strings.Tray_Open);
         open.Click += (_, _) => RestoreMainWindow();
-        var search = _traySearchItem = new NativeMenuItem($"Recherche rapide…  {HotkeyLabel}");
+        var search = _traySearchItem = new NativeMenuItem(string.Format(Strings.Tray_QuickSearchWithShortcut, HotkeyLabel));
         search.Click += (_, _) => ShowQuickSearch();
-        var quit = new NativeMenuItem("Quitter");
+        var quit = new NativeMenuItem(Strings.Tray_Quit);
         quit.Click += (_, _) => Quit();
 
         _tray = new TrayIcon
         {
-            ToolTipText = "Mesh Control — non connecté",
+            ToolTipText = Strings.Tray_TooltipDisconnected,
             Menu = new NativeMenu { Items = { open, search, new NativeMenuItemSeparator(), quit } },
             IsVisible = true,
         };
@@ -84,8 +86,8 @@ public partial class MainWindow
         Hide();
         if (_trayHintShown) return;
         _trayHintShown = true;
-        SystemNotification.Show("Mesh Control reste actif",
-            $"L'application continue de tourner dans la barre des menus. Raccourci : {HotkeyLabel}");
+        SystemNotification.Show(Strings.Tray_StillRunningTitle,
+            string.Format(Strings.Tray_StillRunningMessageMac, HotkeyLabel));
     }
 
     private void Quit()
@@ -98,9 +100,10 @@ public partial class MainWindow
     private void UpdateTrayTooltip()
     {
         if (_tray is null) return;
+        var online = _allRows.Count(r => r.IsOnline);
         _tray.ToolTipText = _connection?.State == ConnectionState.Connected
-            ? $"Mesh Control — {_allRows.Count(r => r.IsOnline)} machine(s) en ligne"
-            : "Mesh Control — non connecté";
+            ? string.Format(online == 1 ? Strings.Tray_TooltipOnline_One : Strings.Tray_TooltipOnline_Other, online)
+            : Strings.Tray_TooltipDisconnected;
     }
 
     /// <summary>
