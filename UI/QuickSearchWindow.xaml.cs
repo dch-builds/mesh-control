@@ -127,11 +127,11 @@ public partial class QuickSearchWindow : Window
 
         HintText.Text = list.Count switch
         {
-            0 => "Aucune machine ne correspond.",
-            1 => "1 résultat · Entrée bureau · Ctrl+Maj+W page web · Tab autres actions",
+            0 => Strings.QuickSearch_NoDevice,
+            1 => string.Format(Strings.QuickSearch_HintOne, Strings.QuickSearch_WebShortcut),
             _ when string.IsNullOrEmpty(query) && _recent.Count > 0
-                => "Dernières connexions en tête · ↑↓ naviguer · Entrée bureau · Tab actions",
-            _ => $"{list.Count} résultats · ↑↓ naviguer · Entrée bureau · Ctrl+Maj+W page web · Tab actions",
+                => Strings.QuickSearch_HintRecent,
+            _ => string.Format(Strings.QuickSearch_HintMany, list.Count, Strings.QuickSearch_WebShortcut),
         };
     }
 
@@ -145,7 +145,7 @@ public partial class QuickSearchWindow : Window
         _target = node;
         ContextLabel.Text = node.Name;
         ContextPanel.Visibility = Visibility.Visible;
-        Placeholder.Text = "Rechercher une action…";
+        Placeholder.Text = Strings.QuickSearch_ActionPlaceholder;
 
         QueryBox.Clear();               // déclenche UpdateActions("") via TextChanged
         Placeholder.Visibility = Visibility.Visible;
@@ -157,7 +157,7 @@ public partial class QuickSearchWindow : Window
     {
         _target = null;
         ContextPanel.Visibility = Visibility.Collapsed;
-        Placeholder.Text = "Nom d'une machine…";
+        Placeholder.Text = Strings.QuickSearch_DevicePlaceholder;
 
         QueryBox.Clear();
         Placeholder.Visibility = Visibility.Visible;
@@ -189,8 +189,8 @@ public partial class QuickSearchWindow : Window
         ResultList.SelectedIndex = first >= 0 ? first : (list.Count > 0 ? 0 : -1);
 
         HintText.Text = list.Count == 0
-            ? "Aucune action ne correspond."
-            : $"{node.Name} · Entrée exécuter · Échap ou ← revenir aux machines";
+            ? Strings.QuickSearch_NoAction
+            : string.Format(Strings.QuickSearch_ActionHint, node.Name);
     }
 
     /// <summary>
@@ -331,7 +331,7 @@ public sealed class ActionRow
         IsAvailable = available;
 
         Label = info.Action == DeviceAction.ToggleFavorite
-            ? (isFavorite ? "Retirer des favoris" : "Ajouter aux favoris")
+            ? (isFavorite ? Strings.QuickSearch_RemoveFavorite : Strings.QuickSearch_AddFavorite)
             : info.Label;
 
         Detail = available ? info.Detail : UnavailableReason(node);
@@ -346,8 +346,8 @@ public sealed class ActionRow
 
     private static string UnavailableReason(MeshNode node)
     {
-        if (!node.IsOnline) return "Machine hors ligne";
-        if (!node.HasAgent) return "Aucun agent installé";
-        return "Indisponible";
+        if (!node.IsOnline) return Strings.QuickSearch_MachineOffline;
+        if (!node.HasAgent) return Strings.QuickSearch_NoAgent;
+        return Strings.QuickSearch_Unavailable;
     }
 }

@@ -1,6 +1,7 @@
 <local:ChromeWindow xmlns="https://github.com/avaloniaui"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:local="using:MeshControl.Mac"
+                   xmlns:loc="using:MeshControl"
                    x:Class="MeshControl.Mac.SystemInfoWindow"
                    Width="560" Height="640" MinWidth="420" MinHeight="360"
                    WindowStartupLocation="CenterScreen">
@@ -18,7 +19,7 @@
                      Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
           <TextBlock x:Name="SubtitleText" Classes="caption" Margin="0,3,0,0" TextWrapping="Wrap" />
         </StackPanel>
-        <Button x:Name="RefreshButton" Grid.Column="1" Classes="tool" Content="Actualiser" Click="Refresh_Click"
+        <Button x:Name="RefreshButton" Grid.Column="1" Classes="tool" Content="{x:Static loc:Strings.SysInfo_Refresh}" Click="Refresh_Click"
                 VerticalAlignment="Top" Padding="12,6" Margin="12,0,0,0" />
       </Grid>
     </Border>
@@ -30,9 +31,9 @@
         <TextBlock x:Name="StatusText" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"
                    MaxWidth="300" HorizontalAlignment="Left" />
         <StackPanel Grid.Column="1" Orientation="Horizontal">
-          <Button Classes="tool" Content="Copier" Click="Copy_Click" Padding="16,8" Margin="0,0,8,0"
-                  ToolTip.Tip="Copier toutes les informations" />
-          <Button Classes="tool" Content="Fermer" Click="Close_Click" Padding="16,8" />
+          <Button Classes="tool" Content="{x:Static loc:Strings.Common_Copy}" Click="Copy_Click" Padding="16,8" Margin="0,0,8,0"
+                  ToolTip.Tip="{x:Static loc:Strings.SysInfo_CopyAllTip}" />
+          <Button Classes="tool" Content="{x:Static loc:Strings.Common_Close}" Click="Close_Click" Padding="16,8" />
         </StackPanel>
       </Grid>
     </Border>

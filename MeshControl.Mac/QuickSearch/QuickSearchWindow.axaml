@@ -1,8 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:MeshControl.Mac"
+        xmlns:loc="using:MeshControl"
         x:Class="MeshControl.Mac.QuickSearchWindow"
-        Title="Recherche rapide" Width="620" SizeToContent="Height" CanResize="False"
+        Title="{x:Static loc:Strings.QuickSearch_WindowTitle}" Width="620" SizeToContent="Height" CanResize="False"
         WindowDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent"
         ShowInTaskbar="False" Topmost="True" WindowStartupLocation="CenterScreen">
 
@@ -41,7 +42,7 @@
           <TextBlock x:Name="ContextLabel" FontSize="12" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                      TextTrimming="CharacterEllipsis" />
-          <TextBlock Text="· choisir une action" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"
+          <TextBlock Text="{x:Static loc:Strings.QuickSearch_ChooseAction}" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"
                      Foreground="{DynamicResource TextSecondaryBrush}" />
         </StackPanel>
       </Border>
@@ -53,7 +54,7 @@
         <Panel Grid.Column="1">
           <TextBox x:Name="QueryBox" Classes="bare" FontSize="18" Padding="0,4"
                    TextChanged="QueryBox_TextChanged" />
-          <TextBlock x:Name="Placeholder" Text="Nom d'une machine…" FontSize="18"
+          <TextBlock x:Name="Placeholder" Text="{x:Static loc:Strings.QuickSearch_DevicePlaceholder}" FontSize="18"
                      Foreground="{DynamicResource PlaceholderBrush}" VerticalAlignment="Center"
                      IsHitTestVisible="False" />
         </Panel>
@@ -104,7 +105,7 @@
 
       <!-- Aide en pied -->
       <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="0,0,14,14" Padding="16,8">
-        <TextBlock x:Name="HintText" Classes="caption" Text="↑↓ naviguer · Entrée se connecter · Échap fermer" />
+        <TextBlock x:Name="HintText" Classes="caption" Text="{x:Static loc:Strings.QuickSearch_DefaultHint}" />
       </Border>
     </StackPanel>
   </Border>

@@ -29,7 +29,7 @@ public sealed class ProcessRow : INotifyPropertyChanged
     /// </summary>
     public bool IsSystem { get; init; }
 
-    public string UserLabel => string.IsNullOrEmpty(User) ? "Système" : User;
+    public string UserLabel => string.IsNullOrEmpty(User) ? Strings.Process_System : User;
 
     /// <summary>Pictogramme : engrenage pour le système, fenêtre pour un programme d'utilisateur.</summary>
     public string Glyph => IsSystem ? "" : "";
@@ -86,7 +86,7 @@ public partial class ProcessWindow : ChromeWindow
         _node = node;
 
         InitializeComponent();
-        TitleText.Text = $"Processus de {node.Name}";
+        TitleText.Text = string.Format(Strings.Process_Title, node.Name);
         NodeDot.Visibility = node.IsOnline ? Visibility.Visible : Visibility.Collapsed;
         UpdateSortArrows();
         Motion.IndeterminateWhileVisible(LoadingBar);
@@ -173,7 +173,7 @@ public partial class ProcessWindow : ChromeWindow
             rows.Add(new ProcessRow
             {
                 Pid = pid,
-                Name = Text(value, "cmd") ?? Text(value, "name") ?? "(inconnu)",
+                Name = Text(value, "cmd") ?? Text(value, "name") ?? Strings.Process_UnknownName,
                 User = user,
                 IsSystem = ProcessRow.LooksLikeSystem(user),
             });
@@ -295,8 +295,8 @@ public partial class ProcessWindow : ChromeWindow
             ProcessList.SelectedItems.Add(row);
 
         CountText.Text = list.Count == _all.Count
-            ? $"{_all.Count} processus"
-            : $"{list.Count} affichés sur {_all.Count} processus";
+            ? string.Format(Strings.Process_Count, _all.Count)
+            : string.Format(Strings.Process_CountFiltered, list.Count, _all.Count);
         EmptyState.Visibility = list.Count == 0 && _all.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         UpdateKillButton();
     }
@@ -312,8 +312,8 @@ public partial class ProcessWindow : ChromeWindow
     {
         var count = SelectedRows.Count;
         KillButton.IsEnabled = count > 0;
-        KillLabel.Text = count > 1 ? $"Arrêter ({count})" : "Arrêter";
-        MenuKill.Header = count > 1 ? $"Arrêter les {count} processus" : "Arrêter";
+        KillLabel.Text = count > 1 ? string.Format(Strings.Process_EndCount, count) : Strings.Process_End;
+        MenuKill.Header = count > 1 ? string.Format(Strings.Process_EndMany, count) : Strings.Process_End;
     }
 
     private void ProcessList_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -381,21 +381,22 @@ public partial class ProcessWindow : ChromeWindow
         if (rows.Count == 0) return;
 
         var names = string.Join("\n", rows.Take(8).Select(r => $"• {r.Name} (PID {r.Pid})"))
-                    + (rows.Count > 8 ? $"\n… et {rows.Count - 8} autres" : "");
-        var system = rows.Any(r => r.IsSystem)
-            ? "\n\nAttention : la sélection contient des processus du système ou de services ; "
-              + "les arrêter peut rendre la machine instable."
-            : "";
-        var title = rows.Count == 1 ? "Arrêter le processus ?" : $"Arrêter {rows.Count} processus ?";
+                    + (rows.Count > 8 ? "\n" + string.Format(Strings.Process_AndMore, rows.Count - 8) : "");
+        var system = rows.Any(r => r.IsSystem) ? "\n\n" + Strings.Process_SystemWarning : "";
+        var title = rows.Count == 1
+            ? Strings.Process_ConfirmTitle_One
+            : string.Format(Strings.Process_ConfirmTitle_Other, rows.Count);
         if (MessageBox.Show(this,
-                $"{names}\n\nSur « {_node.Name} ». Les processus seront terminés sans enregistrer leur travail.{system}",
+                string.Format(Strings.Process_ConfirmMessage, names, _node.Name) + system,
                 title, MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
             return;
 
         var pids = rows.Select(r => r.Pid).ToHashSet();
         foreach (var row in rows) row.IsStopping = true;
         UpdateKillButton();
-        ShowStatus(rows.Count == 1 ? $"Arrêt de « {rows[0].Name} »…" : $"Arrêt de {rows.Count} processus…",
+        ShowStatus(rows.Count == 1
+                       ? string.Format(Strings.Process_Stopping_One, rows[0].Name)
+                       : string.Format(Strings.Process_Stopping_Other, rows.Count),
                    StatusKind.Progress);
 
         try
@@ -420,15 +421,20 @@ public partial class ProcessWindow : ChromeWindow
 
             if (refused.Count == 0)
             {
-                ShowStatus(stopped.Count == 1 ? $"« {stopped[0].Name} » est arrêté." : $"{stopped.Count} processus arrêtés.",
+                ShowStatus(stopped.Count == 1
+                               ? string.Format(Strings.Process_Ended_One, stopped[0].Name)
+                               : string.Format(Strings.Process_Ended_Other, stopped.Count),
                            StatusKind.Success);
             }
             else
             {
-                var list = string.Join(", ", refused.Take(4).Select(r => $"« {r.Name} »"));
-                ShowStatus($"{list} {(refused.Count == 1 ? "tourne" : "tournent")} toujours : la machine a refusé l'arrêt "
-                         + "(processus protégé, ou droits insuffisants sur ce groupe d'appareils)."
-                         + (stopped.Count > 0 ? $" {stopped.Count} autre(s) arrêté(s)." : ""),
+                var list = string.Join(", ", refused.Take(4).Select(r => string.Format(Strings.Process_QuotedName, r.Name)));
+                ShowStatus(string.Format(refused.Count == 1 ? Strings.Process_StillRunning_One
+                                                            : Strings.Process_StillRunning_Other, list)
+                         + (stopped.Count > 0
+                               ? " " + string.Format(stopped.Count == 1 ? Strings.Process_OthersEnded_One
+                                                                        : Strings.Process_OthersEnded_Other, stopped.Count)
+                               : ""),
                            StatusKind.Error);
                 Log.Warning($"Arrêt refusé sur {_node.Name} : {string.Join(", ", refused.Select(r => r.Pid))}", "Processus");
             }
@@ -437,7 +443,7 @@ public partial class ProcessWindow : ChromeWindow
         {
             foreach (var row in rows) row.IsStopping = false;
             Log.Error("Arrêt de processus impossible", ex, "Processus");
-            ShowStatus($"Échec : {ex.Message}", StatusKind.Error);
+            ShowStatus(string.Format(Strings.Process_Failed, ex.Message), StatusKind.Error);
         }
         UpdateKillButton();
     }

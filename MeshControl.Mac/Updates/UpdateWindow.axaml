@@ -1,13 +1,14 @@
 <local:ChromeWindow xmlns="https://github.com/avaloniaui"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:local="using:MeshControl.Mac"
+                   xmlns:loc="using:MeshControl"
                    x:Class="MeshControl.Mac.UpdateWindow"
                    Width="480" SizeToContent="Height" CanResize="False"
                    WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
 
   <!-- Portage de UI/UpdateWindow.xaml (version Windows). -->
   <DockPanel>
-    <local:TitleBar DockPanel.Dock="Top" Title="Mise à jour — Mesh Control" ShowMinMax="False" />
+    <local:TitleBar DockPanel.Dock="Top" Title="{x:Static loc:Strings.Update_WindowTitle}" ShowMinMax="False" />
 
     <StackPanel Margin="22">
       <TextBlock x:Name="HeadlineText" FontSize="15" FontWeight="SemiBold"
@@ -33,12 +34,12 @@
 
       <!-- Avertissement : l'application va se fermer -->
       <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,14"
-                 Text="L'installation fermera l'application, puis la relancera automatiquement. Vos sessions ouvertes seront interrompues." />
+                 Text="{x:Static loc:Strings.Update_InstallWarning}" />
 
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-        <Button x:Name="LaterButton" Content="Plus tard" Classes="tool" Click="Later_Click" Padding="16,8"
+        <Button x:Name="LaterButton" Content="{x:Static loc:Strings.Update_Later}" Classes="tool" Click="Later_Click" Padding="16,8"
                 Margin="0,0,8,0" />
-        <Button x:Name="InstallButton" Content="Installer maintenant" Classes="primary" Click="Install_Click"
+        <Button x:Name="InstallButton" Content="{x:Static loc:Strings.Update_InstallNow}" Classes="primary" Click="Install_Click"
                 Padding="18,8" HorizontalAlignment="Right" />
       </StackPanel>
     </StackPanel>

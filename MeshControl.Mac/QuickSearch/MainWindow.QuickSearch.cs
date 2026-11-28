@@ -80,8 +80,8 @@ public partial class MainWindow
         {
             RestoreMainWindow();
             await Dialogs.InformAsync(this, !node.IsOnline
-                ? $"« {node.Name} » est hors ligne."
-                : $"« {node.Name} » n'a pas d'agent installé.");
+                ? string.Format(Strings.QuickSearch_NodeOffline, node.Name)
+                : string.Format(Strings.QuickSearch_NodeNoAgent, node.Name));
             return;
         }
 
@@ -139,7 +139,7 @@ public partial class MainWindow
                 await OpenRemoteUrlAsync(node);
                 break;
             case DeviceAction.Wake:
-                await RunPowerAsync(() => connection.WakeAsync(node.Id), $"Signal de réveil envoyé à « {node.Name} ».");
+                await RunPowerAsync(() => connection.WakeAsync(node.Id), string.Format(Strings.QuickSearch_WakeSent, node.Name));
                 break;
             case DeviceAction.Reboot or DeviceAction.Sleep or DeviceAction.PowerOff when row is not null:
                 RestoreMainWindow();
@@ -165,7 +165,7 @@ public partial class MainWindow
                 try
                 {
                     if (Clipboard is { } clipboard) await clipboard.SetTextAsync(node.Name);
-                    ShowToast($"« {node.Name} » copié.");
+                    ShowToast(string.Format(Strings.QuickSearch_NameCopied, node.Name));
                 }
                 catch { /* presse-papiers occupé */ }
                 break;

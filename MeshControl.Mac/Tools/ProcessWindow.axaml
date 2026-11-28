@@ -1,6 +1,7 @@
 <local:ChromeWindow xmlns="https://github.com/avaloniaui"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:local="using:MeshControl.Mac"
+                   xmlns:loc="using:MeshControl"
                    x:Class="MeshControl.Mac.ProcessWindow"
                    Width="940" Height="680" MinWidth="640" MinHeight="420"
                    WindowStartupLocation="CenterScreen">
@@ -25,7 +26,7 @@
         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
           <!-- Actualisation automatique, toutes les 5 secondes -->
           <ToggleButton x:Name="AutoRefreshToggle" Classes="chip" Margin="0,0,8,0" Click="AutoRefresh_Click"
-                        ToolTip.Tip="Relire la liste toutes les 5 secondes">
+                        ToolTip.Tip="{x:Static loc:Strings.Process_AutoRefreshTip}">
             <StackPanel Orientation="Horizontal">
               <local:Icon Kind="Sync" Size="10" Foreground="{Binding $parent[ToggleButton].Foreground}"
                           VerticalAlignment="Center" Margin="0,1,6,0" />
@@ -33,19 +34,19 @@
             </StackPanel>
           </ToggleButton>
           <Button x:Name="RefreshButton" Classes="tool" Click="Refresh_Click" Padding="10,6" Margin="0,0,8,0"
-                  ToolTip.Tip="Relire la liste (F5)">
+                  ToolTip.Tip="{x:Static loc:Strings.Process_RefreshTip}">
             <StackPanel Orientation="Horizontal">
               <local:Icon Kind="Refresh" Size="11" Foreground="{DynamicResource TextSecondaryBrush}"
                           VerticalAlignment="Center" Margin="0,0,7,0" />
-              <TextBlock Text="Actualiser" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static loc:Strings.Process_Refresh}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button x:Name="KillButton" Classes="dangerTool" Click="Kill_Click" Padding="12,6" IsEnabled="False"
-                  ToolTip.Tip="Arrêter les processus sélectionnés (Suppr)">
+                  ToolTip.Tip="{x:Static loc:Strings.Process_KillTip}">
             <StackPanel Orientation="Horizontal">
               <local:Icon Kind="Close" Size="10" Foreground="{Binding $parent[Button].Foreground}"
                           VerticalAlignment="Center" Margin="0,1,7,0" />
-              <TextBlock x:Name="KillLabel" Text="Arrêter" VerticalAlignment="Center" />
+              <TextBlock x:Name="KillLabel" Text="{x:Static loc:Strings.Process_End}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
         </StackPanel>
@@ -66,36 +67,36 @@
             <Panel Grid.Column="1" Margin="9,0,0,0">
               <TextBox x:Name="FilterBox" Classes="bare" FontSize="13"
                        TextChanged="FilterBox_TextChanged" KeyDown="FilterBox_KeyDown" />
-              <TextBlock x:Name="FilterPlaceholder" Text="Rechercher un processus, un PID ou un utilisateur"
+              <TextBlock x:Name="FilterPlaceholder" Text="{x:Static loc:Strings.Process_SearchPlaceholder}"
                          FontSize="13" TextTrimming="CharacterEllipsis"
                          Foreground="{DynamicResource PlaceholderBrush}" VerticalAlignment="Center"
                          IsHitTestVisible="False" />
             </Panel>
             <Button x:Name="ClearFilterButton" Grid.Column="2" Classes="icon" Margin="0,0,5,0" IsVisible="False"
-                    Click="ClearFilter_Click" ToolTip.Tip="Effacer (Échap)">
+                    Click="ClearFilter_Click" ToolTip.Tip="{x:Static loc:Strings.Process_ClearTip}">
               <local:Icon Kind="Close" Size="10" />
             </Button>
           </Grid>
         </Border>
         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
           <ToggleButton x:Name="ChipAll" Classes="chip" Tag="all" Click="Chip_Click" IsChecked="True"
-                        ToolTip.Tip="Tous les processus">
+                        ToolTip.Tip="{x:Static loc:Strings.Process_ChipAllTip}">
             <StackPanel Orientation="Horizontal">
-              <TextBlock Text="Tous" />
+              <TextBlock Text="{x:Static loc:Strings.Process_ChipAll}" />
               <TextBlock x:Name="ChipAllCount" Classes="chipCount" Margin="6,0,0,0" />
             </StackPanel>
           </ToggleButton>
           <ToggleButton x:Name="ChipUser" Classes="chip" Tag="user" Click="Chip_Click"
-                        ToolTip.Tip="Processus lancés par des utilisateurs : ceux qu'on arrête d'ordinaire">
+                        ToolTip.Tip="{x:Static loc:Strings.Process_ChipUsersTip}">
             <StackPanel Orientation="Horizontal">
-              <TextBlock Text="Utilisateurs" />
+              <TextBlock Text="{x:Static loc:Strings.Process_ChipUsers}" />
               <TextBlock x:Name="ChipUserCount" Classes="chipCount" Margin="6,0,0,0" />
             </StackPanel>
           </ToggleButton>
           <ToggleButton x:Name="ChipSystem" Classes="chip" Tag="system" Click="Chip_Click"
-                        ToolTip.Tip="Processus du système et des services : à arrêter avec prudence">
+                        ToolTip.Tip="{x:Static loc:Strings.Process_ChipSystemTip}">
             <StackPanel Orientation="Horizontal">
-              <TextBlock Text="Système" />
+              <TextBlock Text="{x:Static loc:Strings.Process_System}" />
               <TextBlock x:Name="ChipSystemCount" Classes="chipCount" Margin="6,0,0,0" />
             </StackPanel>
           </ToggleButton>
@@ -127,7 +128,7 @@
             <Grid ColumnDefinitions="30,*,90,200,96">
               <StackPanel Grid.Column="1" Orientation="Horizontal" Tag="name" Background="Transparent"
                           Cursor="Hand" PointerReleased="Header_Click">
-                <TextBlock Text="Nom" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Text="{x:Static loc:Strings.Process_ColumnName}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                 <local:Icon x:Name="ArrowName" Size="8" Margin="6,1,0,0" VerticalAlignment="Center"
                             Foreground="{DynamicResource AccentBrush}" />
               </StackPanel>
@@ -139,7 +140,7 @@
               </StackPanel>
               <StackPanel Grid.Column="3" Orientation="Horizontal" Tag="user" Background="Transparent"
                           Cursor="Hand" PointerReleased="Header_Click">
-                <TextBlock Text="Utilisateur" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Text="{x:Static loc:Strings.Process_ColumnUser}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                 <local:Icon x:Name="ArrowUser" Size="8" Margin="6,1,0,0" VerticalAlignment="Center"
                             Foreground="{DynamicResource AccentBrush}" />
               </StackPanel>
@@ -154,13 +155,13 @@
               </ListBox.Resources>
               <ListBox.ContextMenu>
                 <ContextMenu Opening="RowMenu_Opening">
-                  <MenuItem x:Name="MenuKill" Header="Arrêter" InputGesture="Delete"
+                  <MenuItem x:Name="MenuKill" Header="{x:Static loc:Strings.Process_End}" InputGesture="Delete"
                             Foreground="{DynamicResource DangerBrush}" Click="Kill_Click" />
                   <Separator />
-                  <MenuItem Header="Copier le nom" Click="CopyName_Click" />
-                  <MenuItem Header="Copier le PID" Click="CopyPid_Click" />
-                  <MenuItem Header="Rechercher ce nom" Click="FilterSameName_Click"
-                            ToolTip.Tip="Afficher toutes les instances de ce programme" />
+                  <MenuItem Header="{x:Static loc:Strings.Process_CopyName}" Click="CopyName_Click" />
+                  <MenuItem Header="{x:Static loc:Strings.Process_CopyPid}" Click="CopyPid_Click" />
+                  <MenuItem Header="{x:Static loc:Strings.Process_FilterSameName}" Click="FilterSameName_Click"
+                            ToolTip.Tip="{x:Static loc:Strings.Process_FilterSameNameTip}" />
                 </ContextMenu>
               </ListBox.ContextMenu>
               <ListBox.ItemTemplate>
@@ -187,12 +188,12 @@
                           <StackPanel Orientation="Horizontal">
                             <local:Icon Kind="Close" Size="9" Foreground="{Binding $parent[Button].Foreground}"
                                         VerticalAlignment="Center" Margin="0,1,6,0" />
-                            <TextBlock Text="Arrêter" VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Static loc:Strings.Process_End}" VerticalAlignment="Center" />
                           </StackPanel>
                         </Button>
                       </StackPanel>
                     </Panel>
-                    <TextBlock Grid.Column="4" Text="Arrêt…" IsVisible="{Binding IsStopping}"
+                    <TextBlock Grid.Column="4" Text="{x:Static loc:Strings.Process_Stopping}" IsVisible="{Binding IsStopping}"
                                FontSize="11.5" FontStyle="Italic" HorizontalAlignment="Right"
                                Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center"
                                Margin="0,0,6,0" />
@@ -205,13 +206,13 @@
             <StackPanel x:Name="LoadingState" VerticalAlignment="Center" HorizontalAlignment="Center" IsVisible="False">
               <ProgressBar IsIndeterminate="True" Width="180" Height="4" MinHeight="4"
                            Foreground="{DynamicResource AccentBrush}" />
-              <TextBlock Text="Lecture des processus…" Classes="caption" HorizontalAlignment="Center"
+              <TextBlock Text="{x:Static loc:Strings.Process_Loading}" Classes="caption" HorizontalAlignment="Center"
                          Margin="0,10,0,0" />
             </StackPanel>
             <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" IsVisible="False">
               <local:Icon Kind="Search" Size="24" Foreground="{DynamicResource PlaceholderBrush}"
                           HorizontalAlignment="Center" />
-              <TextBlock Text="Aucun processus ne correspond" FontSize="13" FontWeight="SemiBold"
+              <TextBlock Text="{x:Static loc:Strings.Process_NoMatch}" FontSize="13" FontWeight="SemiBold"
                          Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"
                          Margin="0,10,0,0" />
             </StackPanel>

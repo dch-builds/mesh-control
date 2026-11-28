@@ -2,7 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:MeshControl.UI"
-        Title="Recherche rapide" Width="620" SizeToContent="Height"
+        xmlns:loc="clr-namespace:MeshControl;assembly=MeshControl.Strings"
+        Title="{x:Static loc:Strings.QuickSearch_WindowTitle}" Width="620" SizeToContent="Height"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
         Background="Transparent" ShowInTaskbar="False" Topmost="True"
         WindowStartupLocation="CenterScreen">
@@ -26,7 +27,7 @@
                                Foreground="{StaticResource TextPrimaryBrush}"
                                VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="· choisir une action" FontSize="12" Opacity="0.5"
+                    <TextBlock Text="{x:Static loc:Strings.QuickSearch_ChooseAction}" FontSize="12" Opacity="0.5"
                                Margin="6,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
             </Border>
@@ -42,7 +43,7 @@
                              TextChanged="QueryBox_TextChanged"
                              PreviewKeyDown="QueryBox_PreviewKeyDown"/>
                 </StackPanel>
-                <TextBlock x:Name="Placeholder" Text="Nom d'une machine…"
+                <TextBlock x:Name="Placeholder" Text="{x:Static loc:Strings.QuickSearch_DevicePlaceholder}"
                            FontSize="18" Foreground="{StaticResource PlaceholderBrush}"
                            Margin="41,0,0,0" VerticalAlignment="Center"
                            IsHitTestVisible="False"/>
@@ -150,7 +151,7 @@
             <!-- Aide en pied -->
             <Border Background="{StaticResource SurfaceAltBrush}" CornerRadius="0,0,14,14" Padding="16,8">
                 <TextBlock x:Name="HintText" Style="{StaticResource CaptionText}"
-                           Text="↑↓ naviguer · Entrée se connecter · Échap fermer"/>
+                           Text="{x:Static loc:Strings.QuickSearch_DefaultHint}"/>
             </Border>
         </StackPanel>
     </Border>

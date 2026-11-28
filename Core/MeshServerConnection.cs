@@ -8,7 +8,15 @@ namespace MeshControl.Core;
 public enum ConnectionState { Disconnected, Connecting, Connected, Failed, Reconnecting }
 
 /// <summary>Erreurs de haut niveau, présentables à l'utilisateur.</summary>
-public class MeshException(string message) : Exception(message);
+public class MeshException(string message) : Exception(message)
+{
+    /// <summary>
+    /// Le serveur a rejeté le compte (identifiants, second facteur, IP bannie,
+    /// clients API interdits) : réessayer avec les mêmes identifiants échouerait.
+    /// À tester plutôt que le texte du message, qui suit la langue de l'interface.
+    /// </summary>
+    public bool RejectsAccount { get; init; }
+}
 
 /// <summary>
 /// Le serveur réclame un second facteur (« tokenrequired »). Transporte ce
@@ -106,6 +114,13 @@ public sealed class MeshServerConnection : IDisposable
     public IReadOnlyDictionary<string, MeshNode> Nodes => _nodes;
     public string? LastError { get; private set; }
 
+    /// <summary>
+    /// <see cref="LastError"/> vient d'un rejet du compte par le serveur (voir
+    /// <see cref="MeshException.RejectsAccount"/>) : une reconnexion automatique
+    /// avec les mêmes identifiants est inutile. Indépendant de la langue.
+    /// </summary>
+    public bool LastErrorRejectsAccount { get; private set; }
+
     // Événements pour l'UI (marshalés vers le thread UI par l'appelant).
     public event Action? StateChanged;
     public event Action? DevicesChanged;
@@ -150,9 +165,10 @@ public sealed class MeshServerConnection : IDisposable
     {
         if (State == ConnectionState.Connecting) return;
         var url = Profile.WebSocketUri("control.ashx")
-                  ?? throw new MeshException("Adresse de serveur invalide.");
+                  ?? throw new MeshException(Strings.Conn_InvalidServerAddress);
         SetState(ConnectionState.Connecting);
         LastError = null;
+        LastErrorRejectsAccount = false;
 
         // Un jeton de connexion remplace le couple compte/mot de passe : son
         // identifiant « ~t:… » prend la place du nom d'utilisateur.
@@ -190,6 +206,7 @@ public sealed class MeshServerConnection : IDisposable
             _socket = null;
             socket.Dispose();
             LastError = FriendlyMessage(ex);
+            LastErrorRejectsAccount = ex is MeshException { RejectsAccount: true };
 
             // Une demande de second facteur n'est pas un échec : l'authentification
             // se poursuit, la main revient simplement à l'utilisateur. La marquer
@@ -284,9 +301,10 @@ public sealed class MeshServerConnection : IDisposable
                        || GetBool(json, "sms2fasent")
                        || GetBool(json, "msg2fasent");
             return new MeshTwoFactorRequiredException(
-                sent ? "Un code vient de vous être envoyé. Saisissez-le pour continuer."
-                     : "Ce compte requiert un code à deux facteurs.")
+                sent ? Strings.Conn_TwoFactorCodeSent
+                     : Strings.Conn_TwoFactorRequired)
             {
+                RejectsAccount = true,
                 EmailAvailable = GetBool(json, "email2fa"),
                 SmsAvailable = GetBool(json, "sms2fa"),
                 MessengerAvailable = GetBool(json, "msg2fa"),
@@ -299,11 +317,11 @@ public sealed class MeshServerConnection : IDisposable
 
         return (cause, msg) switch
         {
-            ("noauth", "nokey") => new MeshException("Ce serveur requiert une clé d'accès URL. Ajoutez-la dans les paramètres du serveur."),
-            ("banned", _) => new MeshException("Trop de tentatives — cette IP est temporairement bannie par le serveur."),
-            ("notools", _) => new MeshException("Ce compte n'est pas autorisé à utiliser des clients API."),
-            ("emailvalidation", _) => new MeshException("Vérifiez l'adresse e-mail du compte avant de vous connecter."),
-            _ => new MeshException("Nom d'utilisateur ou mot de passe invalide."),
+            ("noauth", "nokey") => new MeshException(Strings.Conn_UrlKeyRequired),
+            ("banned", _) => new MeshException(Strings.Conn_Banned) { RejectsAccount = true },
+            ("notools", _) => new MeshException(Strings.Conn_ApiClientsForbidden) { RejectsAccount = true },
+            ("emailvalidation", _) => new MeshException(Strings.Conn_EmailValidation),
+            _ => new MeshException(Strings.Conn_InvalidCredentials) { RejectsAccount = true },
         };
     }
 
@@ -315,22 +333,20 @@ public sealed class MeshServerConnection : IDisposable
         System.Net.WebSockets.WebSocketException { InnerException: HttpRequestException http }
             => Describe(http),
         HttpRequestException http => Describe(http),
-        System.Net.WebSockets.WebSocketException => "La connexion avec le serveur a été interrompue.",
-        OperationCanceledException => "Délai de connexion dépassé.",
+        System.Net.WebSockets.WebSocketException => Strings.Conn_Interrupted,
+        OperationCanceledException => Strings.Conn_Timeout,
         _ => ex.Message,
     };
 
     private static string Describe(HttpRequestException http) => http.HttpRequestError switch
     {
         HttpRequestError.NameResolutionError
-            => "Serveur introuvable. Vérifiez l'adresse et la connexion réseau.",
+            => Strings.Conn_ServerNotFound,
         HttpRequestError.SecureConnectionError when CertificateTrust.HasRejectedChange
-            => "Le certificat du serveur a changé depuis la dernière connexion : connexion refusée "
-             + "par sécurité. Si ce changement est attendu (certificat renouvelé), décochez "
-             + "« Autoriser un certificat auto-signé » dans les réglages, enregistrez, puis recochez-la.",
+            => Strings.Conn_CertificateChanged,
         HttpRequestError.SecureConnectionError
-            => "Le certificat du serveur a été refusé. S'il est auto-signé, activez l'option correspondante.",
-        _ => "Impossible de joindre le serveur. Vérifiez la connexion réseau.",
+            => Strings.Conn_CertificateRejected,
+        _ => Strings.Conn_Unreachable,
     };
 
     /// <summary>
@@ -342,7 +358,7 @@ public sealed class MeshServerConnection : IDisposable
     /// </summary>
     public static async Task<string?> ProbeAsync(ServerProfile profile)
     {
-        if (profile.BaseUri is not { } uri) return "Adresse invalide.";
+        if (profile.BaseUri is not { } uri) return Strings.Conn_InvalidAddress;
 
         using var handler = new HttpClientHandler();
         if (profile.AllowSelfSigned)
@@ -396,7 +412,8 @@ public sealed class MeshServerConnection : IDisposable
         if (State != ConnectionState.Connected) return;
         Log.Warning($"Connexion perdue avec {Profile.Host}", "Serveur");
         Cleanup();
-        LastError = "La connexion au serveur a été perdue.";
+        LastError = Strings.Conn_Lost;
+        LastErrorRejectsAccount = false;
         SetState(ConnectionState.Failed);
     }
 
@@ -531,7 +548,9 @@ public sealed class MeshServerConnection : IDisposable
                 HandleDeviceMessage(json);
                 break;
             case "close":
-                LastError = CloseError(json).Message;
+                var closeError = CloseError(json);
+                LastError = closeError.Message;
+                LastErrorRejectsAccount = closeError.RejectsAccount;
                 SetState(ConnectionState.Failed);
                 break;
             default:
@@ -761,7 +780,7 @@ public sealed class MeshServerConnection : IDisposable
 
     public async Task SendJsonAsync(object obj)
     {
-        var socket = _socket ?? throw new MeshException("Non connecté au serveur.");
+        var socket = _socket ?? throw new MeshException(Strings.Conn_NotConnected);
         var text = JsonSerializer.Serialize(obj, JsonOpts);
         await socket.SendAsync(text).ConfigureAwait(false);
     }
@@ -789,7 +808,7 @@ public sealed class MeshServerConnection : IDisposable
     private async Task<JsonElement?> RequestByActionAsync(
         string action, object command, int timeoutSeconds = 10)
     {
-        if (State != ConnectionState.Connected) throw new MeshException("Non connecté au serveur.");
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
 
         var tcs = new TaskCompletionSource<JsonElement>(
             TaskCreationOptions.RunContinuationsAsynchronously);
@@ -917,7 +936,7 @@ public sealed class MeshServerConnection : IDisposable
     /// </summary>
     public async Task RenameDeviceAsync(string nodeId, string newName)
     {
-        if (State != ConnectionState.Connected) throw new MeshException("Non connecté au serveur.");
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
 
         var responseId = RandomHex(10);
         var tcs = new TaskCompletionSource<JsonElement>(
@@ -947,14 +966,14 @@ public sealed class MeshServerConnection : IDisposable
                 // Certaines versions du serveur n'acquittent pas un changement
                 // réussi : l'événement « changenode » arrivé entre-temps en tient lieu.
                 if (_nodes.TryGetValue(nodeId, out var current) && current.Name == newName) return;
-                throw new MeshException("Le serveur n'a pas confirmé le changement de nom.");
+                throw new MeshException(Strings.Conn_RenameNotConfirmed);
             }
 
             var result = GetString(response, "result");
             if (result is not null && !result.Equals("ok", StringComparison.OrdinalIgnoreCase))
                 throw new MeshException(result.Equals("Access denied", StringComparison.OrdinalIgnoreCase)
-                    ? "Vous n'avez pas le droit de modifier les appareils de ce groupe."
-                    : $"Renommage refusé par le serveur : {result}");
+                    ? Strings.Conn_RenameAccessDenied
+                    : string.Format(Strings.Conn_RenameRefused, result));
 
             // Sans attendre l'événement du serveur : la liste suit tout de suite.
             if (_nodes.TryGetValue(nodeId, out var node) && node.Name != newName)
@@ -1078,7 +1097,7 @@ public sealed class MeshServerConnection : IDisposable
             if (_authCookie is { } a && _rCookie is { } r) return (a, r);
             await Task.Delay(100).ConfigureAwait(false);
         }
-        throw new MeshException("Délai dépassé pour l'obtention des identifiants d'appareil.");
+        throw new MeshException(Strings.Conn_DeviceCookieTimeout);
     }
 
     /// <summary>Ouvre un tunnel relais vers un appareil (bureau à distance ou fichiers).</summary>
@@ -1094,7 +1113,7 @@ public sealed class MeshServerConnection : IDisposable
 
     private async Task<MeshWebSocket> OpenTunnelOnceAsync(string nodeId, RelayProtocol relayProtocol)
     {
-        if (State != ConnectionState.Connected) throw new MeshException("Non connecté au serveur.");
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
         var (auth, rauth) = await RelayCookiesAsync().ConfigureAwait(false);
         var tunnelId = RandomHex(12);
         var p = (int)relayProtocol;
@@ -1118,7 +1137,7 @@ public sealed class MeshServerConnection : IDisposable
             ["nodeid"] = nodeId,
             ["id"] = tunnelId,
             ["auth"] = auth,
-        }) ?? throw new MeshException("Adresse de serveur invalide.");
+        }) ?? throw new MeshException(Strings.Conn_InvalidServerAddress);
 
         var relay = new MeshWebSocket(url, null, Profile.AllowSelfSigned);
         await relay.ConnectAsync().ConfigureAwait(false);
@@ -1137,7 +1156,7 @@ public sealed class MeshServerConnection : IDisposable
         {
             relay.Close();
             relay.Dispose();
-            throw new MeshException("Délai dépassé en attendant la connexion de l'appareil.");
+            throw new MeshException(Strings.Conn_DeviceConnectTimeout);
         }
         await relay.SendAsync(p.ToString()).ConfigureAwait(false);
         return relay;
@@ -1146,7 +1165,7 @@ public sealed class MeshServerConnection : IDisposable
     /// <summary>Ouvre le relais terminal SSH (endpoint distinct de meshrelay).</summary>
     public async Task<MeshWebSocket> OpenSshTunnelAsync(string nodeId)
     {
-        if (State != ConnectionState.Connected) throw new MeshException("Non connecté au serveur.");
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
         var (auth, _) = await RelayCookiesAsync().ConfigureAwait(false);
         var url = Profile.WebSocketUri("sshterminalrelay.ashx", new Dictionary<string, string>
         {
@@ -1155,14 +1174,14 @@ public sealed class MeshServerConnection : IDisposable
             ["nodeid"] = nodeId,
             ["id"] = RandomHex(12),
             ["auth"] = auth,
-        }) ?? throw new MeshException("Adresse de serveur invalide.");
+        }) ?? throw new MeshException(Strings.Conn_InvalidServerAddress);
 
         var relay = new MeshWebSocket(url, null, Profile.AllowSelfSigned);
         try { await relay.ConnectAsync().ConfigureAwait(false); }
         catch
         {
             relay.Dispose();
-            throw new MeshException("Impossible d'ouvrir une session SSH. Vérifiez que SSH est activé sur le serveur (\"ssh\": true dans la config du domaine).");
+            throw new MeshException(Strings.Conn_SshFailed);
         }
         return relay;
     }
@@ -1185,7 +1204,7 @@ public sealed class MeshServerConnection : IDisposable
     /// </summary>
     public async Task<string> GetRemoteClipboardAsync(string nodeId, CancellationToken ct = default)
     {
-        if (State != ConnectionState.Connected) throw new MeshException("Non connecté au serveur.");
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
 
         var tcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         _clipboardWaiter = tcs;
@@ -1205,11 +1224,7 @@ public sealed class MeshServerConnection : IDisposable
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, timeout.Token);
             using var registration = linked.Token.Register(() => tcs.TrySetException(
-                new MeshException(
-                    "La machine n'a pas renvoyé son presse-papiers.\n\n"
-                  + "Causes possibles : le presse-papiers distant est vide (l'agent ne "
-                  + "répond alors pas), la fonction est désactivée sur le serveur "
-                  + "(clipboardget), ou l'agent est trop ancien.")));
+                new MeshException(Strings.Conn_ClipboardNoReply)));
 
             return await tcs.Task.ConfigureAwait(false);
         }
@@ -1270,9 +1285,9 @@ public sealed class MeshServerConnection : IDisposable
         // permettraient d'injecter un argument supplémentaire.
         if (!Uri.TryCreate(url, UriKind.Absolute, out var parsed)
             || (parsed.Scheme != Uri.UriSchemeHttp && parsed.Scheme != Uri.UriSchemeHttps))
-            throw new MeshException("Adresse invalide : seules les URL http:// et https:// sont acceptées.");
+            throw new MeshException(Strings.Conn_UrlSchemeInvalid);
         if (url.Any(char.IsWhiteSpace))
-            throw new MeshException("L'adresse ne doit pas contenir d'espace.");
+            throw new MeshException(Strings.Conn_UrlHasSpace);
 
         return SendConsoleCommandAsync(nodeId, $"openurl {parsed.AbsoluteUri}");
     }
@@ -1283,7 +1298,7 @@ public sealed class MeshServerConnection : IDisposable
     /// </summary>
     public async Task<string> GetProcessListAsync(string nodeId, CancellationToken ct = default)
     {
-        if (State != ConnectionState.Connected) throw new MeshException("Non connecté au serveur.");
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
 
         await _processListGate.WaitAsync(ct).ConfigureAwait(false);
         var tcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -1302,10 +1317,7 @@ public sealed class MeshServerConnection : IDisposable
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12));
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, timeout.Token);
             using var registration = linked.Token.Register(() => tcs.TrySetException(
-                new MeshException(
-                    "La machine n'a pas renvoyé la liste des processus.\n\n"
-                  + "Vérifiez que votre compte dispose du droit « Console » sur ce groupe "
-                  + "d'appareils, et que l'agent est à jour.")));
+                new MeshException(Strings.Conn_ProcessListNoReply)));
 
             return await tcs.Task.ConfigureAwait(false);
         }
@@ -1326,7 +1338,7 @@ public sealed class MeshServerConnection : IDisposable
     /// </summary>
     public Task KillProcessAsync(string nodeId, int pid)
     {
-        if (State != ConnectionState.Connected) throw new MeshException("Non connecté au serveur.");
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
         return SendJsonAsync(new { action = "msg", type = "pskill", nodeid = nodeId, value = pid });
     }
 
@@ -1337,7 +1349,7 @@ public sealed class MeshServerConnection : IDisposable
     /// </summary>
     public Task ForceKillProcessAsync(string nodeId, int pid, bool windows)
     {
-        if (State != ConnectionState.Connected) throw new MeshException("Non connecté au serveur.");
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
         return SendJsonAsync(new
         {
             action = "runcommands",
@@ -1364,7 +1376,7 @@ public sealed class MeshServerConnection : IDisposable
                                                      int timeoutSeconds = 25,
                                                      CancellationToken ct = default)
     {
-        if (State != ConnectionState.Connected) throw new MeshException("Non connecté au serveur.");
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
 
         await _consoleGate.WaitAsync(ct).ConfigureAwait(false);
         var tcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -1378,10 +1390,7 @@ public sealed class MeshServerConnection : IDisposable
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds));
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, timeout.Token);
             using var registration = linked.Token.Register(() => tcs.TrySetException(
-                new MeshException(
-                    "La machine n'a pas répondu.\n\n"
-                  + "Vérifiez que votre compte dispose du droit « Console » sur ce "
-                  + "groupe d'appareils et que l'agent est à jour.")));
+                new MeshException(Strings.Conn_ConsoleNoReply)));
 
             return await tcs.Task.ConfigureAwait(false);
         }
@@ -1427,7 +1436,7 @@ public sealed class MeshServerConnection : IDisposable
         string nodeId, string guestName, int protocols, int durationMinutes, int consent,
         bool viewOnly = false)
     {
-        if (State != ConnectionState.Connected) throw new MeshException("Non connecté au serveur.");
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
 
         var responseId = RandomHex(10);
         var tcs = new TaskCompletionSource<JsonElement>(
@@ -1454,16 +1463,16 @@ public sealed class MeshServerConnection : IDisposable
 
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
             using var registration = timeout.Token.Register(
-                () => tcs.TrySetException(new MeshException("Le serveur n'a pas répondu à la demande de partage.")));
+                () => tcs.TrySetException(new MeshException(Strings.Conn_ShareNoReply)));
 
             var response = await tcs.Task.ConfigureAwait(false);
 
             var result = GetString(response, "result");
             if (result is not null && result != "OK")
-                throw new MeshException($"Partage refusé par le serveur : {result}");
+                throw new MeshException(string.Format(Strings.Conn_ShareRefused, result));
 
             var url = GetString(response, "url")
-                      ?? throw new MeshException("Le serveur n'a pas renvoyé de lien.");
+                      ?? throw new MeshException(Strings.Conn_ShareNoLink);
 
             return new DeviceShare
             {
@@ -1518,7 +1527,7 @@ public sealed class MeshServerConnection : IDisposable
     /// <summary>Liste les partages actifs d'un appareil.</summary>
     public async Task<List<DeviceShare>> ListSharesAsync(string nodeId)
     {
-        if (State != ConnectionState.Connected) throw new MeshException("Non connecté au serveur.");
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
 
         var responseId = RandomHex(10);
         var tcs = new TaskCompletionSource<JsonElement>(
@@ -1536,7 +1545,7 @@ public sealed class MeshServerConnection : IDisposable
 
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
             using var registration = timeout.Token.Register(
-                () => tcs.TrySetException(new MeshException("Le serveur n'a pas répondu.")));
+                () => tcs.TrySetException(new MeshException(Strings.Conn_ServerNoReply)));
 
             var response = await tcs.Task.ConfigureAwait(false);
             var shares = new List<DeviceShare>();

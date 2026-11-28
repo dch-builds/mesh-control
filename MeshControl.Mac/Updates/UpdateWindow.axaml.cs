@@ -18,11 +18,11 @@ public partial class UpdateWindow : ChromeWindow
     {
         _update = update;
         InitializeComponent();
-        Title = "Mise à jour — Mesh Control";
+        Title = Strings.Update_WindowTitle;
 
-        HeadlineText.Text = $"Mesh Control {UpdateService.TargetVersion(update)} est disponible";
-        VersionText.Text = $"Version installée : {UpdateService.CurrentVersion}"
-            + $"  ·  Téléchargement de {FormatSize(UpdateService.DownloadSize(update))}";
+        HeadlineText.Text = string.Format(Strings.Update_Available, UpdateService.TargetVersion(update));
+        VersionText.Text = string.Format(Strings.Update_VersionInfo, UpdateService.CurrentVersion,
+                                         FormatSize(UpdateService.DownloadSize(update)));
 
         var notes = UpdateService.Notes(update);
         if (!string.IsNullOrWhiteSpace(notes))
@@ -40,29 +40,31 @@ public partial class UpdateWindow : ChromeWindow
 
     /// <summary>Un paquet delta pèse souvent moins d'un mégaoctet : pas de « 0 Mo ».</summary>
     private static string FormatSize(long bytes)
-        => bytes >= 1024 * 1024 ? $"{bytes / 1024.0 / 1024.0:0.#} Mo" : $"{Math.Max(1, bytes / 1024)} Ko";
+        => bytes >= 1024 * 1024
+            ? string.Format(Strings.Update_SizeMB, bytes / 1024.0 / 1024.0)
+            : string.Format(Strings.Update_SizeKB, Math.Max(1, bytes / 1024));
 
     private void Later_Click(object? sender, RoutedEventArgs e) => Close(false);
 
     private async void Install_Click(object? sender, RoutedEventArgs e)
     {
         InstallButton.IsEnabled = false;
-        LaterButton.Content = "Annuler";
+        LaterButton.Content = Strings.Common_Cancel;
         ErrorText.IsVisible = false;
         ProgressPanel.IsVisible = true;
-        ProgressLabel.Text = "Téléchargement…";
+        ProgressLabel.Text = Strings.Update_Downloading;
 
         _cts = new CancellationTokenSource();
         var progress = new Progress<double>(fraction =>
         {
             ProgressBarControl.Value = fraction;
-            ProgressLabel.Text = $"Téléchargement… {fraction * 100:0} %";
+            ProgressLabel.Text = string.Format(Strings.Update_DownloadingPercent, fraction * 100);
         });
 
         try
         {
             await UpdateService.DownloadAsync(_update, progress, _cts.Token);
-            ProgressLabel.Text = "Installation…";
+            ProgressLabel.Text = Strings.Update_Installing;
             // Ne rend pas la main : le processus est remplacé par la nouvelle version.
             UpdateService.ApplyAndRestart(_update);
         }
@@ -70,16 +72,16 @@ public partial class UpdateWindow : ChromeWindow
         {
             ProgressPanel.IsVisible = false;
             InstallButton.IsEnabled = true;
-            LaterButton.Content = "Plus tard";
+            LaterButton.Content = Strings.Update_Later;
         }
         catch (Exception ex)
         {
             Log.Error($"Mise à jour impossible : {ex.Message}", ex, "Mise à jour");
             ProgressPanel.IsVisible = false;
-            ErrorText.Text = $"Échec : {ex.Message}";
+            ErrorText.Text = string.Format(Strings.Update_Failed, ex.Message);
             ErrorText.IsVisible = true;
             InstallButton.IsEnabled = true;
-            LaterButton.Content = "Plus tard";
+            LaterButton.Content = Strings.Update_Later;
         }
         finally
         {

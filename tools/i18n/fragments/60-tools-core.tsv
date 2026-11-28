@@ -1,0 +1,225 @@
+# clé	français	anglais
+# Fenêtres outils (WPF UI/*Window, Mac Tools/ QuickSearch/ Sessions/ Updates/) et cœur partagé (Core/).
+# Processus
+Process_WindowTitle	Processus — Mesh Control	Processes — Mesh Control
+Process_Title	Processus de {0}	Processes on {0}
+Process_AutoRefreshTip	Relire la liste toutes les 5 secondes	Reload the list every 5 seconds
+Process_Refresh	Actualiser	Refresh
+Process_RefreshTip	Relire la liste (F5)	Reload the list (F5)
+Process_KillTip	Arrêter les processus sélectionnés (Suppr)	End the selected processes (Del)
+Process_End	Arrêter	End
+Process_DeleteKey	Suppr	Del
+Process_SearchPlaceholder	Rechercher un processus, un PID ou un utilisateur	Search for a process, PID or user
+Process_ClearTip	Effacer (Échap)	Clear (Esc)
+Process_ChipAll	Tous	All
+Process_ChipAllTip	Tous les processus	All processes
+Process_ChipUsers	Utilisateurs	Users
+Process_ChipUsersTip	Processus lancés par des utilisateurs : ceux qu'on arrête d'ordinaire	Processes started by users: the ones you usually end
+Process_System	Système	System
+Process_ChipSystemTip	Processus du système et des services : à arrêter avec prudence	System and service processes: end them with care
+Process_ColumnName	Nom	Name
+Process_ColumnUser	Utilisateur	User
+Process_CopyName	Copier le nom	Copy name
+Process_CopyPid	Copier le PID	Copy PID
+Process_FilterSameName	Rechercher ce nom	Search for this name
+Process_FilterSameNameTip	Afficher toutes les instances de ce programme	Show all instances of this program
+Process_Stopping	Arrêt…	Ending…
+Process_Loading	Lecture des processus…	Reading processes…
+Process_NoMatch	Aucun processus ne correspond	No matching processes
+Process_UnknownName	(inconnu)	(unknown)
+Process_Count	{0} processus	{0} processes
+Process_CountFiltered	{0} affichés sur {1} processus	{0} of {1} processes shown
+Process_EndCount	Arrêter ({0})	End ({0})
+Process_EndMany	Arrêter les {0} processus	End {0} processes
+Process_AndMore	… et {0} autres	… and {0} more
+Process_SystemWarning	Attention : la sélection contient des processus du système ou de services ; les arrêter peut rendre la machine instable.	Warning: the selection includes system or service processes; ending them may make the machine unstable.
+Process_ConfirmTitle_One	Arrêter le processus ?	End process?
+Process_ConfirmTitle_Other	Arrêter {0} processus ?	End {0} processes?
+Process_ConfirmMessage	{0}\n\nSur « {1} ». Les processus seront terminés sans enregistrer leur travail.	{0}\n\nOn “{1}”. The processes will be ended without saving their work.
+Process_Stopping_One	Arrêt de « {0} »…	Ending “{0}”…
+Process_Stopping_Other	Arrêt de {0} processus…	Ending {0} processes…
+Process_Ended_One	« {0} » est arrêté.	“{0}” has been ended.
+Process_Ended_Other	{0} processus arrêtés.	{0} processes ended.
+Process_QuotedName	« {0} »	“{0}”
+Process_StillRunning_One	{0} tourne toujours : la machine a refusé l'arrêt (processus protégé, ou droits insuffisants sur ce groupe d'appareils).	{0} is still running: the machine refused to end it (protected process, or insufficient rights on this device group).
+Process_StillRunning_Other	{0} tournent toujours : la machine a refusé l'arrêt (processus protégé, ou droits insuffisants sur ce groupe d'appareils).	{0} are still running: the machine refused to end them (protected processes, or insufficient rights on this device group).
+Process_OthersEnded_One	{0} autre(s) arrêté(s).	{0} other process ended.
+Process_OthersEnded_Other	{0} autre(s) arrêté(s).	{0} other processes ended.
+Process_Failed	Échec : {0}	Failed: {0}
+# Informations système
+SysInfo_WindowTitle	Informations système — Mesh Control	System information — Mesh Control
+SysInfo_Refresh	Actualiser	Refresh
+SysInfo_CopyAllTip	Copier toutes les informations	Copy all information
+SysInfo_NoOs	Système non renseigné	Operating system not reported
+SysInfo_Querying	Interrogation de la machine…	Querying the machine…
+SysInfo_Name	Nom	Name
+SysInfo_State	État	Status
+SysInfo_Online	En ligne	Online
+SysInfo_Offline	Hors ligne	Offline
+SysInfo_System	Système	System
+SysInfo_IpAddress	Adresse IP	IP address
+SysInfo_Host	Hôte	Host
+SysInfo_Identity	Identité	Identity
+SysInfo_EmptyResponse	La machine a répondu sans contenu exploitable.	The machine replied without usable content.
+SysInfo_RawData	Données brutes	Raw data
+SysInfo_Domain	Domaine	Domain
+SysInfo_InstallDate	Installé le	Installed on
+SysInfo_LastBoot	Dernier démarrage	Last boot
+SysInfo_OperatingSystem	Système d'exploitation	Operating system
+SysInfo_Processor	Processeur	Processor
+SysInfo_ProcessorNumber	Processeur {0}	Processor {0}
+SysInfo_ProcessorCores	{0} — {1} cœurs	{0} — {1} cores
+SysInfo_Cores	Cœurs	Cores
+SysInfo_MemorySlot	Barrette {0}	Module {0}
+SysInfo_Available	Disponible	Available
+SysInfo_Memory	Mémoire	Memory
+SysInfo_Disk	Disque	Disk
+SysInfo_DiskUsage	{0} libres sur {1} ({2} % utilisé)	{0} free of {1} ({2}% used)
+SysInfo_Storage	Stockage	Storage
+SysInfo_Manufacturer	Constructeur	Manufacturer
+SysInfo_Model	Modèle	Model
+SysInfo_SerialNumber	Numéro de série	Serial number
+SysInfo_BiosDate	Date BIOS	BIOS date
+SysInfo_BiosVersion	Version BIOS	BIOS version
+SysInfo_Hardware	Matériel	Hardware
+SysInfo_DateTime	{0:d} à {0:t}	{0:d} at {0:t}
+SysInfo_CopyLine	{0} : {1}	{0}: {1}
+SysInfo_UnitB	o	B
+SysInfo_UnitKB	Ko	KB
+SysInfo_UnitMB	Mo	MB
+SysInfo_UnitGB	Go	GB
+SysInfo_UnitTB	To	TB
+SysInfo_Copied	Informations copiées.	Information copied.
+# Partage
+Share_WindowTitle	Partager l'accès	Share access
+Share_Header	Partager « {0} »	Share “{0}”
+Share_Intro	Génère un lien public temporaire. Toute personne disposant du lien accède à la machine, sans compte MeshCentral.	Creates a temporary public link. Anyone with the link can access the machine, without a MeshCentral account.
+Share_NewShareSection	NOUVEAU PARTAGE	NEW SHARE
+Share_GuestName	Nom de l'invité	Guest name
+Share_DefaultGuest	Intégration Mesh Control	Mesh Control integration
+Share_Validity	Validité	Valid for
+Share_Duration1Hour	1 heure	1 hour
+Share_Duration8Hours	8 heures	8 hours
+Share_Duration24Hours	24 heures	24 hours
+Share_Duration7Days	7 jours	7 days
+Share_Duration30Days	30 jours	30 days
+Share_Access	Accès accordés	Access granted
+Share_Consent	Consentement de l'utilisateur de la machine	Consent of the machine's user
+Share_ConsentPrompt	Demander l'autorisation (recommandé)	Ask for permission (recommended)
+Share_ConsentNotify	Notifier seulement	Notify only
+Share_ConsentNone	Aucune notification	No notification
+Share_ViewOnly	Lecture seule (le destinataire ne peut pas agir)	View only (the recipient cannot interact)
+Share_ViewOnlyTip	Se définit à la création : ce réglage ne peut plus être modifié ensuite	Set at creation: this setting cannot be changed afterwards
+Share_Embedding	Intégration	Embedding
+Share_HideUi	Réduire l'interface (hide=15)	Reduce the interface (hide=15)
+Share_HideUiTip	Argument reconnu par MeshCentral, mais son effet reste limité : il n'ajuste que des hauteurs de zone	Argument recognized by MeshCentral, but its effect is limited: it only adjusts area heights
+Share_FullScreenIframe	Iframe plein écran (100 %)	Full-screen iframe (100%)
+Share_CreateLink	Créer le lien	Create link
+Share_ResultSection	LIEN GÉNÉRÉ	GENERATED LINK
+Share_DirectLink	Lien direct	Direct link
+Share_Open	Ouvrir	Open
+Share_EmbedCode	Code d'intégration (iframe)	Embed code (iframe)
+Share_FramingWarning	L'iframe ne s'affichera que si votre serveur MeshCentral l'autorise : ajoutez "allowFraming": true et "allowedFramingOrigins" dans son config.json. Sans cela, le navigateur bloque l'affichage (protection anti-clickjacking) — le lien direct fonctionne dans tous les cas.	The iframe will only display if your MeshCentral server allows it: add "allowFraming": true and "allowedFramingOrigins" to its config.json. Without this, the browser blocks it (clickjacking protection) — the direct link works in all cases.
+Share_ActiveSection	PARTAGES ACTIFS	ACTIVE SHARES
+Share_NoActive	Aucun partage actif.	No active shares.
+Share_Revoke	Révoquer	Revoke
+Share_HintMultiple	Avec plusieurs accès partagés, MeshCentral affiche une barre latérale de navigation. Ne cochez que « Bureau à distance » pour l'éliminer.	With several types of access shared, MeshCentral shows a navigation sidebar. Check only “Remote desktop” to remove it.
+Share_HintSingle	Un seul accès partagé : MeshCentral n'affichera pas la barre latérale de navigation. Une barre supérieure (bouton Connecter, état) reste toutefois présente — elle n'est pas masquable par lien.	A single type of access shared: MeshCentral will not show the navigation sidebar. A top bar (Connect button, status) still remains — it cannot be hidden through the link.
+Share_SelectAccess	Sélectionnez au moins un type d'accès.	Select at least one type of access.
+Share_GuestRequired	Indiquez un nom d'invité (il apparaît dans les journaux du serveur).	Enter a guest name (it appears in the server logs).
+Share_ListFailed	Impossible de lister les partages : {0}	Unable to list shares: {0}
+Share_RevokeTitle	Révoquer ce partage ?	Revoke this share?
+Share_RevokeMessage	Le lien cessera immédiatement de fonctionner pour toute personne qui l'utilise.	The link will stop working immediately for anyone using it.
+Share_RevokeFailed	Échec de la révocation : {0}	Revocation failed: {0}
+Share_OpenBrowserFailed	Impossible d'ouvrir le navigateur : {0}	Unable to open the browser: {0}
+# Recherche rapide
+QuickSearch_WindowTitle	Recherche rapide	Quick search
+QuickSearch_ChooseAction	· choisir une action	· choose an action
+QuickSearch_DevicePlaceholder	Nom d'une machine…	Machine name…
+QuickSearch_ActionPlaceholder	Rechercher une action…	Search for an action…
+QuickSearch_DefaultHint	↑↓ naviguer · Entrée se connecter · Échap fermer	↑↓ navigate · Enter connect · Esc close
+QuickSearch_WebShortcut	Ctrl+Maj+W	Ctrl+Shift+W
+QuickSearch_NoDevice	Aucune machine ne correspond.	No matching machine.
+QuickSearch_HintOne	1 résultat · Entrée bureau · {0} page web · Tab autres actions	1 result · Enter desktop · {0} web page · Tab other actions
+QuickSearch_HintRecent	Dernières connexions en tête · ↑↓ naviguer · Entrée bureau · Tab actions	Recent connections first · ↑↓ navigate · Enter desktop · Tab actions
+QuickSearch_HintMany	{0} résultats · ↑↓ naviguer · Entrée bureau · {1} page web · Tab actions	{0} results · ↑↓ navigate · Enter desktop · {1} web page · Tab actions
+QuickSearch_NoAction	Aucune action ne correspond.	No matching action.
+QuickSearch_ActionHint	{0} · Entrée exécuter · Échap ou ← revenir aux machines	{0} · Enter run · Esc or ← back to machines
+QuickSearch_AddFavorite	Ajouter aux favoris	Add to favorites
+QuickSearch_RemoveFavorite	Retirer des favoris	Remove from favorites
+QuickSearch_MachineOffline	Machine hors ligne	Machine offline
+QuickSearch_NoAgent	Aucun agent installé	No agent installed
+QuickSearch_Unavailable	Indisponible	Unavailable
+QuickSearch_NodeOffline	« {0} » est hors ligne.	“{0}” is offline.
+QuickSearch_NodeNoAgent	« {0} » n'a pas d'agent installé.	“{0}” has no agent installed.
+QuickSearch_WakeSent	Signal de réveil envoyé à « {0} ».	Wake-up signal sent to “{0}”.
+QuickSearch_NameCopied	« {0} » copié.	“{0}” copied.
+# Sessions en onglets
+Sessions_CloseTabTip	Fermer cet onglet (Ctrl+F4, ou clic du milieu)	Close this tab (Ctrl+F4, or middle-click)
+Sessions_PreviousTabsTip	Onglets précédents (ou molette sur les onglets)	Previous tabs (or mouse wheel over the tabs)
+Sessions_NextTabsTip	Onglets suivants (ou molette sur les onglets)	Next tabs (or mouse wheel over the tabs)
+# Mises à jour
+Update_WindowTitle	Mise à jour — Mesh Control	Update — Mesh Control
+Update_Available	Mesh Control {0} est disponible	Mesh Control {0} is available
+Update_VersionInfo	Version installée : {0}  ·  Téléchargement de {1}	Installed version: {0}  ·  {1} download
+Update_SizeMB	{0:0.#} Mo	{0:0.#} MB
+Update_SizeKB	{0} Ko	{0} KB
+Update_InstallWarning	L'installation fermera l'application, puis la relancera automatiquement. Vos sessions ouvertes seront interrompues.	Installing will close the application, then restart it automatically. Your open sessions will be interrupted.
+Update_Later	Plus tard	Later
+Update_InstallNow	Installer maintenant	Install now
+Update_Downloading	Téléchargement…	Downloading…
+Update_DownloadingPercent	Téléchargement… {0:0} %	Downloading… {0:0}%
+Update_Installing	Installation…	Installing…
+Update_Failed	Échec : {0}	Failed: {0}
+Update_UpToDate	Mesh Control {0} est à jour.	Mesh Control {0} is up to date.
+Update_NotInstalled	Les mises à jour ne sont proposées que sur une version installée.	Updates are only offered on an installed version.
+# Connexion au serveur (Core/MeshServerConnection.cs, Core/MeshWebSocket.cs)
+Conn_InvalidServerAddress	Adresse de serveur invalide.	Invalid server address.
+Conn_InvalidAddress	Adresse invalide.	Invalid address.
+Conn_TwoFactorCodeSent	Un code vient de vous être envoyé. Saisissez-le pour continuer.	A code has just been sent to you. Enter it to continue.
+Conn_TwoFactorRequired	Ce compte requiert un code à deux facteurs.	This account requires a two-factor code.
+Conn_UrlKeyRequired	Ce serveur requiert une clé d'accès URL. Ajoutez-la dans les paramètres du serveur.	This server requires a URL access key. Add it in the server settings.
+Conn_Banned	Trop de tentatives — cette IP est temporairement bannie par le serveur.	Too many attempts — this IP is temporarily banned by the server.
+Conn_ApiClientsForbidden	Ce compte n'est pas autorisé à utiliser des clients API.	This account is not allowed to use API clients.
+Conn_EmailValidation	Vérifiez l'adresse e-mail du compte avant de vous connecter.	Verify the account's email address before signing in.
+Conn_InvalidCredentials	Nom d'utilisateur ou mot de passe invalide.	Invalid username or password.
+Conn_Interrupted	La connexion avec le serveur a été interrompue.	The connection to the server was interrupted.
+Conn_Timeout	Délai de connexion dépassé.	Connection timed out.
+Conn_ServerNotFound	Serveur introuvable. Vérifiez l'adresse et la connexion réseau.	Server not found. Check the address and the network connection.
+Conn_CertificateChanged	Le certificat du serveur a changé depuis la dernière connexion : connexion refusée par sécurité. Si ce changement est attendu (certificat renouvelé), décochez « Autoriser un certificat auto-signé » dans les réglages, enregistrez, puis recochez-la.	The server certificate has changed since the last connection: connection refused for security. If this change is expected (renewed certificate), clear “Allow a self-signed certificate” in the settings, save, then check it again.
+Conn_CertificateRejected	Le certificat du serveur a été refusé. S'il est auto-signé, activez l'option correspondante.	The server certificate was rejected. If it is self-signed, turn on the matching option.
+Conn_Unreachable	Impossible de joindre le serveur. Vérifiez la connexion réseau.	Unable to reach the server. Check the network connection.
+Conn_Lost	La connexion au serveur a été perdue.	The connection to the server was lost.
+Conn_NotConnected	Non connecté au serveur.	Not connected to the server.
+Conn_RenameNotConfirmed	Le serveur n'a pas confirmé le changement de nom.	The server did not confirm the name change.
+Conn_RenameAccessDenied	Vous n'avez pas le droit de modifier les appareils de ce groupe.	You are not allowed to modify the devices in this group.
+Conn_RenameRefused	Renommage refusé par le serveur : {0}	Rename refused by the server: {0}
+Conn_DeviceCookieTimeout	Délai dépassé pour l'obtention des identifiants d'appareil.	Timed out while obtaining device credentials.
+Conn_DeviceConnectTimeout	Délai dépassé en attendant la connexion de l'appareil.	Timed out waiting for the device to connect.
+Conn_SshFailed	Impossible d'ouvrir une session SSH. Vérifiez que SSH est activé sur le serveur ("ssh": true dans la config du domaine).	Unable to open an SSH session. Check that SSH is enabled on the server ("ssh": true in the domain config).
+Conn_ClipboardNoReply	La machine n'a pas renvoyé son presse-papiers.\n\nCauses possibles : le presse-papiers distant est vide (l'agent ne répond alors pas), la fonction est désactivée sur le serveur (clipboardget), ou l'agent est trop ancien.	The machine did not return its clipboard.\n\nPossible causes: the remote clipboard is empty (the agent then does not reply), the feature is disabled on the server (clipboardget), or the agent is too old.
+Conn_UrlSchemeInvalid	Adresse invalide : seules les URL http:// et https:// sont acceptées.	Invalid address: only http:// and https:// URLs are accepted.
+Conn_UrlHasSpace	L'adresse ne doit pas contenir d'espace.	The address must not contain spaces.
+Conn_ProcessListNoReply	La machine n'a pas renvoyé la liste des processus.\n\nVérifiez que votre compte dispose du droit « Console » sur ce groupe d'appareils, et que l'agent est à jour.	The machine did not return the process list.\n\nCheck that your account has the “Console” right on this device group, and that the agent is up to date.
+Conn_ConsoleNoReply	La machine n'a pas répondu.\n\nVérifiez que votre compte dispose du droit « Console » sur ce groupe d'appareils et que l'agent est à jour.	The machine did not respond.\n\nCheck that your account has the “Console” right on this device group and that the agent is up to date.
+Conn_ShareNoReply	Le serveur n'a pas répondu à la demande de partage.	The server did not respond to the share request.
+Conn_ShareRefused	Partage refusé par le serveur : {0}	Share refused by the server: {0}
+Conn_ShareNoLink	Le serveur n'a pas renvoyé de lien.	The server did not return a link.
+Conn_ServerNoReply	Le serveur n'a pas répondu.	The server did not respond.
+Conn_ClosedByServer	Connexion fermée par le serveur.	Connection closed by the server.
+Conn_MessageTooLarge	Message reçu trop volumineux (plus de {0} Mo).	Received message too large (over {0} MB).
+# Modèles (Core/MeshModels.cs)
+Model_ShareExpires	expire le {0:d} à {0:t}	expires {0:d} at {0:t}
+Model_ShareNoExpiry	sans échéance connue	no known expiry
+Model_SessionDesktop	bureau à distance	remote desktop
+Model_SessionFiles	fichiers	files
+Model_LastSeenConnected	Connecté	Connected
+Model_LastSeenJustNow	à l'instant	just now
+Model_LastSeenMinutes	il y a {0} min	{0} min ago
+Model_LastSeenHours	il y a {0} h	{0} h ago
+Model_LastSeenDays_One	il y a {0} j	{0} day ago
+Model_LastSeenDays_Other	il y a {0} j	{0} days ago
+Model_LastSeenMonths_One	il y a {0} mois	{0} month ago
+Model_LastSeenMonths_Other	il y a {0} mois	{0} months ago
+Model_LastSeenYears_One	il y a {0} an(s)	{0} year ago
+Model_LastSeenYears_Other	il y a {0} an(s)	{0} years ago
