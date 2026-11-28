@@ -150,8 +150,8 @@ public partial class DesktopWindow
         if (announce)
         {
             StatsText.Text = on
-                ? "Presse-papiers synchronisé."
-                : "Synchronisation du presse-papiers arrêtée.";
+                ? Strings.Desktop_ClipboardSyncOn
+                : Strings.Desktop_ClipboardSyncOff;
         }
         UpdateClipboardSyncVisual();
     }
@@ -162,10 +162,8 @@ public partial class DesktopWindow
                       toolbarOffBackground: Brushes.Transparent);
 
         var tip = _clipboardSync
-            ? "Presse-papiers synchronisé avec la machine (texte, dans les deux sens). "
-              + "Cliquer pour arrêter."
-            : "Synchroniser automatiquement le presse-papiers (texte) avec la machine, "
-              + "dans les deux sens";
+            ? Strings.Desktop_ClipboardSyncOnTip
+            : Strings.Desktop_ClipboardSyncOffTip;
         ClipboardSyncButton.ToolTip = tip;
         BarSyncButton.ToolTip = tip;
     }
@@ -238,7 +236,7 @@ public partial class DesktopWindow
 
         if (text.Length > MaxRemoteClipboardLength)
         {
-            StatsText.Text = "Presse-papiers trop volumineux pour être synchronisé.";
+            StatsText.Text = Strings.Desktop_ClipboardTooLarge;
             return;
         }
 
@@ -247,7 +245,7 @@ public partial class DesktopWindow
             await _connection.SetRemoteClipboardAsync(_node.Id, text);
             _remoteClipKnown = text;
             _remoteClipRebaseline = true;
-            StatsText.Text = $"Presse-papiers → machine ({text.Length} car.)";
+            StatsText.Text = string.Format(Strings.Desktop_ClipboardToMachine, text.Length);
         }
         catch (Exception ex)
         {
@@ -307,7 +305,7 @@ public partial class DesktopWindow
         if (remote.Length > MaxRemoteClipboardLength)
         {
             _remoteClipKnown = remote;
-            StatsText.Text = $"Presse-papiers de la machine trop volumineux ({remote.Length / 1024} Ko) : non recopié.";
+            StatsText.Text = string.Format(Strings.Desktop_RemoteClipboardTooLarge, remote.Length / 1024);
             return;
         }
         // La référence garde le texte brut, pour que la relecture suivante ne
@@ -322,7 +320,7 @@ public partial class DesktopWindow
         try
         {
             Clipboard.SetText(local);
-            StatsText.Text = $"Presse-papiers ← machine ({local.Length} car.)";
+            StatsText.Text = string.Format(Strings.Desktop_ClipboardFromMachine, local.Length);
         }
         catch
         {

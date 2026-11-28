@@ -61,7 +61,7 @@ public partial class DesktopWindow
         if (_zoomSelecting)
         {
             CancelZoomSelection();
-            ShowStatus("Zoom annulé.");
+            ShowStatus(Strings.Desktop_ZoomCanceled);
         }
         else if (_zoomRect is not null && !refine)
         {
@@ -77,7 +77,7 @@ public partial class DesktopWindow
     {
         if (_framebuffer.Bitmap is null)
         {
-            ShowStatus("Aucune image à agrandir.");
+            ShowStatus(Strings.Desktop_NoImageToZoom);
             return;
         }
 
@@ -89,7 +89,7 @@ public partial class DesktopWindow
         ZoomOverlay.IsVisible = true;
         ZoomHint.IsVisible = true;
         UpdateZoomButton();
-        StatsText.Text = "Tracez la zone à agrandir.";
+        StatsText.Text = Strings.Desktop_DrawZoomArea;
     }
 
     private void CancelZoomSelection()
@@ -108,7 +108,7 @@ public partial class DesktopWindow
         if (_zoomRect is null) return;
         _zoomRect = null;
         ApplyZoom();
-        if (!quiet) ShowStatus("Vue entière.");
+        if (!quiet) ShowStatus(Strings.Desktop_FullView);
     }
 
     private void ZoomOverlay_PointerPressed(object? sender, PointerPressedEventArgs e)
@@ -118,7 +118,7 @@ public partial class DesktopWindow
         if (point.Properties.IsRightButtonPressed)
         {
             CancelZoomSelection();
-            ShowStatus("Zoom annulé.");
+            ShowStatus(Strings.Desktop_ZoomCanceled);
             return;
         }
         if (!point.Properties.IsLeftButtonPressed) return;
@@ -147,7 +147,7 @@ public partial class DesktopWindow
         {
             // Simple clic ou rectangle minuscule : on reste en mode tracé.
             ZoomBand.IsVisible = false;
-            StatsText.Text = "Zone trop petite : faites glisser pour tracer un rectangle.";
+            StatsText.Text = Strings.Desktop_ZoomAreaTooSmall;
             return;
         }
 
@@ -163,7 +163,7 @@ public partial class DesktopWindow
         double y1 = Math.Clamp(Math.Min(pa.Y, pb.Y), 0, h), y2 = Math.Clamp(Math.Max(pa.Y, pb.Y), 0, h);
         if (x2 - x1 < 1 || y2 - y1 < 1)
         {
-            ShowStatus("La zone tracée est hors de l'écran distant.");
+            ShowStatus(Strings.Desktop_ZoomAreaOutside);
             return;
         }
 
@@ -233,7 +233,7 @@ public partial class DesktopWindow
         var zoomed = _zoomRect is not null && !_zoomSelecting;
         ZoomButtonGlyph.Kind = zoomed ? IconKind.ZoomOut : IconKind.ZoomIn;
         ToolTip.SetTip(ZoomButton, zoomed
-            ? "Revenir à la vue entière (Ctrl+Maj+Z) — Maj+clic pour agrandir encore"
-            : "Agrandir une zone : tracer un rectangle sur l'écran (Ctrl+Maj+Z)");
+            ? Strings.Desktop_ZoomOutTip
+            : Strings.Desktop_ZoomTip);
     }
 }

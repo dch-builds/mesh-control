@@ -44,12 +44,12 @@ public partial class DesktopWindow
         ViewOnlyBadge.IsVisible = on;
         SetToggleLook(ViewOnlyButton, BarViewOnlyButton, on);
         ToolTip.SetTip(ViewOnlyButton, on
-            ? "Reprendre le contrôle de la machine (Ctrl+Maj+O)"
-            : "Vue seule : observer sans envoyer souris ni clavier (Ctrl+Maj+O)");
-        ToolTip.SetTip(BarViewOnlyButton, on ? "Reprendre le contrôle (Ctrl+Maj+O)" : "Vue seule (Ctrl+Maj+O)");
+            ? Strings.Desktop_TakeBackControlMachineTip
+            : Strings.Desktop_ViewOnlyTip);
+        ToolTip.SetTip(BarViewOnlyButton, on ? Strings.Desktop_TakeBackControlTip : Strings.Desktop_BarViewOnlyTip);
 
         UpdateInputControls();
-        ShowStatus(on ? "Vue seule : souris et clavier ne sont plus transmis." : "Contrôle repris.");
+        ShowStatus(on ? Strings.Desktop_ViewOnlyOn : Strings.Desktop_ViewOnlyOff);
         Log.Info($"{_node.Name} : vue seule {(on ? "activée" : "désactivée")}.", "Bureau");
     }
 
@@ -60,7 +60,7 @@ public partial class DesktopWindow
     private bool RejectedByViewOnly()
     {
         if (!_viewOnly) return false;
-        ShowStatus("Vue seule — Ctrl+Maj+O pour reprendre le contrôle.");
+        ShowStatus(Strings.Desktop_ViewOnlyRejected);
         return true;
     }
 
@@ -83,7 +83,7 @@ public partial class DesktopWindow
     {
         if (RejectedByViewOnly()) return;
         _session.SendCtrlAltDel();
-        ShowStatus("Envoyé : Ctrl+Alt+Suppr");
+        ShowStatus(string.Format(Strings.Desktop_Sent, Strings.Shortcut_CtrlAltDel));
     }
 
     // MARK: - Apparence des interrupteurs

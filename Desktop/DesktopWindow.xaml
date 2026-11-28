@@ -1,9 +1,10 @@
 <ui:ChromeWindow x:Class="MeshControl.Desktop.DesktopWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MeshControl;assembly=MeshControl.Strings"
         xmlns:ui="clr-namespace:MeshControl.UI"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        Title="Bureau à distance — Mesh Control" Height="760" Width="1180"
+        Title="{x:Static loc:Strings.Desktop_WindowTitle}" Height="760" Width="1180"
         MinWidth="900" MinHeight="360"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource WindowBackgroundBrush}"
@@ -128,33 +129,34 @@
                          une fenêtre étroite. -->
                     <ComboBox x:Name="QualityCombo" Width="104" FontSize="12"
                               VerticalContentAlignment="Center"
-                              ToolTip="Qualité d'image"
+                              ToolTip="{x:Static loc:Strings.Desktop_QualityTip}"
                               SelectionChanged="QualityCombo_SelectionChanged">
                         <!-- Tag : valeur enregistrée dans les réglages
                              (DefaultDesktopQuality), qui ne suit pas l'ordre de
                              la liste : les modes dépannage et fluide sont venus
                              après. -->
-                        <ComboBoxItem Content="Dépannage" Tag="3"
-                                      ToolTip="Liaison très lente : compression maximale, image réduite, 5 img/s au plus. « Image nette » (Ctrl+Maj+R) rend le texte lisible"/>
-                        <ComboBoxItem Content="Basse" Tag="0"/>
-                        <ComboBoxItem Content="Équilibrée" Tag="1" IsSelected="True"/>
-                        <ComboBoxItem Content="Haute" Tag="2"/>
-                        <ComboBoxItem Content="Fluide" Tag="4"
-                                      ToolTip="Pour suivre une vidéo : 40 img/s et bonne qualité d'image. Demande une bonne connexion"/>
+                        <ComboBoxItem Content="{x:Static loc:Strings.Desktop_QualityTroubleshoot}" Tag="3"
+                                      ToolTip="{x:Static loc:Strings.Desktop_QualityTroubleshootTip}"/>
+                        <ComboBoxItem Content="{x:Static loc:Strings.Desktop_QualityLow}" Tag="0"/>
+                        <ComboBoxItem Content="{x:Static loc:Strings.Desktop_QualityBalanced}" Tag="1" IsSelected="True"/>
+                        <ComboBoxItem Content="{x:Static loc:Strings.Desktop_QualityHigh}" Tag="2"/>
+                        <ComboBoxItem Content="{x:Static loc:Strings.Desktop_QualityFluid}" Tag="4"
+                                      ToolTip="{x:Static loc:Strings.Desktop_QualityFluidTip}"/>
                     </ComboBox>
 
                     <ComboBox x:Name="FrameRateCombo" Width="104" FontSize="12"
                               VerticalContentAlignment="Center" Margin="8,0,0,0"
-                              ToolTip="Fluidité : taux de rafraîchissement de l'écran distant"
+                              ToolTip="{x:Static loc:Strings.Desktop_FrameRateTip}"
                               SelectionChanged="FrameRateCombo_SelectionChanged">
-                        <!-- Mêmes valeurs que DesktopSession.FrameRates, en Tag. -->
-                        <ComboBoxItem Content="5 img/s" Tag="5"/>
-                        <ComboBoxItem Content="10 img/s" Tag="10" IsSelected="True"/>
-                        <ComboBoxItem Content="15 img/s" Tag="15"/>
-                        <ComboBoxItem Content="20 img/s" Tag="20"/>
-                        <ComboBoxItem Content="25 img/s" Tag="25"/>
-                        <ComboBoxItem Content="30 img/s" Tag="30"/>
-                        <ComboBoxItem Content="40 img/s" Tag="40"/>
+                        <!-- Mêmes valeurs que DesktopSession.FrameRates, en Tag. Libellés
+                             (« 10 img/s ») posés par le code, selon la langue. -->
+                        <ComboBoxItem Tag="5"/>
+                        <ComboBoxItem Tag="10"/>
+                        <ComboBoxItem Tag="15"/>
+                        <ComboBoxItem Tag="20"/>
+                        <ComboBoxItem Tag="25"/>
+                        <ComboBoxItem Tag="30"/>
+                        <ComboBoxItem Tag="40"/>
                     </ComboBox>
 
                     <!-- Sélecteur d'écran, réduit à une icône : masqué tant que
@@ -163,7 +165,7 @@
                     <Button x:Name="DisplayButton" Visibility="Collapsed"
                             Style="{StaticResource ToolButton}"
                             Click="Display_Click" Padding="9,5" Margin="12,0,0,0"
-                            ToolTip="Choisir l'écran affiché (Ctrl+Maj+← / →)">
+                            ToolTip="{x:Static loc:Strings.Desktop_DisplayTip}">
                         <Button.ContextMenu>
                             <ContextMenu x:Name="DisplayMenu" Placement="Bottom"/>
                         </Button.ContextMenu>
@@ -172,30 +174,30 @@
                     <Border Width="1" Background="{StaticResource SeparatorBrush}"
                             Margin="14,2,14,2"/>
 
-                    <CheckBox x:Name="FitCheck" Content="Ajuster" FontSize="12"
+                    <CheckBox x:Name="FitCheck" Content="{x:Static loc:Strings.Desktop_Fit}" FontSize="12"
                               Foreground="{StaticResource TextPrimaryBrush}"
                               VerticalAlignment="Center" IsChecked="True"
                               Checked="Fit_Changed" Unchecked="Fit_Changed"
                               Margin="0,0,12,0"
-                              ToolTip="Ajuster l'image à la fenêtre (Ctrl+Maj+A)"/>
+                              ToolTip="{x:Static loc:Strings.Desktop_FitTip}"/>
 
                     <!-- Visible seulement quand la reprise automatique a
                          abandonné : sinon la session se rétablit toute seule. -->
-                    <Button x:Name="ReconnectButton" Content="Reconnecter"
+                    <Button x:Name="ReconnectButton" Content="{x:Static loc:Strings.Desktop_Reconnect}"
                             Style="{StaticResource ToolButton}"
                             Click="Reconnect_Click" Margin="0,0,6,0"
                             Visibility="Collapsed"
-                            ToolTip="Relancer la connexion à cette machine"/>
+                            ToolTip="{x:Static loc:Strings.Desktop_ReconnectTip}"/>
 
-                    <Button x:Name="RefreshButton" Content="Rafraîchir" Style="{StaticResource ToolButton}"
+                    <Button x:Name="RefreshButton" Content="{x:Static loc:Strings.Common_Refresh}" Style="{StaticResource ToolButton}"
                             Click="Refresh_Click" Margin="0,0,6,0"
-                            ToolTip="Redemander une image complète (Ctrl+Maj+R)"/>
+                            ToolTip="{x:Static loc:Strings.Desktop_RefreshTip}"/>
 
                     <!-- Menu de raccourcis clavier envoyés à la machine distante -->
-                    <Button x:Name="ShortcutsButton" Content="Raccourcis ▾"
+                    <Button x:Name="ShortcutsButton" Content="{x:Static loc:Strings.Desktop_ShortcutsMenu}"
                             Style="{StaticResource ToolButton}"
                             Click="Shortcuts_Click" Margin="0,0,6,0"
-                            ToolTip="Combinaisons envoyées à la machine distante (Ctrl+Alt+Suppr : Ctrl+Maj+Suppr)">
+                            ToolTip="{x:Static loc:Strings.Desktop_ShortcutsTip}">
                         <Button.ContextMenu>
                             <ContextMenu x:Name="ShortcutsMenu" Placement="Bottom"/>
                         </Button.ContextMenu>
@@ -212,22 +214,22 @@
                     <Border Background="{StaticResource ControlBrush}" CornerRadius="8"
                             Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="PasteButton" Content="Coller"
+                            <Button x:Name="PasteButton" Content="{x:Static loc:Strings.Common_Paste}"
                                     Style="{StaticResource ToolButton}"
                                     Background="Transparent"
                                     Click="Paste_Click"
-                                    ToolTip="Coller le presse-papiers local sur la machine distante (Ctrl+Maj+V)"/>
+                                    ToolTip="{x:Static loc:Strings.Desktop_PasteTip}"/>
                             <Border Width="1" Margin="0,6" Background="{StaticResource SeparatorBrush}"/>
                             <Button x:Name="PasteTypingButton"
                                     Style="{StaticResource ToolButton}"
                                     Background="Transparent"
                                     Click="PasteAsTyping_Click"
-                                    ToolTip="Coller en simulant la frappe : lent, mais fonctionne partout, même là où Ctrl+V est ignoré (Ctrl+Maj+Alt+V)">
+                                    ToolTip="{x:Static loc:Strings.Desktop_PasteTypingTip}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock x:Name="PasteTypingGlyph" Text="&#xE765;"
                                                FontFamily="Segoe MDL2 Assets" FontSize="12"
                                                VerticalAlignment="Center" Margin="0,1,6,0"/>
-                                    <TextBlock x:Name="PasteTypingLabel" Text="Taper"
+                                    <TextBlock x:Name="PasteTypingLabel" Text="{x:Static loc:Strings.Desktop_Type}"
                                                VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
@@ -245,23 +247,23 @@
                     </Border>
 
                     <!-- Récupère le presse-papiers de la machine distante -->
-                    <Button x:Name="CopyFromRemoteButton" Content="Copier depuis"
+                    <Button x:Name="CopyFromRemoteButton" Content="{x:Static loc:Strings.Desktop_CopyFrom}"
                             Style="{StaticResource ToolButton}"
                             Click="CopyFromRemote_Click" Margin="0,0,6,0"
-                            ToolTip="Récupérer le presse-papiers de la machine distante (Ctrl+Maj+C)"/>
+                            ToolTip="{x:Static loc:Strings.Desktop_CopyFromTip}"/>
 
                     <!-- Capture de l'écran distant -->
                     <Button x:Name="ScreenshotButton" Content="📷"
                             Style="{StaticResource ToolButton}"
                             Click="Screenshot_Click" Padding="9,5" Margin="0,0,6,0"
-                            ToolTip="Capturer l'écran distant (Ctrl+Maj+S)"/>
+                            ToolTip="{x:Static loc:Strings.Desktop_ScreenshotTip}"/>
 
                     <!-- Loupe : on trace un rectangle sur l'écran pour l'agrandir.
                          Un second clic revient à la vue entière. -->
                     <Button x:Name="ZoomButton"
                             Style="{StaticResource ToolButton}"
                             Click="Zoom_Click" Padding="9,5" Margin="0,0,6,0"
-                            ToolTip="Agrandir une zone : tracer un rectangle sur l'écran (Ctrl+Maj+Z)">
+                            ToolTip="{x:Static loc:Strings.Desktop_ZoomTip}">
                         <TextBlock x:Name="ZoomButtonGlyph" Text="&#xE8A3;"
                                    FontFamily="Segoe MDL2 Assets" FontSize="13"/>
                     </Button>
@@ -272,21 +274,21 @@
                     <Button x:Name="ViewOnlyButton"
                             Style="{StaticResource ToolButton}"
                             Click="ViewOnly_Click" Padding="9,5" Margin="0,0,6,0"
-                            ToolTip="Vue seule : observer sans envoyer souris ni clavier (Ctrl+Maj+O)">
+                            ToolTip="{x:Static loc:Strings.Desktop_ViewOnlyTip}">
                         <TextBlock Text="&#xE890;" FontFamily="Segoe MDL2 Assets" FontSize="13"/>
                     </Button>
 
                     <!-- Secours : débloque un modificateur resté enfoncé côté distant -->
                     <Button x:Name="ReleaseModifiersButton" Content="⌨" Style="{StaticResource ToolButton}"
                             Click="ReleaseModifiers_Click" Padding="9,5" Margin="0,0,6,0"
-                            ToolTip="Débloquer le clavier distant : relâche Ctrl, Alt, Maj, Win (Ctrl+Maj+D)"/>
+                            ToolTip="{x:Static loc:Strings.Desktop_ReleaseKeysTip}"/>
 
                     <!-- Plein écran : masque barre d'outils, barre d'état et
                          bandeau d'onglets, et retire la bordure de la fenêtre. -->
                     <Button x:Name="FullscreenButton" Content="⛶"
                             Style="{StaticResource ToolButton}"
                             Click="Fullscreen_Click" Padding="9,5" Margin="0,0,6,0"
-                            ToolTip="Plein écran (Ctrl+Maj+F)"/>
+                            ToolTip="{x:Static loc:Strings.Desktop_FullScreenTip}"/>
 
                     <!-- Alimentation, à portée de main : redémarrer la machine
                          sans repasser par la liste. La session reprend seule au
@@ -294,14 +296,14 @@
                     <Button x:Name="PowerButton"
                             Style="{StaticResource ToolButton}"
                             Click="Power_Click" Padding="9,5" Margin="0,0,6,0"
-                            ToolTip="Redémarrer, mettre en veille ou éteindre la machine (redémarrage : Ctrl+Maj+B)">
+                            ToolTip="{x:Static loc:Strings.Desktop_PowerTip}">
                         <TextBlock Text="&#xE7E8;" FontFamily="Segoe MDL2 Assets" FontSize="13"/>
                         <Button.ContextMenu>
                             <ContextMenu x:Name="PowerMenu" Placement="Bottom">
-                                <MenuItem Header="Redémarrer…" InputGestureText="Ctrl+Maj+B"
+                                <MenuItem Header="{x:Static loc:Strings.Desktop_RestartMenu}" InputGestureText="{x:Static loc:Strings.Shortcut_CtrlShiftB}"
                                           Click="Reboot_Click"/>
-                                <MenuItem Header="Mettre en veille…" Click="Sleep_Click"/>
-                                <MenuItem Header="Éteindre…" Click="PowerOff_Click"/>
+                                <MenuItem Header="{x:Static loc:Strings.Desktop_SleepMenu}" Click="Sleep_Click"/>
+                                <MenuItem Header="{x:Static loc:Strings.Desktop_ShutDownMenu}" Click="PowerOff_Click"/>
                             </ContextMenu>
                         </Button.ContextMenu>
                     </Button>
@@ -311,47 +313,47 @@
                     <Button x:Name="MoreButton" Content="⋯"
                             Style="{StaticResource ToolButton}"
                             Click="More_Click" Padding="9,5"
-                            ToolTip="Autres outils : terminal (Ctrl+Maj+T), fichiers (Ctrl+Maj+E), processus (Ctrl+Maj+P), page web (Ctrl+Maj+W)">
+                            ToolTip="{x:Static loc:Strings.Desktop_MoreTip}">
                         <Button.ContextMenu>
                             <ContextMenu x:Name="MoreMenu" Placement="Bottom">
                                 <!-- Boutons de la barre repliés ici quand la
                                      fenêtre est trop étroite pour les afficher
                                      (voir ApplyToolbarCompactness). -->
                                 <MenuItem x:Name="OverflowCopyItem" Visibility="Collapsed"
-                                          Header="Copier depuis la machine" InputGestureText="Ctrl+Maj+C"
+                                          Header="{x:Static loc:Strings.Desktop_CopyFromMachine}" InputGestureText="{x:Static loc:Strings.Shortcut_CtrlShiftC}"
                                           Click="CopyFromRemote_Click"/>
                                 <MenuItem x:Name="OverflowScreenshotItem" Visibility="Collapsed"
-                                          Header="Capturer l'écran" InputGestureText="Ctrl+Maj+S"
+                                          Header="{x:Static loc:Strings.Desktop_CaptureScreen}" InputGestureText="{x:Static loc:Strings.Shortcut_CtrlShiftS}"
                                           Click="Screenshot_Click"/>
                                 <MenuItem x:Name="OverflowZoomItem" Visibility="Collapsed"
-                                          Header="Loupe" InputGestureText="Ctrl+Maj+Z"
+                                          Header="{x:Static loc:Strings.Desktop_Magnifier}" InputGestureText="{x:Static loc:Strings.Shortcut_CtrlShiftZ}"
                                           Click="Zoom_Click"/>
                                 <MenuItem x:Name="OverflowReleaseItem" Visibility="Collapsed"
-                                          Header="Débloquer le clavier distant" InputGestureText="Ctrl+Maj+D"
+                                          Header="{x:Static loc:Strings.Desktop_ReleaseKeys}" InputGestureText="{x:Static loc:Strings.Shortcut_CtrlShiftD}"
                                           Click="ReleaseModifiers_Click"/>
                                 <Separator x:Name="OverflowSeparator" Visibility="Collapsed"/>
-                                <MenuItem Header="Terminal" InputGestureText="Ctrl+Maj+T"
+                                <MenuItem Header="{x:Static loc:Strings.Common_Terminal}" InputGestureText="{x:Static loc:Strings.Shortcut_CtrlShiftT}"
                                           Click="OpenTerminal_Click"/>
-                                <MenuItem Header="Fichiers" InputGestureText="Ctrl+Maj+E"
+                                <MenuItem Header="{x:Static loc:Strings.Common_Files}" InputGestureText="{x:Static loc:Strings.Shortcut_CtrlShiftE}"
                                           Click="OpenFiles_Click"/>
-                                <MenuItem Header="Processus…" InputGestureText="Ctrl+Maj+P"
+                                <MenuItem Header="{x:Static loc:Strings.Desktop_ProcessesMenu}" InputGestureText="{x:Static loc:Strings.Shortcut_CtrlShiftP}"
                                           Click="OpenProcesses_Click"/>
                                 <Separator/>
-                                <MenuItem Header="Page web MeshCentral" InputGestureText="Ctrl+Maj+W"
+                                <MenuItem Header="{x:Static loc:Strings.Desktop_WebPage}" InputGestureText="{x:Static loc:Strings.Shortcut_CtrlShiftW}"
                                           Click="OpenWebPage_Click"/>
-                                <MenuItem Header="Informations système…"
+                                <MenuItem Header="{x:Static loc:Strings.Desktop_SystemInfoMenu}"
                                           Click="OpenSystemInfo_Click"/>
                                 <Separator/>
                                 <!-- Sous-menu plutôt qu'un contrôle de plus dans
                                      la barre, déjà dense. -->
-                                <MenuItem x:Name="ScaleMenu" Header="Échelle de l'image">
-                                    <MenuItem Header="100 % — taille réelle" Tag="100"
+                                <MenuItem x:Name="ScaleMenu" Header="{x:Static loc:Strings.Desktop_ImageScale}">
+                                    <MenuItem Header="{x:Static loc:Strings.Desktop_Scale100}" Tag="100"
                                               IsCheckable="True" Click="Scale_Click"/>
-                                    <MenuItem Header="75 %" Tag="75"
+                                    <MenuItem Header="{x:Static loc:Strings.Desktop_Scale75}" Tag="75"
                                               IsCheckable="True" Click="Scale_Click"/>
-                                    <MenuItem Header="50 % — deux fois moins de données" Tag="50"
+                                    <MenuItem Header="{x:Static loc:Strings.Desktop_Scale50}" Tag="50"
                                               IsCheckable="True" Click="Scale_Click"/>
-                                    <MenuItem Header="33 % — liaison lente" Tag="33"
+                                    <MenuItem Header="{x:Static loc:Strings.Desktop_Scale33}" Tag="33"
                                               IsCheckable="True" Click="Scale_Click"/>
                                 </MenuItem>
                             </ContextMenu>
@@ -374,17 +376,17 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                     <TextBlock x:Name="StatusLatency" Style="{StaticResource CaptionText}"
                                VerticalAlignment="Center" MinWidth="86"
-                               ToolTip="Latence aller-retour avec la machine"/>
+                               ToolTip="{x:Static loc:Strings.Desktop_LatencyTip}"/>
                     <Border Width="1" Background="{StaticResource SeparatorBrush}"
                             Margin="10,1,10,1"/>
                     <TextBlock x:Name="StatusThroughput" Style="{StaticResource CaptionText}"
                                VerticalAlignment="Center" MinWidth="92"
-                               ToolTip="Débit reçu du flux d'image"/>
+                               ToolTip="{x:Static loc:Strings.Desktop_ThroughputTip}"/>
                     <Border Width="1" Background="{StaticResource SeparatorBrush}"
                             Margin="10,1,10,1"/>
                     <TextBlock x:Name="StatusResolution" Style="{StaticResource CaptionText}"
                                VerticalAlignment="Center"
-                               ToolTip="Résolution de l'écran distant"/>
+                               ToolTip="{x:Static loc:Strings.Desktop_ResolutionTip}"/>
 
                     <!-- Envoi de fichiers déposés sur l'écran : visible le temps
                          du transfert seulement. -->
@@ -396,17 +398,17 @@
                                    Foreground="{StaticResource InfoTextBrush}"
                                    VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" MaxWidth="420"/>
-                        <Button Content="Annuler" Style="{StaticResource ToolButton}"
+                        <Button Content="{x:Static loc:Strings.Common_Cancel}" Style="{StaticResource ToolButton}"
                                 Click="CancelDrop_Click" Padding="7,1" FontSize="11"
                                 Margin="8,0,0,0"
-                                ToolTip="Interrompre l'envoi des fichiers déposés"/>
+                                ToolTip="{x:Static loc:Strings.Desktop_CancelDropTip}"/>
                     </StackPanel>
                 </StackPanel>
 
                 <TextBlock x:Name="StatusTotal" Style="{StaticResource CaptionText}"
                            HorizontalAlignment="Right" VerticalAlignment="Center"
                            Opacity="0.7"
-                           ToolTip="Volume total reçu depuis le début de la session"/>
+                           ToolTip="{x:Static loc:Strings.Desktop_TotalTip}"/>
             </Grid>
         </Border>
 
@@ -461,7 +463,7 @@
                     CornerRadius="8" Padding="14,8"
                     VerticalAlignment="Top" HorizontalAlignment="Center"
                     Margin="0,18,0,0">
-                <TextBlock Text="Plein écran — souris en haut de l'écran pour la barre d'outils, Ctrl+Maj+F pour revenir"
+                <TextBlock Text="{x:Static loc:Strings.Desktop_FullScreenHint}"
                            Foreground="#E4E6EA" FontSize="12"/>
             </Border>
 
@@ -484,7 +486,7 @@
                     CornerRadius="8" Padding="14,8"
                     VerticalAlignment="Top" HorizontalAlignment="Center"
                     Margin="0,18,0,0">
-                <TextBlock Text="Tracez la zone à agrandir — Échap ou clic droit pour annuler"
+                <TextBlock Text="{x:Static loc:Strings.Desktop_ZoomHint}"
                            Foreground="#E4E6EA" FontSize="12"/>
             </Border>
 
@@ -494,7 +496,7 @@
                     Click="ZoomBadge_Click"
                     VerticalAlignment="Top" HorizontalAlignment="Right"
                     Margin="0,14,14,0"
-                    ToolTip="Revenir à la vue entière (Ctrl+Maj+Z)"/>
+                    ToolTip="{x:Static loc:Strings.Desktop_ZoomBadgeTip}"/>
 
             <!-- Liaison lente repérée : propose le mode dépannage, sans
                  l'imposer. En bas, pour ne pas masquer les rappels du haut. -->
@@ -512,14 +514,14 @@
                     <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="13"
                                Foreground="{StaticResource TextSecondaryBrush}"
                                VerticalAlignment="Center" Margin="0,1,10,0"/>
-                    <TextBlock Text="Connexion lente : l'image arrive en retard."
+                    <TextBlock Text="{x:Static loc:Strings.Desktop_SlowLink}"
                                Foreground="{StaticResource TextPrimaryBrush}" FontSize="12"
                                VerticalAlignment="Center" Margin="0,0,14,0"
                                TextTrimming="CharacterEllipsis"/>
-                    <Button Content="Passer en mode dépannage"
+                    <Button Content="{x:Static loc:Strings.Desktop_SwitchToTroubleshoot}"
                             Style="{StaticResource AccentToolButton}"
                             Click="SlowLinkSwitch_Click" Margin="0,0,6,0"/>
-                    <Button Content="Ignorer" Style="{StaticResource ToolButton}"
+                    <Button Content="{x:Static loc:Strings.Desktop_Dismiss}" Style="{StaticResource ToolButton}"
                             Click="SlowLinkDismiss_Click"/>
                 </StackPanel>
             </Border>
@@ -531,11 +533,11 @@
                     Click="ViewOnly_Click"
                     VerticalAlignment="Top" HorizontalAlignment="Left"
                     Margin="14,14,0,0"
-                    ToolTip="Reprendre le contrôle (Ctrl+Maj+O)">
+                    ToolTip="{x:Static loc:Strings.Desktop_TakeBackControlTip}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE890;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                VerticalAlignment="Center" Margin="0,1,8,0"/>
-                    <TextBlock Text="Vue seule" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static loc:Strings.Desktop_ViewOnly}" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
 
@@ -565,19 +567,19 @@
 
                     <Button x:Name="BarPasteButton" Style="{StaticResource OverlayButton}"
                             Click="Paste_Click" Margin="4,0,0,0"
-                            ToolTip="Coller le presse-papiers local (Ctrl+Maj+V)">
+                            ToolTip="{x:Static loc:Strings.Desktop_BarPasteTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE77F;" Style="{StaticResource OverlayGlyph}" Margin="0,1,6,0"/>
-                            <TextBlock Text="Coller" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static loc:Strings.Common_Paste}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="BarTypingButton" Style="{StaticResource OverlayButton}"
                             Click="PasteAsTyping_Click"
-                            ToolTip="Coller en simulant la frappe (Ctrl+Maj+Alt+V)">
+                            ToolTip="{x:Static loc:Strings.Desktop_BarPasteTypingTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="BarTypingGlyph" Text="&#xE765;"
                                        Style="{StaticResource OverlayGlyph}" Margin="0,1,6,0"/>
-                            <TextBlock x:Name="BarTypingLabel" Text="Taper" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="BarTypingLabel" Text="{x:Static loc:Strings.Desktop_Type}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="BarSyncButton" Style="{StaticResource OverlayButton}"
@@ -588,19 +590,19 @@
                     <Border Width="1" Background="#33FFFFFF" Margin="4,5"/>
 
                     <Button x:Name="BarShortcutsButton" Style="{StaticResource OverlayButton}"
-                            Content="Raccourcis ▾" Click="Shortcuts_Click"
-                            ToolTip="Combinaisons envoyées à la machine distante"/>
+                            Content="{x:Static loc:Strings.Desktop_ShortcutsMenu}" Click="Shortcuts_Click"
+                            ToolTip="{x:Static loc:Strings.Desktop_BarShortcutsTip}"/>
                     <Button x:Name="BarCtrlAltDelButton" Style="{StaticResource OverlayButton}"
-                            Content="Ctrl+Alt+Suppr" Click="CtrlAltDel_Click"
-                            ToolTip="Envoyer Ctrl+Alt+Suppr (Ctrl+Maj+Suppr)"/>
+                            Content="{x:Static loc:Strings.Shortcut_CtrlAltDel}" Click="CtrlAltDel_Click"
+                            ToolTip="{x:Static loc:Strings.Desktop_SendCtrlAltDelTip}"/>
                     <Button x:Name="BarViewOnlyButton" Style="{StaticResource OverlayButton}"
                             Click="ViewOnly_Click" Padding="9,6"
-                            ToolTip="Vue seule (Ctrl+Maj+O)">
+                            ToolTip="{x:Static loc:Strings.Desktop_BarViewOnlyTip}">
                         <TextBlock Text="&#xE890;" Style="{StaticResource OverlayGlyph}"/>
                     </Button>
                     <Button Style="{StaticResource OverlayButton}"
                             Click="Screenshot_Click" Padding="9,6"
-                            ToolTip="Capturer l'écran distant (Ctrl+Maj+S)">
+                            ToolTip="{x:Static loc:Strings.Desktop_ScreenshotTip}">
                         <TextBlock Text="&#xE722;" Style="{StaticResource OverlayGlyph}"/>
                     </Button>
 
@@ -608,10 +610,10 @@
 
                     <Button Style="{StaticResource OverlayButton}"
                             Click="Fullscreen_Click"
-                            ToolTip="Quitter le plein écran (Ctrl+Maj+F)">
+                            ToolTip="{x:Static loc:Strings.Desktop_ExitFullScreenTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE73F;" Style="{StaticResource OverlayGlyph}" Margin="0,1,6,0"/>
-                            <TextBlock Text="Quitter" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static loc:Strings.Desktop_ExitFullScreen}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -626,7 +628,7 @@
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                     <TextBlock Text="&#xE898;" FontFamily="Segoe MDL2 Assets" FontSize="34"
                                Foreground="#E4E6EA" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Déposer pour envoyer à la machine"
+                    <TextBlock Text="{x:Static loc:Strings.Desktop_DropToSend}"
                                FontSize="16" FontWeight="SemiBold" Foreground="#E4E6EA"
                                HorizontalAlignment="Center" Margin="0,12,0,4"/>
                     <TextBlock x:Name="DropDestinationText" FontSize="12"

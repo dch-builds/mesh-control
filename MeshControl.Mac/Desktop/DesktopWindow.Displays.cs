@@ -41,7 +41,7 @@ public partial class DesktopWindow
         {
             var item = new MenuItem
             {
-                Header = display.Id == RemoteDisplay.AllDisplays ? "Tous les écrans" : display.Label,
+                Header = display.Id == RemoteDisplay.AllDisplays ? Strings.Desktop_AllDisplays : display.Label,
                 ToggleType = MenuItemToggleType.CheckBox,
                 IsChecked = display.Id == _session.SelectedDisplay,
             };
@@ -77,7 +77,7 @@ public partial class DesktopWindow
         _session.SelectDisplay(display.Id);
         RebuildDisplayMenu();
         UpdateDisplayButton();
-        ShowStatus(display.Id == RemoteDisplay.AllDisplays ? "Tous les écrans." : $"Écran {display.Id}.");
+        ShowStatus(display.Id == RemoteDisplay.AllDisplays ? Strings.Desktop_AllDisplaysSelected : string.Format(Strings.Desktop_DisplaySelected, display.Id));
     }
 
     /// <summary>
@@ -165,7 +165,7 @@ public partial class DesktopWindow
         if (!_rebootSawOffline) return;
 
         StopWatchingReboot();
-        ShowStatus("Machine redémarrée.");
+        ShowStatus(Strings.Desktop_MachineRestarted);
         if (_session.State == DesktopSessionState.Closed) _session.RetryNow();
     }
 }

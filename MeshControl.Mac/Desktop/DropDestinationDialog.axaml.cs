@@ -68,8 +68,8 @@ public partial class DropDestinationDialog : ChromeWindow
         _last = LastByNode.GetValueOrDefault(node.Id);
 
         InitializeComponent();
-        Title = "Envoyer vers la machine";
-        SummaryText.Text = $"{summary} vers « {node.Name} »";
+        Title = Strings.Desktop_DropTitle;
+        SummaryText.Text = string.Format(Strings.Desktop_DropSummaryTo, summary, node.Name);
         ShortcutList.ItemsSource = _shortcuts;
         FolderList.ItemsSource = _folders;
 
@@ -101,14 +101,14 @@ public partial class DropDestinationDialog : ChromeWindow
     private List<DropShortcut> GenericShortcuts() => _isWindows
         ?
         [
-            new(IconKind.Desktop, "Bureau public", @"Tous les utilisateurs · C:\Users\Public\Desktop", @"C:\Users\Public\Desktop"),
-            new(IconKind.Download, "Téléchargements publics", @"C:\Users\Public\Downloads", @"C:\Users\Public\Downloads"),
-            new(IconKind.Drive, "Disque C:", @"C:\", @"C:\"),
+            new(IconKind.Desktop, Strings.Desktop_PublicDesktop, string.Format(Strings.Desktop_AllUsersPath, @"C:\Users\Public\Desktop"), @"C:\Users\Public\Desktop"),
+            new(IconKind.Download, Strings.Desktop_PublicDownloads, @"C:\Users\Public\Downloads", @"C:\Users\Public\Downloads"),
+            new(IconKind.Drive, string.Format(Strings.Desktop_Drive, "C:"), @"C:\", @"C:\"),
         ]
         :
         [
-            new(IconKind.Folder, "Fichiers temporaires", "/tmp", "/tmp"),
-            new(IconKind.Drive, "Racine", "/", "/"),
+            new(IconKind.Folder, Strings.Desktop_TempFiles, "/tmp", "/tmp"),
+            new(IconKind.Drive, Strings.Desktop_Root, "/", "/"),
         ];
 
     /// <summary>Affiche une liste, précédée du dernier dossier utilisé.</summary>
@@ -116,7 +116,7 @@ public partial class DropDestinationDialog : ChromeWindow
     {
         _shortcuts.Clear();
         if (_last is not null)
-            _shortcuts.Add(new DropShortcut(IconKind.History, "Dernier dossier utilisé", _last, _last));
+            _shortcuts.Add(new DropShortcut(IconKind.History, Strings.Desktop_LastFolder, _last, _last));
 
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (_last is not null) seen.Add(_last);
@@ -152,7 +152,7 @@ public partial class DropDestinationDialog : ChromeWindow
         catch (Exception ex)
         {
             Log.Info($"{_node.Name} : dossiers courants illisibles ({ex.Message}).", "Bureau");
-            LoadingText.Text = "Dossiers de la machine indisponibles";
+            LoadingText.Text = Strings.Desktop_FoldersUnavailable;
         }
     }
 
@@ -177,7 +177,7 @@ public partial class DropDestinationDialog : ChromeWindow
 
         await session.StartAsync(listOnStart: false);
         if (session.State != FilesSessionState.Ready)
-            throw new MeshException(session.CloseReason ?? "Connexion à la machine impossible.");
+            throw new MeshException(session.CloseReason ?? Strings.Desktop_ConnectToMachineFailed);
         return session;
     }
 
@@ -235,10 +235,10 @@ public partial class DropDestinationDialog : ChromeWindow
     {
         var request = ++_browseRequest;
         _browsePath = path;
-        BrowsePathText.Text = path.Length == 0 ? "Ce PC" : path;
+        BrowsePathText.Text = path.Length == 0 ? Strings.Desktop_ThisPC : path;
         ToolTip.SetTip(BrowsePathText, BrowsePathText.Text);
         UpButton.IsEnabled = ParentOf(path) is not null;
-        BrowseStatus.Text = "Lecture…";
+        BrowseStatus.Text = Strings.Desktop_Reading;
         _folders.Clear();
 
         if (path.Length > 0)
@@ -260,7 +260,7 @@ public partial class DropDestinationDialog : ChromeWindow
                     await BrowseToAsync(parent);
                     return;
                 }
-                BrowseStatus.Text = "Dossier illisible";
+                BrowseStatus.Text = Strings.Desktop_FolderUnreadable;
                 return;
             }
 
@@ -272,10 +272,10 @@ public partial class DropDestinationDialog : ChromeWindow
             {
                 var name = entry.Name.TrimEnd('\\', '/');
                 _folders.Add(entry.Kind == FileKind.Drive
-                    ? new DropShortcut(IconKind.Drive, $"Disque {name}", "", name + @"\")
+                    ? new DropShortcut(IconKind.Drive, string.Format(Strings.Desktop_Drive, name), "", name + @"\")
                     : new DropShortcut(IconKind.Folder, name, "", ChildOf(path, name)));
             }
-            BrowseStatus.Text = folders.Count == 0 ? "Aucun sous-dossier" : "";
+            BrowseStatus.Text = folders.Count == 0 ? Strings.Desktop_NoSubfolders : "";
         }
         catch (OperationCanceledException)
         {
@@ -284,7 +284,7 @@ public partial class DropDestinationDialog : ChromeWindow
         catch (Exception ex)
         {
             if (request != _browseRequest) return;
-            BrowseStatus.Text = "Lecture impossible";
+            BrowseStatus.Text = Strings.Desktop_ReadFailed;
             Log.Info($"{_node.Name} : lecture de « {path} » impossible ({ex.Message}).", "Bureau");
         }
     }
@@ -338,7 +338,7 @@ public partial class DropDestinationDialog : ChromeWindow
             .ToList();
         if (drives.Count == 0) result.AddRange(generic.Where(s => s.Glyph == IconKind.Drive));
         foreach (var drive in drives)
-            result.Add(new DropShortcut(IconKind.Drive, $"Disque {drive}", drive + @"\", drive + @"\"));
+            result.Add(new DropShortcut(IconKind.Drive, string.Format(Strings.Desktop_Drive, drive), drive + @"\", drive + @"\"));
 
         return result;
     }
@@ -381,9 +381,9 @@ public partial class DropDestinationDialog : ChromeWindow
 
         var list = new List<DropShortcut>();
         if (desktop is not null)
-            list.Add(new(IconKind.Desktop, desktopInOneDrive ? "Bureau (OneDrive)" : "Bureau", $"{user} · {desktop}", desktop));
+            list.Add(new(IconKind.Desktop, desktopInOneDrive ? Strings.Desktop_DesktopOneDrive : Strings.Common_Desktop, $"{user} · {desktop}", desktop));
         if (downloads is not null)
-            list.Add(new(IconKind.Download, "Téléchargements", $"{user} · {downloads}", downloads));
+            list.Add(new(IconKind.Download, Strings.Desktop_Downloads, $"{user} · {downloads}", downloads));
         if (documents is not null)
             list.Add(new(IconKind.Document, "Documents", $"{user} · {documents}", documents));
         if (oneDriveDocuments is not null)
@@ -420,12 +420,12 @@ public partial class DropDestinationDialog : ChromeWindow
 
         var list = new List<DropShortcut>();
         if (Find(dirs, UnixDesktopNames) is { } desktop)
-            list.Add(new(IconKind.Desktop, "Bureau", $"{user} · {home}/{desktop}", $"{home}/{desktop}"));
+            list.Add(new(IconKind.Desktop, Strings.Common_Desktop, $"{user} · {home}/{desktop}", $"{home}/{desktop}"));
         if (Find(dirs, UnixDownloadNames) is { } downloads)
-            list.Add(new(IconKind.Download, "Téléchargements", $"{user} · {home}/{downloads}", $"{home}/{downloads}"));
+            list.Add(new(IconKind.Download, Strings.Desktop_Downloads, $"{user} · {home}/{downloads}", $"{home}/{downloads}"));
         if (Find(dirs, UnixDocumentNames) is { } documents)
             list.Add(new(IconKind.Document, "Documents", $"{user} · {home}/{documents}", $"{home}/{documents}"));
-        list.Add(new(IconKind.Home, "Dossier personnel", $"{user} · {home}", home));
+        list.Add(new(IconKind.Home, Strings.Desktop_HomeFolder, $"{user} · {home}", home));
         return list;
     }
 
@@ -487,8 +487,8 @@ public partial class DropDestinationDialog : ChromeWindow
         if (Normalize(PathBox.Text ?? "") is not { } path)
         {
             ErrorText.Text = _isWindows
-                ? @"Indiquez un chemin complet, par exemple C:\Users\Public\Desktop."
-                : "Indiquez un chemin complet, commençant par « / ».";
+                ? Strings.Desktop_PathRequiredWindows
+                : Strings.Desktop_PathRequiredUnix;
             ErrorText.IsVisible = true;
             PathBox.Focus();
             return;

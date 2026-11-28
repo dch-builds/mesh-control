@@ -55,7 +55,7 @@ public partial class DesktopWindow
         // Une saisie est en cours : on ne l'interrompt pas par surprise.
         if (Typing)
         {
-            ShowStatus("Saisie en cours — « Arrêter » pour l'interrompre.");
+            ShowStatus(Strings.Desktop_TypingInProgress);
             return;
         }
         if (_pasteBusy || RejectedByViewOnly()) return;
@@ -67,7 +67,7 @@ public partial class DesktopWindow
             && _remoteClipKnown is not null && SameClipboardText(text, _remoteClipKnown))
         {
             _session.SendChord([Vk.Ctrl], Vk.Letter('V'));
-            ShowStatus($"Collé ({text.Length} car.)");
+            ShowStatus(string.Format(Strings.Desktop_PastedChars, text.Length));
             return;
         }
 
@@ -125,7 +125,7 @@ public partial class DesktopWindow
     {
         try
         {
-            StatsText.Text = "Envoi vers le presse-papiers distant…";
+            StatsText.Text = Strings.Desktop_SendingToRemoteClipboard;
             await _connection.SetRemoteClipboardAsync(_node.Id, text);
             _remoteClipKnown = text;
             _remoteClipRebaseline = true;
@@ -147,7 +147,7 @@ public partial class DesktopWindow
             }
 
             _session.SendChord([Vk.Ctrl], Vk.Letter('V'));
-            ShowStatus($"Collé ({text.Length} car.)");
+            ShowStatus(string.Format(Strings.Desktop_PastedChars, text.Length));
             return true;
         }
         catch (Exception ex)
@@ -181,14 +181,14 @@ public partial class DesktopWindow
             var text = Host.Clipboard is { } clipboard ? await clipboard.TryGetTextAsync() : null;
             if (string.IsNullOrEmpty(text))
             {
-                ShowStatus("Le presse-papiers ne contient pas de texte.");
+                ShowStatus(Strings.Desktop_ClipboardNoText);
                 return null;
             }
             return text;
         }
         catch (Exception ex)
         {
-            ShowStatus($"Presse-papiers inaccessible : {ex.Message}");
+            ShowStatus(string.Format(Strings.Desktop_ClipboardUnavailable, ex.Message));
             return null;
         }
     }
@@ -203,10 +203,9 @@ public partial class DesktopWindow
         if (text.Length > warnThreshold)
         {
             var seconds = text.Length * 6 / 1000;
-            if (!await Dialogs.ConfirmAsync(Host, "Coller un texte long",
-                    $"Le presse-papiers contient {text.Length} caractères.\n"
-                    + $"La saisie prendra environ {seconds} secondes, pendant lesquelles "
-                    + "il ne faut pas utiliser la machine distante.", "Continuer", danger: false))
+            if (!await Dialogs.ConfirmAsync(Host, Strings.Desktop_LongPasteTitle,
+                    string.Format(Strings.Desktop_LongPasteMessage, text.Length, seconds),
+                    Strings.Desktop_Continue_Mac, danger: false))
                 return;
         }
         await TypeAsync(text);
@@ -221,13 +220,13 @@ public partial class DesktopWindow
         SetTypingState();
         try
         {
-            StatsText.Text = $"Saisie de {text.Length} caractères…";
+            StatsText.Text = string.Format(Strings.Desktop_TypingChars, text.Length);
             await _session.SendTextAsync(text, cts.Token);
-            ShowStatus(cts.IsCancellationRequested ? "Saisie interrompue." : "Texte saisi.");
+            ShowStatus(cts.IsCancellationRequested ? Strings.Desktop_TypingInterrupted : Strings.Desktop_TextTyped);
         }
         catch (OperationCanceledException)
         {
-            ShowStatus("Saisie interrompue.");
+            ShowStatus(Strings.Desktop_TypingInterrupted);
         }
         finally
         {
@@ -247,11 +246,11 @@ public partial class DesktopWindow
         var typing = Typing;
         UpdateInputControls();
         PasteTypingGlyph.Kind = BarTypingGlyph.Kind = typing ? IconKind.Stop : IconKind.Keyboard;
-        PasteTypingLabel.Text = BarTypingLabel.Text = typing ? "Arrêter" : "Taper";
-        ToolTip.SetTip(BarTypingButton, typing ? "Interrompre la saisie en cours" : "Coller en simulant la frappe");
+        PasteTypingLabel.Text = BarTypingLabel.Text = typing ? Strings.Desktop_Stop : Strings.Desktop_Type;
+        ToolTip.SetTip(BarTypingButton, typing ? Strings.Desktop_StopTypingTip : Strings.Desktop_BarPasteTypingTip_Mac);
         ToolTip.SetTip(PasteTypingButton, typing
-            ? "Interrompre la saisie en cours"
-            : "Coller en simulant la frappe : lent, mais fonctionne partout, même là où Ctrl+V est ignoré");
+            ? Strings.Desktop_StopTypingTip
+            : Strings.Desktop_PasteTypingTip_Mac);
     }
 
     private async void CopyFromRemote_Click(object? sender, RoutedEventArgs e)
@@ -265,17 +264,17 @@ public partial class DesktopWindow
             var text = await _connection.GetRemoteClipboardAsync(_node.Id);
             if (string.IsNullOrEmpty(text))
             {
-                ShowStatus("Presse-papiers distant vide");
+                ShowStatus(Strings.Desktop_RemoteClipboardEmpty_Mac);
                 return;
             }
             _remoteClipKnown = text;
             if (Host.Clipboard is { } clipboard) await clipboard.SetTextAsync(text);
             _lastLocalClip = text;
-            ShowStatus("Presse-papiers récupéré");
+            ShowStatus(Strings.Desktop_ClipboardRetrieved_Mac);
         }
         catch (Exception ex)
         {
-            ShowStatus($"Copie impossible : {ex.Message}");
+            ShowStatus(string.Format(Strings.Desktop_CopyFailed_Mac, ex.Message));
         }
         finally
         {
@@ -378,7 +377,7 @@ public partial class DesktopWindow
             Log.Info($"{_node.Name} : synchronisation du presse-papiers " + (on ? "activée" : "désactivée") + ".", "Bureau");
         }
 
-        if (announce) ShowStatus(on ? "Presse-papiers synchronisé." : "Synchronisation du presse-papiers arrêtée.");
+        if (announce) ShowStatus(on ? Strings.Desktop_ClipboardSyncOn : Strings.Desktop_ClipboardSyncOff);
         UpdateClipboardSyncVisual();
     }
 
@@ -386,8 +385,8 @@ public partial class DesktopWindow
     {
         SetToggleLook(ClipboardSyncButton, BarSyncButton, _clipboardSync, toolbarOffBackground: Brushes.Transparent);
         var tip = _clipboardSync
-            ? "Presse-papiers synchronisé avec la machine (texte, dans les deux sens). Cliquer pour arrêter."
-            : "Synchroniser automatiquement le presse-papiers (texte) avec la machine, dans les deux sens";
+            ? Strings.Desktop_ClipboardSyncOnTip
+            : Strings.Desktop_ClipboardSyncOffTip;
         ToolTip.SetTip(ClipboardSyncButton, tip);
         ToolTip.SetTip(BarSyncButton, tip);
     }
@@ -453,7 +452,7 @@ public partial class DesktopWindow
 
         if (text.Length > MaxRemoteClipboardLength)
         {
-            ShowStatus("Presse-papiers trop volumineux pour être synchronisé.");
+            ShowStatus(Strings.Desktop_ClipboardTooLarge);
             return;
         }
 
@@ -462,7 +461,7 @@ public partial class DesktopWindow
             await _connection.SetRemoteClipboardAsync(_node.Id, text);
             _remoteClipKnown = text;
             _remoteClipRebaseline = true;
-            ShowStatus($"Presse-papiers → machine ({text.Length} car.)");
+            ShowStatus(string.Format(Strings.Desktop_ClipboardToMachine, text.Length));
         }
         catch (Exception ex)
         {
@@ -517,7 +516,7 @@ public partial class DesktopWindow
         if (remote.Length > MaxRemoteClipboardLength)
         {
             _remoteClipKnown = remote;
-            ShowStatus($"Presse-papiers de la machine trop volumineux ({remote.Length / 1024} Ko) : non recopié.");
+            ShowStatus(string.Format(Strings.Desktop_RemoteClipboardTooLarge, remote.Length / 1024));
             return;
         }
         var local = WithoutControlCharacters(remote);
@@ -530,7 +529,7 @@ public partial class DesktopWindow
         {
             if (Host.Clipboard is { } clipboard) await clipboard.SetTextAsync(local);
             _lastLocalClip = local;
-            ShowStatus($"Presse-papiers ← machine ({local.Length} car.)");
+            ShowStatus(string.Format(Strings.Desktop_ClipboardFromMachine, local.Length));
         }
         catch
         {

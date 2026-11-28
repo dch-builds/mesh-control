@@ -44,8 +44,8 @@ public sealed record RemoteDisplay(int Id, int X, int Y, int Width, int Height)
 
     /// <summary>Libellé court : « Écran 1 » ou « Écran 1 — 1920×1080 ».</summary>
     public string Label => HasGeometry
-        ? $"Écran {Id} — {Width}×{Height}"
-        : $"Écran {Id}";
+        ? string.Format(Strings.Desktop_DisplayLabelSize, Id, Width, Height)
+        : string.Format(Strings.Desktop_DisplayLabel, Id);
 }
 
 public enum MouseButton { Left, Right, Middle }
@@ -442,8 +442,7 @@ public sealed class DesktopSession : IDisposable
             // Tentatives épuisées : la session reste fermée.
             if (!_stopped)
             {
-                CloseReason = "Reconnexion impossible après "
-                            + $"{MaxReconnectAttempts} tentatives.";
+                CloseReason = string.Format(Strings.Desktop_ReconnectFailed, MaxReconnectAttempts);
                 SetState(DesktopSessionState.Closed);
             }
         }
@@ -1115,7 +1114,7 @@ public sealed class DesktopSession : IDisposable
                 {
                     if (State != DesktopSessionState.Closed)
                     {
-                        CloseReason = "La session de bureau à distance s'est terminée.";
+                        CloseReason = Strings.Desktop_SessionEnded;
                         // Coupure non demandée (redémarrage du poste, réseau) :
                         // on tente de reprendre plutôt que de rester fermé.
                         if (!TryBeginReconnect()) SetState(DesktopSessionState.Closed);
