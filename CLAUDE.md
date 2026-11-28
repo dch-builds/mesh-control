@@ -21,3 +21,8 @@ fenêtres, menus, raccourcis, réglages, messages et comportements.
   Windows ou à macOS), prévoir son équivalent le plus proche et le signaler.
 - Si le portage vers l'autre interface ne peut pas être fait tout de suite, le
   dire explicitement à l'utilisateur à la fin du travail, avec ce qui reste à faire.
+
+## Messages de commit
+
+Les messages de commit s'écrivent **en anglais** (depuis novembre 2026).
+L'historique antérieur, en français, n'est pas réécrit.
