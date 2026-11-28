@@ -15,14 +15,14 @@ public partial class TextPromptDialog : ChromeWindow
     private readonly bool _allowAnyCharacter;
 
     public TextPromptDialog(string title, string prompt, string initialValue = "",
-                            string confirmLabel = "Valider", bool allowAnyCharacter = false)
+                            string? confirmLabel = null, bool allowAnyCharacter = false)
     {
         _allowAnyCharacter = allowAnyCharacter;
         InitializeComponent();
         Title = title;
         PromptText.Text = prompt;
         ValueBox.Text = initialValue;
-        ConfirmButton.Content = confirmLabel;
+        ConfirmButton.Content = confirmLabel ?? Strings.Dialog_Confirm;
 
         Loaded += (_, _) =>
         {
@@ -44,14 +44,14 @@ public partial class TextPromptDialog : ChromeWindow
         var value = ValueBox.Text.Trim();
         if (string.IsNullOrEmpty(value))
         {
-            ShowError("Saisissez un nom.");
+            ShowError(Strings.Dialog_EnterName);
             return;
         }
         // Caractères interdits dans un nom de fichier, sur Windows comme sur Linux.
         if (!_allowAnyCharacter
             && value.IndexOfAny(['/', '\\', ':', '*', '?', '"', '<', '>', '|']) >= 0)
         {
-            ShowError("Le nom ne peut pas contenir : / \\ : * ? \" < > |");
+            ShowError(Strings.Dialog_InvalidNameChars);
             return;
         }
 

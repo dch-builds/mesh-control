@@ -164,7 +164,7 @@ public sealed class DeviceRow : INotifyPropertyChanged
     public bool IsRecent { get; init; }
 
     /// <summary>Légende de la recherche rapide : dossier, précédé de « Récente ».</summary>
-    public string PaletteCaption => IsRecent ? $"🕘 Récente  ·  {GroupLabel}" : GroupLabel;
+    public string PaletteCaption => IsRecent ? string.Format(Strings.Device_RecentCaption, GroupLabel) : GroupLabel;
 
     /// <summary>
     /// Pictogramme selon la famille d'OS. On utilise des symboles Unicode
@@ -208,7 +208,7 @@ public sealed class DeviceRow : INotifyPropertyChanged
     });
 
     public string StatusBrush => Palette.Adapt(IsOnline ? "#34C759" : "#C7C7CC");
-    public string StatusLabel => IsOnline ? "En ligne" : "Hors ligne";
+    public string StatusLabel => IsOnline ? Strings.SysInfo_Online : Strings.SysInfo_Offline;
 
     /// <summary>
     /// Dernière présence, en durée relative. Vide pour une machine en ligne :
@@ -226,7 +226,7 @@ public sealed class DeviceRow : INotifyPropertyChanged
     {
         get
         {
-            var system = string.IsNullOrEmpty(Node.OsDescription) ? "Système non renseigné" : Node.OsDescription!;
+            var system = string.IsNullOrEmpty(Node.OsDescription) ? Strings.SysInfo_NoOs : Node.OsDescription!;
             return string.IsNullOrEmpty(Node.Ip) ? system : $"{system} · {Node.Ip}";
         }
     }
@@ -240,19 +240,27 @@ public sealed class DeviceRow : INotifyPropertyChanged
     /// </summary>
     public static string? CurrentUserName { get; set; }
 
-    /// <summary>Utilisateurs ayant une session ouverte, chacun avec ses types de session.</summary>
-    private List<(string Name, List<string> Kinds)> SessionUsers()
+    /// <summary>
+    /// Utilisateurs ayant une session ouverte, chacun avec ses types de session.
+    /// IsMe repère le compte de cette application : c'est lui, et non le texte
+    /// affiché (« vous », « you »), qui décide de l'ordre et des couleurs.
+    /// </summary>
+    private List<(string User, bool IsMe, string Name, List<string> Kinds)> SessionUsers()
         => Node.Sessions
             .GroupBy(s => s.UserName, StringComparer.OrdinalIgnoreCase)
-            .Select(g => (Name: DisplayName(g.Key), Kinds: g.Select(s => s.KindLabel).Distinct().ToList()))
+            .Select(g =>
+            {
+                var isMe = IsCurrentUser(g.Key);
+                return (User: g.Key, IsMe: isMe, Name: isMe ? Strings.Device_You : g.Key,
+                        Kinds: g.Select(s => s.KindLabel).Distinct().ToList());
+            })
             // Les collègues avant soi : c'est leur présence qu'il importe de voir.
-            .OrderBy(u => u.Name == "vous")
+            .OrderBy(u => u.IsMe)
             .ThenBy(u => u.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-    private static string DisplayName(string user)
-        => CurrentUserName is { } me && string.Equals(user, me, StringComparison.OrdinalIgnoreCase)
-            ? "vous" : user;
+    private static bool IsCurrentUser(string user)
+        => CurrentUserName is { } me && string.Equals(user, me, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Premier utilisateur MeshCentral connecté, suivi du nombre des autres.
@@ -279,7 +287,7 @@ public sealed class DeviceRow : INotifyPropertyChanged
         {
             var users = SessionUsers();
             if (users.Count == 0) return "";
-            var initials = InitialsOf(users[0].Name == "vous" ? CurrentUserName ?? "vous" : users[0].Name);
+            var initials = InitialsOf(users[0].IsMe ? CurrentUserName ?? users[0].User : users[0].User);
             return users.Count > 1 ? $"{initials}+{users.Count - 1}" : initials;
         }
     }
@@ -293,7 +301,7 @@ public sealed class DeviceRow : INotifyPropertyChanged
     }
 
     /// <summary>Vous : bleu ; un collègue : orange, pour qu'on le remarque avant de prendre la main.</summary>
-    private bool SessionIsMine => SessionUsers() is { Count: > 0 } users && users[0].Name == "vous" && users.Count == 1;
+    private bool SessionIsMine => SessionUsers() is { Count: > 0 } users && users[0].IsMe && users.Count == 1;
 
     public string SessionAvatarBackground => Palette.Adapt(SessionIsMine ? "#E8F2FE" : "#FFF4E5");
     public string SessionAvatarForeground => Palette.Adapt(SessionIsMine ? "#0A84FF" : "#B25E09");
@@ -305,7 +313,7 @@ public sealed class DeviceRow : INotifyPropertyChanged
             var users = SessionUsers();
             return users.Count == 0
                 ? ""
-                : "Connecté via MeshCentral :\n"
+                : Strings.Device_SessionsTooltip + "\n"
                   + string.Join("\n", users.Select(u => $"{u.Name} — {string.Join(", ", u.Kinds)}"));
         }
     }
@@ -350,8 +358,8 @@ public sealed class DeviceRow : INotifyPropertyChanged
     public string WatchGlyph => IsWatched ? "" : "";
 
     public string WatchTooltip => IsWatched
-        ? "Ne plus me prévenir de son retour"
-        : "Me prévenir à son retour en ligne";
+        ? Strings.Device_UnwatchOne
+        : Strings.Device_WatchOneTooltip;
 
     public Visibility WatchIndicatorVisibility =>
         IsWatched && !IsOnline ? Visibility.Visible : Visibility.Collapsed;
@@ -376,28 +384,29 @@ public sealed class DeviceRow : INotifyPropertyChanged
 
     public string StatusTooltip => StatusKind switch
     {
-        "Session" => "En ligne, un utilisateur MeshCentral est connecté",
-        "Online" => "En ligne",
-        "Inactive" => $"Inactive : hors ligne {Node.LastSeenLabel}",
-        _ => $"Hors ligne, vue {Node.LastSeenLabel}",
+        "Session" => Strings.Device_StatusSession,
+        "Online" => Strings.SysInfo_Online,
+        "Inactive" => string.Format(Strings.Device_StatusInactive, Node.LastSeenLabel),
+        _ => string.Format(Strings.Device_StatusOffline, Node.LastSeenLabel),
     };
 
     /// <summary>Dernière présence, en clair (« il y a 3 j »), ou « en ligne ».</summary>
-    public string PresenceText => IsOnline ? "en ligne" : Node.LastSeenLabel;
+    public string PresenceText => IsOnline ? Strings.Device_PresenceOnline : Node.LastSeenLabel;
 
     /// <summary>Dernière présence en abrégé, pour la colonne « Vu ».</summary>
     public string PresenceShort
     {
         get
         {
-            if (IsOnline) return "en ligne";
+            if (IsOnline) return Strings.Device_PresenceOnline;
             if (Node.LastConnect is not { } seen) return "—";
             var span = DateTime.Now - seen;
-            if (span.TotalHours < 1) return $"{Math.Max(1, (int)span.TotalMinutes)} min";
-            if (span.TotalDays < 1) return $"{(int)span.TotalHours} h";
-            if (span.TotalDays < 31) return $"{(int)span.TotalDays} j";
-            if (span.TotalDays < 365) return $"{(int)(span.TotalDays / 30)} mois";
-            return $"{(int)(span.TotalDays / 365)} an{((int)(span.TotalDays / 365) > 1 ? "s" : "")}";
+            if (span.TotalHours < 1) return string.Format(Strings.Device_PresenceMinutes, Math.Max(1, (int)span.TotalMinutes));
+            if (span.TotalDays < 1) return string.Format(Strings.Device_PresenceHours, (int)span.TotalHours);
+            if (span.TotalDays < 31) return string.Format(Strings.Device_PresenceDays, (int)span.TotalDays);
+            if (span.TotalDays < 365) return string.Format(Strings.Device_PresenceMonths, (int)(span.TotalDays / 30));
+            var years = (int)(span.TotalDays / 365);
+            return string.Format(years > 1 ? Strings.Device_PresenceYears_Other : Strings.Device_PresenceYears_One, years);
         }
     }
 

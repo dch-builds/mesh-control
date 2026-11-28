@@ -1,0 +1,265 @@
+# Fenêtre principale (code), liste des appareils, actions, menus, zone de
+# notification / barre des menus, boîtes de dialogue. Versions WPF et macOS.
+# clé	français	anglais
+
+# --- Application : en-tête, serveur, connexion, erreurs ---
+App_ConnectedToServer	Connecté au serveur	Connected to the server
+App_HotkeyUnavailable	raccourci {0} indisponible (déjà utilisé)	shortcut {0} unavailable (already in use)
+App_ChangeServer	Changer de serveur	Change server
+App_ServerAddressMissing	Indiquez l'adresse du serveur.	Enter the server address.
+App_ServerAddressInvalid	Cette adresse n'est pas valide.	This address is not valid.
+App_ServerChecking	Vérification de {0}…	Checking {0}…
+App_ServerCheckingGeneric	Vérification du serveur…	Checking the server…
+App_TrustOneDay	Le serveur autorise ce poste pour une journée.	The server can remember this computer for one day.
+App_TrustDays	Le serveur autorise ce poste pour {0} jours.	The server can remember this computer for {0} days.
+App_TrustDaysWithHint	Le serveur autorise ce poste pour {0} jours. Les réglages permettent ensuite de l'autoriser sans limite.	The server can remember this computer for {0} days. Settings then let you remember it with no time limit.
+App_SendCodeSms	Recevoir un code par SMS	Text me a code
+App_SendCodeMessenger	Recevoir un code par messagerie	Send me a code by message
+App_CredentialsRequired	Renseignez l'utilisateur et le mot de passe.	Enter the username and password.
+App_TrustRefused	Le serveur n'autorise pas à mémoriser ce poste.	The server does not allow remembering this computer.
+App_ConnectionLost	Connexion perdue.	Connection lost.
+App_CodeSent	Code envoyé.	Code sent.
+App_TwoFactorRequired	Le serveur demande un code à deux facteurs.	The server requires a two-factor code.
+App_TwoFactorRequiredAgain	Le serveur demande à nouveau le code à deux facteurs.	The server is asking for the two-factor code again.
+App_Reconnecting	reconnexion…	reconnecting…
+App_ReconnectingIn	reconnexion dans {0} s…	reconnecting in {0} s…
+App_ServerAddressUnavailable	Adresse du serveur indisponible.	Server address unavailable.
+App_BrowserOpenFailed	Impossible d'ouvrir le navigateur : {0}\n\nL'adresse a été copiée dans le presse-papiers.	Could not open the browser: {0}\n\nThe address was copied to the clipboard.
+App_UnexpectedError	Une erreur inattendue s'est produite :\n\n{0}\n\nL'application reste utilisable. Le détail technique a été enregistré dans :\n{1}	An unexpected error occurred:\n\n{0}\n\nThe application is still usable. Technical details were saved in:\n{1}
+
+# --- Application : réglages présents dans le code de la fenêtre principale macOS ---
+App_PasswordInKeychain	Le mot de passe est conservé dans le Trousseau macOS.	The password is stored in the macOS Keychain.
+App_SignedInAs	Connecté en tant que {0}.	Signed in as {0}.
+App_SignedInAsWithEmail	Connecté en tant que {0} ({1}).	Signed in as {0} ({1}).
+App_NotSignedIn	Non connecté.	Not signed in.
+App_AccountName	Compte : {0}.	Account: {0}.
+App_MacVersion	Mesh Control pour macOS {0} — prototype	Mesh Control for macOS {0} — prototype
+App_LoginItemFailed	Impossible de modifier l'ouverture à la connexion (voir le journal).	Could not change the open-at-login setting (see the log).
+App_SettingsSaved	Réglages enregistrés.	Settings saved.
+
+# --- Zone de notification (Windows) / barre des menus (macOS) ---
+Tray_Open	Ouvrir Mesh Control	Open Mesh Control
+Tray_QuickSearch	Recherche rapide…	Quick search…
+Tray_QuickSearchWithShortcut	Recherche rapide…  {0}	Quick search…  {0}
+Tray_Quit	Quitter	Quit
+Tray_TooltipOnline_One	Mesh Control — {0} machine(s) en ligne	Mesh Control — {0} machine online
+Tray_TooltipOnline_Other	Mesh Control — {0} machine(s) en ligne	Mesh Control — {0} machines online
+Tray_TooltipDisconnected	Mesh Control — non connecté	Mesh Control — not connected
+Tray_TooltipReconnecting	Mesh Control — reconnexion en cours	Mesh Control — reconnecting
+Tray_StillRunningTitle	Mesh Control reste actif	Mesh Control is still running
+Tray_StillRunningMessage	L'application continue de tourner ici. Raccourci : {0}	The application keeps running here. Shortcut: {0}
+Tray_StillRunningMessageMac	L'application continue de tourner dans la barre des menus. Raccourci : {0}	The application keeps running in the menu bar. Shortcut: {0}
+
+# --- Liste des appareils, volet des dossiers, pastilles, tri ---
+List_DeviceCount	{0} appareils · {1} en ligne	{0} devices · {1} online
+List_DeviceCountFiltered	{0} affichés sur {1} · {2} en ligne	{0} of {1} shown · {2} online
+List_SelectionCount	{0} machines sélectionnées · {1} en ligne	{0} machines selected · {1} online
+List_Refreshed	Liste des machines actualisée.	Machine list refreshed.
+List_RefreshFailed	Actualisation impossible : {0}	Could not refresh: {0}
+List_HideSidebar	Masquer la barre latérale (liste en colonnes)	Hide the sidebar (column list)
+List_ShowSidebar	Afficher la barre latérale	Show the sidebar
+List_SearchTitle	Recherche « {0} »	Search “{0}”
+List_AllMachines	Toutes les machines	All machines
+List_SectionViews	Vues	Views
+List_Favorites	Favoris	Favorites
+List_Recent	Récentes	Recent
+List_FavoritesSection	★  Favoris	★  Favorites
+List_RecentSection	🕘  Récentes	🕘  Recent
+List_NoFolder	Sans dossier	No folder
+List_HiddenFolders_One	1 dossier masqué	1 hidden folder
+List_HiddenFolders_Other	{0} dossiers masqués	{0} hidden folders
+List_FolderTooltipEmpty	{0} : aucune machine	{0}: no machines
+List_FolderTooltipFiltered	{0} : {1} sur {2} répondent aux filtres	{0}: {1} of {2} match the filters
+List_FolderTooltipAllOnline_One	{0} : {1} machine(s), toutes en ligne	{0}: {1} machine, online
+List_FolderTooltipAllOnline_Other	{0} : {1} machine(s), toutes en ligne	{0}: {1} machines, all online
+List_FolderTooltipOnline	{0} : {1} en ligne sur {2}	{0}: {1} of {2} online
+List_ExpandAll	Déplier tous les dossiers	Expand all folders
+List_FilterAllTip	Retirer tous les filtres	Remove all filters
+List_FilterOnlineTip	Machines connectées au serveur	Machines connected to the server
+List_FilterOfflineTip	Machines éteintes ou injoignables	Machines that are off or unreachable
+List_FilterInSessionTip	Machines où un utilisateur MeshCentral est connecté	Machines where a MeshCentral user is connected
+List_FilterFavoritesTip	Machines épinglées	Pinned machines
+List_FilterRecent	Récents	Recent
+List_FilterRecentTip	Dernières machines ouvertes, de la plus récente à la plus ancienne	Machines opened last, most recent first
+List_FilterWindowsTip	Machines sous Windows	Windows machines
+List_FilterLinuxTip	Machines sous Linux	Linux machines
+List_FilterMacTip	Machines sous macOS	macOS machines
+List_EmptyCauseSearch	la recherche « {0} »	the search “{0}”
+List_EmptyCauseFilter	le filtre {0}	the filter {0}
+List_EmptyCauseFilters	les filtres {0}	the filters {0}
+List_EmptyCauseAnd	et	and
+List_EmptyFolderTitle	Ce dossier est vide	This folder is empty
+List_EmptyFolderDetail	Aucune machine n'y est rangée pour le moment.	No machines are in it yet.
+List_NoMatchDetail	Rien ne répond à {0}.	Nothing matches {0}.
+List_NoMatchDetailInFolder	Rien ne répond à {0} dans ce dossier.	Nothing matches {0} in this folder.
+
+# --- Ligne d'appareil : état, présence, sessions ---
+Device_InSession	En session	In session
+Device_You	vous	you
+Device_RecentCaption	🕘 Récente  ·  {0}	🕘 Recent  ·  {0}
+Device_SessionsTooltip	Connecté via MeshCentral :	Connected via MeshCentral:
+Device_StatusSession	En ligne, un utilisateur MeshCentral est connecté	Online, a MeshCentral user is connected
+Device_StatusInactive	Inactive : hors ligne {0}	Inactive: last seen {0}
+Device_StatusOffline	Hors ligne, vue {0}	Offline, last seen {0}
+Device_PresenceOnline	en ligne	online
+Device_PresenceMinutes	{0} min	{0} min
+Device_PresenceHours	{0} h	{0} h
+Device_PresenceDays	{0} j	{0} d
+Device_PresenceMonths	{0} mois	{0} mo
+Device_PresenceYears_One	{0} an	{0} yr
+Device_PresenceYears_Other	{0} ans	{0} yrs
+Device_Machines_One	1 machine	1 machine
+Device_Machines_Other	{0} machines	{0} machines
+
+# --- Actions (menu contextuel, palette de recherche rapide) ---
+Device_ActionDesktopDetail	Prendre la main sur l'écran	Take control of the screen
+Device_ActionSshDetail	Nécessite SSH activé sur le serveur	Requires SSH to be enabled on the server
+Device_ActionWebPage	Ouvrir la page web	Open web page
+Device_ActionWebPageDetail	Voir la machine dans MeshCentral	View the machine in MeshCentral
+Device_ActionProcessesDetail	Voir et arrêter les processus	View and end processes
+Device_ActionOpenUrl	Ouvrir une URL	Open a URL
+Device_ActionOpenUrlDetail	Lancer le navigateur de la machine	Launch the machine's browser
+Device_ActionWakeDetail	Signal Wake-on-LAN	Wake-on-LAN signal
+Device_ActionRestartDetail	La machine va redémarrer	The machine will restart
+Device_ActionSleepDetail	Suspendre la machine	Suspend the machine
+Device_ActionShutDownDetail	Arrêter la machine	Shut down the machine
+Device_ActionFavoritesDetail	Épingler ou retirer des favoris	Pin to or remove from favorites
+Device_ActionShare	Partager un lien	Share a link
+Device_ActionShareDetail	Créer un lien public temporaire	Create a temporary public link
+Device_ActionCopyNameDetail	Copier le nom de la machine	Copy the machine's name
+Device_Keywords_Desktop	bureau distance ecran écran rdp kvm vnc	remote desktop screen display control rdp kvm vnc
+Device_Keywords_Terminal	terminal shell cmd powershell invite commande console	terminal shell cmd powershell command prompt console
+Device_Keywords_Files	fichiers dossier explorateur transfert upload download	files folder explorer browse transfer upload download
+Device_Keywords_SendFiles	envoyer fichiers deposer déposer plusieurs machines appareils upload copier	send files drop multiple machines devices upload copy
+Device_Keywords_WebPage	web navigateur meshcentral page site url console	web browser meshcentral page site url console
+Device_Keywords_SystemInfo	informations systeme système sysinfo materiel matériel bios	system information info sysinfo hardware bios
+Device_Keywords_Processes	processus taches tâches gestionnaire process kill	processes tasks task manager process kill end
+Device_Keywords_OpenUrl	url lien adresse navigateur ouvrir	url link address browser open
+Device_Keywords_Wake	reveiller réveiller wake wol allumer demarrer démarrer	wake up wol power on start
+Device_Keywords_Restart	redemarrer redémarrer reboot restart	restart reboot
+Device_Keywords_Sleep	veille sleep suspendre	sleep suspend standby
+Device_Keywords_ShutDown	eteindre éteindre arreter arrêter shutdown poweroff	shut down shutdown power off poweroff turn off
+Device_Keywords_Favorites	favori favoris epingler épingler etoile étoile	favorite favorites pin star
+Device_Keywords_Share	partager partage lien public iframe	share sharing link public iframe
+Device_Keywords_Rename	renommer nom changer modifier rename libelle libellé	rename name change edit label
+Device_Keywords_CopyName	copier nom presse-papiers	copy name clipboard
+
+# --- Menu contextuel, barre de sélection, alerte de retour en ligne ---
+Device_CopyNames	Copier les noms ({0})	Copy names ({0})
+Device_AddFavoriteMany	Ajouter aux favoris ({0})	Add to favorites ({0})
+Device_RemoveFavoriteMany	Retirer des favoris ({0})	Remove from favorites ({0})
+Device_WatchOneTooltip	Me prévenir à son retour en ligne	Notify me when it is back online
+Device_UnwatchOne	Ne plus me prévenir de son retour	Stop notifying me when it is back
+Device_WatchMany	Me prévenir de leur retour	Notify me when they are back
+Device_UnwatchMany	Ne plus me prévenir de leur retour	Stop notifying me when they are back
+Device_WatchManyCount	Me prévenir de leur retour ({0})	Notify me when they are back ({0})
+Device_WatchSetOne	Vous serez prévenu dès que « {0} » sera en ligne.	You will be notified as soon as “{0}” is online.
+Device_WatchRemovedOne	Alerte retirée pour « {0} ».	Alert removed for “{0}”.
+Device_WatchSetMany	Vous serez prévenu du retour de {0}.	You will be notified when {0} are back.
+Device_WatchRemovedMany	Alertes retirées pour {0}.	Alerts removed for {0}.
+Device_BackOnlineTitleOne	« {0} » est en ligne	“{0}” is online
+Device_BackOnlineTitleMany	{0} machines sont en ligne	{0} machines are online
+Device_BackOnlineClickHint	Cliquez ici pour ouvrir le bureau à distance.	Click here to open remote desktop.
+Device_BackOnlineReachable	La machine est de nouveau joignable.	The machine is reachable again.
+Device_BackOnlineToast	« {0} » est de retour en ligne.	“{0}” is back online.
+
+# --- Ouverture des sessions, alimentation, favoris, copie ---
+Device_OfflineWakeHint	« {0} » est hors ligne.\n\nUtilisez le clic droit pour tenter un réveil (Wake-on-LAN).	“{0}” is offline.\n\nRight-click to try to wake it up (Wake-on-LAN).
+Device_OfflineWakeHintShort	« {0} » est hors ligne. Clic droit pour tenter un réveil (Wake-on-LAN).	“{0}” is offline. Right-click to try to wake it up (Wake-on-LAN).
+Device_NoAgentDesktop	« {0} » n'a pas d'agent installé : le bureau à distance n'est pas disponible.	“{0}” has no agent installed: remote desktop is not available.
+Device_NoAgentDesktopShort	« {0} » n'a pas d'agent : le bureau à distance n'est pas disponible.	“{0}” has no agent: remote desktop is not available.
+Device_OfflineNoTerminal	« {0} » est hors ligne : terminal indisponible.	“{0}” is offline: terminal unavailable.
+Device_OfflineNoFiles	« {0} » est hors ligne : fichiers indisponibles.	“{0}” is offline: files unavailable.
+Device_NoneReachable	Aucune machine de la sélection n'est joignable.	None of the selected machines is reachable.
+Device_BulkSkipped_One	{0} hors ligne ou sans agent ne sera pas concernée.	{0} offline or without an agent will be skipped.
+Device_BulkSkipped_Other	{0} hors ligne ou sans agent ne seront pas concernées.	{0} offline or without an agent will be skipped.
+Device_ConfirmRestartTitle	Redémarrer {0} ?	Restart {0}?
+Device_ConfirmSleepTitle	Mettre {0} en veille ?	Put {0} to sleep?
+Device_ConfirmSleepTitleBulk	Mettre en veille {0} ?	Put {0} to sleep?
+Device_ConfirmShutDownTitle	Éteindre {0} ?	Shut down {0}?
+Device_ConfirmRestartDetail	La machine va redémarrer. Les travaux non enregistrés seront perdus.	The machine will restart. Unsaved work will be lost.
+Device_ConfirmSleepDetail	La machine sera suspendue et ne répondra plus jusqu'à son réveil.	The machine will be suspended and will not respond until it wakes up.
+Device_ConfirmShutDownDetail	La machine sera arrêtée. Il faudra un réveil Wake-on-LAN ou une action physique pour la rallumer.	The machine will shut down. Turning it back on will require Wake-on-LAN or physical access.
+Device_ConfirmRestartDetailBulk	Les travaux non enregistrés seront perdus.	Unsaved work will be lost.
+Device_ConfirmSleepDetailBulk	Elles ne répondront plus jusqu'à leur réveil.	They will not respond until they wake up.
+Device_ConfirmShutDownDetailBulk	Il faudra un réveil Wake-on-LAN ou une action physique pour les rallumer.	Turning them back on will require Wake-on-LAN or physical access.
+Device_RestartSent	Ordre de redémarrage envoyé à {0}.	Restart command sent to {0}.
+Device_SleepSent	Ordre de mise en veille envoyé à {0}.	Sleep command sent to {0}.
+Device_ShutDownSent	Ordre d'extinction envoyé à {0}.	Shutdown command sent to {0}.
+Device_ActionFailed	Échec de l'action : {0}	Action failed: {0}
+Device_ActionRefused	Action refusée : {0}	Action refused: {0}
+Device_AddedToFavorites	{0} dans les favoris.	{0} added to favorites.
+Device_RemovedFromFavorites_One	{0} retirée des favoris.	{0} removed from favorites.
+Device_RemovedFromFavorites_Other	{0} retirées des favoris.	{0} removed from favorites.
+Device_NamesCopied	{0} noms copiés.	{0} names copied.
+
+# --- Renommage, ouverture d'URL ---
+Device_RenameTitle	Renommer l'appareil	Rename device
+Device_RenameTitleNamed	Renommer « {0} »	Rename “{0}”
+Device_RenamePrompt	Nouveau nom de « {0} » :	New name for “{0}”:
+Device_NewName	Nouveau nom	New name
+Device_RenameTooLong	Le nom ne peut pas dépasser 256 caractères.	The name cannot exceed 256 characters.
+Device_Renamed	« {0} » s'appelle désormais « {1} ».	“{0}” is now called “{1}”.
+Device_RenameFailed	Renommage impossible : {0}	Could not rename: {0}
+Device_OpenUrlPrompt	Adresse à ouvrir dans le navigateur de « {0} » :	Address to open in the browser of “{0}”:
+Device_UrlSent	Adresse envoyée à « {0} ».	Address sent to “{0}”.
+
+# --- Boîtes de dialogue communes ---
+Dialog_Confirm	Valider	OK
+Dialog_EnterName	Saisissez un nom.	Enter a name.
+Dialog_InvalidNameChars	Le nom ne peut pas contenir : / \ : * ? " < > |	The name cannot contain: / \ : * ? " < > |
+
+# --- Clés recopiées telles quelles depuis 10-main-settings.tsv (fenêtre principale et réglages),
+#     50-terminal.tsv (terminal et SSH) et 60-tools-core.tsv (outils et cœur), pour les textes identiques. La fusion les dédoublonne.
+Login_SendCodeEmail	Recevoir un code par courriel	Email me a code
+Login_SignIn	Se connecter	Sign in
+Login_Welcome	Bienvenue	Welcome
+Main_AddToFavorites	Ajouter aux favoris	Add to favorites
+Main_CollapseAllFolders	Replier tous les dossiers	Collapse all folders
+Main_CopyName	Copier le nom	Copy name
+Main_EmptyNoMatch	Aucune machine ne correspond	No machine matches
+Main_FolderHiddenToast	« {0} » est masqué. Il reste accessible sous « dossiers masqués », en bas du volet.	“{0}” is hidden. It remains available under “hidden folders”, at the bottom of the pane.
+Main_FolderHide	Masquer ce dossier	Hide this folder
+Main_FolderPin	Épingler en haut du volet	Pin to the top of the pane
+Main_FolderSendFilesOnline	Envoyer des fichiers aux machines en ligne ({0})	Send files to online machines ({0})
+Main_FolderUnhide	Réafficher « {0} »	Show “{0}” again
+Main_FolderUnhideAll	Tout réafficher	Show all again
+Main_FolderUnpin	Désépingler	Unpin
+Main_FolderUnwatchOffline	Ne plus me prévenir de leur retour ({0})	Stop notifying me when they are back ({0})
+Main_FolderWakeOffline	Réveiller les machines hors ligne ({0})	Wake up offline machines ({0})
+Main_FolderWatchOffline	Me prévenir du retour des machines hors ligne ({0})	Notify me when offline machines are back ({0})
+Main_HeaderDefault	Contrôle à distance	Remote control
+Main_MenuFilesTooltip	Parcourir et transférer des fichiers	Browse and transfer files
+Main_MenuInfoTooltip	Processeur, mémoire, disques, BIOS	Processor, memory, disks, BIOS
+Main_MenuRenameTooltip	Changer le nom affiché dans MeshCentral	Change the name shown in MeshCentral
+Main_MenuSendFilesTooltip	Vers cette machine et d'autres, en parallèle	To this machine and others, in parallel
+Main_MenuTerminalTooltip	Invite de commandes / PowerShell via l'agent	Command prompt / PowerShell through the agent
+Main_Name	Nom	Name
+Main_NotifyWhenBack	Me prévenir à son retour	Notify me when it is back
+Main_SendFiles	Envoyer des fichiers	Send files
+Main_SortLastSeen	Dernière présence	Last seen
+Main_SortOnlineFirst	En ligne d'abord	Online first
+Main_System	Système	System
+Main_WakeSignalSent	Signal de réveil envoyé à {0}.	Wake-up signal sent to {0}.
+Main_WindowMaximize	Agrandir	Maximize
+Main_WindowMinimize	Réduire	Minimize
+Main_WindowRestore	Restaurer	Restore
+Settings_EnterServerAddress	Renseignez l'adresse du serveur.	Enter the server address.
+Settings_PasswordEncryptedWindows	Le mot de passe est chiffré pour votre session Windows.	The password is encrypted for your Windows session.
+QuickCmd_Folders	Dossiers	Folders
+Ssh_Terminal	Terminal SSH	SSH terminal
+Terminal_StatusConnecting	Connexion…	Connecting…
+Process_AndMore	… et {0} autres	… and {0} more
+Process_ChipAll	Tous	All
+Process_QuotedName	« {0} »	“{0}”
+QuickSearch_NameCopied	« {0} » copié.	“{0}” copied.
+QuickSearch_NodeNoAgent	« {0} » n'a pas d'agent installé.	“{0}” has no agent installed.
+QuickSearch_NodeOffline	« {0} » est hors ligne.	“{0}” is offline.
+QuickSearch_RemoveFavorite	Retirer des favoris	Remove from favorites
+QuickSearch_WakeSent	Signal de réveil envoyé à « {0} ».	Wake-up signal sent to “{0}”.
+Share_Open	Ouvrir	Open
+SysInfo_NoOs	Système non renseigné	Operating system not reported
+SysInfo_Offline	Hors ligne	Offline
+SysInfo_Online	En ligne	Online
+Update_NotInstalled	Les mises à jour ne sont proposées que sur une version installée.	Updates are only offered on an installed version.
+Update_UpToDate	Mesh Control {0} est à jour.	Mesh Control {0} is up to date.

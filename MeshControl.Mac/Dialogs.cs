@@ -14,8 +14,9 @@ public static class Dialogs
 {
     /// <summary>Demande confirmation ; vrai si l'utilisateur accepte.</summary>
     public static Task<bool> ConfirmAsync(Window owner, string title, string detail,
-                                          string accept = "OK", bool danger = true)
+                                          string? accept = null, bool danger = true)
     {
+        accept ??= Strings.Common_OK;
         var dialog = Create(title, out var body, out var buttons);
         body.Children.Add(new TextBlock
         {
@@ -39,7 +40,7 @@ public static class Dialogs
             FontSize = 12.5,
             Foreground = Palette.Resource("TextSecondaryBrush"),
         });
-        var ok = new Button { Content = "OK", Padding = new Thickness(18, 8) };
+        var ok = new Button { Content = Strings.Common_OK, Padding = new Thickness(18, 8) };
         ok.Classes.Add("primary");
         ok.Click += (_, _) => dialog.Close();
         buttons.Children.Add(ok);
@@ -49,8 +50,9 @@ public static class Dialogs
 
     /// <summary>Demande un texte ; null si l'utilisateur annule.</summary>
     public static Task<string?> PromptAsync(Window owner, string title, string label, string initial,
-                                            string accept = "Renommer", bool selectAll = true)
+                                            string? accept = null, bool selectAll = true)
     {
+        accept ??= Strings.Common_Rename;
         var dialog = Create(title, out var body, out var buttons);
         body.Children.Add(new TextBlock { Text = label, Classes = { "caption" }, Margin = new Thickness(0, 0, 0, 5) });
         var box = new TextBox { Text = initial };
@@ -118,7 +120,7 @@ public static class Dialogs
 
     private static void AddButtons(Window dialog, StackPanel buttons, string accept, bool danger, Action onAccept)
     {
-        var cancel = new Button { Content = "Annuler", Padding = new Thickness(16, 8) };
+        var cancel = new Button { Content = Strings.Common_Cancel, Padding = new Thickness(16, 8) };
         cancel.Classes.Add("tool");
         cancel.Click += (_, _) => dialog.Close();
 

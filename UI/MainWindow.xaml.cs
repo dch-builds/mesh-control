@@ -151,11 +151,12 @@ public partial class MainWindow : ChromeWindow
         if (_connection?.State == ConnectionState.Connected)
         {
             var online = _allRows.Count(r => r.IsOnline);
-            _tray.SetTooltip($"Mesh Control — {online} machine(s) en ligne");
+            _tray.SetTooltip(string.Format(
+                online == 1 ? Strings.Tray_TooltipOnline_One : Strings.Tray_TooltipOnline_Other, online));
         }
         else
         {
-            _tray.SetTooltip("Mesh Control — non connecté");
+            _tray.SetTooltip(Strings.Tray_TooltipDisconnected);
         }
     }
 
@@ -178,8 +179,8 @@ public partial class MainWindow : ChromeWindow
         if (!_trayHintShown)
         {
             _trayHintShown = true;
-            ShowTrayMessage("Mesh Control reste actif",
-                $"L'application continue de tourner ici. Raccourci : {_settings.QuickSearchHotkey}");
+            ShowTrayMessage(Strings.Tray_StillRunningTitle,
+                string.Format(Strings.Tray_StillRunningMessage, _settings.QuickSearchHotkey));
         }
     }
 
@@ -249,7 +250,7 @@ public partial class MainWindow : ChromeWindow
     {
         LoginServerLabel.Text = _settings.Host;
         // Sans serveur, l'en-tête garderait sinon un vide à la place du nom.
-        SetHeader(string.IsNullOrEmpty(_settings.Host) ? "Contrôle à distance" : _settings.Host, null);
+        SetHeader(string.IsNullOrEmpty(_settings.Host) ? Strings.Main_HeaderDefault : _settings.Host, null);
         UserBox.Text = _settings.Username;
         RememberCheck.IsChecked = _settings.RememberCredentials;
         ApplyFolderView();
@@ -295,7 +296,7 @@ public partial class MainWindow : ChromeWindow
         {
             // Windows refuse le raccourci : presque toujours un conflit avec une
             // autre application. On le signale sans bloquer le reste de l'app.
-            SetHeader(_settings.Host, $"raccourci {_settings.QuickSearchHotkey} indisponible (déjà utilisé)",
+            SetHeader(_settings.Host, string.Format(Strings.App_HotkeyUnavailable, _settings.QuickSearchHotkey),
                       HeaderStatus.Warning);
         }
     }
@@ -353,8 +354,8 @@ public partial class MainWindow : ChromeWindow
         {
             MessageBox.Show(
                 !node.IsOnline
-                    ? $"« {node.Name} » est hors ligne."
-                    : $"« {node.Name} » n'a pas d'agent installé.",
+                    ? string.Format(Strings.QuickSearch_NodeOffline, node.Name)
+                    : string.Format(Strings.QuickSearch_NodeNoAgent, node.Name),
                 "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -407,8 +408,8 @@ public partial class MainWindow : ChromeWindow
         bool on = _settings.FolderView;
         if (!keepPaneForAnimation) FolderPane.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         FolderPane.Width = Math.Clamp(_settings.FolderPaneWidth, MinFolderPaneWidth, MaxFolderPaneWidth);
-        ToggleViewButton.ToolTip = on ? "Masquer la barre latérale (liste en colonnes)"
-                                      : "Afficher la barre latérale";
+        ToggleViewButton.ToolTip = on ? Strings.List_HideSidebar
+                                      : Strings.List_ShowSidebar;
         ToggleViewGlyph.Foreground = (System.Windows.Media.Brush)FindResource(
             on ? "AccentBrush" : "TextSecondaryBrush");
 
@@ -455,10 +456,10 @@ public partial class MainWindow : ChromeWindow
     {
         if (!_settings.FolderView) return;
         ViewTitleText.Text = !string.IsNullOrEmpty(query)
-            ? $"Recherche « {query} »"
+            ? string.Format(Strings.List_SearchTitle, query)
             : _folderRows.FirstOrDefault(f => f.Key == (_selectedFolderKey ?? FolderRow.AllKey)) is { } folder
                 ? folder.Name
-                : "Toutes les machines";
+                : Strings.List_AllMachines;
     }
 
     /// <summary>Clic sur un en-tête de colonne : trie la liste par cette colonne.</summary>
@@ -489,16 +490,16 @@ public partial class MainWindow : ChromeWindow
         // dossiers. Les intitulés de section ne se sélectionnent pas.
         var rows = new List<FolderRow>
         {
-            FolderRow.Section("Vues"),
-            new(FolderRow.AllKey, "Toutes les machines", "\uE71D", "#8A8A8E", 0, 0),
+            FolderRow.Section(Strings.List_SectionViews),
+            new(FolderRow.AllKey, Strings.List_AllMachines,"\uE71D", "#8A8A8E", 0, 0),
         };
 
         if (_allRows.Any(r => r.IsFavorite))
-            rows.Add(new FolderRow(FavoritesGroup, "Favoris", "\uE735", "#FFB300", 0, 0));
+            rows.Add(new FolderRow(FavoritesGroup, Strings.List_Favorites,"\uE735", "#FFB300", 0, 0));
         if (_settings.RecentNodeIds.Count > 0)
-            rows.Add(new FolderRow(FolderRow.RecentKey, "Récentes", "\uE81C", "#8A8A8E", 0, 0));
-        rows.Add(new FolderRow(FolderRow.SessionKey, "En session", "\uE77B", "#0A84FF", 0, 0));
-        rows.Add(FolderRow.Section("Dossiers"));
+            rows.Add(new FolderRow(FolderRow.RecentKey, Strings.List_Recent,"\uE81C", "#8A8A8E", 0, 0));
+        rows.Add(new FolderRow(FolderRow.SessionKey, Strings.Device_InSession,"\uE77B", "#0A84FF", 0, 0));
+        rows.Add(FolderRow.Section(Strings.QuickCmd_Folders));
 
         // Dossiers épinglés juste sous les favoris, puis les autres ; les
         // masqués sont regroupés sous une entrée unique, en bas.
@@ -518,7 +519,7 @@ public partial class MainWindow : ChromeWindow
         var hidden = HiddenFolderNames().Count;
         if (hidden > 0)
             rows.Add(new FolderRow(FolderRow.HiddenKey,
-                hidden == 1 ? "1 dossier masqué" : $"{hidden} dossiers masqués", "", "#8A8A8E", 0, 0));
+                hidden == 1 ? Strings.List_HiddenFolders_One : string.Format(Strings.List_HiddenFolders_Other, hidden),"", "#8A8A8E", 0, 0));
 
         _folderRows = rows;
         RefreshFolderCounts();
@@ -704,30 +705,30 @@ public partial class MainWindow : ChromeWindow
             var offline = nodes.Where(n => !n.IsOnline).ToList();
             var reachable = nodes.Where(IsReachable).ToList();
 
-            Add($"Réveiller les machines hors ligne ({offline.Count})", offline.Count > 0,
+            Add(string.Format(Strings.Main_FolderWakeOffline, offline.Count), offline.Count > 0,
                 () => RunBulk(offline, DeviceAction.Wake));
-            Add($"Envoyer des fichiers aux machines en ligne ({reachable.Count})", reachable.Count > 0,
+            Add(string.Format(Strings.Main_FolderSendFilesOnline, reachable.Count), reachable.Count > 0,
                 () => OpenSendFiles(reachable));
             var anyUnwatched = offline.Any(n => !_watchOnline.Contains(n.Id));
             Add(anyUnwatched || offline.Count == 0
-                    ? $"Me prévenir du retour des machines hors ligne ({offline.Count})"
-                    : $"Ne plus me prévenir de leur retour ({offline.Count})",
+                    ? string.Format(Strings.Main_FolderWatchOffline, offline.Count)
+                    : string.Format(Strings.Main_FolderUnwatchOffline, offline.Count),
                 offline.Count > 0, () => SetWatched(offline, anyUnwatched));
         }
 
         if (folder.IsRealFolder)
         {
             if (menu.Items.Count > 0) menu.Items.Add(new Separator());
-            Add(folder.IsPinned ? "Désépingler" : "Épingler en haut du volet", true,
+            Add(folder.IsPinned ? Strings.Main_FolderUnpin : Strings.Main_FolderPin, true,
                 () => TogglePinnedFolder(folder.Key));
-            Add("Masquer ce dossier", true, () => SetFolderHidden(folder.Key, true));
+            Add(Strings.Main_FolderHide, true, () => SetFolderHidden(folder.Key, true));
         }
         else if (folder.Key == FolderRow.HiddenKey)
         {
             menu.Items.Add(new Separator());
             foreach (var name in HiddenFolderNames())
-                Add($"Réafficher « {name} »", true, () => SetFolderHidden(name, false));
-            Add("Tout réafficher", true, () =>
+                Add(string.Format(Strings.Main_FolderUnhide, name), true, () => SetFolderHidden(name, false));
+            Add(Strings.Main_FolderUnhideAll, true, () =>
             {
                 _settings.HiddenFolders.Clear();
                 AfterFolderLayoutChanged();
@@ -753,7 +754,7 @@ public partial class MainWindow : ChromeWindow
             // Le dossier affiché disparaît du volet : on revient à tout le parc.
             if (string.Equals(_selectedFolderKey, name, StringComparison.OrdinalIgnoreCase))
                 _selectedFolderKey = FolderRow.AllKey;
-            ShowToast($"« {name} » est masqué. Il reste accessible sous « dossiers masqués », en bas du volet.");
+            ShowToast(string.Format(Strings.Main_FolderHiddenToast, name));
         }
         AfterFolderLayoutChanged();
     }
@@ -800,8 +801,8 @@ public partial class MainWindow : ChromeWindow
             {
                 MessageBox.Show(
                     UpdateService.IsAvailable
-                        ? $"Mesh Control {UpdateService.CurrentVersion} est à jour."
-                        : "Les mises à jour ne sont proposées que sur une version installée.",
+                        ? string.Format(Strings.Update_UpToDate, UpdateService.CurrentVersion)
+                        : Strings.Update_NotInstalled,
                     "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             return;
@@ -881,7 +882,7 @@ public partial class MainWindow : ChromeWindow
     private void ShowServerSetup()
     {
         bool firstRun = string.IsNullOrWhiteSpace(_settings.Host);
-        ServerTitle.Text = firstRun ? "Bienvenue" : "Changer de serveur";
+        ServerTitle.Text = firstRun ? Strings.Login_Welcome : Strings.App_ChangeServer;
         ServerHostBox.Text = _settings.Host;
         ServerSelfSignedCheck.IsChecked = _settings.AllowSelfSigned;
         ServerStatusText.Text = "";
@@ -919,8 +920,8 @@ public partial class MainWindow : ChromeWindow
         if (profile.BaseUri is not { } uri)
         {
             SetServerStatus(string.IsNullOrEmpty(profile.Host)
-                ? "Renseignez l'adresse du serveur."
-                : "Cette adresse n'est pas valide.", isError: true);
+                ? Strings.Settings_EnterServerAddress
+                : Strings.App_ServerAddressInvalid, isError: true);
             ServerHostBox.Focus();
             return;
         }
@@ -930,7 +931,7 @@ public partial class MainWindow : ChromeWindow
         profile.Host = uri.Authority;
 
         ServerContinueButton.IsEnabled = false;
-        SetServerStatus($"Vérification de {profile.Host}…");
+        SetServerStatus(string.Format(Strings.App_ServerChecking, profile.Host));
         var error = await MeshServerConnection.ProbeAsync(profile);
         ServerContinueButton.IsEnabled = true;
         if (error is not null)
@@ -994,9 +995,8 @@ public partial class MainWindow : ChromeWindow
             TrustDeviceCheck.Visibility = Visibility.Visible;
             TrustDeviceHint.Visibility = Visibility.Visible;
             TrustDeviceHint.Text = _trustedDeviceDays == 1
-                ? "Le serveur autorise ce poste pour une journée."
-                : $"Le serveur autorise ce poste pour {_trustedDeviceDays} jours. "
-                + "Les réglages permettent ensuite de l'autoriser sans limite.";
+                ? Strings.App_TrustOneDay
+                : string.Format(Strings.App_TrustDaysWithHint, _trustedDeviceDays);
         }
         else
         {
@@ -1014,9 +1014,9 @@ public partial class MainWindow : ChromeWindow
         {
             SendCodeButton.Content = _sendCodeToken switch
             {
-                "**email**" => "Recevoir un code par courriel",
-                "**sms**" => "Recevoir un code par SMS",
-                _ => "Recevoir un code par messagerie",
+                "**email**" => Strings.Login_SendCodeEmail,
+                "**sms**" => Strings.App_SendCodeSms,
+                _ => Strings.App_SendCodeMessenger,
             };
             SendCodeButton.Visibility = Visibility.Visible;
         }
@@ -1123,7 +1123,7 @@ public partial class MainWindow : ChromeWindow
         if (string.IsNullOrEmpty(user)
             || (string.IsNullOrEmpty(password) && !_settings.HasLoginToken))
         {
-            SetStatus("Renseignez l'utilisateur et le mot de passe.", isError: true);
+            SetStatus(Strings.App_CredentialsRequired, isError: true);
             ShowLogin();
             return;
         }
@@ -1259,7 +1259,7 @@ public partial class MainWindow : ChromeWindow
             if (cookie is null)
             {
                 Log.Warning("Le serveur n'autorise pas la mémorisation de ce poste.", "Serveur");
-                SetStatus("Le serveur n'autorise pas à mémoriser ce poste.", isError: true);
+                SetStatus(Strings.App_TrustRefused, isError: true);
                 return;
             }
 
@@ -1306,7 +1306,7 @@ public partial class MainWindow : ChromeWindow
             return;
         }
 
-        SetStatus(_connection.LastError ?? "Connexion perdue.", isError: true);
+        SetStatus(_connection.LastError ?? Strings.App_ConnectionLost, isError: true);
         ShowLogin();
     });
 
@@ -1502,8 +1502,8 @@ public partial class MainWindow : ChromeWindow
     /// <summary>Informe discrètement que la connexion est en cours de rétablissement.</summary>
     private void ShowReconnecting(int seconds)
     {
-        SetHeader(_settings.Host, $"reconnexion dans {seconds} s…", HeaderStatus.Warning);
-        _tray?.SetTooltip("Mesh Control — reconnexion en cours");
+        SetHeader(_settings.Host, string.Format(Strings.App_ReconnectingIn, seconds), HeaderStatus.Warning);
+        _tray?.SetTooltip(Strings.Tray_TooltipReconnecting);
     }
 
     /// <summary>
@@ -1549,7 +1549,7 @@ public partial class MainWindow : ChromeWindow
         foreach (var node in _connection.Nodes.Values)
         {
             seen.Add(node.Id);
-            var groupName = groupNames.TryGetValue(node.MeshId, out var g) ? g : "Sans dossier";
+            var groupName = groupNames.TryGetValue(node.MeshId, out var g) ? g : Strings.List_NoFolder;
 
             // ReferenceEquals : une reconnexion au serveur reconstruit
             // l'inventaire, et la ligne existante pointerait alors vers une fiche
@@ -1640,8 +1640,8 @@ public partial class MainWindow : ChromeWindow
         var totalOnline = _allRows.Count(r => r.IsOnline);
 
         CountText.Text = displayed >= _allRows.Count
-            ? $"{_allRows.Count} appareils · {totalOnline} en ligne"
-            : $"{displayed} affichés sur {_allRows.Count} · {totalOnline} en ligne";
+            ? string.Format(Strings.List_DeviceCount, _allRows.Count, totalOnline)
+            : string.Format(Strings.List_DeviceCountFiltered, displayed, _allRows.Count, totalOnline);
         UpdateFilterChips();
         RefreshFolderCounts();
         UpdateSelectionBar();
@@ -1658,14 +1658,14 @@ public partial class MainWindow : ChromeWindow
     /// </summary>
     private void SetHeader(string? host, string? detail, HeaderStatus status = HeaderStatus.Unchanged)
     {
-        HeaderHostRun.Text = string.IsNullOrEmpty(host) ? "Contrôle à distance" : host;
+        HeaderHostRun.Text = string.IsNullOrEmpty(host) ? Strings.Main_HeaderDefault : host;
         HeaderDetailRun.Text = string.IsNullOrEmpty(detail) ? "" : $"  ·  {detail}";
 
         if (status == HeaderStatus.Unchanged) return;
         ConnectionDot.Visibility = status == HeaderStatus.Idle ? Visibility.Collapsed : Visibility.Visible;
         ConnectionDot.Fill = (System.Windows.Media.Brush)FindResource(
             status == HeaderStatus.Connected ? "OnlineBrush" : "WarningTextBrush");
-        ConnectionDot.ToolTip = status == HeaderStatus.Connected ? "Connecté au serveur" : detail;
+        ConnectionDot.ToolTip = status == HeaderStatus.Connected ? Strings.App_ConnectedToServer : detail;
     }
 
     // MARK: - Recherche
@@ -1717,8 +1717,19 @@ public partial class MainWindow : ChromeWindow
 
     // MARK: - Favoris et machines récentes
 
+    // Clés des sections virtuelles : valeurs techniques, indépendantes de la
+    // langue (enregistrées dans les réglages). Le titre affiché vient de
+    // GroupDisplayName.
     private const string FavoritesGroup = MainWindowKeys.Favorites;
-    private const string RecentGroup = "🕘  Récentes";
+    private const string RecentGroup = MainWindowKeys.Recent;
+
+    /// <summary>Titre affiché d'un groupe de la liste, d'après sa clé.</summary>
+    private static string GroupDisplayName(string key) => key switch
+    {
+        FavoritesGroup => Strings.List_FavoritesSection,
+        RecentGroup => Strings.List_RecentSection,
+        _ => key,
+    };
 
     /// <summary>
     /// Copies affichées dans les sections virtuelles. Conservées pour pouvoir les
@@ -1799,7 +1810,7 @@ public partial class MainWindow : ChromeWindow
     private GroupHeaderRow HeaderFor(string name, int count)
     {
         if (!_groupHeaders.TryGetValue(name, out var header))
-            _groupHeaders[name] = header = new GroupHeaderRow(name);
+            _groupHeaders[name] = header = new GroupHeaderRow(name, GroupDisplayName(name));
         header.Count = count;
         header.IsCollapsed = _collapsedGroups.Contains(name);
         return header;
@@ -1816,7 +1827,7 @@ public partial class MainWindow : ChromeWindow
             return;
         e.Handled = true;
 
-        if (!_collapsedGroups.Remove(header.Name)) _collapsedGroups.Add(header.Name);
+        if (!_collapsedGroups.Remove(header.Key)) _collapsedGroups.Add(header.Key);
         SaveCollapsedGroups();
         ApplyFilter();
     }
@@ -1850,8 +1861,8 @@ public partial class MainWindow : ChromeWindow
         // Segoe MDL2 Assets : E70D chevron bas, E70E chevron haut.
         ToggleGroupsGlyph.Text = _allGroupsCollapsed ? "\uE70D" : "\uE70E";
         ToggleGroupsButton.ToolTip = _allGroupsCollapsed
-            ? "Déplier tous les dossiers"
-            : "Replier tous les dossiers";
+            ? Strings.List_ExpandAll
+            : Strings.Main_CollapseAllFolders;
     }
 
     // MARK: - Filtres rapides
@@ -1881,15 +1892,15 @@ public partial class MainWindow : ChromeWindow
 
     private static readonly (DeviceFilter Filter, FilterGroup Group, string Label, string Tooltip)[] FilterDefinitions =
     [
-        (DeviceFilter.All, FilterGroup.None, "Tous", "Retirer tous les filtres"),
-        (DeviceFilter.Online, FilterGroup.State, "En ligne", "Machines connectées au serveur"),
-        (DeviceFilter.Offline, FilterGroup.State, "Hors ligne", "Machines éteintes ou injoignables"),
-        (DeviceFilter.InSession, FilterGroup.State, "En session", "Machines où un utilisateur MeshCentral est connecté"),
-        (DeviceFilter.Favorites, FilterGroup.Set, "Favoris", "Machines épinglées"),
-        (DeviceFilter.Recent, FilterGroup.Set, "Récents", "Dernières machines ouvertes, de la plus récente à la plus ancienne"),
-        (DeviceFilter.Windows, FilterGroup.System, "Windows", "Machines sous Windows"),
-        (DeviceFilter.Linux, FilterGroup.System, "Linux", "Machines sous Linux"),
-        (DeviceFilter.MacOS, FilterGroup.System, "macOS", "Machines sous macOS"),
+        (DeviceFilter.All, FilterGroup.None, Strings.Process_ChipAll, Strings.List_FilterAllTip),
+        (DeviceFilter.Online, FilterGroup.State, Strings.SysInfo_Online, Strings.List_FilterOnlineTip),
+        (DeviceFilter.Offline, FilterGroup.State, Strings.SysInfo_Offline, Strings.List_FilterOfflineTip),
+        (DeviceFilter.InSession, FilterGroup.State, Strings.Device_InSession, Strings.List_FilterInSessionTip),
+        (DeviceFilter.Favorites, FilterGroup.Set, Strings.List_Favorites, Strings.List_FilterFavoritesTip),
+        (DeviceFilter.Recent, FilterGroup.Set, Strings.List_FilterRecent, Strings.List_FilterRecentTip),
+        (DeviceFilter.Windows, FilterGroup.System, "Windows", Strings.List_FilterWindowsTip),
+        (DeviceFilter.Linux, FilterGroup.System, "Linux", Strings.List_FilterLinuxTip),
+        (DeviceFilter.MacOS, FilterGroup.System, "macOS", Strings.List_FilterMacTip),
     ];
 
     private static FilterGroup GroupOf(DeviceFilter filter)
@@ -1971,24 +1982,25 @@ public partial class MainWindow : ChromeWindow
 
         var labels = FilterDefinitions
             .Where(f => f.Filter != DeviceFilter.All && IsFilterActive(f.Filter))
-            .Select(f => $"« {f.Label} »")
+            .Select(f => string.Format(Strings.Process_QuotedName, f.Label))
             .ToList();
         var causes = new List<string>();
-        if (!string.IsNullOrEmpty(query)) causes.Add($"la recherche « {query} »");
-        if (labels.Count == 1) causes.Add($"le filtre {labels[0]}");
-        else if (labels.Count > 1) causes.Add($"les filtres {string.Join(" + ", labels)}");
+        if (!string.IsNullOrEmpty(query)) causes.Add(string.Format(Strings.List_EmptyCauseSearch, query));
+        if (labels.Count == 1) causes.Add(string.Format(Strings.List_EmptyCauseFilter, labels[0]));
+        else if (labels.Count > 1) causes.Add(string.Format(Strings.List_EmptyCauseFilters, string.Join(" + ", labels)));
 
         if (causes.Count == 0 && folderFiltered)
         {
-            EmptyStateTitle.Text = "Ce dossier est vide";
-            EmptyStateDetail.Text = "Aucune machine n'y est rangée pour le moment.";
+            EmptyStateTitle.Text = Strings.List_EmptyFolderTitle;
+            EmptyStateDetail.Text = Strings.List_EmptyFolderDetail;
             EmptyStateClearButton.Visibility = Visibility.Collapsed;
         }
         else
         {
-            EmptyStateTitle.Text = "Aucune machine ne correspond";
-            var where = folderFiltered ? " dans ce dossier" : "";
-            EmptyStateDetail.Text = $"Rien ne répond à {string.Join(" et ", causes)}{where}.";
+            EmptyStateTitle.Text = Strings.Main_EmptyNoMatch;
+            var joined = string.Join($" {Strings.List_EmptyCauseAnd} ", causes);
+            EmptyStateDetail.Text = string.Format(
+                folderFiltered ? Strings.List_NoMatchDetailInFolder : Strings.List_NoMatchDetail, joined);
             EmptyStateClearButton.Visibility = Visibility.Visible;
         }
         if (EmptyState.Visibility != Visibility.Visible)
@@ -2072,7 +2084,8 @@ public partial class MainWindow : ChromeWindow
 
     // MARK: - Tri
 
-    private static readonly string[] SortLabels = ["Nom", "En ligne d'abord", "Dernière présence", "Système"];
+    private static readonly string[] SortLabels =
+        [Strings.Main_Name, Strings.Main_SortOnlineFirst, Strings.Main_SortLastSeen, Strings.Main_System];
 
     /// <summary>Le tri choisi dépend-il de l'état en ligne des machines ?</summary>
     private bool SortFollowsConnectivity => _settings.DeviceSort is 1 or 2;
@@ -2311,8 +2324,8 @@ public partial class MainWindow : ChromeWindow
 
         var totalOnline = _allRows.Count(r => r.IsOnline);
         CountText.Text = rows.Count == _allRows.Count
-            ? $"{_allRows.Count} appareils · {totalOnline} en ligne"
-            : $"{rows.Count} affichés sur {_allRows.Count} · {totalOnline} en ligne";
+            ? string.Format(Strings.List_DeviceCount, _allRows.Count, totalOnline)
+            : string.Format(Strings.List_DeviceCountFiltered, rows.Count, _allRows.Count, totalOnline);
         UpdateFilterChips();
         RefreshFolderCounts();
         // Le bouton de repli n'a de sens qu'avec plusieurs dossiers affichés.
@@ -2405,13 +2418,13 @@ public partial class MainWindow : ChromeWindow
 
         if (!node.IsOnline)
         {
-            MessageBox.Show($"« {node.Name} » est hors ligne.\n\nUtilisez le clic droit pour tenter un réveil (Wake-on-LAN).",
+            MessageBox.Show(string.Format(Strings.Device_OfflineWakeHint, node.Name),
                 "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         if (!node.HasAgent)
         {
-            MessageBox.Show($"« {node.Name} » n'a pas d'agent installé : le bureau à distance n'est pas disponible.",
+            MessageBox.Show(string.Format(Strings.Device_NoAgentDesktop, node.Name),
                 "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -2511,7 +2524,7 @@ public partial class MainWindow : ChromeWindow
             ConfigureMenuForSelection(nodes);
             return;
         }
-        MenuCopyName.Header = "Copier le nom";
+        MenuCopyName.Header = Strings.Main_CopyName;
         foreach (var single in SingleOnlyMenuItems) single.Visibility = Visibility.Visible;
 
         var node = nodes.FirstOrDefault();
@@ -2519,8 +2532,8 @@ public partial class MainWindow : ChromeWindow
 
         MenuWatch.Visibility = node is { IsOnline: false } ? Visibility.Visible : Visibility.Collapsed;
         MenuWatch.Header = node is not null && _watchOnline.Contains(node.Id)
-            ? "Ne plus me prévenir de son retour"
-            : "Me prévenir à son retour";
+            ? Strings.Device_UnwatchOne
+            : Strings.Main_NotifyWhenBack;
 
         MenuDesktop.IsEnabled = reachable;
         // Terminal et fichiers passent par l'agent : mêmes prérequis que le
@@ -2542,8 +2555,8 @@ public partial class MainWindow : ChromeWindow
 
         MenuFavorite.IsEnabled = node is not null;
         MenuFavorite.Header = node is not null && _settings.IsFavorite(node.Id)
-            ? "Retirer des favoris"
-            : "Ajouter aux favoris";
+            ? Strings.QuickSearch_RemoveFavorite
+            : Strings.Main_AddToFavorites;
 
         // Le partage se crée côté serveur : la machine n'a pas besoin d'être en
         // ligne au moment où on génère le lien.
@@ -2624,14 +2637,14 @@ public partial class MainWindow : ChromeWindow
         }
 
         var online = nodes.Count(n => n.IsOnline);
-        SelectionText.Text = $"{nodes.Count} machines sélectionnées · {online} en ligne";
+        SelectionText.Text = string.Format(Strings.List_SelectionCount, nodes.Count, online);
         BulkWakeButton.IsEnabled = nodes.Any(n => !n.IsOnline);
         var anyReachable = nodes.Any(IsReachable);
         BulkRebootButton.IsEnabled = anyReachable;
         BulkPowerOffButton.IsEnabled = anyReachable;
         BulkSendFilesButton.IsEnabled = anyReachable;
         BulkFavoriteButton.Content = nodes.Any(n => !_settings.IsFavorite(n.Id))
-            ? "Ajouter aux favoris" : "Retirer des favoris";
+            ? Strings.Main_AddToFavorites : Strings.QuickSearch_RemoveFavorite;
         if (SelectionBar.Visibility != Visibility.Visible)
         {
             SelectionBar.Visibility = Visibility.Visible;
@@ -2667,15 +2680,15 @@ public partial class MainWindow : ChromeWindow
 
         MenuWatch.Visibility = offline.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         MenuWatch.Header = offline.Any(n => !_watchOnline.Contains(n.Id))
-            ? $"Me prévenir de leur retour ({offline.Count})"
-            : $"Ne plus me prévenir de leur retour ({offline.Count})";
+            ? string.Format(Strings.Device_WatchManyCount, offline.Count)
+            : string.Format(Strings.Main_FolderUnwatchOffline, offline.Count);
 
         MenuFavorite.IsEnabled = true;
         MenuFavorite.Header = nodes.Any(n => !_settings.IsFavorite(n.Id))
-            ? $"Ajouter aux favoris ({nodes.Count})"
-            : $"Retirer des favoris ({nodes.Count})";
+            ? string.Format(Strings.Device_AddFavoriteMany, nodes.Count)
+            : string.Format(Strings.Device_RemoveFavoriteMany, nodes.Count);
         MenuCopyName.IsEnabled = true;
-        MenuCopyName.Header = $"Copier les noms ({nodes.Count})";
+        MenuCopyName.Header = string.Format(Strings.Device_CopyNames, nodes.Count);
     }
 
     /// <summary>Actions qui ont un sens sur plusieurs machines à la fois.</summary>
@@ -2683,13 +2696,17 @@ public partial class MainWindow : ChromeWindow
         or DeviceAction.Reboot or DeviceAction.Sleep or DeviceAction.PowerOff
         or DeviceAction.SendFiles or DeviceAction.ToggleFavorite or DeviceAction.CopyName;
 
-    private static string Machines(int count) => count == 1 ? "1 machine" : $"{count} machines";
+    private static string Machines(int count)
+        => count == 1 ? Strings.Device_Machines_One : string.Format(Strings.Device_Machines_Other, count);
+
+    /// <summary>Nom de machine entre guillemets, selon l'usage de la langue.</summary>
+    private static string Quoted(string name) => string.Format(Strings.Process_QuotedName, name);
 
     /// <summary>Noms à confirmer, tronqués au-delà de dix.</summary>
     private static string NameList(IReadOnlyList<MeshNode> nodes)
     {
         var names = nodes.Take(10).Select(n => $"• {n.Name}");
-        var more = nodes.Count > 10 ? $"\n… et {nodes.Count - 10} autres" : "";
+        var more = nodes.Count > 10 ? "\n" + string.Format(Strings.Process_AndMore, nodes.Count - 10) : "";
         return string.Join("\n", names) + more;
     }
 
@@ -2706,7 +2723,8 @@ public partial class MainWindow : ChromeWindow
         var reachable = nodes.Where(IsReachable).ToList();
         var skipped = nodes.Count - reachable.Count;
         var skippedNote = skipped > 0
-            ? $"\n\n{Machines(skipped)} hors ligne ou sans agent ne {(skipped == 1 ? "sera" : "seront")} pas concernée{(skipped == 1 ? "" : "s")}."
+            ? "\n\n" + string.Format(skipped == 1 ? Strings.Device_BulkSkipped_One : Strings.Device_BulkSkipped_Other,
+                                     Machines(skipped))
             : "";
 
         switch (action)
@@ -2715,28 +2733,28 @@ public partial class MainWindow : ChromeWindow
                 var asleep = nodes.Where(n => !n.IsOnline).ToList();
                 if (asleep.Count == 0) return;
                 await RunPowerAsync(() => connection.WakeAsync(asleep.Select(n => n.Id)),
-                    $"Signal de réveil envoyé à {Machines(asleep.Count)}.");
+                    string.Format(Strings.Main_WakeSignalSent, Machines(asleep.Count)));
                 break;
 
             case DeviceAction.Reboot or DeviceAction.Sleep or DeviceAction.PowerOff:
                 if (reachable.Count == 0)
                 {
-                    ShowToast("Aucune machine de la sélection n'est joignable.");
+                    ShowToast(Strings.Device_NoneReachable);
                     return;
                 }
-                var (verb, detail, type, done) = action switch
+                var (title, detail, type, sent) = action switch
                 {
-                    DeviceAction.Reboot => ("Redémarrer", "Les travaux non enregistrés seront perdus.",
-                                            PowerActionType.Reboot, "de redémarrage"),
-                    DeviceAction.Sleep => ("Mettre en veille", "Elles ne répondront plus jusqu'à leur réveil.",
-                                           PowerActionType.Sleep, "de mise en veille"),
-                    _ => ("Éteindre", "Il faudra un réveil Wake-on-LAN ou une action physique pour les rallumer.",
-                          PowerActionType.PowerOff, "d'extinction"),
+                    DeviceAction.Reboot => (Strings.Device_ConfirmRestartTitle, Strings.Device_ConfirmRestartDetailBulk,
+                                            PowerActionType.Reboot, Strings.Device_RestartSent),
+                    DeviceAction.Sleep => (Strings.Device_ConfirmSleepTitleBulk, Strings.Device_ConfirmSleepDetailBulk,
+                                           PowerActionType.Sleep, Strings.Device_SleepSent),
+                    _ => (Strings.Device_ConfirmShutDownTitle, Strings.Device_ConfirmShutDownDetailBulk,
+                          PowerActionType.PowerOff, Strings.Device_ShutDownSent),
                 };
-                if (!Confirm($"{verb} {Machines(reachable.Count)} ?",
+                if (!Confirm(string.Format(title, Machines(reachable.Count)),
                              $"{NameList(reachable)}\n\n{detail}{skippedNote}")) return;
                 await RunPowerAsync(() => connection.PowerActionAsync(reachable.Select(n => n.Id), type),
-                    $"Ordre {done} envoyé à {Machines(reachable.Count)}.");
+                    string.Format(sent, Machines(reachable.Count)));
                 break;
 
             case DeviceAction.SendFiles:
@@ -2754,15 +2772,17 @@ public partial class MainWindow : ChromeWindow
                 }
                 _settings.Save();
                 ApplyFilter();
-                ShowToast(add ? $"{Machines(nodes.Count)} dans les favoris."
-                              : $"{Machines(nodes.Count)} retirée{(nodes.Count == 1 ? "" : "s")} des favoris.");
+                ShowToast(add ? string.Format(Strings.Device_AddedToFavorites, Machines(nodes.Count))
+                              : string.Format(nodes.Count == 1 ? Strings.Device_RemovedFromFavorites_One
+                                                               : Strings.Device_RemovedFromFavorites_Other,
+                                              Machines(nodes.Count)));
                 break;
 
             case DeviceAction.CopyName:
                 try
                 {
                     Clipboard.SetText(string.Join(Environment.NewLine, nodes.Select(n => n.Name)));
-                    ShowToast($"{nodes.Count} noms copiés.");
+                    ShowToast(string.Format(Strings.Device_NamesCopied, nodes.Count));
                 }
                 catch { /* presse-papiers occupé */ }
                 break;
@@ -2799,12 +2819,12 @@ public partial class MainWindow : ChromeWindow
 
         if (nodes.Count == 1)
             ShowToast(watch
-                ? $"Vous serez prévenu dès que « {nodes[0].Name} » sera en ligne."
-                : $"Alerte retirée pour « {nodes[0].Name} ».");
+                ? string.Format(Strings.Device_WatchSetOne, nodes[0].Name)
+                : string.Format(Strings.Device_WatchRemovedOne, nodes[0].Name));
         else
             ShowToast(watch
-                ? $"Vous serez prévenu du retour de {Machines(nodes.Count)}."
-                : $"Alertes retirées pour {Machines(nodes.Count)}.");
+                ? string.Format(Strings.Device_WatchSetMany, Machines(nodes.Count))
+                : string.Format(Strings.Device_WatchRemovedMany, Machines(nodes.Count)));
     }
 
     /// <summary>Aligne les cloches des lignes (réelles et copies) sur les alertes posées.</summary>
@@ -2837,14 +2857,16 @@ public partial class MainWindow : ChromeWindow
         RefreshWatchMarks();
 
         var first = back[0];
-        var title = back.Count == 1 ? $"« {first.Name} » est en ligne" : $"{back.Count} machines sont en ligne";
+        var title = back.Count == 1
+            ? string.Format(Strings.Device_BackOnlineTitleOne, first.Name)
+            : string.Format(Strings.Device_BackOnlineTitleMany, back.Count);
         var message = back.Count == 1
-            ? "Cliquez ici pour ouvrir le bureau à distance."
+            ? Strings.Device_BackOnlineClickHint
             : string.Join(", ", back.Select(n => n.Name));
         ShowTrayMessage(title, message, back.Count == 1 ? first.Id : null);
         if (IsVisible)
         {
-            ToastText.Text = back.Count == 1 ? $"« {first.Name} » est de retour en ligne." : $"{title}.";
+            ToastText.Text = back.Count == 1 ? string.Format(Strings.Device_BackOnlineToast, first.Name) : $"{title}.";
             ToastBanner.Visibility = Visibility.Visible;
             ToastBanner.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(140)));
             _toastTimer.Stop();
@@ -3028,28 +3050,28 @@ public partial class MainWindow : ChromeWindow
             case DeviceAction.Wake:
                 // Le réveil n'est pas destructif : pas de confirmation.
                 await RunPowerAsync(() => _connection.WakeAsync(node.Id),
-                    $"Signal de réveil envoyé à « {node.Name} ».");
+                    string.Format(Strings.QuickSearch_WakeSent, node.Name));
                 break;
 
             case DeviceAction.Reboot:
-                if (!Confirm($"Redémarrer « {node.Name} » ?",
-                             "La machine va redémarrer. Les travaux non enregistrés seront perdus.")) return;
+                if (!Confirm(string.Format(Strings.Device_ConfirmRestartTitle, Quoted(node.Name)),
+                             Strings.Device_ConfirmRestartDetail)) return;
                 await RunPowerAsync(() => _connection.PowerActionAsync(node.Id, PowerActionType.Reboot),
-                    $"Ordre de redémarrage envoyé à « {node.Name} ».");
+                    string.Format(Strings.Device_RestartSent, Quoted(node.Name)));
                 break;
 
             case DeviceAction.Sleep:
-                if (!Confirm($"Mettre « {node.Name} » en veille ?",
-                             "La machine sera suspendue et ne répondra plus jusqu'à son réveil.")) return;
+                if (!Confirm(string.Format(Strings.Device_ConfirmSleepTitle, Quoted(node.Name)),
+                             Strings.Device_ConfirmSleepDetail)) return;
                 await RunPowerAsync(() => _connection.PowerActionAsync(node.Id, PowerActionType.Sleep),
-                    $"Ordre de mise en veille envoyé à « {node.Name} ».");
+                    string.Format(Strings.Device_SleepSent, Quoted(node.Name)));
                 break;
 
             case DeviceAction.PowerOff:
-                if (!Confirm($"Éteindre « {node.Name} » ?",
-                             "La machine sera arrêtée. Il faudra un réveil Wake-on-LAN ou une action physique pour la rallumer.")) return;
+                if (!Confirm(string.Format(Strings.Device_ConfirmShutDownTitle, Quoted(node.Name)),
+                             Strings.Device_ConfirmShutDownDetail)) return;
                 await RunPowerAsync(() => _connection.PowerActionAsync(node.Id, PowerActionType.PowerOff),
-                    $"Ordre d'extinction envoyé à « {node.Name} ».");
+                    string.Format(Strings.Device_ShutDownSent, Quoted(node.Name)));
                 break;
 
             case DeviceAction.Processes:
@@ -3076,7 +3098,7 @@ public partial class MainWindow : ChromeWindow
                 try
                 {
                     Clipboard.SetText(node.Name);
-                    ShowToast($"« {node.Name} » copié.");
+                    ShowToast(string.Format(Strings.QuickSearch_NameCopied, node.Name));
                 }
                 catch { /* presse-papiers occupé */ }
                 break;
@@ -3107,7 +3129,7 @@ public partial class MainWindow : ChromeWindow
     {
         if (_connection?.Profile.DeviceWebUrl(node.Id) is not { } url)
         {
-            MessageBox.Show("Adresse du serveur indisponible.", "Mesh Control",
+            MessageBox.Show(Strings.App_ServerAddressUnavailable, "Mesh Control",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
@@ -3122,8 +3144,7 @@ public partial class MainWindow : ChromeWindow
         {
             // Pas de navigateur associé : on laisse au moins l'adresse sous la main.
             try { Clipboard.SetText(url); } catch { }
-            MessageBox.Show($"Impossible d'ouvrir le navigateur : {ex.Message}\n\n"
-                          + "L'adresse a été copiée dans le presse-papiers.",
+            MessageBox.Show(string.Format(Strings.App_BrowserOpenFailed, ex.Message),
                 "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
@@ -3139,16 +3160,16 @@ public partial class MainWindow : ChromeWindow
         // Saisie libre : un nom d'appareil n'est pas un nom de fichier, et les
         // « / » y servent souvent de séparateurs (site / service / poste).
         var dialog = new TextPromptDialog(
-            "Renommer l'appareil",
-            $"Nouveau nom de « {node.Name} » :",
-            node.Name, "Renommer", allowAnyCharacter: true) { Owner = ActionOwner };
+            Strings.Device_RenameTitle,
+            string.Format(Strings.Device_RenamePrompt, node.Name),
+            node.Name, Strings.Common_Rename, allowAnyCharacter: true) { Owner = ActionOwner };
         if (dialog.ShowDialog() != true || dialog.Value is not { } name) return;
         if (name == node.Name) return;
 
         // Limite imposée par le serveur, qui refuserait sans dire pourquoi.
         if (name.Length > 256)
         {
-            MessageBox.Show("Le nom ne peut pas dépasser 256 caractères.", "Mesh Control",
+            MessageBox.Show(Strings.Device_RenameTooLong, "Mesh Control",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -3158,11 +3179,11 @@ public partial class MainWindow : ChromeWindow
         {
             await _connection.RenameDeviceAsync(node.Id, name);
             Log.Info($"Appareil renommé : « {previous} » → « {name} »", "Appareil");
-            ShowToast($"« {previous} » s'appelle désormais « {name} ».");
+            ShowToast(string.Format(Strings.Device_Renamed, previous, name));
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Renommer l'appareil",
+            MessageBox.Show(ex.Message, Strings.Device_RenameTitle,
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
@@ -3172,16 +3193,16 @@ public partial class MainWindow : ChromeWindow
         if (_connection is null) return;
 
         var dialog = new TextPromptDialog(
-            "Ouvrir une URL",
-            $"Adresse à ouvrir dans le navigateur de « {node.Name} » :",
-            "https://", "Ouvrir", allowAnyCharacter: true) { Owner = ActionOwner };
+            Strings.Device_ActionOpenUrl,
+            string.Format(Strings.Device_OpenUrlPrompt, node.Name),
+            "https://", Strings.Share_Open, allowAnyCharacter: true) { Owner = ActionOwner };
         if (dialog.ShowDialog() != true || dialog.Value is null) return;
 
         try
         {
             await _connection.OpenUrlAsync(node.Id, dialog.Value);
             Log.Info($"URL ouverte sur {node.Name} : {dialog.Value}", "Appareil");
-            ShowToast($"Adresse envoyée à « {node.Name} ».");
+            ShowToast(string.Format(Strings.Device_UrlSent, node.Name));
         }
         catch (Exception ex)
         {
@@ -3241,7 +3262,7 @@ public partial class MainWindow : ChromeWindow
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Échec de l'action : {ex.Message}", "Mesh Control",
+            MessageBox.Show(string.Format(Strings.Device_ActionFailed, ex.Message), "Mesh Control",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }

@@ -105,13 +105,13 @@ public sealed class TitleBar : Border
         _host = new ContentControl { Margin = new Thickness(9, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         left.Children.Add(_host);
 
-        _minButton = WindowButton(Glyph("M 0,5 L 10,5"), "Réduire");
+        _minButton = WindowButton(Glyph("M 0,5 L 10,5"), Strings.Main_WindowMinimize);
         _minButton.Click += (_, _) => { if (Window is { } w) w.WindowState = WindowState.Minimized; };
 
-        _maxButton = WindowButton(Glyph("M 0.5,0.5 L 9.5,0.5 L 9.5,9.5 L 0.5,9.5 Z"), "Agrandir");
+        _maxButton = WindowButton(Glyph("M 0.5,0.5 L 9.5,0.5 L 9.5,9.5 L 0.5,9.5 Z"), Strings.Main_WindowMaximize);
         _maxButton.Click += (_, _) => ToggleMaximize();
 
-        var close = WindowButton(Glyph("M 0,0 L 10,10 M 10,0 L 0,10"), "Fermer");
+        var close = WindowButton(Glyph("M 0,0 L 10,10 M 10,0 L 0,10"), Strings.Common_Close);
         close.Classes.Add("close");
         close.Click += (_, _) => Window?.Close();
 
@@ -211,7 +211,7 @@ public sealed class TitleBar : Border
         _maxButton.Content = Glyph(maximized
             ? "M 2.5,0.5 L 9.5,0.5 L 9.5,7.5 M 0.5,2.5 L 7.5,2.5 L 7.5,9.5 L 0.5,9.5 Z"
             : "M 0.5,0.5 L 9.5,0.5 L 9.5,9.5 L 0.5,9.5 Z");
-        ToolTip.SetTip(_maxButton, maximized ? "Restaurer" : "Agrandir");
+        ToolTip.SetTip(_maxButton, maximized ? Strings.Main_WindowRestore : Strings.Main_WindowMaximize);
     }
 
     private void ToggleMaximize()

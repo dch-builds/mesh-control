@@ -17,8 +17,19 @@ namespace MeshControl.UI;
 /// </summary>
 public sealed class GroupHeaderRow : INotifyPropertyChanged
 {
-    public GroupHeaderRow(string name) => Name = name;
+    public GroupHeaderRow(string key, string name)
+    {
+        Key = key;
+        Name = name;
+    }
 
+    /// <summary>
+    /// Identifie le dossier (repli, compteurs) : son nom, ou la clé fixe d'une
+    /// section virtuelle (voir MainWindowKeys), indépendante de la langue.
+    /// </summary>
+    public string Key { get; }
+
+    /// <summary>Titre affiché.</summary>
     public string Name { get; }
 
     /// <summary>Distingue l'en-tête d'une machine dans le style commun des lignes.</summary>

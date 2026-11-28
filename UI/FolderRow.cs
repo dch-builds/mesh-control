@@ -96,12 +96,13 @@ public sealed class FolderRow : INotifyPropertyChanged
     public string Counter => $"{Matching} / {Total}";
 
     public string Tooltip => Total == 0
-        ? $"{Name} : aucune machine"
+        ? string.Format(Strings.List_FolderTooltipEmpty, Name)
         : IsFiltered
-            ? $"{Name} : {Matching} sur {Total} répondent aux filtres"
+            ? string.Format(Strings.List_FolderTooltipFiltered, Name, Matching, Total)
             : Total == Matching
-                ? $"{Name} : {Total} machine(s), toutes en ligne"
-                : $"{Name} : {Matching} en ligne sur {Total}";
+                ? string.Format(Total == 1 ? Strings.List_FolderTooltipAllOnline_One
+                                           : Strings.List_FolderTooltipAllOnline_Other, Name, Total)
+                : string.Format(Strings.List_FolderTooltipOnline, Name, Matching, Total);
 
     /// <summary>
     /// Couleur du nombre compté : vert pour les machines en ligne, bleu pour
@@ -118,6 +119,17 @@ public sealed class FolderRow : INotifyPropertyChanged
 /// <summary>Clés partagées entre la fenêtre principale et le volet des dossiers.</summary>
 internal static class MainWindowKeys
 {
-    /// <summary>Clé de la section Favoris, qui sert aussi de nom de groupe dans la liste.</summary>
+    /// <summary>
+    /// Clé de la section Favoris, qui sert aussi de clé de groupe dans la liste.
+    /// Valeur technique, jamais affichée (le titre vient de
+    /// Strings.List_FavoritesSection) : elle est enregistrée dans les réglages
+    /// (dossier choisi, dossiers repliés) et ne doit pas changer avec la langue.
+    /// </summary>
     public const string Favorites = "★  Favoris";
+
+    /// <summary>
+    /// Clé de la section des machines récentes dans la liste. Même principe :
+    /// valeur technique, titre traduit par Strings.List_RecentSection.
+    /// </summary>
+    public const string Recent = "🕘  Récentes";
 }

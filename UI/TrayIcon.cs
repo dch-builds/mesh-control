@@ -81,17 +81,17 @@ public sealed class TrayIcon : IDisposable
     {
         var menu = new ContextMenu();
 
-        var open = new MenuItem { Header = "Ouvrir Mesh Control", FontWeight = FontWeights.SemiBold };
+        var open = new MenuItem { Header = Strings.Tray_Open, FontWeight = FontWeights.SemiBold };
         open.Click += (_, _) => OpenRequested?.Invoke();
         menu.Items.Add(open);
 
-        var search = new MenuItem { Header = "Recherche rapide…" };
+        var search = new MenuItem { Header = Strings.Tray_QuickSearch };
         search.Click += (_, _) => QuickSearchRequested?.Invoke();
         menu.Items.Add(search);
 
         menu.Items.Add(new Separator());
 
-        var exit = new MenuItem { Header = "Quitter" };
+        var exit = new MenuItem { Header = Strings.Tray_Quit };
         exit.Click += (_, _) => ExitRequested?.Invoke();
         menu.Items.Add(exit);
 
