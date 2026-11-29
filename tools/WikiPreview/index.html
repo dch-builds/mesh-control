@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperçu du wiki</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<style>
+  /* Mise en page proche de l'onglet Wiki de GitHub : page à gauche, menu
+     latéral à droite, pied de page sous la page. */
+  :root {
+    --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --border: #d1d9e0;
+    --banner-bg: #fff8c5; --banner-fg: #4d2d00; --error-bg: #ffebe9; --error-fg: #82071e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --fg: #f0f6fc; --muted: #9198a1; --border: #3d444d;
+      --banner-bg: #3b2e00; --banner-fg: #f0d58a; --error-bg: #3c1618; --error-fg: #ffa198;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+  .banner { background: var(--banner-bg); color: var(--banner-fg); padding: 8px 16px; font-size: 13px; }
+  .problems { background: var(--error-bg); color: var(--error-fg); padding: 8px 16px; font-size: 13px; display: none; }
+  .problems ul { margin: 4px 0 0; padding-left: 20px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1.title { font-size: 32px; font-weight: 400; margin: 0 0 4px; }
+  .sub { color: var(--muted); border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 24px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+  .box { border: 1px solid var(--border); border-radius: 6px; padding: 16px; }
+  .markdown-body { background: transparent; }
+  .markdown-body img { background: transparent; }
+  #page.markdown-body { padding: 0; }
+  #footer { margin-top: 24px; }
+  @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="banner">Aperçu local de <code>docs/wiki</code>, non publié. Rechargez la page après une modification.</div>
+<div class="problems" id="problems"></div>
+<div class="wrap">
+  <h1 class="title" id="title"></h1>
+  <div class="sub" id="sub"></div>
+  <div class="layout">
+    <div>
+      <div id="page" class="markdown-body"></div>
+      <div id="footer" class="box markdown-body"></div>
+    </div>
+    <div id="sidebar" class="box markdown-body"></div>
+  </div>
+</div>
+<script>
+  // Identifiants des titres calculés comme GitHub : minuscules, ponctuation
+  // retirée, espaces en tirets, suffixe -1, -2… pour les doublons.
+  function makeSlugger() {
+    const seen = new Map();
+    return text => {
+      let slug = text.trim().toLowerCase()
+        .replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '')
+        .replace(/\s/g, '-');
+      const n = seen.get(slug) || 0;
+      seen.set(slug, n + 1);
+      return n ? `${slug}-${n}` : slug;
+    };
+  }
+
+  function plainText(html) {
+    const el = document.createElement('div');
+    el.innerHTML = html;
+    return el.textContent;
+  }
+
+  function render(markdown, withIds) {
+    const slug = makeSlugger();
+    const renderer = new marked.Renderer();
+    renderer.heading = (text, level) => withIds
+      ? `<h${level} id="${slug(plainText(text))}">${text}</h${level}>\n`
+      : `<h${level}>${text}</h${level}>\n`;
+    return marked.parse(markdown, { gfm: true, renderer });
+  }
+
+  async function load(name) {
+    const response = await fetch(`${encodeURIComponent(name)}.md`, { cache: 'no-store' });
+    return response.ok ? response.text() : null;
+  }
+
+  const problems = [];
+  function report(text) {
+    problems.push(text);
+    const box = document.getElementById('problems');
+    box.style.display = 'block';
+    box.innerHTML = '<strong>Problèmes sur cette page :</strong><ul>' +
+      problems.map(p => `<li>${p}</li>`).join('') + '</ul>';
+  }
+
+  async function checkLinks(root) {
+    const pages = new Map();
+    for (const a of root.querySelectorAll('a[href]')) {
+      const href = a.getAttribute('href');
+      if (/^([a-z]+:|#|\/\/)/i.test(href)) continue;
+      const [page, anchor] = href.split('#');
+      if (!page || page.includes('.')) continue;
+      if (!pages.has(page)) pages.set(page, load(page));
+      const markdown = await pages.get(page);
+      if (markdown === null) { report(`lien vers une page absente : <code>${href}</code>`); continue; }
+      if (anchor) {
+        const doc = document.createElement('div');
+        doc.innerHTML = render(markdown, true);
+        if (!doc.querySelector(`[id="${CSS.escape(decodeURIComponent(anchor))}"]`))
+          report(`ancre introuvable : <code>${href}</code>`);
+      }
+    }
+  }
+
+  async function main() {
+    const raw = decodeURIComponent(location.pathname.replace(/^\/+/, '')) || 'Home';
+    const name = raw.replace(/\/+$/, '');
+    const title = name.replace(/-/g, ' ');
+    document.title = `${title} · aperçu du wiki`;
+    document.getElementById('title').textContent = title;
+
+    const [page, sidebar, footer] = await Promise.all([load(name), load('_Sidebar'), load('_Footer')]);
+    const pageEl = document.getElementById('page');
+    if (page === null) {
+      pageEl.innerHTML = `<p>La page <code>${name}.md</code> n'existe pas dans <code>docs/wiki</code>.</p>`;
+    } else {
+      pageEl.innerHTML = render(page, true);
+      const words = page.split(/\s+/).filter(Boolean).length;
+      document.getElementById('sub').textContent = `${name}.md · ${words} mots`;
+    }
+    const sideEl = document.getElementById('sidebar');
+    const footEl = document.getElementById('footer');
+    if (sidebar !== null) sideEl.innerHTML = render(sidebar, false); else sideEl.remove();
+    if (footer !== null) footEl.innerHTML = render(footer, false); else footEl.remove();
+
+    // Liens externes dans un nouvel onglet, comme un lien sortant du wiki.
+    for (const a of document.querySelectorAll('.markdown-body a[href^="http"]')) {
+      a.target = '_blank';
+      a.rel = 'noopener';
+    }
+
+    for (const img of document.querySelectorAll('.markdown-body img')) {
+      const check = () => { if (!img.naturalWidth) report(`image absente : <code>${img.getAttribute('src')}</code>`); };
+      if (img.complete) check(); else { img.addEventListener('error', check); }
+    }
+
+    if (location.hash) {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+      else report(`ancre introuvable : <code>${location.hash}</code>`);
+    }
+
+    await checkLinks(document.body);
+  }
+
+  main();
+</script>
+</body>
+</html>
