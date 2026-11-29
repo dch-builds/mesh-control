@@ -170,7 +170,10 @@ jobs:
           body="$(gh api "repos/$RELEASES_REPO/releases/$id" --jq '.body // ""')"
           case "$body" in *"$WIKI_URL"*) echo "Lien déjà présent."; exit 0 ;; esac
           footer="$(printf '\n\n---\n\n**Guide d’utilisation / User guide** : %s\n' "$WIKI_URL")"
-          gh api -X PATCH "repos/$RELEASES_REPO/releases/$id" -f body="$body$footer" > /dev/null
+          # tag_name redonné : sans lui, GitHub détache le brouillon de son
+          # tag (« untagged-… ») et la release ne se retrouve plus par version.
+          gh api -X PATCH "repos/$RELEASES_REPO/releases/$id" \
+            -f tag_name="$VERSION" -f body="$body$footer" > /dev/null
           echo "Lien du guide ajouté aux notes de $VERSION."
 
   summary:
