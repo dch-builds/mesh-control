@@ -29,9 +29,11 @@ internal static class Program
         var langs = new List<string> { "fr", "en" };
         HashSet<string>? only = null;
         var repoRoot = FindRepoRoot();
-        var outDir = Path.Combine(repoRoot, "docs", "wiki", "images");
+        string? outDir = null;
         var port = 443;
         var keep = false;
+        var clips = false;
+        var list = false;
 
         for (var i = 0; i < args.Length; i++)
         {
@@ -53,18 +55,34 @@ internal static class Program
                 case "--keep":
                     keep = true;
                     break;
+                case "--clips":
+                    clips = true;
+                    break;
                 case "--list":
-                    foreach (var sc in Scenarios.All().Concat(Scenarios.TwoFactor()))
-                        Console.WriteLine($"{sc.Name,-28} {sc.Description}");
-                    Console.WriteLine($"{"first-run-server",-28} Premier lancement : adresse du serveur");
-                    Console.WriteLine($"{"login",-28} Écran de connexion");
-                    return 0;
+                    list = true;
+                    break;
             }
         }
 
+        if (list)
+        {
+            if (clips)
+            {
+                foreach (var clip in Clips.All()) Console.WriteLine($"{clip.Name,-28} {clip.Description}");
+                return 0;
+            }
+            foreach (var sc in Scenarios.All().Concat(Scenarios.TwoFactor()))
+                Console.WriteLine($"{sc.Name,-28} {sc.Description}");
+            Console.WriteLine($"{"first-run-server",-28} Premier lancement : adresse du serveur");
+            Console.WriteLine($"{"login",-28} Écran de connexion");
+            return 0;
+        }
+
+        outDir ??= clips ? Path.Combine(repoRoot, "docs", "media") : Path.Combine(repoRoot, "docs", "wiki", "images");
         var guard = new OcrGuard(repoRoot);
         var host = ResolveHost(port);
         var foreign = ForeignInstance(repoRoot);
+        if (clips) return RunClips(langs, only, repoRoot, outDir, guard, host, port, foreign, keep);
         Console.WriteLine($"Captures dans {outDir}");
         Console.WriteLine($"Serveur affiché : {host} · contrôle OCR : {guard.TermCount} texte(s) interdit(s)");
         if (foreign is not null)
@@ -92,26 +110,7 @@ internal static class Program
             if (mainScenarios.Count > 0 || firstRun)
             {
                 var server = DemoServer.Start(repoRoot, lang, port);
-                var nodes = server.Nodes();
-                string IdOf(string frenchName)
-                    => nodes.FirstOrDefault(n => n.Name == cast.Machine(frenchName))?.Id
-                       ?? throw new InvalidOperationException($"Machine {cast.Machine(frenchName)} absente du serveur ({lang}).");
-
-                var settings = new Dictionary<string, object?>
-                {
-                    ["Host"] = "",
-                    ["Username"] = "",
-                    ["Language"] = lang,
-                    ["CheckForUpdates"] = false,
-                    // Une fenêtre par session : la fenêtre à onglets n'expose pas le
-                    // contenu d'un onglet seul à UI Automation.
-                    ["UseTabbedSessions"] = false,
-                    ["FavoriteNodeIds"] = new[] { IdOf("COMPTA-01"), IdOf("SRV-FICHIERS"), IdOf("DIR-PORTABLE") },
-                    ["RecentNodeIds"] = new[] { IdOf("SRV-WEB01"), IdOf("COMPTA-02"), IdOf("PORTABLE-01") },
-                    // Volet « Ce poste » des fichiers : un dossier neutre, hors du profil Windows.
-                    ["FilesLocalFolder"] = DemoLocalFolder.Root,
-                };
-
+                var settings = MainSettings(server, cast, lang);
                 var app = AppInstance.Launch(repoRoot, Path.Combine(repoRoot, ".scratch", "docshots", lang), settings);
                 var shot = NewShot(lang, outDir, repoRoot, guard, server, app, cast, foreign);
                 var signedIn = true;
@@ -176,6 +175,180 @@ internal static class Program
         if (rejected.Count > 0)
         {
             Console.WriteLine($"{rejected.Count} image(s) REFUSÉE(S) par le contrôle d'anonymisation, mises à l'écart dans .scratch/docshots/rejected.");
+            return 2;
+        }
+        return failures.Count > 0 ? 1 : 0;
+    }
+
+    /// <summary>
+    /// Réglages de l'instance de la passe principale (et des animations) :
+    /// premier lancement, favoris et récents inventés, dossier local neutre.
+    /// </summary>
+    private static Dictionary<string, object?> MainSettings(DemoServer server, Cast cast, string lang)
+    {
+        var nodes = server.Nodes();
+        string IdOf(string frenchName)
+            => nodes.FirstOrDefault(n => n.Name == cast.Machine(frenchName))?.Id
+               ?? throw new InvalidOperationException($"Machine {cast.Machine(frenchName)} absente du serveur ({lang}).");
+
+        return new Dictionary<string, object?>
+        {
+            ["Host"] = "",
+            ["Username"] = "",
+            ["Language"] = lang,
+            ["CheckForUpdates"] = false,
+            // Une fenêtre par session : la fenêtre à onglets n'expose pas le
+            // contenu d'un onglet seul à UI Automation.
+            ["UseTabbedSessions"] = false,
+            ["FavoriteNodeIds"] = new[] { IdOf("COMPTA-01"), IdOf("SRV-FICHIERS"), IdOf("DIR-PORTABLE") },
+            ["RecentNodeIds"] = new[] { IdOf("SRV-WEB01"), IdOf("COMPTA-02"), IdOf("PORTABLE-01") },
+            // Volet « Ce poste » des fichiers : un dossier neutre, hors du profil Windows.
+            ["FilesLocalFolder"] = DemoLocalFolder.Root,
+        };
+    }
+
+    /// <summary>
+    /// Mode --clips : les animations des README, par langue. Chaque GIF passe
+    /// le contrôle d'anonymisation et reçoit une planche contact à relire
+    /// (.scratch/docshots/sheets). Le tournage s'arrête net si la session
+    /// Windows se verrouille.
+    /// </summary>
+    private static int RunClips(List<string> langs, HashSet<string>? only, string repoRoot, string outDir, OcrGuard guard,
+                                string host, int port, string? foreign, bool keep)
+    {
+        var clips = Clips.All().Where(c => only is null || only.Contains(c.Name)).ToList();
+        if (clips.Count == 0)
+        {
+            Console.WriteLine("Aucune animation ne correspond à --only (voir --clips --list).");
+            return 1;
+        }
+
+        var scratch = Path.Combine(repoRoot, ".scratch", "docshots");
+        var rejectDir = Path.Combine(scratch, "rejected");
+        Console.WriteLine($"Animations dans {outDir}");
+        Console.WriteLine($"Serveur affiché : {host} · contrôle OCR : {guard.TermCount} texte(s) interdit(s)");
+        if (foreign is not null)
+            Console.WriteLine($"Note : une autre instance de Mesh Control tourne ({foreign}) — la recherche rapide sera sautée.");
+        Console.WriteLine("Ne touchez ni au clavier ni à la souris pendant le tournage.");
+        if (Native.SessionLocked())
+        {
+            Console.WriteLine("La session Windows est verrouillée : rien n'est tourné.");
+            return 3;
+        }
+
+        var done = new List<string>();
+        var failures = new List<string>();
+        var skipped = new List<string>();
+        var rejected = new List<string>();
+        var locked = false;
+
+        foreach (var lang in langs)
+        {
+            if (locked) break;
+            Console.WriteLine($"\n== {lang.ToUpperInvariant()} (animations)");
+            var cast = new Cast(lang);
+            DemoLocalFolder.Prepare(lang);
+            var server = DemoServer.Start(repoRoot, lang, port);
+            var app = AppInstance.Launch(repoRoot, Path.Combine(scratch, lang + "-clips"), MainSettings(server, cast, lang));
+            var shot = NewShot(lang, outDir, repoRoot, guard, server, app, cast, foreign);
+            try
+            {
+                // Connexion sans capture fixe : aucun nom de scénario demandé.
+                SignIn(shot, host, only: []);
+                foreach (var clip in clips)
+                {
+                    if (Native.SessionLocked())
+                    {
+                        locked = true;
+                        break;
+                    }
+                    var film = new Film(app.Ui.ProcessId, Path.Combine(scratch, "clips", lang, clip.Name));
+                    try
+                    {
+                        clip.Run(shot, film);
+                        if (!film.Rolled) throw new InvalidOperationException("rien n'a été enregistré");
+                        if (film.Rolling) film.Cut();
+
+                        var gif = Path.Combine(outDir, lang, clip.Name + ".gif");
+                        var sheet = Path.Combine(scratch, "sheets", $"{lang}-{clip.Name}.png");
+                        var output = film.Encode(gif, sheet);
+                        var refused = film.Check(guard);
+                        if (refused.Count > 0)
+                        {
+                            // Animation refusée : elle sort du dossier publié, avec les images en cause.
+                            Directory.CreateDirectory(rejectDir);
+                            var moved = Path.Combine(rejectDir, $"{lang}-{clip.Name}.gif");
+                            File.Move(gif, moved, overwrite: true);
+                            foreach (var frame in refused)
+                                File.Copy(frame, Path.Combine(rejectDir, $"{lang}-{clip.Name}-{Path.GetFileName(frame)}"), overwrite: true);
+                            rejected.Add(moved);
+                            Console.WriteLine($"  ✗ {lang}/{clip.Name}.gif REFUSÉE : texte interdit sur {refused.Count} image(s) — mise à l'écart");
+                            continue;
+                        }
+                        var line = $"{lang}/{clip.Name}.gif · {output.Seconds:0.0} s · {output.Width}×{output.Height} · "
+                                   + $"{output.Bytes / 1048576.0:0.00} Mo · {film.Frames.Count} images distinctes"
+                                   + (film.ScreenFallbacks > 0 ? $" · {film.ScreenFallbacks} copie(s) d'écran" : "");
+                        done.Add(line);
+                        Console.WriteLine($"  ✓ {line}");
+                        Console.WriteLine($"    planche : {sheet}");
+                    }
+                    catch (ScenarioSkipped skip)
+                    {
+                        skipped.Add($"{lang}/{clip.Name} : {skip.Message}");
+                        Console.WriteLine($"  – {lang}/{clip.Name} sauté : {skip.Message}");
+                    }
+                    catch (SessionLockedException)
+                    {
+                        locked = true;
+                        Console.WriteLine($"  ! {lang}/{clip.Name} : session Windows verrouillée, tournage arrêté");
+                    }
+                    catch (Exception ex)
+                    {
+                        failures.Add($"{lang}/{clip.Name} : {ex.Message}");
+                        Console.WriteLine($"  ! {lang}/{clip.Name} : {ex.Message}");
+                    }
+                    finally
+                    {
+                        film.Dispose();
+                        if (!locked)
+                        {
+                            try { shot.Reset(); } catch { }
+                        }
+                    }
+                    if (locked) break;
+                }
+            }
+            catch (Exception ex)
+            {
+                failures.Add($"{lang}/connexion : {ex.Message}");
+                Console.WriteLine($"  ! {lang} : connexion impossible — {ex.Message}");
+            }
+            finally
+            {
+                if (!keep || lang != langs[^1])
+                {
+                    app.Dispose();
+                    server.Dispose();
+                }
+            }
+        }
+
+        Console.WriteLine();
+        Console.WriteLine($"{done.Count} animation(s) produite(s).");
+        if (skipped.Count > 0)
+        {
+            Console.WriteLine($"{skipped.Count} animation(s) sautée(s) :");
+            foreach (var line in skipped) Console.WriteLine($"  - {line}");
+        }
+        if (failures.Count > 0) Console.WriteLine($"{failures.Count} animation(s) en échec.");
+        if (locked)
+        {
+            Console.WriteLine("Session Windows verrouillée : tournage arrêté avant la fin.");
+            return 3;
+        }
+        if (rejected.Count > 0)
+        {
+            Console.WriteLine($"{rejected.Count} animation(s) REFUSÉE(S) par le contrôle d'anonymisation, mises à l'écart dans .scratch/docshots/rejected.");
             return 2;
         }
         return failures.Count > 0 ? 1 : 0;

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace MeshControl.DemoServer;
 
@@ -80,7 +81,7 @@ public sealed class FakeShell
         $"Welcome to {_node.OsDesc} (GNU/Linux 6.8.0-49-generic x86_64)\r\n\r\n"
         + "  System load:  0.08              Processes:             142\r\n"
         + "  Usage of /:   41.7% of 97.87GB   Users logged in:       1\r\n"
-        + "  Memory usage: 43%               IPv4 address for eth0: 192.168.10.20\r\n\r\n"
+        + $"  Memory usage: 43%               IPv4 address for eth0: {LanIp}\r\n\r\n"
         + Inv($"Last login: {DateTime.Now.AddHours(-5):ddd MMM d HH:mm:ss yyyy} from 192.168.10.5\r\n");
 
     private string Prompt() => _kind switch
@@ -187,8 +188,65 @@ public sealed class FakeShell
             return "";
         }
 
-        var output = Windows ? WindowsCommand(name, args, line) : UnixCommand(name, args);
+        var output = Windows ? WindowsCommand(name, args, line) : UnixLine(line);
         return output + Prompt();
+    }
+
+    // MARK: - Ligne de commande Unix : suites et tubes
+
+    /// <summary>
+    /// Ligne Unix : commandes enchaînées (« a; b », « a &amp;&amp; b »), chacune
+    /// pouvant passer par un tube vers head, tail, grep ou wc -l. Les
+    /// redirections vers /dev/null sont ignorées. Juste de quoi jouer les
+    /// commandes du menu « Commandes » du terminal.
+    /// </summary>
+    private string UnixLine(string line)
+    {
+        var output = new StringBuilder();
+        foreach (var part in Regex.Split(line, @"\s*(?:;|&&)\s*").Where(p => p.Length > 0))
+        {
+            var stages = part.Split('|').Select(p => Regex.Replace(p, @"\s*\d?>\s*/dev/null", "").Trim()).ToArray();
+            var first = stages[0].StartsWith("sudo ") ? stages[0][5..].Trim() : stages[0];
+            var space = first.IndexOf(' ');
+            var name = (space < 0 ? first : first[..space]).ToLowerInvariant();
+            var args = space < 0 ? "" : first[(space + 1)..].Trim();
+            var text = UnixCommand(name, args);
+            foreach (var filter in stages.Skip(1)) text = Filter(text, filter);
+            output.Append(text);
+        }
+        return output.ToString();
+    }
+
+    /// <summary>Filtre d'un tube : head, tail, grep, wc -l. Les autres laissent passer le texte.</summary>
+    private static string Filter(string text, string filter)
+    {
+        var lines = text.Split("\r\n").ToList();
+        if (lines.Count > 0 && lines[^1].Length == 0) lines.RemoveAt(lines.Count - 1);
+        var words = filter.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0) return text;
+
+        int Count(int fallback)
+        {
+            for (var i = 1; i < words.Length; i++)
+            {
+                if (words[i] == "-n" && i + 1 < words.Length && int.TryParse(words[i + 1], out var n)) return n;
+                if (words[i].StartsWith('-') && int.TryParse(words[i][1..], out var m)) return m;
+            }
+            return fallback;
+        }
+
+        IEnumerable<string> result = words[0] switch
+        {
+            "head" => lines.Take(Count(10)),
+            "tail" => lines.Skip(Math.Max(0, lines.Count - Count(10))),
+            "grep" => lines.Where(l => words.Skip(1).LastOrDefault(w => !w.StartsWith('-')) is { } pattern
+                                       && l.Contains(pattern.Trim('"', '\''),
+                                                     words.Contains("-i") ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)),
+            "wc" when words.Contains("-l") => [lines.Count.ToString(CultureInfo.InvariantCulture)],
+            _ => lines,
+        };
+        var list = result.ToList();
+        return list.Count == 0 ? "" : string.Join("\r\n", list) + "\r\n";
     }
 
     // MARK: - Windows (cmd et PowerShell)
@@ -342,9 +400,24 @@ public sealed class FakeShell
                 return "               total        used        free      shared  buff/cache   available\r\n"
                      + "Mem:            15Gi       6.4Gi       2.1Gi       112Mi       7.3Gi       9.2Gi\r\n"
                      + "Swap:          4.0Gi          0B       4.0Gi\r\n";
+            case "ip" when args.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() is "route" or "r":
+                return "default via 192.168.10.1 dev eth0 proto static\r\n"
+                     + $"192.168.10.0/24 dev eth0 proto kernel scope link src {LanIp}\r\n";
             case "ip" or "ifconfig":
                 return "lo               UNKNOWN        127.0.0.1/8 ::1/128\r\n"
                      + $"eth0             UP             {LanIp}/24 fe80::5054:ff:fe12:3456/64\r\n";
+            case "ps":
+                return Ps(args);
+            case "who":
+                return Inv($"admin    pts/0        {DateTime.Now.AddMinutes(-47):yyyy-MM-dd HH:mm} (192.168.10.5)\r\n");
+            case "ss":
+                return ListeningSockets();
+            case "getent":
+                return args.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() is { } hostName
+                    ? $"142.250.179.68  {hostName}\r\n" : "";
+            case "journalctl":
+                return args.Contains("--vacuum") ? "Vacuuming done, freed 0B of archived journals from /var/log/journal.\r\n"
+                                                 : JournalErrors();
             case "cd":
                 return ChangeDirectory(args) ?? "";
             case "ls" or "ll":
@@ -361,9 +434,16 @@ public sealed class FakeShell
             case "sw_vers":
                 return "ProductName:\t\tmacOS\r\nProductVersion:\t\t15.1\r\nBuildVersion:\t\t24B83\r\n";
             case "ping":
-                return $"PING {args.Split(' ')[^1]} (192.168.10.10) 56(84) bytes of data.\r\n"
-                     + string.Concat(Enumerable.Range(1, 4).Select(i => $"64 bytes from 192.168.10.10: icmp_seq={i} ttl=64 time=0.{3 + i}1 ms\r\n"))
-                     + "\r\n--- ping statistics ---\r\n4 packets transmitted, 4 received, 0% packet loss\r\n";
+            {
+                var target = args.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? _data.DomainController;
+                var remote = System.Net.IPAddress.TryParse(target, out _) && !target.StartsWith("192.168.");
+                var ip = System.Net.IPAddress.TryParse(target, out _) ? target : "192.168.10.10";
+                return $"PING {target} ({ip}) 56(84) bytes of data.\r\n"
+                     + string.Concat(Enumerable.Range(1, 4).Select(i => remote
+                           ? $"64 bytes from {ip}: icmp_seq={i} ttl=117 time=1{1 + i % 3}.{4 + i} ms\r\n"
+                           : $"64 bytes from {ip}: icmp_seq={i} ttl=64 time=0.{3 + i}1 ms\r\n"))
+                     + $"\r\n--- {target} ping statistics ---\r\n4 packets transmitted, 4 received, 0% packet loss, time 3005ms\r\n";
+            }
             default:
                 return _kind == ShellKind.Zsh ? $"zsh: command not found: {name}\r\n" : $"{name}: command not found\r\n";
         }
@@ -396,12 +476,124 @@ public sealed class FakeShell
             "notes.txt" => _data.LinuxNotes,
             "/etc/hosts" => $"127.0.0.1 localhost\r\n127.0.1.1 {Host}\r\n"
                             + $"192.168.10.10 {_data.DomainController}.{_data.DnsDomain} {_data.DomainController}\r\n",
+            "/etc/os-release" => OsRelease(),
             _ => $"cat: {file}: No such file or directory\r\n",
         };
     }
 
+    /// <summary>Fichier /etc/os-release de la distribution de la machine.</summary>
+    private string OsRelease()
+    {
+        if (_node.OsDesc.Contains("Debian"))
+            return "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"\r\nNAME=\"Debian GNU/Linux\"\r\nVERSION_ID=\"12\"\r\n"
+                 + "VERSION=\"12 (bookworm)\"\r\nVERSION_CODENAME=bookworm\r\nID=debian\r\nHOME_URL=\"https://www.debian.org/\"\r\n";
+        var (version, codename, name) = _node.OsDesc.Contains("22.04")
+            ? ("22.04", "jammy", "Jammy Jellyfish")
+            : ("24.04", "noble", "Noble Numbat");
+        var pretty = _node.OsDesc;
+        return $"PRETTY_NAME=\"{pretty}\"\r\nNAME=\"Ubuntu\"\r\nVERSION_ID=\"{version}\"\r\n"
+             + $"VERSION=\"{pretty["Ubuntu ".Length..].Replace(" LTS", "")} LTS ({name})\"\r\nVERSION_CODENAME={codename}\r\n"
+             + "ID=ubuntu\r\nID_LIKE=debian\r\nHOME_URL=\"https://www.ubuntu.com/\"\r\n";
+    }
+
+    // MARK: - Processus, ports, journal (Linux)
+
+    /// <summary>
+    /// Mémoire et ligne de commande d'un processus Linux de DemoProcesses :
+    /// taille résidente et virtuelle (Ko), temps processeur cumulé, état.
+    /// </summary>
+    private static readonly Dictionary<string, (int Rss, int Vsz, string Time, string Stat, string Command)> LinuxProcesses = new()
+    {
+        ["systemd"] = (13_208, 22_516, "0:41", "Ss", "/sbin/init"),
+        ["systemd-journald"] = (31_744, 50_740, "0:18", "S<s", "/usr/lib/systemd/systemd-journald"),
+        ["systemd-udevd"] = (8_012, 25_968, "0:03", "Ss", "/usr/lib/systemd/systemd-udevd"),
+        ["cron"] = (2_816, 7_196, "0:02", "Ss", "/usr/sbin/cron -f -P"),
+        ["rsyslogd"] = (5_632, 222_508, "0:07", "Ssl", "/usr/sbin/rsyslogd -n -iNONE"),
+        ["sshd"] = (9_088, 12_020, "0:00", "Ss", "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"),
+        ["meshagent"] = (27_648, 291_036, "12:07", "Ssl", "/usr/local/mesh_services/meshagent/meshagent"),
+        ["nginx: master process"] = (2_420, 55_204, "0:00", "Ss", "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;"),
+        ["nginx: worker process"] = (9_876, 56_660, "2:16", "S", "nginx: worker process"),
+        ["php-fpm8.3"] = (48_212, 275_340, "4:52", "S", "php-fpm: pool www"),
+        ["rsync"] = (3_412, 18_104, "1:40", "S", "rsync -aH --delete /srv/ /var/backups/srv/"),
+        ["borg"] = (112_640, 289_996, "9:31", "S", "/usr/bin/python3 /usr/bin/borg create --stats ::{now}"),
+        ["bash"] = (5_376, 8_956, "0:00", "Ss", "-bash"),
+    };
+
+    /// <summary>Services de base d'un serveur Ubuntu ou Debian, absents de la fenêtre Processus.</summary>
+    private static readonly (string User, int Pid, int Rss, int Vsz, string Time, string Stat, string Command)[] LinuxBase =
+    [
+        ("root", 288, 27_392, 289_412, "1:02", "SLsl", "/sbin/multipathd -d -s"),
+        ("systemd+", 590, 7_168, 91_020, "0:01", "Ssl", "/usr/lib/systemd/systemd-timesyncd"),
+        ("systemd+", 598, 9_216, 19_368, "0:04", "Ss", "/usr/lib/systemd/systemd-networkd"),
+        ("systemd+", 612, 13_056, 21_652, "0:06", "Ss", "/usr/lib/systemd/systemd-resolved"),
+        ("message+", 704, 5_120, 9_816, "0:01", "Ss", "@dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only"),
+        ("polkitd", 731, 8_448, 308_160, "0:00", "Ssl", "/usr/lib/polkit-1/polkitd --no-debug"),
+        ("root", 742, 7_552, 17_960, "0:01", "Ss", "/usr/lib/systemd/systemd-logind"),
+        ("root", 755, 34_816, 1_953_316, "0:57", "Ssl", "/usr/lib/snapd/snapd"),
+        ("root", 811, 23_168, 109_844, "0:00", "Ssl", "/usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal"),
+    ];
+
+    /// <summary>« ps aux » (trié par mémoire avec --sort=-%mem) : processus de la machine et services de base.</summary>
+    private string Ps(string args)
+    {
+        const double totalKb = 16_323_584;   // 15,6 Gio, comme « free -h »
+        var boot = DateTime.Now.AddDays(-23);
+        var rows = new List<(string User, int Pid, double Cpu, int Rss, int Vsz, string Tty, string Stat, string Start, string Time, string Command)>();
+
+        foreach (var p in _state.ProcessesOf(_node))
+        {
+            if (!LinuxProcesses.TryGetValue(p.Cmd, out var info)) info = (4_096, 12_288, "0:00", "S", p.Cmd);
+            var shell = p.Cmd == "bash";
+            rows.Add((p.User.Length > 8 ? p.User[..7] + "+" : p.User, p.Pid, (p.Pid % 7) / 10.0, info.Rss, info.Vsz,
+                      shell ? "pts/0" : "?", info.Stat, shell ? Inv($"{DateTime.Now.AddMinutes(-47):HH:mm}") : Inv($"{boot:MMMdd}"),
+                      info.Time, info.Command));
+        }
+        // snapd n'existe que sur Ubuntu.
+        foreach (var b in LinuxBase.Where(b => _node.OsDesc.Contains("Ubuntu") || !b.Command.Contains("snapd")))
+            rows.Add((b.User, b.Pid + (rows.Any(r => r.Pid == b.Pid) ? 1 : 0), 0.0, b.Rss, b.Vsz, "?", b.Stat,
+                      Inv($"{boot:MMMdd}"), b.Time, b.Command));
+        rows.Add((_user.Length > 8 ? _user[..7] + "+" : _user, 48_213, 0.0, 4_224, 11_312, "pts/0", "R+",
+                  Inv($"{DateTime.Now:HH:mm}"), "0:00", "ps " + args.Split('|')[0].Trim()));
+
+        IEnumerable<(string User, int Pid, double Cpu, int Rss, int Vsz, string Tty, string Stat, string Start, string Time, string Command)> sorted
+            = args.Contains("-%mem") || args.Contains("-rss") ? rows.OrderByDescending(r => r.Rss) : rows.OrderBy(r => r.Pid);
+
+        var sb = new StringBuilder("USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\r\n");
+        foreach (var r in sorted)
+            sb.Append(Inv($"{r.User,-8} {r.Pid,7} {r.Cpu,4:0.0} {r.Rss * 100 / totalKb,4:0.0} {r.Vsz,6} {r.Rss,5} {r.Tty,-8} {r.Stat,-4} {r.Start,-5} {r.Time,6} {r.Command}\r\n"));
+        return sb.ToString();
+    }
+
+    /// <summary>« ss -tulpn » : ports en écoute (SSH partout, HTTP et HTTPS sur le serveur web).</summary>
+    private string ListeningSockets()
+    {
+        var sb = new StringBuilder("Netid State  Recv-Q Send-Q      Local Address:Port   Peer Address:Port Process\r\n");
+        sb.Append("udp   UNCONN 0      0           127.0.0.54:53          0.0.0.0:*     users:((\"systemd-resolve\",pid=612,fd=16))\r\n");
+        sb.Append("udp   UNCONN 0      0        127.0.0.53%lo:53          0.0.0.0:*     users:((\"systemd-resolve\",pid=612,fd=14))\r\n");
+        sb.Append("tcp   LISTEN 0      4096     127.0.0.53%lo:53          0.0.0.0:*     users:((\"systemd-resolve\",pid=612,fd=15))\r\n");
+        if (_node.Name.Contains("WEB"))
+        {
+            var master = _state.ProcessesOf(_node).FirstOrDefault(p => p.Cmd.StartsWith("nginx: master"))?.Pid ?? 1187;
+            sb.Append(Inv($"tcp   LISTEN 0      511           0.0.0.0:80          0.0.0.0:*     users:((\"nginx\",pid={master},fd=6))\r\n"));
+            sb.Append(Inv($"tcp   LISTEN 0      511           0.0.0.0:443         0.0.0.0:*     users:((\"nginx\",pid={master},fd=7))\r\n"));
+        }
+        var sshd = _state.ProcessesOf(_node).FirstOrDefault(p => p.Cmd == "sshd")?.Pid ?? 1012;
+        sb.Append(Inv($"tcp   LISTEN 0      4096                *:22                *:*     users:((\"sshd\",pid={sshd},fd=3),(\"systemd\",pid=1,fd=126))\r\n"));
+        return sb.ToString();
+    }
+
+    /// <summary>« journalctl -p err -b » : deux avertissements ACPI bénins du démarrage, rien d'autre.</summary>
+    private string JournalErrors()
+    {
+        var boot = DateTime.Now.AddDays(-23);
+        return Inv($"{boot:MMM dd} 06:12:44 {Host} kernel: ACPI BIOS Error (bug): Could not resolve symbol [\\_SB.PC00.PEG1.PEGP], AE_NOT_FOUND (20230628/psargs-330)\r\n")
+             + Inv($"{boot:MMM dd} 06:12:44 {Host} kernel: ACPI Error: Aborting method \\_SB.PC00.PEG1.PEGP._DSM due to previous error (AE_NOT_FOUND) (20230628/psparse-529)\r\n");
+    }
+
     private string SystemCtl(string args)
     {
+        if (args.Contains("--failed"))
+            return "  UNIT LOAD ACTIVE SUB DESCRIPTION\r\n\r\n0 loaded units listed.\r\n";
         var unit = args.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? "nginx";
         if (!args.StartsWith("status")) return "";
         return $"\x1b[0;1;32m●\x1b[0m {unit}.service - A high performance web server and a reverse proxy server\r\n"

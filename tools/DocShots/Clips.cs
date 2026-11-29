@@ -1,0 +1,529 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Threading;
+using System.Windows.Automation;
+using Point = System.Drawing.Point;
+
+namespace MeshControl.DocShots;
+
+/// <summary>Une animation : un nom (celui du GIF), une description et son déroulé.</summary>
+internal sealed record Clip(string Name, string Description, Action<Shot, Film> Run);
+
+/// <summary>
+/// Animations des README : de courtes séquences (6 à 15 s) qui montrent les
+/// grandes fonctions de Mesh Control. Chacune prépare ses fenêtres hors
+/// champ, démarre l'enregistrement (film.Roll) sur une fenêtre de taille
+/// fixe, joue ses gestes à rythme humain, puis coupe (film.Cut) avant de
+/// ranger. La fin revient près du début : le GIF boucle sans à-coup.
+///
+/// Mêmes règles que les captures fixes : clics, glissers et frappes
+/// seulement sur Mesh Control (gardes de Ui), jamais de boîte de dialogue
+/// système ni de bouton qui agit sur ce poste.
+/// </summary>
+internal static class Clips
+{
+    public static List<Clip> All() =>
+    [
+        new("device-list", "Liste des machines : recherche, filtre, actions rapides au survol", DeviceList),
+        new("quick-search", "Recherche rapide (Ctrl+Alt+W) : une machine, puis une action", QuickSearch),
+        new("remote-desktop", "Bureau à distance : choix de l'écran, puis loupe", RemoteDesktop),
+        new("files", "Fichiers en double volet : deux fichiers glissés vers le serveur", Files),
+        new("terminal", "Terminal : menu Commandes (Ctrl+Maj+K) et sa sortie", Terminal),
+    ];
+
+    // Fenêtre principale pendant les animations : une taille qui garde le
+    // texte lisible une fois réduite vers 980 px de large.
+    private const int MainLeft = 400, MainTop = 170, MainWidth = 1120, MainHeight = 720;
+
+    // MARK: - Liste des machines
+
+    private static void DeviceList(Shot s, Film film)
+    {
+        var main = PrepareMain(s);
+        var rest = HeaderRest(main);
+        Gesture.Rest(rest);
+        var box = s.Ui.Get(main, "SearchBox");
+        var offline = s.Chip(s.T.Key("SysInfo_Offline"));
+        var all = s.Chip(s.T.Key("Process_ChipAll"));
+        Thread.Sleep(500);
+
+        film.Roll(main);
+        Gesture.Hold(900);
+
+        // Recherche tapée lettre par lettre : la liste se filtre à chaque frappe.
+        Gesture.Click(Gesture.At(box, 0.2, 0.5), glideMs: 650);
+        Gesture.Type(s.Cast.Path("compta", "acct"));
+        Gesture.Hold(1000);
+
+        // Pastille « Hors ligne », puis retour à « Tous ».
+        Gesture.Click(offline, glideMs: 600);
+        Ui.WaitUntil(() => Ui.IsOn(offline), "filtre Hors ligne actif", 4000);
+        Gesture.Hold(1400);
+        Gesture.Click(all, glideMs: 450);
+        Gesture.Hold(600);
+
+        // Recherche effacée par sa croix : la liste entière revient.
+        var clear = s.Ui.Get(main, "ClearSearchButton");
+        Gesture.Click(clear, glideMs: 650);
+        Ui.WaitUntil(() => ((ValuePattern)box.GetCurrentPattern(ValuePattern.Pattern)).Current.Value.Length == 0,
+                     "recherche effacée", 4000);
+        Gesture.Hold(700);
+
+        // Survol d'une ligne : ses actions rapides apparaissent, avec leur info-bulle.
+        var row = s.DeviceRows("COMPTA-01")[0];
+        Gesture.Glide(Gesture.At(row, 0.42, 0.5), 700);
+        Ui.WaitUntil(() => Scenarios.Buttons(row) > 1, "actions rapides au survol", 4000);
+        Gesture.Hold(450);
+        var desktop = Ui.WaitFor(() => Ui.ButtonWithTip(row, s.T.Key("Common_RemoteDesktop")), "action rapide Bureau à distance", 4000);
+        Gesture.Glide(Gesture.At(desktop), 550);
+        Gesture.Hold(1800);
+
+        Gesture.Glide(rest, 750);
+        Gesture.Hold(700);
+        film.Cut();
+    }
+
+    // MARK: - Recherche rapide
+
+    private static void QuickSearch(Shot s, Film film)
+    {
+        // Le raccourci global doit appartenir à l'instance du robot : sinon
+        // c'est la palette d'une autre instance, avec de vraies données, qui s'ouvrirait.
+        s.RequireOwnHotkey();
+        var main = PrepareMain(s);
+        var rest = HeaderRest(main);
+        Gesture.Rest(rest);
+        Thread.Sleep(400);
+
+        film.Roll(main);
+        Gesture.Hold(900);
+
+        var before = s.Ui.WindowHandles();
+        Gesture.Press("^%w", Keycap(s, "Ctrl", "Alt", "W"), 300);
+        var palette = s.Ui.NewWindow(before, "palette de recherche rapide");
+        s.Ui.Get(palette, "QueryBox");
+        Gesture.Hold(700);
+
+        // Une machine (« srv-f » : SRV-FICHIERS ou SRV-FILES), puis ses actions par Tab.
+        Gesture.Type(s.Cast.Machine("SRV-FICHIERS")[..5].ToLowerInvariant());
+        Gesture.Hold(800);
+        Gesture.Press("{TAB}", "Tab", 300);
+        var label = s.Ui.Get(palette, "ContextLabel");
+        Ui.WaitUntil(() => !label.Current.IsOffscreen && label.Current.BoundingRectangle.Width > 0, "actions de la machine", 4000);
+        Gesture.Hold(900);
+
+        // Bureau à distance, Terminal, Fichiers : deux crans plus bas, Fichiers.
+        Gesture.Press("{DOWN}", "↓", 450);
+        Gesture.Press("{DOWN}", "↓", 450);
+        Gesture.Hold(400);
+        var opened = s.Ui.WindowHandles();
+        Gesture.Press("{ENTER}", Keycap(s, "Enter"), 300);
+        var files = s.Ui.NewWindow(opened, "fenêtre Fichiers");
+        if (!files.Current.Name.Contains(s.T.Key("Common_Files"), StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"fenêtre inattendue : « {files.Current.Name} »");
+        Gesture.Hold(2600);
+        film.Cut();
+    }
+
+    // MARK: - Bureau à distance
+
+    private static void RemoteDesktop(Shot s, Film film)
+    {
+        s.Ui.CloseMessageBoxes();
+        s.Ui.Front(s.Main);
+        var row = s.DeviceRow("COMPTA-01");
+        Ui.Select(row);
+        var before = s.Ui.WindowHandles();
+        Ui.RightClick(row);
+        var item = s.Ui.InPopups("MenuDesktop");
+
+        // La fenêtre s'ouvre au centre de l'écran, à sa taille par défaut :
+        // le curseur l'y attend, sur l'image du bureau distant.
+        var work = System.Windows.Forms.Screen.PrimaryScreen!.WorkingArea;
+        var rest = new Point(work.Left + work.Width / 2 + 240, work.Top + work.Height / 2 + 140);
+        Ui.Invoke(item);
+        Gesture.Rest(rest);
+        var hwnd = FirstNewWindow(s, before, "fenêtre du bureau à distance");
+
+        // L'ouverture fait partie du film : connexion, puis image du bureau.
+        film.Roll(hwnd);
+        var w = AutomationElement.FromHandle(hwnd);
+        var display = s.Ui.Get(w, "DisplayButton");
+        Ui.WaitUntil(() => !display.Current.IsOffscreen && display.Current.BoundingRectangle.Width > 0, "bouton des écrans", 15000);
+        Gesture.Hold(1100);
+
+        // Choix de l'écran : tous les écrans, puis retour au premier.
+        Gesture.Click(display, glideMs: 650);
+        var allDisplays = s.Ui.MenuItem(s.T.Key("Desktop_AllDisplays"));
+        Gesture.Hold(350);
+        Gesture.Click(allDisplays, glideMs: 450);
+        Gesture.Hold(1700);
+        Gesture.Click(display, glideMs: 500);
+        var first = s.Ui.MenuItem(string.Format(s.T.Key("Desktop_DisplayLabelSize"), 1, 1920, 1080));
+        Gesture.Hold(300);
+        Gesture.Click(first, glideMs: 400);
+        Gesture.Hold(700);
+
+        // Loupe : par le menu ⋯ (la barre est trop étroite pour son bouton),
+        // puis une zone tracée sur l'écran distant.
+        var zoom = Ui.ById(w, "ZoomButton");
+        if (zoom is not null && !zoom.Current.IsOffscreen && zoom.Current.BoundingRectangle.Width > 0)
+        {
+            Gesture.Click(zoom, glideMs: 650);
+        }
+        else
+        {
+            Gesture.Click(s.Ui.Get(w, "MoreButton"), glideMs: 650);
+            var magnifier = s.Ui.InPopups("OverflowZoomItem");
+            Gesture.Hold(350);
+            Gesture.Click(magnifier, glideMs: 450);
+        }
+        Gesture.Hold(500);
+        var image = ScreenImageArea(w);
+        Point Spot(double fx, double fy) => new((int)(image.Left + image.Width * fx), (int)(image.Top + image.Height * fy));
+        Gesture.Drag(Spot(0.185, 0.11), Spot(0.58, 0.47), 1000);
+        var badge = s.Ui.Get(w, "ZoomBadge");
+        Ui.WaitUntil(() => !badge.Current.IsOffscreen && badge.Current.BoundingRectangle.Width > 0, "zoom appliqué", 4000);
+        Gesture.Hold(1800);
+
+        // Retour à la vue entière par la pastille « Zoom ×… ».
+        Gesture.Click(badge, glideMs: 650);
+        Gesture.Hold(600);
+        Gesture.Glide(rest, 650);
+        Gesture.Hold(400);
+        film.Cut();
+    }
+
+    // MARK: - Fichiers
+
+    private static void Files(Shot s, Film film)
+    {
+        var w = Scenarios.OpenShares(s);
+        var list = s.Ui.Get(w, "FileList");
+        Ui.DoubleClick(s.Ui.GetByName(list, s.Cast.Path("Commun", "Common")));
+        Thread.Sleep(500);
+        try
+        {
+            var local = Scenarios.SetDualPane(s, w, true)!;
+            Ui.Place(w, 360, 170, 1200, 700);
+            s.Ui.Front(w);
+            Thread.Sleep(900);
+            var r = w.Current.BoundingRectangle;
+            var rest = new Point((int)(r.Left + r.Width * 0.5), (int)(r.Top + r.Height * 0.82));
+            Gesture.Rest(rest);
+
+            // Deux fichiers inventés du dossier de démonstration.
+            var demo = DemoLocalFolder.Files(s.Lang);
+            AutomationElement Row(string name)
+                => Ui.WaitFor(() => Scenarios.Ancestor(s.Ui.GetByName(local, name), ControlType.ListItem, ControlType.DataItem),
+                              $"fichier local {name}");
+            var a = Row(demo[0].Name);
+            var b = Row(demo[1].Name);
+            Thread.Sleep(300);
+
+            film.Roll(w);
+            Gesture.Hold(800);
+            Gesture.Click(Gesture.OnName(a), glideMs: 650);
+            Gesture.Hold(300);
+            Gesture.CtrlClick(Gesture.OnName(b), Keycap(s, "Ctrl", "click"));
+            Gesture.Hold(500);
+
+            // Glissés ensemble vers le dossier de la machine.
+            var remote = s.Ui.Get(w, "FileList");
+            Gesture.Drag(Gesture.OnName(b), Gesture.At(remote, 0.45, 0.6), 1100);
+            var title = s.Ui.Get(w, "TransferTitle");
+            Ui.WaitUntil(() => !title.Current.IsOffscreen && title.Current.BoundingRectangle.Width > 0, "panneau des transferts", 8000);
+            Gesture.Hold(2600);
+            Gesture.Glide(rest, 700);
+            Gesture.Hold(500);
+            film.Cut();
+        }
+        finally
+        {
+            // Le choix du double volet est retenu : on le rend.
+            try { Scenarios.SetDualPane(s, w, false); } catch { }
+        }
+    }
+
+    // MARK: - Terminal
+
+    private static void Terminal(Shot s, Film film)
+    {
+        var w = s.OpenFromList("SRV-WEB01", "MenuTerminal");
+        // Calée sur le bord droit de l'écran : le sous-menu s'ouvre à gauche, dans la fenêtre.
+        const int width = 1120, height = 680;
+        Ui.Place(w, System.Windows.Forms.Screen.PrimaryScreen!.Bounds.Right - width, 150, width, height);
+        // Shell prêt : son compte s'affiche dans la barre (à défaut, une attente fixe).
+        try
+        {
+            Ui.WaitUntil(() => Ui.ById(w, "IdentityText") is { } id && id.Current.Name.Length > 0
+                               && id.Current.BoundingRectangle.Width > 0, "compte du shell", 10000);
+        }
+        catch (TimeoutException) { }
+        Thread.Sleep(1500);
+        s.Ui.Front(w);
+
+        // Un clic dans le terminal, hors champ : le clavier y va.
+        var r = w.Current.BoundingRectangle;
+        var rest = new Point((int)(r.Left + r.Width * 0.42), (int)(r.Top + r.Height * 0.84));
+        Gesture.Rest(rest);
+        Ui.EnsureOwnWindowAt(rest.X, rest.Y);
+        Native.Click(rest.X, rest.Y);
+        Thread.Sleep(500);
+
+        film.Roll(w);
+        Gesture.Hold(1100);
+        Gesture.Press("^+k", Keycap(s, "Ctrl", "Shift", "K"), 300);
+        var info = s.Ui.MenuItem(s.T.Key("QuickCmd_Info"));
+        Gesture.Hold(600);
+        var infoAt = Gesture.At(info, 0.35, 0.5);
+        Gesture.Glide(infoAt, 700);
+        var top = s.Ui.MenuItem(s.T.Key("QuickCmd_TopMemoryProcesses"));
+        Gesture.Hold(350);
+        // Dans le sous-menu d'abord à la hauteur d'« Informations », puis vers la commande.
+        var topAt = Gesture.At(top, 0.3, 0.5);
+        Gesture.Glide(new Point(topAt.X, infoAt.Y), 450);
+        Gesture.Glide(topAt, 500);
+        Gesture.Hold(900);
+        Gesture.Click(topAt, glideMs: 100);
+        Gesture.Hold(3400);
+        film.Cut();
+    }
+
+    // MARK: - Outils
+
+    /// <summary>Fenêtre principale au premier plan, à la taille des animations.</summary>
+    private static AutomationElement PrepareMain(Shot s)
+    {
+        var main = s.Main;
+        s.Ui.Front(main);
+        Ui.Place(main, MainLeft, MainTop, MainWidth, MainHeight);
+        Thread.Sleep(700);
+        return main;
+    }
+
+    /// <summary>Repos du curseur : une zone vide de l'en-tête, qui n'allume aucun survol.</summary>
+    private static Point HeaderRest(AutomationElement main)
+    {
+        var r = main.Current.BoundingRectangle;
+        return new Point((int)(r.Left + r.Width * 0.6), (int)(r.Top + 80));
+    }
+
+    /// <summary>
+    /// Zone de l'image du bureau distant. L'élément Image est cherché d'abord ;
+    /// à défaut, la zone se déduit de la fenêtre : sous la barre d'outils, au-dessus
+    /// de la barre d'état, en 16:9 centré (écran de 1920×1080 ajusté).
+    /// </summary>
+    private static System.Windows.Rect ScreenImageArea(AutomationElement w)
+    {
+        if (Ui.ById(w, "ScreenImage") is { } image && image.Current.BoundingRectangle is { Width: > 100 } r) return r;
+        var win = w.Current.BoundingRectangle;
+        var host = new System.Windows.Rect(win.Left, win.Top + 46, win.Width, win.Height - 46 - 30);
+        var scale = Math.Min(host.Width / 1920, host.Height / 1080);
+        double iw = 1920 * scale, ih = 1080 * scale;
+        return new System.Windows.Rect(host.Left + (host.Width - iw) / 2, host.Top + (host.Height - ih) / 2, iw, ih);
+    }
+
+    /// <summary>Touches d'un raccourci, dans la langue du film.</summary>
+    private static string Keycap(Shot s, params string[] keys)
+        => string.Join(" + ", keys.Select(k => s.Lang != "fr" ? k : k switch
+        {
+            "Shift" => "Maj",
+            "Enter" => "Entrée",
+            "click" => "clic",
+            _ => k,
+        }));
+
+    /// <summary>
+    /// Fenêtre apparue depuis <paramref name="before"/>, guettée de près :
+    /// l'enregistrement doit commencer avec elle.
+    /// </summary>
+    private static IntPtr FirstNewWindow(Shot s, HashSet<int> before, string what)
+    {
+        var watch = Stopwatch.StartNew();
+        while (watch.ElapsedMilliseconds < 15000)
+        {
+            var h = Native.VisibleWindowsOf(s.Ui.ProcessId)
+                .FirstOrDefault(h => !before.Contains((int)h) && Native.TitleOf(h).Length > 0 && !Native.IsCloaked(h));
+            if (h != IntPtr.Zero) return h;
+            Thread.Sleep(20);
+        }
+        throw new TimeoutException($"Introuvable : {what}.");
+    }
+}
+
+/// <summary>
+/// Gestes à rythme humain pour les animations : la vraie souris glisse en
+/// douceur jusqu'à sa cible, les clics y laissent un anneau, le texte se tape
+/// lettre par lettre. Les gardes du robot s'appliquent : un clic ou un
+/// glisser seulement sur une fenêtre de Mesh Control, une frappe seulement si
+/// Mesh Control est au premier plan, et tout s'arrête si la session se verrouille.
+/// </summary>
+internal static class Gesture
+{
+    private static readonly Random Jitter = new(7);
+
+    public static void Guard()
+    {
+        if (Native.SessionLocked() || Film.Current?.Locked == true) throw new SessionLockedException();
+    }
+
+    private static Point Cursor()
+    {
+        Native.GetCursorPos(out var p);
+        return new Point(p.X, p.Y);
+    }
+
+    /// <summary>Point d'un élément, en fraction de sa largeur et de sa hauteur.</summary>
+    public static Point At(AutomationElement e, double fx = 0.5, double fy = 0.5)
+    {
+        var r = e.Current.BoundingRectangle;
+        return new Point((int)(r.Left + r.Width * fx), (int)(r.Top + r.Height * fy));
+    }
+
+    /// <summary>Ligne d'une liste : sur son nom, près du bord gauche.</summary>
+    public static Point OnName(AutomationElement row)
+    {
+        var r = row.Current.BoundingRectangle;
+        return new Point((int)(r.Left + Math.Min(70, r.Width / 2)), (int)(r.Top + r.Height / 2));
+    }
+
+    /// <summary>Pose le curseur sans geste visible (avant l'enregistrement).</summary>
+    public static void Rest(Point p)
+    {
+        Native.SetCursorPos(p.X, p.Y);
+        Native.MouseTo(p.X, p.Y);
+        Thread.Sleep(150);
+    }
+
+    /// <summary>Attente pendant l'enregistrement, interrompue si la session se verrouille.</summary>
+    public static void Hold(int ms)
+    {
+        var watch = Stopwatch.StartNew();
+        while (watch.ElapsedMilliseconds < ms)
+        {
+            Guard();
+            Thread.Sleep((int)Math.Min(100, Math.Max(1, ms - watch.ElapsedMilliseconds)));
+        }
+    }
+
+    /// <summary>Déplacement réel de la souris, accéléré puis freiné (WPF reçoit chaque WM_MOUSEMOVE).</summary>
+    public static void Glide(Point to, int ms = 550)
+    {
+        Guard();
+        var from = Cursor();
+        if (Math.Abs(to.X - from.X) + Math.Abs(to.Y - from.Y) < 2 || ms <= 0)
+        {
+            Native.MouseTo(to.X, to.Y);
+            return;
+        }
+        var steps = Math.Max(4, ms / 12);
+        var watch = Stopwatch.StartNew();
+        for (var i = 1; i <= steps; i++)
+        {
+            var t = (double)i / steps;
+            var e = t < 0.5 ? 4 * t * t * t : 1 - Math.Pow(-2 * t + 2, 3) / 2;
+            Native.MouseTo(from.X + (int)Math.Round((to.X - from.X) * e), from.Y + (int)Math.Round((to.Y - from.Y) * e));
+            var wait = (long)(ms * t) - watch.ElapsedMilliseconds;
+            if (wait > 0) Thread.Sleep((int)wait);
+        }
+    }
+
+    public static void Click(AutomationElement e, int glideMs = 550, int pauseMs = 250)
+        => Click(At(e), glideMs, pauseMs);
+
+    /// <summary>Vrai clic gauche, après un glisser jusqu'au point, seulement s'il tombe sur Mesh Control.</summary>
+    public static void Click(Point p, int glideMs = 550, int pauseMs = 250)
+    {
+        Glide(p, glideMs);
+        Thread.Sleep(90);
+        Ui.EnsureOwnWindowAt(p.X, p.Y);
+        Native.LeftDown();
+        Film.Current?.Click(p.X, p.Y);
+        Thread.Sleep(70);
+        Native.LeftUp();
+        Thread.Sleep(pauseMs);
+    }
+
+    /// <summary>Ctrl+clic (ajout à la sélection), Ctrl relâché quoi qu'il arrive.</summary>
+    public static void CtrlClick(Point p, string caption, int glideMs = 550)
+    {
+        Glide(p, glideMs);
+        Thread.Sleep(90);
+        Ui.EnsureOwnWindowAt(p.X, p.Y);
+        if (Ui.KeyboardTarget != 0 && Native.ForegroundProcessId() != Ui.KeyboardTarget)
+            throw new InvalidOperationException("Ctrl+clic annulé : Mesh Control n'est plus au premier plan");
+        Film.Current?.Caption(caption, 1100);
+        Native.keybd_event(0x11, 0, 0, UIntPtr.Zero);   // Ctrl enfoncé
+        try
+        {
+            Thread.Sleep(120);
+            Native.LeftDown();
+            Film.Current?.Click(p.X, p.Y);
+            Thread.Sleep(70);
+            Native.LeftUp();
+            Thread.Sleep(120);
+        }
+        finally
+        {
+            Native.keybd_event(0x11, 0, 2, UIntPtr.Zero);
+        }
+        Thread.Sleep(200);
+    }
+
+    /// <summary>
+    /// Glisser-déposer lent entre deux points de Mesh Control. Le bouton n'est
+    /// relâché que si le point d'arrivée appartient à Mesh Control ; sinon le
+    /// glisser est annulé (Échap).
+    /// </summary>
+    public static void Drag(Point from, Point to, int ms = 1000)
+    {
+        Glide(from, 600);
+        Thread.Sleep(120);
+        Ui.EnsureOwnWindowAt(from.X, from.Y);
+        Ui.EnsureOwnWindowAt(to.X, to.Y);
+        Native.LeftDown();
+        Film.Current?.Click(from.X, from.Y);
+        Thread.Sleep(180);
+        try
+        {
+            Glide(to, ms);
+            Thread.Sleep(350);
+        }
+        finally
+        {
+            if (Native.ProcessAt(to.X, to.Y) != Ui.KeyboardTarget || Native.ForegroundProcessId() != Ui.KeyboardTarget)
+            {
+                Native.keybd_event(0x1B, 0, 0, UIntPtr.Zero);   // Échap : annule le glisser
+                Native.keybd_event(0x1B, 0, 2, UIntPtr.Zero);
+                Thread.Sleep(200);
+                Native.LeftUp();
+                throw new InvalidOperationException("glisser annulé : le point d'arrivée n'appartient pas à Mesh Control");
+            }
+            Native.LeftUp();
+        }
+        Thread.Sleep(300);
+    }
+
+    /// <summary>Texte tapé lettre par lettre, à rythme irrégulier.</summary>
+    public static void Type(string text, int msPerChar = 170)
+    {
+        foreach (var c in text)
+        {
+            Guard();
+            Ui.Type(c.ToString(), 0);
+            Thread.Sleep(Math.Max(60, msPerChar + Jitter.Next(-45, 70)));
+        }
+    }
+
+    /// <summary>Raccourci clavier, rappelé par une pastille en bas de l'image.</summary>
+    public static void Press(string sendKeys, string caption, int pauseMs = 400)
+    {
+        Guard();
+        Film.Current?.Caption(caption);
+        Thread.Sleep(120);
+        Ui.Keys(sendKeys, pauseMs);
+    }
+}

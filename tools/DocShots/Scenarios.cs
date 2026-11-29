@@ -789,12 +789,12 @@ internal static class Scenarios
     /// </summary>
     private const double SettingsTop = 26;
 
-    private static int Buttons(AutomationElement row)
+    internal static int Buttons(AutomationElement row)
         => row.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button))
               .Cast<AutomationElement>()
               .Count(b => !b.Current.IsOffscreen && b.Current.BoundingRectangle.Width > 0);
 
-    private static AutomationElement? Ancestor(AutomationElement e, params ControlType[] types)
+    internal static AutomationElement? Ancestor(AutomationElement e, params ControlType[] types)
     {
         for (var p = TreeWalker.ControlViewWalker.GetParent(e); p is not null; p = TreeWalker.ControlViewWalker.GetParent(p))
             if (types.Contains(p.Current.ControlType)) return p;
@@ -869,7 +869,7 @@ internal static class Scenarios
     }
 
     /// <summary>Dossier D:\Partages de SRV-FICHIERS, dans la fenêtre Fichiers.</summary>
-    private static AutomationElement OpenShares(Shot s)
+    internal static AutomationElement OpenShares(Shot s)
     {
         var w = s.OpenFromList("SRV-FICHIERS", "MenuFiles");
         var list = s.Ui.Get(w, "FileList");
@@ -896,7 +896,7 @@ internal static class Scenarios
     /// Affiche ou masque le double volet d'une fenêtre Fichiers, selon son état
     /// (le choix est retenu d'une fenêtre à l'autre). Rend la liste « Ce poste ».
     /// </summary>
-    private static AutomationElement? SetDualPane(Shot s, AutomationElement w, bool on)
+    internal static AutomationElement? SetDualPane(Shot s, AutomationElement w, bool on)
     {
         bool Shown() => Ui.ById(w, "LocalList") is { } l && !l.Current.IsOffscreen && l.Current.BoundingRectangle.Width > 0;
         if (Shown() != on) Ui.Invoke(s.Ui.Get(w, "DualPaneButton"));

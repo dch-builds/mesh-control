@@ -281,7 +281,7 @@ internal sealed class Ui(int processId)
     /// Un clic n'est envoyé que s'il tombe sur une fenêtre de Mesh Control :
     /// jamais sur une autre application, ni sur le bureau.
     /// </summary>
-    private static void EnsureOwnWindowAt(int x, int y)
+    internal static void EnsureOwnWindowAt(int x, int y)
     {
         if (KeyboardTarget != 0 && Native.ProcessAt(x, y) != KeyboardTarget)
             throw new InvalidOperationException($"clic annulé : le point ({x}, {y}) n'appartient pas à Mesh Control");

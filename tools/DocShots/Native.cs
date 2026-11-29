@@ -154,14 +154,91 @@ internal static class Native
     {
         try
         {
-            var name = System.Diagnostics.Process.GetProcessById(ForegroundProcessId()).ProcessName;
-            return name is "LockApp" or "LogonUI";
+            if (WindowsSaysLocked()) return true;
+            if (IsLockScreen(ForegroundProcessId())) return true;
+            // L'écran de verrouillage n'a pas toujours le premier plan (le shell
+            // peut le garder) : on regarde aussi ce qui occupe l'écran.
+            int w = GetSystemMetrics(0), h = GetSystemMetrics(1);   // SM_CXSCREEN, SM_CYSCREEN
+            return IsLockScreen(ProcessAt(w / 2, h / 2)) || IsLockScreen(ProcessAt(w / 5, h / 5))
+                   || IsLockScreen(ProcessAt(4 * w / 5, 4 * h / 5));
+        }
+        catch { return false; }
+    }
+
+    [DllImport("wtsapi32.dll")]
+    private static extern bool WTSQuerySessionInformationW(IntPtr server, int sessionId, int infoClass, out IntPtr buffer, out int bytes);
+    [DllImport("wtsapi32.dll")] private static extern void WTSFreeMemory(IntPtr memory);
+
+    /// <summary>
+    /// État annoncé par Windows (WTSSessionInfoEx, SessionFlags) : le seul
+    /// signal sûr. L'écran de verrouillage peut avoir disparu de l'écran
+    /// (écran éteint, rideau replié) sans que la session soit rouverte.
+    /// </summary>
+    private static bool WindowsSaysLocked()
+    {
+        if (!WTSQuerySessionInformationW(IntPtr.Zero, -1 /* WTS_CURRENT_SESSION */, 25 /* WTSSessionInfoEx */, out var buffer, out _))
+            return false;
+        try
+        {
+            // WTSINFOEXW : Level (4 octets), puis l'union alignée sur 8 :
+            // SessionId, SessionState, SessionFlags (0 = verrouillée, 1 = ouverte).
+            return Marshal.ReadInt32(buffer, 0) == 1 && Marshal.ReadInt32(buffer, 16) == 0;
+        }
+        finally
+        {
+            WTSFreeMemory(buffer);
+        }
+    }
+
+    private static bool IsLockScreen(int processId)
+    {
+        try
+        {
+            return System.Diagnostics.Process.GetProcessById(processId).ProcessName is "LockApp" or "LogonUI";
         }
         catch { return false; }
     }
 
     public static void LeftDown() => mouse_event(MouseLeftDown, 0, 0, 0, UIntPtr.Zero);
     public static void LeftUp() => mouse_event(MouseLeftUp, 0, 0, 0, UIntPtr.Zero);
+
+    /// <summary>Un seul déplacement de souris réel, en coordonnées absolues (animations).</summary>
+    public static void MouseTo(int x, int y)
+    {
+        int vx = GetSystemMetrics(76), vy = GetSystemMetrics(77);
+        int vw = GetSystemMetrics(78), vh = GetSystemMetrics(79);
+        var nx = (int)Math.Round((x - vx) * 65535.0 / Math.Max(1, vw - 1));
+        var ny = (int)Math.Round((y - vy) * 65535.0 / Math.Max(1, vh - 1));
+        mouse_event(MouseMove | MouseAbsolute | MouseVirtualDesk, nx, ny, 0, UIntPtr.Zero);
+    }
+
+    // MARK: - Capture des fenêtres (animations)
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct BITMAPINFOHEADER
+    {
+        public int biSize, biWidth, biHeight;
+        public short biPlanes, biBitCount;
+        public int biCompression, biSizeImage, biXPelsPerMeter, biYPelsPerMeter, biClrUsed, biClrImportant;
+    }
+
+    [DllImport("user32.dll")] public static extern IntPtr GetDC(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern int ReleaseDC(IntPtr hwnd, IntPtr hdc);
+    [DllImport("gdi32.dll")] public static extern IntPtr CreateCompatibleDC(IntPtr hdc);
+    [DllImport("gdi32.dll")] public static extern bool DeleteDC(IntPtr hdc);
+    [DllImport("gdi32.dll")] public static extern IntPtr SelectObject(IntPtr hdc, IntPtr obj);
+    [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr obj);
+    [DllImport("gdi32.dll")]
+    public static extern IntPtr CreateDIBSection(IntPtr hdc, ref BITMAPINFOHEADER bmi, uint usage, out IntPtr bits,
+                                                 IntPtr section, uint offset);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] public static extern IntPtr GetWindowLongPtr(IntPtr hwnd, int index);
+
+    /// <summary>Fenêtre à transparence par pixel (menus, info-bulles, palette WPF).</summary>
+    public static bool IsLayered(IntPtr hwnd) => ((long)GetWindowLongPtr(hwnd, -20 /* GWL_EXSTYLE */) & 0x80000 /* WS_EX_LAYERED */) != 0;
+
+    /// <summary>Fenêtre masquée par DWM (bureau virtuel, fenêtre en cours de création).</summary>
+    public static bool IsCloaked(IntPtr hwnd)
+        => DwmGetWindowAttributeInt(hwnd, 14 /* DWMWA_CLOAKED */, out var cloaked, sizeof(int)) == 0 && cloaked != 0;
 
     /// <summary>Processus propriétaire de la fenêtre sous ce point de l'écran.</summary>
     public static int ProcessAt(int x, int y)

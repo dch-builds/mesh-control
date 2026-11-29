@@ -46,7 +46,9 @@ attendre la fin de ses processus enfants, puis arrêtez vous-même les processus
   verrouillage, la souris et le clavier n'atteignent plus l'application, et
   une capture d'écran montrerait l'écran de verrouillage : le robot le
   signale au démarrage et refuse alors ces étapes. Seuls les scénarios menés
-  entièrement par UI Automation aboutissent.
+  entièrement par UI Automation aboutissent. Le verrouillage se lit d'abord
+  dans l'état de la session (WTS) : l'écran de verrouillage peut avoir quitté
+  l'écran sans que la session soit rouverte.
 - Fermer toute autre instance de Mesh Control. Elle pourrait détenir le
   raccourci global `Ctrl+Alt+W` et ouvrir sa propre palette, avec de vraies
   données : tant qu'elle tourne, les deux scénarios de recherche rapide sont
@@ -87,6 +89,65 @@ complet. Il ne crée rien d'autre hors du dépôt (`.scratch/docshots/`).
     l'utilisateur ;
   - les lignes de `.scratch/forbidden.txt`, à compléter avec les noms de
     machines ou de clients réels.
+
+## Animations des README (`--clips`)
+
+Le même robot tourne de courtes animations GIF (6 à 15 s, en boucle) qui
+montrent les grandes fonctions de l'application en tête des README. Elles sont
+décrites dans [Clips.cs](Clips.cs) et enregistrées par [Film.cs](Film.cs) :
+
+| Animation | Ce qu'elle montre |
+|---|---|
+| `device-list` | Recherche tapée lettre par lettre, pastille « Hors ligne », retour, actions rapides au survol d'une ligne |
+| `quick-search` | `Ctrl+Alt+W`, une machine, Tab vers ses actions, ouverture de ses fichiers |
+| `remote-desktop` | Ouverture du bureau de COMPTA-01 / ACCT-01, choix de l'écran, loupe |
+| `files` | Double volet : deux fichiers de « Ce poste » glissés vers SRV-FICHIERS / SRV-FILES |
+| `terminal` | Terminal de SRV-WEB01, menu Commandes (`Ctrl+Maj+K`), sortie de la commande |
+
+```powershell
+dotnet build MeshControl.csproj -c Release
+dotnet build tools\DocShots\DocShots.csproj -c Release
+.\tools\DocShots\bin\Release\net10.0-windows10.0.19041.0\MeshControl.DocShots.exe --clips --lang en
+```
+
+`--lang`, `--only`, `--keep` et `--out` fonctionnent comme pour les captures ;
+`--clips --list` liste les animations. Sortie : `docs/media/<langue>/<nom>.gif`.
+Compter environ une minute par animation, connexion comprise.
+
+Il faut **ffmpeg** (dans le `PATH`, ou installé par WinGet).
+
+Fabrication :
+
+- **Images composées des seules fenêtres de Mesh Control.** Une quinzaine de
+  fois par seconde, la fenêtre filmée puis tout ce qui s'ouvre par-dessus
+  (menus, palette, info-bulles, fenêtres de session) sont capturés un à un par
+  PrintWindow et placés à leur position. Rien d'une autre application ne peut y
+  figurer. La copie d'écran ne sert qu'en dernier recours, pour une fenêtre que
+  PrintWindow rendrait vide, avec les protections des captures fixes ; le
+  nombre de ces copies est indiqué en fin d'animation.
+- **Cadre fixe.** La fenêtre filmée garde sa taille pendant tout
+  l'enregistrement ; pour une session (bureau, fichiers, terminal), c'est la
+  fenêtre de la session qui est filmée.
+- **Curseur dessiné.** PrintWindow ne montre pas le curseur : une flèche est
+  dessinée à la position réelle de la souris, avec un anneau à chaque clic, et
+  une pastille rappelle les raccourcis clavier. La vraie souris glisse en
+  douceur jusqu'à sa cible ; le texte est tapé lettre par lettre.
+- **GIF.** 12 images/s, environ 980 px de large, palette optimisée en deux
+  passes, tramage léger, boucle infinie. **3 Mo au plus** : au-delà, la
+  largeur puis la cadence sont réduites.
+- **Contrôle OCR.** Une image sur cinq et la dernière passent le contrôle
+  d'anonymisation ; une animation refusée est mise à l'écart dans
+  `.scratch/docshots/rejected` et le robot se termine en erreur.
+- **Relecture.** Chaque GIF a sa planche contact (douze images réparties sur la
+  durée) dans `.scratch/docshots/sheets/` : à regarder avant de publier (rien
+  d'autre que Mesh Control, pas de texte coupé, geste compréhensible).
+
+Les protections des captures fixes s'appliquent aussi aux gestes : clics et
+glissers seulement sur une fenêtre de Mesh Control, frappes seulement si elle
+est au premier plan. `quick-search` est sautée tant qu'une autre instance de
+Mesh Control tourne. Le tournage s'arrête net si la session Windows se
+verrouille (code de sortie 3) : le robot le vérifie avant chaque geste et à
+chaque image.
 
 ## Écrire un scénario
 
