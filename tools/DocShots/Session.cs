@@ -47,7 +47,12 @@ internal sealed class DemoServer : IDisposable
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         })!;
-        process.OutputDataReceived += (_, _) => { };
+        // Sortie du serveur gardée dans .scratch/docshots, pour diagnostiquer un scénario.
+        var logPath = Path.Combine(repoRoot, ".scratch", "docshots", $"demo-server-{lang}{(twoFactor ? "-2fa" : "")}.log");
+        Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
+        var log = TextWriter.Synchronized(new StreamWriter(logPath, append: false) { AutoFlush = true });
+        process.OutputDataReceived += (_, e) => { if (e.Data is not null) log.WriteLine(e.Data); };
+        process.ErrorDataReceived += (_, e) => { if (e.Data is not null) log.WriteLine(e.Data); };
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
 
@@ -116,6 +121,57 @@ internal sealed class AppInstance : IDisposable
     public void Dispose()
     {
         try { if (!_process.HasExited) _process.Kill(); } catch { }
+    }
+}
+
+/// <summary>
+/// Dossier local neutre montré par le volet « Ce poste » du double volet des
+/// fichiers : hors du profil Windows (son fil d'Ariane affiche le chemin
+/// complet), et ne contenant que des fichiers inventés, refaits pour chaque
+/// langue. Seuls ces fichiers y sont créés ou retirés.
+/// </summary>
+internal static class DemoLocalFolder
+{
+    public const string Root = @"C:\Users\Public\Documents\Mesh Control Demo";
+
+    public sealed record DemoFile(string Name, int Size);
+
+    private static readonly DemoFile[] French =
+    [
+        new("Bon de commande 2026-118.pdf", 48_312),
+        new("Planning interventions.xlsx", 23_904),
+        new("pilote-imprimante-v5.2.zip", 1_284_096),
+        new("Procédure de sauvegarde.docx", 31_550),
+        new("Inventaire des postes.csv", 6_208),
+    ];
+
+    private static readonly DemoFile[] English =
+    [
+        new("Purchase order 2026-118.pdf", 48_312),
+        new("Service schedule.xlsx", 23_904),
+        new("printer-driver-v5.2.zip", 1_284_096),
+        new("Backup procedure.docx", 31_550),
+        new("Workstation inventory.csv", 6_208),
+    ];
+
+    public static IReadOnlyList<DemoFile> Files(string lang) => lang == "en" ? English : French;
+
+    public static void Prepare(string lang)
+    {
+        Directory.CreateDirectory(Root);
+        foreach (var f in French.Concat(English))
+        {
+            var path = Path.Combine(Root, f.Name);
+            if (File.Exists(path)) File.Delete(path);
+        }
+        foreach (var f in Files(lang))
+        {
+            // Contenu de remplissage : ces fichiers ne sont jamais ouverts.
+            var filler = Encoding.ASCII.GetBytes("Mesh Control - fichier de demonstration / demo file. ");
+            var bytes = new byte[f.Size];
+            for (var i = 0; i < bytes.Length; i++) bytes[i] = filler[i % filler.Length];
+            File.WriteAllBytes(Path.Combine(Root, f.Name), bytes);
+        }
     }
 }
 

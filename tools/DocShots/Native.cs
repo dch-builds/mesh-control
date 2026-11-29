@@ -22,6 +22,7 @@ internal static class Native
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hwnd, int cmd);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT point);
     [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
     [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int dx, int dy, uint data, UIntPtr extra);
     [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr value);
@@ -99,6 +100,9 @@ internal static class Native
     /// </summary>
     public static void BringToFront(IntPtr hwnd)
     {
+        // Déjà au premier plan : pas d'appui sur Alt, qui ferait afficher à
+        // WPF les cadres de focus pointillés (repères clavier).
+        if (GetForegroundWindow() == hwnd) return;
         ShowWindow(hwnd, 9);   // SW_RESTORE
         keybd_event(0x12, 0, 0, UIntPtr.Zero);
         keybd_event(0x12, 0, 2, UIntPtr.Zero);
@@ -107,9 +111,63 @@ internal static class Native
 
     public static void Click(int x, int y, bool right = false)
     {
-        SetCursorPos(x, y);
+        MoveMouse(x, y);
         System.Threading.Thread.Sleep(80);
         mouse_event(right ? MouseRightDown : MouseLeftDown, 0, 0, 0, UIntPtr.Zero);
         mouse_event(right ? MouseRightUp : MouseLeftUp, 0, 0, 0, UIntPtr.Zero);
+    }
+
+    [DllImport("user32.dll")] public static extern int GetSystemMetrics(int index);
+    [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT point);
+    [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct POINT { public int X, Y; }
+
+    private const uint MouseMove = 0x0001, MouseAbsolute = 0x8000, MouseVirtualDesk = 0x4000;
+
+    /// <summary>
+    /// Vrai déplacement de souris (mouse_event), en quelques pas : contrairement
+    /// à SetCursorPos seul, WPF reçoit les WM_MOUSEMOVE qui allument les états
+    /// de survol (actions rapides d'une ligne, sous-menus).
+    /// </summary>
+    public static void MoveMouse(int x, int y, int steps = 3)
+    {
+        int vx = GetSystemMetrics(76), vy = GetSystemMetrics(77);   // SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN
+        int vw = GetSystemMetrics(78), vh = GetSystemMetrics(79);   // SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN
+        SetCursorPos(x - 2 * steps, y);
+        for (var i = steps - 1; i >= 0; i--)
+        {
+            var px = x - 2 * i;
+            var nx = (int)Math.Round((px - vx) * 65535.0 / Math.Max(1, vw - 1));
+            var ny = (int)Math.Round((y - vy) * 65535.0 / Math.Max(1, vh - 1));
+            mouse_event(MouseMove | MouseAbsolute | MouseVirtualDesk, nx, ny, 0, UIntPtr.Zero);
+            System.Threading.Thread.Sleep(30);
+        }
+    }
+
+    /// <summary>
+    /// Session Windows verrouillée : l'écran de verrouillage reçoit la souris
+    /// et le clavier, et une capture d'écran le montrerait.
+    /// </summary>
+    public static bool SessionLocked()
+    {
+        try
+        {
+            var name = System.Diagnostics.Process.GetProcessById(ForegroundProcessId()).ProcessName;
+            return name is "LockApp" or "LogonUI";
+        }
+        catch { return false; }
+    }
+
+    public static void LeftDown() => mouse_event(MouseLeftDown, 0, 0, 0, UIntPtr.Zero);
+    public static void LeftUp() => mouse_event(MouseLeftUp, 0, 0, 0, UIntPtr.Zero);
+
+    /// <summary>Processus propriétaire de la fenêtre sous ce point de l'écran.</summary>
+    public static int ProcessAt(int x, int y)
+    {
+        var top = GetAncestor(WindowFromPoint(new POINT { X = x, Y = y }), 2 /* GA_ROOT */);
+        GetWindowThreadProcessId(top, out var pid);
+        return (int)pid;
     }
 }

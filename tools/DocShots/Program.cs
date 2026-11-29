@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -53,7 +54,8 @@ internal static class Program
                     keep = true;
                     break;
                 case "--list":
-                    foreach (var sc in Scenarios.All()) Console.WriteLine($"{sc.Name,-28} {sc.Description}");
+                    foreach (var sc in Scenarios.All().Concat(Scenarios.TwoFactor()))
+                        Console.WriteLine($"{sc.Name,-28} {sc.Description}");
                     Console.WriteLine($"{"first-run-server",-28} Premier lancement : adresse du serveur");
                     Console.WriteLine($"{"login",-28} Écran de connexion");
                     return 0;
@@ -62,90 +64,114 @@ internal static class Program
 
         var guard = new OcrGuard(repoRoot);
         var host = ResolveHost(port);
+        var foreign = ForeignInstance(repoRoot);
         Console.WriteLine($"Captures dans {outDir}");
         Console.WriteLine($"Serveur affiché : {host} · contrôle OCR : {guard.TermCount} texte(s) interdit(s)");
+        if (foreign is not null)
+            Console.WriteLine($"Note : une autre instance de Mesh Control tourne ({foreign}) — la recherche rapide sera sautée.");
         Console.WriteLine("Ne touchez ni au clavier ni à la souris pendant la capture.");
+        if (Native.SessionLocked())
+            Console.WriteLine("Attention : la session Windows est verrouillée. Les scénarios qui demandent la souris, "
+                              + "le clavier ou une capture d'écran (menus ouverts) seront refusés.");
 
+        bool Wanted(Scenario sc) => only is null || only.Contains(sc.Name);
         var rejected = new List<string>();
         var failures = new List<string>();
+        var skipped = new List<string>();
         foreach (var lang in langs)
         {
             Console.WriteLine($"\n== {lang.ToUpperInvariant()}");
-            var server = DemoServer.Start(repoRoot, lang, port);
+            var mainScenarios = Scenarios.All().Where(Wanted).ToList();
+            var twoFactorScenarios = Scenarios.TwoFactor().Where(Wanted).ToList();
+            var firstRun = only is null || only.Contains("first-run-server") || only.Contains("login");
             var cast = new Cast(lang);
-            var nodes = server.Nodes();
-            string IdOf(string frenchName)
-                => nodes.FirstOrDefault(n => n.Name == cast.Machine(frenchName))?.Id
-                   ?? throw new InvalidOperationException($"Machine {cast.Machine(frenchName)} absente du serveur ({lang}).");
+            // Fichiers inventés du volet « Ce poste » (double volet des fichiers).
+            DemoLocalFolder.Prepare(lang);
 
-            var dataDir = Path.Combine(repoRoot, ".scratch", "docshots", lang);
-            var settings = new Dictionary<string, object?>
+            // Passe principale : premier lancement, connexion, puis les scénarios.
+            if (mainScenarios.Count > 0 || firstRun)
             {
-                ["Host"] = "",
-                ["Username"] = "",
-                ["Language"] = lang,
-                ["CheckForUpdates"] = false,
-                // Une fenêtre par session : la fenêtre à onglets n'expose pas le
-                // contenu d'un onglet seul à UI Automation.
-                ["UseTabbedSessions"] = false,
-                ["FavoriteNodeIds"] = new[] { IdOf("COMPTA-01"), IdOf("SRV-FICHIERS"), IdOf("DIR-PORTABLE") },
-                ["RecentNodeIds"] = new[] { IdOf("SRV-WEB01"), IdOf("COMPTA-02"), IdOf("PORTABLE-01") },
-            };
+                var server = DemoServer.Start(repoRoot, lang, port);
+                var nodes = server.Nodes();
+                string IdOf(string frenchName)
+                    => nodes.FirstOrDefault(n => n.Name == cast.Machine(frenchName))?.Id
+                       ?? throw new InvalidOperationException($"Machine {cast.Machine(frenchName)} absente du serveur ({lang}).");
 
-            var app = AppInstance.Launch(repoRoot, dataDir, settings);
-            Ui.KeyboardTarget = app.Ui.ProcessId;
-            var shot = new Shot
-            {
-                Lang = lang,
-                OutDir = outDir,
-                RejectDir = Path.Combine(repoRoot, ".scratch", "docshots", "rejected"),
-                Guard = guard,
-                Server = server,
-                App = app,
-                T = new Texts(lang),
-                Cast = cast,
-            };
+                var settings = new Dictionary<string, object?>
+                {
+                    ["Host"] = "",
+                    ["Username"] = "",
+                    ["Language"] = lang,
+                    ["CheckForUpdates"] = false,
+                    // Une fenêtre par session : la fenêtre à onglets n'expose pas le
+                    // contenu d'un onglet seul à UI Automation.
+                    ["UseTabbedSessions"] = false,
+                    ["FavoriteNodeIds"] = new[] { IdOf("COMPTA-01"), IdOf("SRV-FICHIERS"), IdOf("DIR-PORTABLE") },
+                    ["RecentNodeIds"] = new[] { IdOf("SRV-WEB01"), IdOf("COMPTA-02"), IdOf("PORTABLE-01") },
+                    // Volet « Ce poste » des fichiers : un dossier neutre, hors du profil Windows.
+                    ["FilesLocalFolder"] = DemoLocalFolder.Root,
+                };
 
-            try
-            {
-                SignIn(shot, host, only);
-            }
-            catch (Exception ex)
-            {
-                failures.Add($"{lang}/connexion : {ex.Message}");
-                Console.WriteLine($"  ! {lang} : connexion impossible — {ex.Message}");
-                app.Dispose();
-                server.Dispose();
-                continue;
-            }
-
-            foreach (var scenario in Scenarios.All().Where(sc => only is null || only.Contains(sc.Name)))
-            {
+                var app = AppInstance.Launch(repoRoot, Path.Combine(repoRoot, ".scratch", "docshots", lang), settings);
+                var shot = NewShot(lang, outDir, repoRoot, guard, server, app, cast, foreign);
+                var signedIn = true;
                 try
                 {
-                    scenario.Run(shot);
+                    SignIn(shot, host, only);
                 }
                 catch (Exception ex)
                 {
-                    failures.Add($"{lang}/{scenario.Name} : {ex.Message}");
-                    Console.WriteLine($"  ! {lang}/{scenario.Name} : {ex.Message}");
+                    failures.Add($"{lang}/connexion : {ex.Message}");
+                    Console.WriteLine($"  ! {lang} : connexion impossible — {ex.Message}");
+                    signedIn = false;
                 }
-                finally
+
+                if (signedIn) RunAll(shot, mainScenarios, lang, failures, skipped, keepLast: keep && lang == langs[^1] && twoFactorScenarios.Count == 0);
+                rejected.AddRange(shot.Rejected);
+
+                // --keep : l'application et le serveur restent ouverts pour inspection.
+                var last = lang == langs[^1] && twoFactorScenarios.Count == 0;
+                if (!keep || !last)
                 {
-                    try { shot.Reset(); } catch { }
+                    app.Dispose();
+                    server.Dispose();
                 }
             }
-            rejected.AddRange(shot.Rejected);
 
-            // --keep : l'application et le serveur restent ouverts pour inspection.
-            if (!keep || lang != langs[^1])
+            // Passe à deux facteurs : serveur qui exige un code, nouvelle instance
+            // dont les réglages connaissent le serveur et le compte, pas le mot de passe.
+            if (twoFactorScenarios.Count > 0)
             {
-                app.Dispose();
-                server.Dispose();
+                Console.WriteLine($"-- {lang} : connexion à deux facteurs");
+                var server = DemoServer.Start(repoRoot, lang, port, twoFactor: true);
+                var settings = new Dictionary<string, object?>
+                {
+                    ["Host"] = host,
+                    ["Username"] = cast.User,
+                    ["AllowSelfSigned"] = true,
+                    ["Language"] = lang,
+                    ["CheckForUpdates"] = false,
+                    ["UseTabbedSessions"] = false,
+                };
+                var app = AppInstance.Launch(repoRoot, Path.Combine(repoRoot, ".scratch", "docshots", lang + "-2fa"), settings);
+                var shot = NewShot(lang, outDir, repoRoot, guard, server, app, cast, foreign);
+                RunAll(shot, twoFactorScenarios, lang, failures, skipped, keepLast: keep && lang == langs[^1]);
+                rejected.AddRange(shot.Rejected);
+
+                if (!keep || lang != langs[^1])
+                {
+                    app.Dispose();
+                    server.Dispose();
+                }
             }
         }
 
         Console.WriteLine();
+        if (skipped.Count > 0)
+        {
+            Console.WriteLine($"{skipped.Count} scénario(s) sauté(s) :");
+            foreach (var line in skipped) Console.WriteLine($"  - {line}");
+        }
         if (failures.Count > 0) Console.WriteLine($"{failures.Count} scénario(s) en échec.");
         if (rejected.Count > 0)
         {
@@ -153,6 +179,73 @@ internal static class Program
             return 2;
         }
         return failures.Count > 0 ? 1 : 0;
+    }
+
+    private static Shot NewShot(string lang, string outDir, string repoRoot, OcrGuard guard, DemoServer server,
+                                AppInstance app, Cast cast, string? foreign)
+    {
+        Ui.KeyboardTarget = app.Ui.ProcessId;
+        return new Shot
+        {
+            Lang = lang,
+            OutDir = outDir,
+            RejectDir = Path.Combine(repoRoot, ".scratch", "docshots", "rejected"),
+            Guard = guard,
+            Server = server,
+            App = app,
+            T = new Texts(lang),
+            Cast = cast,
+            ForeignInstance = foreign,
+        };
+    }
+
+    /// <param name="keepLast">--keep : le dernier scénario reste en l'état, fenêtres ouvertes, pour inspection.</param>
+    private static void RunAll(Shot shot, List<Scenario> scenarios, string lang, List<string> failures, List<string> skipped,
+                               bool keepLast = false)
+    {
+        foreach (var scenario in scenarios)
+        {
+            try
+            {
+                scenario.Run(shot);
+            }
+            catch (ScenarioSkipped skip)
+            {
+                skipped.Add($"{lang}/{scenario.Name} : {skip.Message}");
+                Console.WriteLine($"  – {lang}/{scenario.Name} sauté : {skip.Message}");
+            }
+            catch (Exception ex)
+            {
+                failures.Add($"{lang}/{scenario.Name} : {ex.Message}");
+                Console.WriteLine($"  ! {lang}/{scenario.Name} : {ex.Message}");
+            }
+            finally
+            {
+                if (!(keepLast && scenario == scenarios[^1]))
+                {
+                    try { shot.Reset(); } catch { }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Autre instance de Mesh Control sur ce poste, hors du dépôt : celle de
+    /// l'utilisateur. Elle pourrait détenir le raccourci global de recherche
+    /// rapide et ouvrirait alors SA palette, avec de vraies données. Rend son
+    /// numéro de processus.
+    /// </summary>
+    private static string? ForeignInstance(string repoRoot)
+    {
+        var prefix = repoRoot.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        foreach (var p in Process.GetProcessesByName("Mesh Control"))
+        {
+            string? path = null;
+            try { path = p.MainModule?.FileName; } catch { }
+            if (path is not null && path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+            return $"processus {p.Id}";
+        }
+        return null;
     }
 
     /// <summary>
@@ -164,6 +257,12 @@ internal static class Program
         bool Wanted(string name) => only is null || only.Contains(name);
         var main = s.Main;
         s.Ui.Front(main);
+
+        // Au démarrage, l'en-tête signale un raccourci global déjà pris par
+        // une autre application (le texte disparaît ensuite à la connexion).
+        var conflict = s.T.Key("App_HotkeyUnavailable").Split("{0}")[^1].Trim();
+        s.HotkeyRegistered = !(Ui.ById(main, "SubtitleText")?.Current.Name ?? "").Contains(conflict);
+        if (!s.HotkeyRegistered) Console.WriteLine("  Note : raccourci de recherche rapide signalé indisponible.");
 
         var hostBox = s.Ui.Get(main, "ServerHostBox");
         Ui.SetText(hostBox, host);
