@@ -4,7 +4,7 @@ Le menu d'une machine regroupe ses outils d'administration : processus,
 informations système, lien de partage, ouverture d'une URL, page web
 MeshCentral, alimentation et alerte de retour en ligne.
 
-![Menu contextuel d'une machine : Terminal SSH, Processus…, Partager un lien…, Informations système…](images/fr/device-menu.png)
+![Menu contextuel de COMPTA-01 : Terminal SSH, Processus…, Partager un lien…, Informations système…](images/fr/device-menu.png)
 
 Pour l'ouvrir, faites un clic droit sur la machine dans la liste. Certaines
 entrées demandent une machine en ligne avec un agent ; les autres passent par
@@ -30,11 +30,14 @@ permet de les arrêter.
 Pour l'ouvrir : clic droit sur la machine, puis **Processus…**. Depuis le
 bureau à distance : Ctrl+Maj+P.
 
-1. **Recherche** : par nom de processus, PID ou utilisateur, sans tenir compte
-   des accents ni des majuscules. Ctrl+F y place le curseur, Échap l'efface.
-2. **Pastilles** : **Tous**, **Utilisateurs** (les programmes qu'on arrête
-   d'ordinaire) ou **Système** (système et services, à arrêter avec
-   prudence). Leurs compteurs suivent la recherche.
+1. Le champ de recherche : par nom de processus, PID ou utilisateur, sans
+   tenir compte des accents ni des majuscules. Ctrl+F y place le curseur,
+   Échap l'efface.
+2. Les pastilles : **Tous**, **Utilisateurs** (les programmes qu'on arrête
+   d'ordinaire, active sur la capture) ou **Système** (système et services, à
+   arrêter avec prudence). Leurs compteurs suivent la recherche, et le titre
+   indique combien de processus sont affichés, par exemple « 9 affichés sur
+   25 processus ».
 3. **Auto** : relit la liste toutes les 5 secondes.
 4. **Actualiser** : relit la liste maintenant (F5).
 5. **Arrêter** : arrête les processus sélectionnés (Suppr).
@@ -102,11 +105,11 @@ se crée sur le serveur : la machine peut être hors ligne à ce moment.
 
 Sous **NOUVEAU PARTAGE** :
 1. **Nom de l'invité** : obligatoire. Il apparaît dans les journaux du
-   serveur.
-2. **Validité** : **1 heure**, **8 heures**, **24 heures**, **7 jours** ou
-   **30 jours**.
-3. **Accès accordés** : **Bureau à distance**, **Terminal**, **Fichiers**. Au
-   moins un.
+   serveur. Sur la capture : « Prestataire Factures Pro ».
+2. **Validité** : **1 heure**, **8 heures** (par défaut), **24 heures**,
+   **7 jours** ou **30 jours**.
+3. **Accès accordés** : **Bureau à distance** (coché par défaut),
+   **Terminal**, **Fichiers**. Au moins un.
 4. **Consentement de l'utilisateur de la machine** :
    **Demander l'autorisation (recommandé)**, **Notifier seulement** ou
    **Aucune notification**.
@@ -134,8 +137,10 @@ accès et leur date d'expiration.
 
 ### Astuces
 
-- Partagez le seul **Bureau à distance** : la page de partage de MeshCentral
-  n'affiche alors pas sa barre latérale de navigation.
+- Ne cochez qu'un seul accès, par exemple **Bureau à distance** : la page de
+  partage de MeshCentral n'affiche alors pas sa barre latérale de navigation.
+  Un encadré de la fenêtre le rappelle. Une barre supérieure (bouton
+  Connecter, état) reste toutefois présente : le lien ne peut pas la masquer.
 - L'iframe ne s'affiche que si le serveur l'autorise (`allowFraming` et
   `allowedFramingOrigins`). Le lien direct fonctionne dans tous les cas. Voir
   [Configuration du serveur](Configuration-du-serveur).
@@ -202,16 +207,18 @@ par erreur.
 
 Mesh Control peut vous prévenir dès qu'une machine hors ligne se reconnecte.
 
-![Liste des machines : PORTABLE-03 attendue, avec sa cloche ; bandeau « PORTABLE-02 est de retour en ligne »](images/fr/notify-when-back.png)
+![Liste des machines : PORTABLE-03 attendue, avec sa cloche ; bandeau annonçant le retour en ligne de PORTABLE-02](images/fr/notify-when-back.png)
 
 Pour poser l'alerte, sur une machine hors ligne :
 - clic droit, puis **Me prévenir à son retour** ;
 - ou, au survol de la ligne, cliquez sur la cloche.
 
-1. Une cloche remplace le point d'état de la machine attendue.
-2. Quand elle se reconnecte, une notification du système l'annonce. Si la
-   fenêtre est ouverte, un bandeau le dit aussi : « « PORTABLE-02 » est de
-   retour en ligne. »
+1. Une cloche remplace le point d'état de la machine attendue, ici
+   PORTABLE-03.
+2. Quand une machine attendue se reconnecte, ici PORTABLE-02, une
+   notification du système l'annonce. Si la fenêtre est ouverte, un bandeau
+   le dit aussi : « « PORTABLE-02 » est de retour en ligne. » La cloche de
+   PORTABLE-02 a disparu : l'alerte a sonné.
 
 - Sous Windows, un clic sur la notification ouvre le bureau à distance de la
   machine.

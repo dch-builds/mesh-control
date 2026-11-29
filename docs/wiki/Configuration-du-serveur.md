@@ -1,6 +1,6 @@
 Cette page dit ce que Mesh Control attend de votre serveur MeshCentral, et ce qui se passe quand une option manque. Elle s'adresse surtout à l'administrateur du serveur.
 
-![Menu contextuel de COMPTA-01 : Terminal SSH, Processus, Partager un lien et Informations système dépendent du serveur](images/fr/device-menu.png)
+![Menu contextuel de COMPTA-01 : Terminal SSH, Processus, Partager un lien, Renommer et Informations système dépendent du serveur](images/fr/device-menu.png)
 
 Mesh Control ne contient aucun code MeshCentral : il dialogue avec le serveur
 par ses interfaces publiées, comme l'interface web. Plusieurs entrées du menu

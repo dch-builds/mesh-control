@@ -28,8 +28,9 @@ Le bouton situé à droite du tri, dans la barre d'outils, passe d'une dispositi
 
 Pour replier un dossier, cliquez sur son en-tête. Le bouton en chevron, tout à
 droite de la barre d'outils, replie ou déplie tous les dossiers affichés
-(**Replier tous les dossiers**, **Déplier tous les dossiers**). Les dossiers
-repliés sont retenus d'un lancement à l'autre.
+(**Replier tous les dossiers**, **Déplier tous les dossiers**). Il n'apparaît
+que si plusieurs dossiers sont affichés. Les dossiers repliés sont retenus d'un
+lancement à l'autre.
 
 Le bouton **Rafraîchir**, en haut à droite, relit la liste auprès du serveur.
 
@@ -175,6 +176,10 @@ retenue.
 - **Épingler en haut du volet**, ou **Désépingler** ;
 - **Masquer ce dossier**.
 
+Le nombre entre parenthèses indique combien de machines sont concernées : sur
+la capture, le dossier **Télétravail** compte deux machines en ligne et trois
+hors ligne.
+
 Les actions sur les machines sont aussi proposées sur les vues **Favoris**,
 **Récentes** et **En session**. Elles ne le sont pas sur
 **Toutes les machines**, pour éviter de toucher tout le parc par mégarde.
@@ -264,18 +269,21 @@ raccourcis clavier sont rappelés à droite.
 
 Les entrées qui passent par l'agent (bureau, terminal, fichiers, envoi,
 alimentation, processus, URL) sont grisées quand la machine est hors ligne ou
-sans agent. Le réveil, les favoris, le partage, le renommage, les informations
-système et la page web restent proposés pour une machine hors ligne.
+sans agent. **Terminal SSH**, qui passe par le serveur, n'est grisé que pour
+une machine hors ligne. Le réveil, l'alerte de retour, les favoris, le partage,
+le renommage, la copie du nom, les informations système et la page web restent
+proposés pour une machine hors ligne.
 
 ## Actions rapides au survol
 
-Au survol d'une ligne, des boutons apparaissent à droite :
+Au survol d'une ligne, des boutons en forme d'icônes apparaissent à droite,
+juste avant l'étoile. Leur info-bulle donne leur rôle :
 
 - machine en ligne : **Bureau à distance**, **Terminal** et **Fichiers** ;
 - machine hors ligne : **Réveiller (Wake-on-LAN)** et une cloche,
   **Me prévenir à son retour en ligne**.
 
-![Ligne ACCUEIL-01 survolée, encadrée](images/fr/device-list-hover.png)
+![Ligne ACCUEIL-01 survolée et encadrée : trois icônes à droite pour le bureau à distance, le terminal et les fichiers](images/fr/device-list-hover.png)
 
 - Un clic sur un de ces boutons sélectionne aussi la ligne.
 - L'étoile, toujours visible, épingle ou retire la machine des favoris.

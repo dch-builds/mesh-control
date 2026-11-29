@@ -50,13 +50,14 @@ settings, and each one can also be changed during the session: see
 - **Opening sessions**: how a new remote desktop session is shown. In full
   screen, move the mouse to the top of the screen to slide the toolbar down;
   Ctrl+Shift+F exits.
-- **Group sessions in tabs**: sessions open as tabs in a single window. Uncheck
-  the box to open each session in its own window. The choice applies to new
+- **Group sessions in tabs**: sessions open as tabs in a single window. The box
+  is checked by default; it is unchecked in the screenshot. Uncheck it to open
+  each session in its own window. The choice applies to new
   sessions. See [Quick search and tabs](Quick-search-and-tabs).
 
 ## Appearance
 
-![Appearance section of the settings pane, language list](images/en/settings-appearance.png)
+![Appearance section of the settings pane: language, dark theme and list density](images/en/settings-appearance.png)
 
 "Language, theme and list density, for the whole application."
 
@@ -99,7 +100,9 @@ Markers 3 to 5 of the previous screenshot.
    right-click the notification area icon, then click **Quit**.
 4. **Start with Windows**: Mesh Control starts when you sign in to Windows,
    minimized in the notification area, about twenty seconds after you sign in.
-   No administrator rights are needed.
+   No administrator rights are needed. The box is unchecked by default. It
+   shows the actual state of the computer: in the screenshot, it is checked
+   because automatic start was already on for the computer used.
 5. **Start minimized in the notification area**: the window stays hidden at
    startup and the connection is made in the background. Without a server
    address, the window opens anyway.
@@ -135,7 +138,8 @@ Markers 3 to 7 of the previous screenshot. The first line shows the account:
 4. **Two-factor code**: the trust state of this computer.
    - "The two-factor code is asked at every sign-in."
    - "This computer is remembered until …": trusted device cookie, valid for
-     the duration set by the server.
+     the duration set by the server (in the screenshot: until 29/12/2026; the
+     date follows your system's regional format).
    - "This computer is trusted with no time limit (token “…”).": login token.
 5. **Always trust this computer**: creates a login token dedicated to this
    computer. It replaces the two-factor code and does not expire. The button
@@ -155,7 +159,8 @@ second factor is detailed in
 
 ![Updates and Diagnostics sections of the settings pane](images/en/settings-updates.png)
 
-1. **Check for updates at startup** (checked by default): after signing in,
+1. **Check for updates at startup** (checked by default, unchecked in the
+   screenshot): after signing in,
    Mesh Control checks whether a newer version exists and offers it.
    "Installing closes and restarts the application."
 2. **Check now**: checks right away, and even offers a version you had put off

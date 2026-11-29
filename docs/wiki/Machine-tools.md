@@ -4,7 +4,7 @@ A machine's menu gathers its administration tools: processes, system
 information, share links, opening a URL, the MeshCentral web page, power
 actions, and back-online alerts.
 
-![Machine context menu: SSH terminal, Processes…, Share a link…, System information…](images/en/device-menu.png)
+![Context menu of ACCT-01: SSH terminal, Processes…, Share a link…, System information…](images/en/device-menu.png)
 
 To open it, right-click the machine in the list. Some entries need the machine
 to be online with an agent; the others go through the server and remain
@@ -30,11 +30,12 @@ end them.
 To open it: right-click the machine, then **Processes…**. From the remote
 desktop: Ctrl+Shift+P.
 
-1. **Search**: by process name, PID, or user, ignoring accents and case.
+1. The search box: by process name, PID, or user, ignoring accents and case.
    Ctrl+F puts the cursor there, Esc clears it.
-2. **Chips**: **All**, **Users** (the programs you usually end), or
-   **System** (system and service processes, to end with care). Their counts
-   follow the search.
+2. The chips: **All**, **Users** (the programs you usually end, active in the
+   screenshot), or **System** (system and service processes, to end with
+   care). Their counts follow the search, and the title shows how many
+   processes are listed, for example "9 of 25 processes shown".
 3. **Auto**: reloads the list every 5 seconds.
 4. **Refresh**: reloads the list now (F5).
 5. **End**: ends the selected processes (Del).
@@ -97,11 +98,12 @@ To open it: right-click the machine, then **Share a link…**. The link is
 created on the server: the machine can be offline at that time.
 
 Under **NEW SHARE**:
-1. **Guest name**: required. It appears in the server logs.
-2. **Valid for**: **1 hour**, **8 hours**, **24 hours**, **7 days**, or
-   **30 days**.
-3. **Access granted**: **Remote desktop**, **Terminal**, **Files**. At least
-   one.
+1. **Guest name**: required. It appears in the server logs. In the
+   screenshot: "Invoice Pro contractor".
+2. **Valid for**: **1 hour**, **8 hours** (the default), **24 hours**,
+   **7 days**, or **30 days**.
+3. **Access granted**: **Remote desktop** (checked by default), **Terminal**,
+   **Files**. At least one.
 4. **Consent of the machine's user**: **Ask for permission (recommended)**,
    **Notify only**, or **No notification**.
 5. **View only (the recipient cannot interact)**: set at creation, and cannot
@@ -128,8 +130,10 @@ and expiry date.
 
 ### Tips
 
-- Share **Remote desktop** only: MeshCentral's sharing page then does not show
-  its navigation sidebar.
+- Check a single type of access, **Remote desktop** for example: MeshCentral's
+  sharing page then does not show its navigation sidebar. A note in the
+  window reminds you of this. A top bar (Connect button, status) still
+  remains: the link cannot hide it.
 - The iframe only displays if the server allows it (`allowFraming` and
   `allowedFramingOrigins`). The direct link works in all cases. See
   [Server requirements](Server-requirements).
@@ -192,15 +196,18 @@ For a whole folder: show the sidebar, right-click the folder, then
 
 Mesh Control can tell you as soon as an offline machine reconnects.
 
-![Device list: LAPTOP-03 awaited, with its bell; banner "LAPTOP-02 is back online"](images/en/notify-when-back.png)
+![Device list: LAPTOP-03 awaited, with its bell; banner announcing that LAPTOP-02 is back online](images/en/notify-when-back.png)
 
 To set the alert on an offline machine:
 - right-click, then **Notify me when it is back**;
 - or hover over the row and click the bell.
 
-1. A bell replaces the status dot of the machine you are waiting for.
-2. When it reconnects, a system notification tells you. If the window is
-   open, a banner says it too: "“LAPTOP-02” is back online."
+1. A bell replaces the status dot of the machine you are waiting for, here
+   LAPTOP-03.
+2. When a machine you are waiting for reconnects, here LAPTOP-02, a system
+   notification tells you. If the window is open, a banner says it too:
+   "“LAPTOP-02” is back online." LAPTOP-02's bell is gone: the alert has
+   fired.
 
 - On Windows, clicking the notification opens the machine's remote desktop.
 - The alert fires only once, then clears itself.

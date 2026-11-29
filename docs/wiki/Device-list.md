@@ -27,7 +27,8 @@ two layouts. Its tooltip reads **Show the sidebar** or
 
 To collapse a folder, click its header. The chevron button at the far right of
 the toolbar collapses or expands every folder shown (**Collapse all folders**,
-**Expand all folders**). Collapsed folders are remembered between launches.
+**Expand all folders**). It only appears when several folders are shown.
+Collapsed folders are remembered between launches.
 
 The **Refresh** button, at the top right, reloads the list from the server.
 
@@ -162,6 +163,10 @@ filter.
 - **Pin to the top of the pane**, or **Unpin**;
 - **Hide this folder**.
 
+The number in parentheses tells how many machines are concerned: in the
+screenshot, the **Remote workers** folder has two machines online and three
+offline.
+
 The machine actions are also offered on the **Favorites**, **Recent** and
 **In session** views. They are not offered on **All machines**, so that you
 don't act on the whole fleet by mistake.
@@ -245,18 +250,21 @@ on the right.
 
 Items that go through the agent (desktop, terminal, files, send files, power,
 processes, URL) are grayed out when the machine is offline or has no agent.
-Wake-up, favorites, sharing, renaming, system information and the web page
-remain available for an offline machine.
+**SSH terminal**, which goes through the server, is grayed out only for an
+offline machine. Wake-up, the back-online alert, favorites, sharing, renaming,
+copying the name, system information and the web page remain available for an
+offline machine.
 
 ## Quick actions on hover
 
-When you hover over a row, buttons appear on the right:
+When you hover over a row, icon buttons appear on the right, just before the
+star. Their tooltip tells what they do:
 
 - online machine: **Remote desktop**, **Terminal** and **Files**;
 - offline machine: **Wake up (Wake-on-LAN)** and a bell,
   **Notify me when it is back online**.
 
-![The FRONTDESK-01 row under the mouse, outlined](images/en/device-list-hover.png)
+![The FRONTDESK-01 row under the mouse, outlined: three icons on the right for remote desktop, terminal and files](images/en/device-list-hover.png)
 
 - Clicking one of these buttons also selects the row.
 - The star, always visible, pins the machine to or removes it from favorites.

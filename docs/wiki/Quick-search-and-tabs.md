@@ -42,14 +42,16 @@ Ctrl+Shift+W.
 
 1. Highlight the machine, then press Tab. The → key does the same when the
    cursor is at the end of the text.
-2. The banner at the top (1) shows the selected machine. The list (2) offers
+2. The banner at the top (1) shows the selected machine, for example
+   "ACCT-04 · choose an action". The list (2) offers
    the same actions as right-clicking in the [device list](Device-list):
    **Remote desktop**, **Terminal**, **Files**, **Send files**,
    **SSH terminal**, **Open web page**, **System information**,
    **Processes**, **Open a URL**, **Wake up**, **Restart**, **Sleep**,
    **Shut down**, **Add to favorites** (or **Remove from favorites**),
    **Share a link**, **Rename** and **Copy name**.
-3. Type to filter the actions, then press Enter to run the highlighted one.
+3. Type in the **Search for an action…** box to filter the actions, then press
+   Enter to run the highlighted one.
 4. To go back to the machines, press Esc, or ← when the cursor is at the start
    of the text.
 

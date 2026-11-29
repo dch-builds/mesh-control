@@ -40,7 +40,9 @@ The session opens in a tab or in its own window, depending on your settings
 5. **Search**: search the scrollback.
 6. **Reconnect**: reopens the session.
 
-The toolbar also has **Paste**, **Copy**, and the ⛶ full-screen button.
+The toolbar also has **Paste**, **Copy**, and the ⛶ full-screen button. Next
+to the machine name, a badge shows the session status: **Connecting…**,
+**Connected**, or **Session closed**.
 
 **Available shells**
 
@@ -70,9 +72,10 @@ Mesh Control writes its own messages in gray, after a chevron (»):
 
 ## SSH terminal
 
-![SSH credentials banner in the SSH terminal of SRV-WEB01, username admin entered](images/en/ssh-login.png)
+![SSH credentials banner in the SSH terminal of SRV-WEB01, username admin and password entered](images/en/ssh-login.png)
 
-When the session opens, the **SSH credentials** banner appears:
+When the session opens, the status shows **Authentication required** and the
+**SSH credentials** banner appears:
 
 1. **Username**: the SSH account on the machine, for example `admin`.
 2. **Password**.

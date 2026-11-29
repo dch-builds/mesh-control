@@ -107,7 +107,7 @@ pendant les transferts.
 
 Le double volet montre votre poste à gauche et la machine à droite.
 
-![Double volet : ce poste à gauche, SRV-FICHIERS à droite, envoi en cours](images/fr/files-dual-pane.png)
+![Double volet : ce poste à gauche, SRV-FICHIERS à droite, deux fichiers envoyés](images/fr/files-dual-pane.png)
 
 1. **Double volet** : active ou désactive les deux volets. Le choix est retenu
    pour les fenêtres suivantes.
@@ -120,8 +120,8 @@ Le double volet montre votre poste à gauche et la machine à droite.
    affiché de la machine.
 4. La flèche vers la gauche télécharge la sélection de la machine dans le
    dossier affiché de votre poste.
-5. Le volet de la machine.
-6. Le panneau des transferts.
+5. Le volet de la machine, ici SRV-FICHIERS.
+6. Le panneau des transferts, ici avec les deux fichiers envoyés.
 
 Vous pouvez aussi glisser des éléments d'un volet à l'autre. Au-dessus du
 volet de votre poste, les fichiers de la machine affichent le message
@@ -129,7 +129,10 @@ volet de votre poste, les fichiers de la machine affichent le message
 
 ## Nouveau dossier, renommer, supprimer
 
-![Menu contextuel d'un dossier de SRV-FICHIERS](images/fr/files-menu.png)
+![Menu contextuel du dossier Comptabilité de SRV-FICHIERS](images/fr/files-menu.png)
+
+Le clic droit sur un dossier propose **Ouvrir**, **Télécharger…**,
+**Renommer…**, **Supprimer…** et **Copier le chemin**.
 
 - Pour créer un dossier, cliquez sur **Nouveau dossier**, tapez son nom, puis
   cliquez sur **Créer**. Il est créé dans le dossier affiché.
@@ -149,7 +152,7 @@ La liste est relue après chaque opération.
 La fenêtre **Envoyer des fichiers** envoie les mêmes fichiers à plusieurs
 machines en parallèle.
 
-![Fenêtre Envoyer des fichiers : fichiers, appareils et destination](images/fr/send-files.png)
+![Fenêtre Envoyer des fichiers : deux fichiers, trois appareils cochés, destinations Windows et Linux](images/fr/send-files.png)
 
 ### Ouvrir la fenêtre d'envoi
 
@@ -175,13 +178,14 @@ Suivez les trois étapes numérotées dans la fenêtre :
    cliquez sur **Ajouter des fichiers…** ou **Ajouter un dossier…**. La croix
    d'une ligne la retire ; **Tout retirer** vide la liste.
 2. **Appareils** : cochez les machines. Seules les machines en ligne avec un
-   agent sont proposées ; les autres sont comptées, par exemple « 2 hors ligne
+   agent sont proposées ; les autres sont comptées, par exemple « 8 hors ligne
    non listés ». Le champ de recherche filtre par nom, dossier ou système. Un
    clic sur la ligne coche ou décoche la machine. **Tout sélectionner** coche
    les machines affichées, **Aucun** décoche tout.
 3. **Destination** : un chemin complet par famille de système, **Windows**
    (`C:\Users\Public\Downloads` par défaut) et **Linux / macOS** (`/tmp` par
-   défaut). Seuls les champs utiles aux machines cochées s'affichent. **Créer le
+   défaut). Seuls les champs utiles aux machines cochées s'affichent : sur la
+   capture, les deux, car SRV-WEB01 est sous Linux. **Créer le
    dossier s'il n'existe pas** est coché par défaut. Un fichier du même nom
    déjà présent est remplacé.
 

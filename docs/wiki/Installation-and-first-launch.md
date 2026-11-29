@@ -60,8 +60,9 @@ is filled in for you.
    Add `:port` if the server does not listen on the usual HTTPS port, for
    example `mesh.example.com:4430`. An `https://` prefix or a trailing slash
    pasted from the browser is removed.
-2. **The server uses a self-signed certificate**: check this box only if the
-   server certificate is not trusted by the system (see below).
+2. **The server uses a self-signed certificate**: unchecked by default. Check
+   this box only if the server certificate is not trusted by the system (see
+   below). In the screenshot, it is checked for the demo server.
 3. **Continue**: Mesh Control checks that the server responds ("Checking
    mesh.example.com…"), then shows the sign-in screen. If it fails, the
    message appears under the button: see
@@ -97,8 +98,8 @@ middle of the network therefore cannot impersonate your server.
 ## Two-factor code
 
 If your account requires a second factor, the server asks for it after the
-password. The message "This account requires a two-factor code." appears and
-the sign-in screen expands:
+password. The message "This account requires a two-factor code." appears
+under the **Sign in** button and the sign-in screen expands:
 
 ![Sign-in screen with the two-factor code field](images/en/login-two-factor.png)
 
@@ -124,7 +125,8 @@ duration set by the server (30 days by default).
 
 - When it expires, the server asks for a code again, once.
 - The state is shown in **Settings** › **Account**, for example "This computer
-  is remembered until 12/28/2026."
+  is remembered until 29/12/2026." (the date follows your system's regional
+  format).
 - If the server refuses to remember the computer, the message "The server does
   not allow remembering this computer." appears.
 
@@ -138,11 +140,12 @@ expire.
 ![Server and Account sections of the settings pane](images/en/settings-account.png)
 
 To create the token, sign in, open the settings (⚙ button at the top right),
-then scroll down to the **Account** section:
+then scroll down to the **Account** section. Markers 1 to 3 are described in
+[Settings](Settings#server).
 
-4. The state of this computer: "The two-factor code is asked at every
-   sign-in.", "This computer is remembered until…" or "This computer is
-   trusted with no time limit".
+4. The state of this computer, under **Two-factor code**: "The two-factor code
+   is asked at every sign-in.", "This computer is remembered until…" (as in the
+   screenshot) or "This computer is trusted with no time limit".
 5. **Always trust this computer**: creates the token. The message "This
    computer is trusted: no more codes to enter." confirms it. The token is
    named "Mesh Control —" followed by your computer name: that is the name it
@@ -165,7 +168,8 @@ with a token.
 
 ![Quick search and Behavior sections of the settings pane](images/en/settings-behavior.png)
 
-In **Settings** › **Behavior**:
+In **Settings** › **Behavior** (markers 1 and 2 are about
+[quick search](Settings#quick-search)):
 
 3. **Keep the application in the notification area** (checked by default): the
    window's close button minimizes Mesh Control instead of quitting it. The
@@ -175,7 +179,9 @@ In **Settings** › **Behavior**:
 4. **Start with Windows**: Mesh Control starts when you sign in to Windows,
    minimized in the notification area. Its icon appears about twenty seconds
    later: this delay lets Windows finish starting up. No administrator rights
-   are needed.
+   are needed. The box is unchecked by default. It shows the actual state of
+   the computer: in the screenshot, it is checked because automatic start was
+   already on for the computer used.
 5. **Start minimized in the notification area**: every time it starts, the
    window stays hidden and the connection is made in the background.
 
@@ -201,10 +207,13 @@ then in the menu bar.
 
 ![Updates and Diagnostics sections of the settings pane](images/en/settings-updates.png)
 
-1. **Check for updates at startup** (checked by default): after signing in,
-   Mesh Control checks whether a newer version exists.
+1. **Check for updates at startup** (checked by default, unchecked in the
+   screenshot): after signing in, Mesh Control checks whether a newer version
+   exists.
 2. **Check now**: runs the check right away. If nothing new is published, the
    message "Mesh Control … is up to date." appears.
+
+Markers 3 to 5 are described in [Settings](Settings#diagnostics).
 
 When a version is available, the "Mesh Control … is available" window opens.
 It shows the installed version, the download size and, when there are any, the

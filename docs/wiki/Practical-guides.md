@@ -18,7 +18,9 @@ image lags and the mouse no longer keeps up.
 ![LAPTOP-01 remote desktop in Troubleshooting mode, Sharp image button in the toolbar](images/en/remote-desktop-troubleshoot.png)
 
 1. Open the remote desktop of LAPTOP-01: double-click the row, or press Enter.
-2. In the toolbar's quality list, choose **Troubleshooting**. If Mesh Control
+2. In the toolbar's quality list, choose **Troubleshooting**. The frame rate
+   list switches to **5 fps**, grayed out, and a text on the right of the bar
+   reminds you of the **Sharp image** shortcut. If Mesh Control
    detects a saturated link, a banner, "Slow connection: the image is lagging
    behind.", also offers **Switch to troubleshooting mode**.
 3. To read some text, an error message for example, click **Sharp image**, or
@@ -39,7 +41,7 @@ sessions is set in [Settings](Settings).
 The new printer driver, `printer-driver-v5.2.zip`, must reach ACCT-01, ACCT-02,
 and ACCT-03.
 
-![Send files window: one file, three devices checked, Windows destination](images/en/send-files-multiple.png)
+![Send files window: one file, three devices checked, Windows destination, Send to 3 devices button outlined](images/en/send-files-multiple.png)
 
 1. In the list, click ACCT-01, then Ctrl+click ACCT-02 and ACCT-03.
 2. In the bar that appears below the list, click **Send files**.
@@ -49,10 +51,11 @@ and ACCT-03.
    if needed; offline machines are not listed.
 5. Step 3, **Destination**: check the target folder. Mesh Control suggests the
    last folder used, initially `C:\Users\Public\Downloads` for Windows and
-   `/tmp` for Linux and macOS. Leave
+   `/tmp` for Linux and macOS. Here, only the **Windows** field is shown:
+   the three machines run Windows. Leave
    **Create the folder if it does not exist** checked. An existing file with
    the same name is replaced.
-6. Click **Send to 3 devices**. Progress is shown machine by machine, four
+6. Click **Send to 3 devices**, outlined in the screenshot. Progress is shown machine by machine, four
    machines at a time.
 7. If a machine fails, **Retry failed** sends again. It resumes after the files
    already received.
@@ -70,8 +73,8 @@ wake them up in one go.
 
 ![Sidebar shown, Accounting folder menu open on Wake up offline machines (3)](images/en/folder-wake-menu.png)
 
-1. Show the folder sidebar: the **Show the sidebar** button, at the top of
-   the list.
+1. Show the folder sidebar: the **Show the sidebar** button, at the top
+   right of the list.
 2. Right-click the "Accounting" folder.
 3. Choose **Wake up offline machines (3)**. The number is the count of offline
    machines in the folder.
@@ -95,7 +98,7 @@ For details: [Machine tools](Machine-tools), "Power" section, and
 LAPTOP-02 has been offline since yesterday. You need to work on it as soon as
 its user turns it back on.
 
-![Device list: bell on LAPTOP-03, banner "LAPTOP-02 is back online"](images/en/notify-when-back.png)
+![Device list: bell on LAPTOP-03, banner announcing that LAPTOP-02 is back online](images/en/notify-when-back.png)
 
 1. Find LAPTOP-02 in the list: press Ctrl+F, then type `laptop`.
 2. Hover over its row and click the bell. Or right-click, then
@@ -106,8 +109,9 @@ its user turns it back on.
 5. When the laptop reconnects, a notification tells you. On Windows, click it:
    the remote desktop of LAPTOP-02 opens.
 
-The alert fires only once. In the screenshot, LAPTOP-03 is still awaited
-(bell), and LAPTOP-02 has just come back (banner).
+The alert fires only once. In the screenshot, LAPTOP-03 is still awaited,
+with its bell (mark 1); LAPTOP-02 has just come back, as the banner says
+(mark 2).
 
 For details: [Machine tools](Machine-tools), "Notify me when it is back"
 section.
@@ -122,9 +126,11 @@ Requirement: SSH enabled on the MeshCentral server (see
 
 ![SSH terminal of SRV-WEB01, SSH credentials banner filled in](images/en/ssh-login.png)
 
-1. Right-click SRV-WEB01, then **SSH terminal**.
-2. In the **SSH credentials** banner, enter the **Username**, here `admin`,
-   and the **Password**.
+Right-click SRV-WEB01, then **SSH terminal**. The window opens with the
+**Authentication required** label and the **SSH credentials** banner:
+
+1. Enter the **Username**, here `admin`.
+2. Enter the **Password**.
 3. If you often come back to this server, check **Remember on the server**:
    later connections will not ask again.
 4. Click **Sign in**, or press Enter.
@@ -147,23 +153,23 @@ afternoon. They have no MeshCentral account.
 
 ![Share access window for ACCT-02, guest Invoice Pro contractor, valid for 8 hours](images/en/share-link.png)
 
-1. Right-click ACCT-02, then **Share a link…**.
-2. **Guest name**: "Invoice Pro contractor". It will appear in the server
+Right-click ACCT-02, then **Share a link…**. Under **NEW SHARE**:
+
+1. **Guest name**: "Invoice Pro contractor". It will appear in the server
    logs.
-3. **Valid for**: **8 hours**, the length of the job.
-4. **Access granted**: leave only **Remote desktop**. Add **Files** if they
+2. **Valid for**: **8 hours**, the length of the job.
+3. **Access granted**: leave only **Remote desktop**. Add **Files** if they
    need to drop off an update.
-5. **Consent of the machine's user**: keep
+4. **Consent of the machine's user**: keep
    **Ask for permission (recommended)**. The person sitting at ACCT-02 accepts
    the connection to their screen.
+5. **View only (the recipient cannot interact)**: leave it cleared for a
+   repair job. For a simple demonstration, check it: the contractor sees the
+   screen but cannot act on it.
 6. Click **Create link**, then **Copy**, next to **Direct link**. Send the link
    to the contractor, and to them only.
 7. Once the job is done, click **Revoke** next to the link, under
    **ACTIVE SHARES**. Otherwise, the link expires on its own at the end of its
    validity.
-
-For a simple demonstration, check
-**View only (the recipient cannot interact)**: the contractor sees the screen
-but cannot act on it.
 
 For details: [Machine tools](Machine-tools), "Share a link" section.

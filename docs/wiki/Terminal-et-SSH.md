@@ -41,6 +41,8 @@ réglages (voir [Recherche rapide et onglets](Recherche-rapide-et-onglets)).
 6. **Reconnecter** : rouvre la session.
 
 La barre propose aussi **Coller**, **Copier** et le bouton ⛶ du plein écran.
+À côté du nom de la machine, une pastille donne l'état de la session :
+**Connexion…**, **Connecté** ou **Session fermée**.
 
 **Les shells proposés**
 
@@ -71,9 +73,10 @@ Mesh Control écrit ses propres messages en gris, précédés d'un chevron (») 
 
 ## Terminal SSH
 
-![Bandeau Identifiants SSH du terminal SSH de SRV-WEB01, utilisateur admin saisi](images/fr/ssh-login.png)
+![Bandeau Identifiants SSH du terminal SSH de SRV-WEB01, utilisateur admin et mot de passe saisis](images/fr/ssh-login.png)
 
-À l'ouverture, le bandeau **Identifiants SSH** s'affiche :
+À l'ouverture, l'état affiche **Authentification requise** et le bandeau
+**Identifiants SSH** s'affiche :
 
 1. **Utilisateur** : le compte SSH de la machine, par exemple `admin`.
 2. **Mot de passe**.

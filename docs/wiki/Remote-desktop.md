@@ -65,7 +65,10 @@ Without leaving the session, the **⋯** menu also opens **Terminal**
 
 ## Quality, frame rate and scale
 
-The quality sets how much the image is compressed:
+![Image quality list open on ACCT-01: Troubleshooting, Low, Balanced, High, Fluid](images/en/remote-desktop-quality.png)
+
+The quality sets how much the image is compressed. Click its list, right after
+the machine name in the toolbar, then choose:
 
 | Quality | Use |
 |---|---|
@@ -192,7 +195,7 @@ keeps for itself go through the **Shortcuts** menu.
 The menu follows the machine's system: one list for Windows (**Ctrl + Alt +
 Del**, **Alt + Tab**, **Win**, **Win + D**, **Win + R**, **Win + L**…),
 another for Linux (**Ctrl + Alt + T**, TTY consoles…). The **EDITING** section
-offers copy, paste, cut, select all, undo and save.
+offers copy, paste, cut, select all, undo, save and **Esc**.
 
 ### Ctrl+Alt+Del
 
@@ -224,8 +227,9 @@ in the toolbar.
 ![Display menu open on ACCT-01](images/en/remote-desktop-displays.png)
 
 1. Click the display button.
-2. Choose a display, or **All displays** to see them combined in a single
-   image.
+2. Choose a display (**Display 1 — 1920×1080**, **Display 2 — 1920×1080**…),
+   or **All displays** to see them combined in a single image. A check mark
+   shows the display you are viewing.
 
 Ctrl+Shift+← and Ctrl+Shift+→ move from one display to the next, **All
 displays** included. These shortcuts are only caught on a machine with several
@@ -315,12 +319,12 @@ physical access. See [Device list](Device-list).
 
 The status bar, below the image, updates every second:
 
-- latency, the round trip to the machine, for example **Latency 71 ms**;
-- throughput of the image stream, for example **Throughput 176 KB/s**;
+- latency, the round trip to the machine, for example **Latency 42 ms**;
+- throughput of the image stream, for example **Throughput 178 KB/s**;
 - resolution of the image received, for example `1920 × 1080`. At a reduced
   scale, the scale follows: `960 × 540 · 50%`;
 - on the right, the data received since the session started, for example
-  **964 KB received**;
+  **972 KB received**;
 - during a drag and drop upload: the current file, its progress and the
   **Cancel** button.
 

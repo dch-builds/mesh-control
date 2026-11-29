@@ -70,7 +70,10 @@ web MeshCentral** (Ctrl+Maj+W) et **Informations système…**.
 
 ## Qualité, fluidité et échelle
 
-La qualité choisit la compression de l'image :
+![Liste Qualité d'image ouverte sur COMPTA-01 : Dépannage, Basse, Équilibrée, Haute, Fluide](images/fr/remote-desktop-quality.png)
+
+La qualité choisit la compression de l'image. Cliquez sur sa liste, juste
+après le nom de la machine dans la barre d'outils, puis choisissez :
 
 | Qualité | Usage |
 |---|---|
@@ -201,8 +204,8 @@ que votre poste garde pour lui passent par le menu **Raccourcis**.
 Le menu s'adapte au système de la machine : une liste pour Windows (**Ctrl +
 Alt + Suppr**, **Alt + Tab**, **Win**, **Win + D**, **Win + R**, **Win + L**…),
 une autre pour Linux (**Ctrl + Alt + T**, consoles TTY…). La section
-**ÉDITION** propose copier, coller, couper, tout sélectionner, annuler et
-enregistrer.
+**ÉDITION** propose copier, coller, couper, tout sélectionner, annuler,
+enregistrer et **Échap**.
 
 ### Ctrl+Alt+Suppr
 
@@ -234,8 +237,9 @@ apparaît dans la barre d'outils.
 ![Menu des écrans ouvert sur COMPTA-01](images/fr/remote-desktop-displays.png)
 
 1. Cliquez sur le bouton d'écran.
-2. Choisissez un écran, ou **Tous les écrans** pour les voir réunis en une
-   seule image.
+2. Choisissez un écran (**Écran 1 — 1920×1080**, **Écran 2 — 1920×1080**…),
+   ou **Tous les écrans** pour les voir réunis en une seule image. Une coche
+   marque l'écran affiché.
 
 Ctrl+Maj+← et Ctrl+Maj+→ passent d'un écran à l'autre, **Tous les écrans**
 compris. Ces raccourcis ne sont captés que sur une machine à plusieurs écrans.
@@ -329,8 +333,8 @@ Voir [Liste des appareils](Liste-des-appareils).
 La barre d'état, sous l'image, se met à jour chaque seconde :
 
 - la latence, temps d'aller-retour avec la machine, par exemple **Latence
-  71 ms** ;
-- le débit du flux d'images, par exemple **Débit 176 Ko/s** ;
+  32 ms** ;
+- le débit du flux d'images, par exemple **Débit 177 Ko/s** ;
 - la résolution de l'image reçue, par exemple `1920 × 1080`. À échelle réduite,
   l'échelle suit : `960 × 540 · 50 %` ;
 - à droite, le volume reçu depuis le début de la session, par exemple

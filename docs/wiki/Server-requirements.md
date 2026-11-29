@@ -1,6 +1,6 @@
 This page explains what Mesh Control expects from your MeshCentral server, and what happens when an option is missing. It is mainly meant for the server administrator.
 
-![Context menu of ACCT-01: SSH terminal, Processes, Share a link and System information depend on the server](images/en/device-menu.png)
+![Context menu of ACCT-01: SSH terminal, Processes, Share a link, Rename and System information depend on the server](images/en/device-menu.png)
 
 Mesh Control contains no MeshCentral code: it talks to the server through its
 published interfaces, like the web interface does. Several entries in a

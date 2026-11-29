@@ -61,9 +61,10 @@ adresse n'est préremplie.
    `mesh.example.com`. Ajoutez `:port` si le serveur n'écoute pas sur le port
    HTTPS habituel, par exemple `mesh.example.com:4430`. Un préfixe `https://`
    ou une barre finale, collés depuis le navigateur, sont retirés.
-2. **Le serveur utilise un certificat auto-signé** : cochez cette case
-   seulement si le certificat du serveur n'est pas reconnu par le système (voir
-   ci-dessous).
+2. **Le serveur utilise un certificat auto-signé** : décochée par défaut.
+   Cochez cette case seulement si le certificat du serveur n'est pas reconnu
+   par le système (voir ci-dessous). Sur la capture, elle est cochée pour le
+   serveur de démonstration.
 3. **Continuer** : Mesh Control vérifie que le serveur répond
    (« Vérification de mesh.example.com… »), puis affiche l'écran de connexion.
    En cas d'échec, le message s'affiche sous le bouton : voir
@@ -100,8 +101,8 @@ réseau ne peut donc pas se faire passer pour votre serveur.
 ## Code à deux facteurs
 
 Si votre compte impose un second facteur, le serveur le réclame après le mot de
-passe. Le message « Ce compte requiert un code à deux facteurs. » s'affiche et
-l'écran de connexion s'enrichit :
+passe. Le message « Ce compte requiert un code à deux facteurs. » s'affiche
+sous le bouton **Se connecter** et l'écran de connexion s'enrichit :
 
 ![Écran de connexion avec le champ du code à deux facteurs](images/fr/login-two-factor.png)
 
@@ -127,7 +128,7 @@ poste pendant la durée fixée par le serveur (30 jours par défaut).
 
 - À l'expiration, le serveur redemande un code, une seule fois.
 - L'état s'affiche dans **Réglages** › **Compte**, par exemple « Ce poste est
-  mémorisé jusqu'au 28/12/2026. »
+  mémorisé jusqu'au 29/12/2026. »
 - Si le serveur refuse de mémoriser le poste, le message « Le serveur
   n'autorise pas à mémoriser ce poste. » s'affiche.
 
@@ -141,11 +142,13 @@ pas.
 ![Sections Serveur et Compte du volet des réglages](images/fr/settings-account.png)
 
 Pour créer le jeton, connectez-vous, ouvrez les réglages (bouton ⚙ en haut à
-droite), puis descendez jusqu'à la section **Compte** :
+droite), puis descendez jusqu'à la section **Compte**. Les repères 1 à 3 sont
+décrits dans [Réglages](Reglages#serveur).
 
-4. L'état du poste : « Le code à deux facteurs est demandé à chaque
-   connexion. », « Ce poste est mémorisé jusqu'au… » ou « Ce poste est autorisé
-   sans limite de durée ».
+4. L'état du poste, sous **Code à deux facteurs** : « Le code à deux facteurs
+   est demandé à chaque connexion. », « Ce poste est mémorisé jusqu'au… »
+   (c'est le cas sur la capture) ou « Ce poste est autorisé sans limite de
+   durée ».
 5. **Autoriser ce poste sans limite** : crée le jeton. Le message « Ce poste est
    autorisé : plus aucun code à saisir. » confirme la création. Le jeton porte
    le nom « Mesh Control — » suivi du nom de votre ordinateur : c'est sous ce
@@ -168,7 +171,8 @@ pas déjà été ouverte avec un jeton.
 
 ![Sections Recherche rapide et Comportement du volet des réglages](images/fr/settings-behavior.png)
 
-Dans **Réglages** › **Comportement** :
+Dans **Réglages** › **Comportement** (les repères 1 et 2 concernent la
+[recherche rapide](Reglages#recherche-rapide)) :
 
 3. **Garder l'application dans la zone de notification** (cochée par défaut) :
    la croix de la fenêtre réduit Mesh Control au lieu de le quitter. La
@@ -178,7 +182,9 @@ Dans **Réglages** › **Comportement** :
 4. **Démarrer avec Windows** : Mesh Control se lance à l'ouverture de votre
    session, réduit dans la zone de notification. Son icône apparaît une
    vingtaine de secondes plus tard : ce délai laisse Windows finir de démarrer.
-   Aucun droit administrateur n'est requis.
+   Aucun droit administrateur n'est requis. La case est décochée par défaut.
+   Elle reflète l'état réel du poste : sur la capture, elle est cochée parce
+   que le démarrage automatique était déjà actif sur le poste utilisé.
 5. **Démarrer réduit dans la zone de notification** : à chaque lancement, la
    fenêtre reste masquée et la connexion se fait en arrière-plan.
 
@@ -204,10 +210,13 @@ barre des menus**. L'icône se trouve alors dans la barre des menus.
 
 ![Sections Mises à jour et Diagnostic du volet des réglages](images/fr/settings-updates.png)
 
-1. **Rechercher les mises à jour au démarrage** (cochée par défaut) : après la
-   connexion, Mesh Control vérifie s'il existe une version plus récente.
+1. **Rechercher les mises à jour au démarrage** (cochée par défaut, décochée
+   sur la capture) : après la connexion, Mesh Control vérifie s'il existe une
+   version plus récente.
 2. **Rechercher maintenant** : lance la vérification tout de suite. Si rien de
    neuf n'est publié, le message « Mesh Control … est à jour. » s'affiche.
+
+Les repères 3 à 5 sont décrits dans [Réglages](Reglages#diagnostic).
 
 Quand une version est disponible, la fenêtre « Mesh Control … est disponible »
 s'ouvre. Elle indique la version installée, la taille du téléchargement et,

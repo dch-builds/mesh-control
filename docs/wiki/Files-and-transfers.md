@@ -103,7 +103,7 @@ transfers.
 
 Dual pane shows your computer on the left and the machine on the right.
 
-![Dual pane: this computer on the left, SRV-FILES on the right, upload in progress](images/en/files-dual-pane.png)
+![Dual pane: this computer on the left, SRV-FILES on the right, two files uploaded](images/en/files-dual-pane.png)
 
 1. **Dual pane**: turns the two panes on or off. Your choice is kept for the
    next windows.
@@ -116,15 +116,18 @@ Dual pane shows your computer on the left and the machine on the right.
    shown on the machine.
 4. The left arrow downloads the selection from the machine to the folder shown
    on your computer.
-5. The machine pane.
-6. The transfer panel.
+5. The machine pane, here SRV-FILES.
+6. The transfer panel, here with the two uploaded files.
 
 You can also drag items from one pane to the other. Over your computer's pane,
 the machine's files show the message **Drop to download**.
 
 ## New folder, rename, delete
 
-![Context menu of a folder on SRV-FILES](images/en/files-menu.png)
+![Context menu of the Accounting folder on SRV-FILES](images/en/files-menu.png)
+
+Right-clicking a folder offers **Open**, **Download…**, **Rename…**,
+**Delete…** and **Copy path**.
 
 - To create a folder, click **New folder**, type its name, then click
   **Create**. It is created in the folder shown.
@@ -142,7 +145,7 @@ The list is read again after each operation.
 The **Send files** window sends the same files to several machines in
 parallel.
 
-![Send files window: files, devices and destination](images/en/send-files.png)
+![Send files window: two files, three devices checked, Windows and Linux destinations](images/en/send-files.png)
 
 ### Open the send window
 
@@ -167,14 +170,14 @@ Follow the three numbered steps in the window:
    **Add folder…**. The cross on a row removes it; **Remove all** clears the
    list.
 2. **Devices**: check the machines. Only online machines with an agent are
-   listed; the others are counted, for example "2 offline devices not listed".
+   listed; the others are counted, for example "8 offline devices not listed".
    The search box filters by name, folder or system. A click on the row checks
    or clears the machine. **Select all** checks the machines shown, **None**
    clears them all.
 3. **Destination**: one full path per system family, **Windows**
    (`C:\Users\Public\Downloads` by default) and **Linux / macOS** (`/tmp` by
-   default). Only the fields needed by the checked machines are shown.
-   **Create the folder if it does not exist** is checked by default. An
+   default). Only the fields needed by the checked machines are shown: in
+   the screenshot, both, because SRV-WEB01 runs Linux. **Create the folder if it does not exist** is checked by default. An
    existing file with the same name is replaced.
 
 Then click **Send**, or **Send to 3 devices** if three machines are checked.

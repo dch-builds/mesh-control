@@ -45,7 +45,8 @@ faites Ctrl+Maj+W.
 
 1. Mettez la machine en surbrillance, puis faites Tab. La flèche → fait de
    même quand le curseur est en fin de texte.
-2. Le bandeau du haut (1) rappelle la machine choisie. La liste (2) présente
+2. Le bandeau du haut (1) rappelle la machine choisie, par exemple
+   « COMPTA-04 · choisir une action ». La liste (2) présente
    les mêmes actions que le clic droit dans la
    [liste des appareils](Liste-des-appareils) : **Bureau à distance**,
    **Terminal**, **Fichiers**, **Envoyer des fichiers**, **Terminal SSH**,
@@ -53,8 +54,8 @@ faites Ctrl+Maj+W.
    **Ouvrir une URL**, **Réveiller**, **Redémarrer**, **Mettre en veille**,
    **Éteindre**, **Ajouter aux favoris** (ou **Retirer des favoris**),
    **Partager un lien**, **Renommer** et **Copier le nom**.
-3. Tapez pour filtrer les actions, puis faites Entrée pour lancer celle en
-   surbrillance.
+3. Tapez dans le champ **Rechercher une action…** pour filtrer les actions,
+   puis faites Entrée pour lancer celle en surbrillance.
 4. Pour revenir aux machines, faites Échap, ou ← quand le curseur est en début
    de texte.
 
