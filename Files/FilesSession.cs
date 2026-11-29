@@ -100,6 +100,13 @@ public sealed class FilesSession : IDisposable
     public bool IsLoading { get; private set; }
     public TransferProgress? Transfer { get; private set; }
     public string? LastError { get; private set; }
+
+    /// <summary>
+    /// Motif d'une fermeture que l'appelant n'a pas demandée (coupure, serveur,
+    /// agent), à annoncer à l'utilisateur. Toujours nul après <see cref="Stop"/> :
+    /// une fenêtre que l'utilisateur ferme n'a rien à lui annoncer, même si une
+    /// notification d'état postée juste avant ne s'exécute qu'après.
+    /// </summary>
     public string? CloseReason { get; private set; }
 
     public event Action? StateChanged;
@@ -115,7 +122,12 @@ public sealed class FilesSession : IDisposable
     private MeshWebSocket? _socket;
     private CancellationTokenSource? _cts;
     private int _requestCounter = 1;
-    private bool _stopped;
+
+    // Fermeture demandée par l'appelant (Stop). Lue par la boucle de réception
+    // sur un autre fil : écrite sous _stateLock, et volatile pour les lectures
+    // faites hors du verrou.
+    private volatile bool _stopped;
+    private readonly object _stateLock = new();
 
     private readonly Channel<byte[]> _sendQueue =
         Channel.CreateUnbounded<byte[]>(new UnboundedChannelOptions { SingleReader = true });
@@ -171,7 +183,30 @@ public sealed class FilesSession : IDisposable
 
     private void SetState(FilesSessionState state)
     {
-        State = state;
+        lock (_stateLock)
+        {
+            // Une session fermée le reste : une ouverture qui s'achève après un
+            // Stop() ou une coupure ne doit pas la faire repasser à Ready.
+            if (State == FilesSessionState.Closed) return;
+            State = state;
+        }
+        _ui.Post(() => StateChanged?.Invoke());
+    }
+
+    /// <summary>
+    /// Passe la session à l'état fermé, une seule fois. Le motif n'est retenu
+    /// que si la fermeture ne vient pas de <see cref="Stop"/> : quand
+    /// l'utilisateur ferme lui-même la fenêtre, la lecture du tunnel échoue
+    /// aussi, mais ce n'est pas une coupure à lui annoncer.
+    /// </summary>
+    private void MarkClosed(string? reason)
+    {
+        lock (_stateLock)
+        {
+            if (State == FilesSessionState.Closed) return;
+            if (!_stopped) CloseReason = reason;
+            State = FilesSessionState.Closed;
+        }
         _ui.Post(() => StateChanged?.Invoke());
     }
 
@@ -200,15 +235,25 @@ public sealed class FilesSession : IDisposable
         catch (Exception ex)
         {
             if (_stopped) return;
-            CloseReason = ex.Message;
-            SetState(FilesSessionState.Closed);
+            MarkClosed(ex.Message);
         }
     }
 
     public void Stop()
     {
-        if (_stopped) return;
-        _stopped = true;
+        // _stopped doit être levé avant d'annuler quoi que ce soit : l'annulation
+        // réveille la boucle de réception sur un autre fil, qui sinon prendrait
+        // la fermeture pour une coupure (Files_SessionEnded).
+        //
+        // Le motif s'efface aussi : une coupure survenue juste avant a pu poster
+        // une notification que l'interface ne traitera qu'après la fermeture de
+        // la fenêtre, et qui afficherait alors son message.
+        lock (_stateLock)
+        {
+            if (_stopped) return;
+            _stopped = true;
+            CloseReason = null;
+        }
         try { _cts?.Cancel(); } catch { }
         _sendQueue.Writer.TryComplete();
         _uploadCompletion?.TrySetCanceled();
@@ -216,7 +261,7 @@ public sealed class FilesSession : IDisposable
         _socket?.Close();
         _socket?.Dispose();
         _socket = null;
-        if (State != FilesSessionState.Closed) SetState(FilesSessionState.Closed);
+        MarkClosed(null);
     }
 
     // MARK: - Navigation
@@ -704,11 +749,8 @@ public sealed class FilesSession : IDisposable
                     }
                     FailProbes(lost);
                     SetTransfer(null);
-                    if (State != FilesSessionState.Closed)
-                    {
-                        CloseReason = Strings.Files_SessionEnded;
-                        SetState(FilesSessionState.Closed);
-                    }
+                    // Sans motif si la fermeture vient de Stop() (voir MarkClosed).
+                    MarkClosed(Strings.Files_SessionEnded);
                     return;
                 }
 
