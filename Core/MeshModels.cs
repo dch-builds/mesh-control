@@ -100,7 +100,8 @@ public sealed class Mesh
             Id = idEl.GetString()!,
             Name = nameEl.GetString()!,
             Desc = json.TryGetProperty("desc", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString() : null,
-            MType = json.TryGetProperty("mtype", out var m) && m.ValueKind == JsonValueKind.Number ? m.GetInt32() : 2,
+            MType = json.TryGetProperty("mtype", out var m) && m.ValueKind == JsonValueKind.Number
+                    && m.TryGetInt32(out var mtype) ? mtype : 2,
         };
     }
 }
@@ -177,7 +178,8 @@ public sealed class MeshNode
                 // Une session d'utilisateur se compte : toute autre valeur
                 // n'en est pas une, et zéro ne laisse que la trace d'une
                 // session refermée.
-                if (user.Value.ValueKind != JsonValueKind.Number || user.Value.GetInt32() <= 0) continue;
+                if (user.Value.ValueKind != JsonValueKind.Number
+                    || !user.Value.TryGetInt64(out var count) || count <= 0) continue;
                 list.Add(new RemoteSession(user.Name, kind.Name));
             }
         }
@@ -222,8 +224,10 @@ public sealed class MeshNode
     public bool IsOnline => (Conn & 1) != 0 || (Conn & 8) != 0;
     public bool HasAgent => (Conn & 1) != 0;
 
+    /// <summary>Entier du champ, ou null s'il est absent ou hors des bornes d'un Int32.</summary>
     private static int? IntOrNull(JsonElement o, string key) =>
-        o.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : null;
+        o.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number
+        && v.TryGetInt32(out var i) ? i : null;
     private static string? StrOrNull(JsonElement o, string key) =>
         o.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
@@ -343,19 +347,40 @@ public sealed class MeshNode
     }
 }
 
+/// <summary>Lecture des masques de bits 32 bits envoyés par le serveur.</summary>
+internal static class JsonMask
+{
+    /// <summary>
+    /// Masque du champ, ou 0 s'il est absent ou illisible.
+    ///
+    /// Un masque complet dépasse un Int32 : MeshCentral envoie
+    /// <c>siteadmin = 4294967295</c> (0xFFFFFFFF) pour un administrateur
+    /// complet, et GetInt32 levait alors une FormatException qui faisait
+    /// échouer la connexion. Un masque calculé en JavaScript par opérateurs
+    /// binaires peut aussi arriver signé (-1 pour 0xFFFFFFFF) : ce sont les
+    /// mêmes 32 bits.
+    /// </summary>
+    public static uint Read(JsonElement json, string key)
+    {
+        if (!json.TryGetProperty(key, out var v) || v.ValueKind != JsonValueKind.Number) return 0;
+        if (v.TryGetUInt32(out var mask)) return mask;
+        return v.TryGetInt32(out var signed) ? unchecked((uint)signed) : 0;
+    }
+}
+
 public sealed class ServerInfo
 {
     public string? Name { get; init; }
     public string? Domain { get; init; }
-    public int Features { get; init; }
-    public int Features2 { get; init; }
+    public uint Features { get; init; }
+    public uint Features2 { get; init; }
 
     public static ServerInfo From(JsonElement json) => new()
     {
         Name = json.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null,
         Domain = json.TryGetProperty("domain", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString() : null,
-        Features = json.TryGetProperty("features", out var f) && f.ValueKind == JsonValueKind.Number ? f.GetInt32() : 0,
-        Features2 = json.TryGetProperty("features2", out var f2) && f2.ValueKind == JsonValueKind.Number ? f2.GetInt32() : 0,
+        Features = JsonMask.Read(json, "features"),
+        Features2 = JsonMask.Read(json, "features2"),
     };
 }
 
@@ -365,7 +390,9 @@ public sealed class UserInfo
     public string Name { get; init; } = "";
     public string? RealName { get; init; }
     public string? Email { get; init; }
-    public int SiteAdmin { get; init; }
+
+    /// <summary>Droits d'administration du serveur (masque) : 0xFFFFFFFF pour un administrateur complet.</summary>
+    public uint SiteAdmin { get; init; }
 
     public static UserInfo? From(JsonElement json)
     {
@@ -377,7 +404,7 @@ public sealed class UserInfo
             Name = nameEl.GetString()!,
             RealName = json.TryGetProperty("realname", out var r) && r.ValueKind == JsonValueKind.String ? r.GetString() : null,
             Email = json.TryGetProperty("email", out var e) && e.ValueKind == JsonValueKind.String ? e.GetString() : null,
-            SiteAdmin = json.TryGetProperty("siteadmin", out var s) && s.ValueKind == JsonValueKind.Number ? s.GetInt32() : 0,
+            SiteAdmin = JsonMask.Read(json, "siteadmin"),
         };
     }
 }

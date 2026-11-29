@@ -310,7 +310,8 @@ public sealed class MeshServerConnection : IDisposable
                 MessengerAvailable = GetBool(json, "msg2fa"),
                 TrustedDeviceDays = json.TryGetProperty("twoFactorCookieDays", out var days)
                                     && days.ValueKind == JsonValueKind.Number
-                    ? days.GetInt32() : 0,
+                                    && days.TryGetInt32(out var trustedDays)
+                    ? trustedDays : 0,
                 CodeSent = sent,
             };
         }
@@ -679,10 +680,11 @@ public sealed class MeshServerConnection : IDisposable
         }
     }
 
-    /// <summary>Entier d'un champ d'événement, ou null s'il est absent.</summary>
+    /// <summary>Entier d'un champ d'événement, ou null s'il est absent ou hors des bornes d'un Int32.</summary>
     private static int? EventInt(JsonElement ev, string key)
         => ev.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number
-            ? v.GetInt32()
+           && v.TryGetInt32(out var i)
+            ? i
             : null;
 
     private void HandleEvent(JsonElement ev)
@@ -1562,7 +1564,8 @@ public sealed class MeshServerConnection : IDisposable
                         Url = url is null ? "" : NormalizeShareUrl(url),
                         GuestName = GetString(item, "guestName") ?? "",
                         Protocols = item.TryGetProperty("p", out var p)
-                                    && p.ValueKind == JsonValueKind.Number ? p.GetInt32() : 0,
+                                    && p.ValueKind == JsonValueKind.Number
+                                    && p.TryGetInt32(out var protocols) ? protocols : 0,
                         ExpireTime = item.TryGetProperty("expireTime", out var e)
                                      && e.ValueKind == JsonValueKind.Number
                                      ? DateTimeOffset.FromUnixTimeSeconds(e.GetInt64()).LocalDateTime
