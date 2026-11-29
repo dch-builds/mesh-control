@@ -1,0 +1,71 @@
+# Publication du wiki : copie docs/wiki dans l'onglet Wiki du dépôt.
+#
+# Lancement : à chaque envoi sur main qui touche docs/wiki, ou à la main
+# (Actions › Wiki › Run workflow). Le wiki devient un miroir exact de
+# docs/wiki : une page modifiée ou ajoutée depuis l'interface web de GitHub est
+# écrasée ou supprimée au passage suivant. On écrit donc toujours dans
+# docs/wiki, jamais dans l'onglet Wiki.
+#
+# Prérequis, une seule fois :
+#   1. Settings › General › Features : cocher « Wikis » et « Restrict editing
+#      to collaborators only ».
+#   2. Onglet Wiki › « Create the first page » : enregistrer la page proposée
+#      telle quelle. GitHub ne crée le dépôt du wiki qu'à ce moment ; la page
+#      est remplacée par docs/wiki/Home.md dès la première publication.
+#
+# Le GITHUB_TOKEN fourni par Actions suffit (permission « contents: write ») :
+# le wiki appartient au même dépôt.
+name: Wiki
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/wiki/**
+      - .github/workflows/wiki.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Deux publications rapprochées : la seconde attend la première.
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copier docs/wiki dans le wiki
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          if ! git -c http.extraheader="$auth" clone --quiet --depth 1 \
+               "https://github.com/$REPO.wiki.git" wiki; then
+            echo "::error::Dépôt du wiki introuvable. Activez le wiki (Settings › Features › Wikis), créez sa première page depuis l'onglet Wiki, puis relancez ce workflow."
+            exit 1
+          fi
+
+          rsync -a --delete --exclude .git docs/wiki/ wiki/
+
+          cd wiki
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Wiki déjà à jour."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -m "Sync from $REPO@${SHA::7}"
+          git -c http.extraheader="$auth" push --quiet origin HEAD
+          {
+            echo "### Wiki publié"
+            echo "https://github.com/$REPO/wiki"
+          } >> "$GITHUB_STEP_SUMMARY"

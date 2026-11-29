@@ -10,6 +10,20 @@ de fichiers et actions d'alimentation.
 [Velopack](https://github.com/velopack/velopack), pour l'installation et les
 mises à jour.
 
+L'interface existe en français et en anglais : elle suit la langue du
+système, et se change dans les réglages (Apparence).
+
+## Documentation
+
+Le **[guide d'utilisation](https://github.com/dch-builds/mesh-control/wiki)**,
+en français et en anglais, présente chaque fonction avec des captures
+d'écran : installation et premier lancement, liste des appareils, bureau à
+distance, terminal et SSH, fichiers, réglages, raccourcis clavier, dépannage
+et cas concrets pas à pas.
+
+**Télécharger :** [dernière version](https://github.com/dch-builds/mesh-control-releases/releases/latest)
+(Windows et macOS).
+
 ## Fonctionnalités
 
 **Appareils**

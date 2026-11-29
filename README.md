@@ -8,7 +8,19 @@ server: remote desktop, terminal, file transfer and power actions.
 Written in C# / WPF on .NET 10. Its only external dependency is
 [Velopack](https://github.com/velopack/velopack), for installation and updates.
 
-> The user interface is in French for now.
+The interface is available in English and French: it follows the system
+language, and can be changed in the settings (Appearance).
+
+## Documentation
+
+The **[user guide](https://github.com/dch-builds/mesh-control/wiki)**, in
+English and French, walks through each feature with screenshots: installation
+and first launch, device list, remote desktop, terminal and SSH, files,
+settings, keyboard shortcuts, troubleshooting and practical step-by-step
+guides.
+
+**Download:** [latest version](https://github.com/dch-builds/mesh-control-releases/releases/latest)
+(Windows and macOS).
 
 ## Features
 

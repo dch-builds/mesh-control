@@ -145,6 +145,34 @@ jobs:
             ./MeshControl.Mac/publish-macos.sh --upload
           fi
 
+  # Lien vers le guide d'utilisation en bas des notes de version. La release
+  # arrive vide de Velopack : le pied de page est posé d'avance, les notes
+  # s'écrivent au-dessus avant de publier le brouillon. Rien n'est ajouté si
+  # le lien y figure déjà (relance pour l'autre plateforme).
+  notes:
+    needs: [check, windows, macos]
+    if: >-
+      always() && needs.check.result == 'success'
+      && (needs.windows.result == 'success' || needs.macos.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pied de page des notes de version
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          VERSION: ${{ needs.check.outputs.version }}
+          WIKI_URL: https://github.com/${{ github.repository }}/wiki
+        run: |
+          set -euo pipefail
+          # Les brouillons ne se trouvent que dans la liste complète.
+          id="$(gh api "repos/$RELEASES_REPO/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$VERSION\") | .id" | head -n 1)"
+          [ -n "$id" ] || { echo "::error::Release $VERSION introuvable"; exit 1; }
+          body="$(gh api "repos/$RELEASES_REPO/releases/$id" --jq '.body // ""')"
+          case "$body" in *"$WIKI_URL"*) echo "Lien déjà présent."; exit 0 ;; esac
+          footer="$(printf '\n\n---\n\n**Guide d’utilisation / User guide** : %s\n' "$WIKI_URL")"
+          gh api -X PATCH "repos/$RELEASES_REPO/releases/$id" -f body="$body$footer" > /dev/null
+          echo "Lien du guide ajouté aux notes de $VERSION."
+
   summary:
     needs: [check, windows, macos]
     if: always() && needs.check.result == 'success'
