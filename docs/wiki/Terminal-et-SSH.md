@@ -1,5 +1,3 @@
-# Terminal et SSH
-
 Le terminal ouvre une ligne de commande sur la machine distante, par l'agent
 MeshCentral ou par SSH, sans quitter Mesh Control.
 
@@ -241,7 +239,7 @@ sont mémorisés sur le serveur, la connexion est immédiate.
 
 ## Voir aussi
 
-- [Bureau à distance](Bureau-a-distance)
+- [Bureau à distance](Bureau-à-distance)
 - [Outils de la machine](Outils-de-la-machine)
 - [Raccourcis clavier](Raccourcis-clavier)
 - [Configuration du serveur](Configuration-du-serveur)

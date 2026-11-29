@@ -1,5 +1,3 @@
-# Liste des appareils
-
 La fenêtre principale affiche toutes les machines de votre serveur MeshCentral,
 avec leur état en temps réel. C'est d'ici que vous ouvrez une session ou lancez
 une action sur une machine.
@@ -238,7 +236,7 @@ se reconnecte.
   cite toutes.
 - Les alertes durent tant que Mesh Control tourne : elles sont perdues si vous
   quittez l'application. Avec **Garder l'application dans la zone de
-  notification** (activé par défaut, voir [Réglages](Reglages)), fermer la
+  notification** (activé par défaut, voir [Réglages](Réglages)), fermer la
   fenêtre ne quitte pas l'application.
 
 ## Menu contextuel
@@ -250,7 +248,7 @@ raccourcis clavier sont rappelés à droite.
 
 | Entrée | Effet |
 |---|---|
-| **Bureau à distance** (Entrée) | Ouvre le [bureau à distance](Bureau-a-distance). Un double-clic sur la ligne fait de même. |
+| **Bureau à distance** (Entrée) | Ouvre le [bureau à distance](Bureau-à-distance). Un double-clic sur la ligne fait de même. |
 | **Terminal** (Ctrl+T) | Invite de commandes ou PowerShell via l'agent. Voir [Terminal et SSH](Terminal-et-SSH). |
 | **Fichiers** (Ctrl+E) | Parcourir et transférer des fichiers. Voir [Fichiers et transferts](Fichiers-et-transferts). |
 | **Envoyer des fichiers…** | Vers cette machine et d'autres, en parallèle. |
@@ -308,13 +306,13 @@ juste avant l'étoile. Leur info-bulle donne leur rôle :
   terminal, Ctrl+E ses fichiers. La liste complète est dans
   [Raccourcis clavier](Raccourcis-clavier).
 - Pour gagner de la place, choisissez **Compact** dans **Densité de la liste**,
-  section **Apparence** des [Réglages](Reglages).
+  section **Apparence** des [Réglages](Réglages).
 - Pour ouvrir une machine sans passer par cette fenêtre, utilisez la
   [recherche rapide](Recherche-rapide-et-onglets).
 
 ## Voir aussi
 
-- [Bureau à distance](Bureau-a-distance)
+- [Bureau à distance](Bureau-à-distance)
 - [Terminal et SSH](Terminal-et-SSH)
 - [Fichiers et transferts](Fichiers-et-transferts)
 - [Outils de la machine](Outils-de-la-machine)

@@ -1,5 +1,3 @@
-# Bureau à distance
-
 Le bureau à distance affiche l'écran d'une machine et lui transmet votre souris
 et votre clavier.
 
@@ -20,7 +18,7 @@ La session s'ouvre dans un onglet, ou dans sa propre fenêtre si vous avez
 décoché **Regrouper les sessions en onglets**. Tant qu'une seule session est
 ouverte, la barre d'outils se loge dans la barre de titre.
 
-Les valeurs de départ se règlent dans les [réglages](Reglages) : **Qualité
+Les valeurs de départ se règlent dans les [réglages](Réglages) : **Qualité
 d'image**, **Fluidité**, **Échelle de l'image**, **Ajuster l'écran à la
 fenêtre** et **Ouverture des sessions** (**Fenêtre habituelle**, **Plein écran
 fenêtré (agrandie)** ou **Plein écran**).
@@ -404,5 +402,5 @@ est sur la page [Raccourcis clavier](Raccourcis-clavier).
 - [Fichiers et transferts](Fichiers-et-transferts)
 - [Outils de la machine](Outils-de-la-machine)
 - [Recherche rapide et onglets](Recherche-rapide-et-onglets)
-- [Réglages](Reglages)
-- [Dépannage et FAQ](Depannage-et-FAQ)
+- [Réglages](Réglages)
+- [Dépannage et FAQ](Dépannage-et-FAQ)

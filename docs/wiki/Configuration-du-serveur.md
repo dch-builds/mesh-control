@@ -59,7 +59,7 @@ machine (`clipboardset`), puis envoie Ctrl+V. Si le serveur refuse cette
 écriture, Mesh Control tape le texte caractère par caractère : le collage
 fonctionne, mais plus lentement. La lecture du presse-papiers distant
 (`clipboardget`) n'a pas de solution de repli. Voir
-[Bureau à distance](Bureau-a-distance).
+[Bureau à distance](Bureau-à-distance).
 
 ### Droit « Console »
 
@@ -114,4 +114,4 @@ automatique ne s'acharne donc pas jusqu'au bannissement.
 - [Installation et premier lancement](Installation-et-premier-lancement)
 - [Terminal et SSH](Terminal-et-SSH)
 - [Outils de la machine](Outils-de-la-machine)
-- [Dépannage et FAQ](Depannage-et-FAQ)
+- [Dépannage et FAQ](Dépannage-et-FAQ)

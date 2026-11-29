@@ -1,5 +1,3 @@
-# Cas concrets
-
 Six situations courantes, pas à pas. Chaque fiche renvoie à sa page de
 référence pour le détail.
 
@@ -33,8 +31,8 @@ En mode dépannage, la compression est maximale, la cadence limitée à
 5 images/s, l'image ramenée à environ 1 280 pixels de large, et un seul écran
 est transmis sur un poste à plusieurs moniteurs.
 
-Pour le détail : [Bureau à distance](Bureau-a-distance). La qualité par défaut
-des nouvelles sessions se règle dans les [Réglages](Reglages).
+Pour le détail : [Bureau à distance](Bureau-à-distance). La qualité par défaut
+des nouvelles sessions se règle dans les [Réglages](Réglages).
 
 ## Envoyer un fichier à plusieurs postes
 

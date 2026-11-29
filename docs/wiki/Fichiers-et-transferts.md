@@ -1,5 +1,3 @@
-# Fichiers et transferts
-
 La fenêtre **Fichiers** parcourt les dossiers d'une machine et transfère des
 fichiers dans les deux sens, vers une machine ou plusieurs à la fois.
 
@@ -12,7 +10,7 @@ La machine doit être en ligne. Au choix :
 - faites un clic droit sur la machine, puis **Fichiers** ;
 - sélectionnez-la dans la liste et faites Ctrl+E ;
 - cliquez sur le bouton de fichiers qui apparaît au survol de la ligne ;
-- depuis le [bureau à distance](Bureau-a-distance), ouvrez **⋯** >
+- depuis le [bureau à distance](Bureau-à-distance), ouvrez **⋯** >
   **Fichiers**, ou faites Ctrl+Maj+E.
 
 La fenêtre s'ouvre dans un onglet ou dans sa propre fenêtre, comme les autres
@@ -212,7 +210,7 @@ destinations pour la fois suivante.
 
 - Pour déposer un fichier sur le bureau d'un utilisateur, le plus rapide est
   souvent de le glisser sur l'écran du [bureau à
-  distance](Bureau-a-distance) : Mesh Control propose alors les dossiers
+  distance](Bureau-à-distance) : Mesh Control propose alors les dossiers
   courants de la machine.
 - Sur Mac, le volet local part de **Ce Mac**, et le menu propose **Afficher
   dans le Finder**.
@@ -220,8 +218,8 @@ destinations pour la fois suivante.
 ## Voir aussi
 
 - [Liste des appareils](Liste-des-appareils)
-- [Bureau à distance](Bureau-a-distance)
+- [Bureau à distance](Bureau-à-distance)
 - [Terminal et SSH](Terminal-et-SSH)
 - [Recherche rapide et onglets](Recherche-rapide-et-onglets)
 - [Raccourcis clavier](Raccourcis-clavier)
-- [Dépannage et FAQ](Depannage-et-FAQ)
+- [Dépannage et FAQ](Dépannage-et-FAQ)

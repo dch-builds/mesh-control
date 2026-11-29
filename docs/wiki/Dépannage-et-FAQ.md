@@ -73,7 +73,7 @@ connexion suivante et revient au mot de passe mémorisé ; le code peut alors
 | « La machine n'a pas renvoyé son presse-papiers. […] » | Presse-papiers distant vide, fonction désactivée sur le serveur (`clipboardget`), ou agent trop ancien. | Copiez d'abord du texte sur la machine, puis réessayez. |
 | « En attente de l'accord de l'utilisateur de la machine… » | Le groupe d'appareils demande l'accord de l'utilisateur. | Attendez sa réponse. |
 | « Accès refusé par l'utilisateur de la machine. » ou « L'utilisateur de la machine n'a pas répondu à temps. » | L'utilisateur a refusé, ou n'a pas répondu. | Prévenez-le, puis appuyez sur Entrée dans le terminal pour réessayer. |
-| « Connexion lente : l'image arrive en retard. » | La liaison sature. | Cliquez sur **Passer en mode dépannage** dans le bandeau : voir [Bureau à distance](Bureau-a-distance). |
+| « Connexion lente : l'image arrive en retard. » | La liaison sature. | Cliquez sur **Passer en mode dépannage** dans le bandeau : voir [Bureau à distance](Bureau-à-distance). |
 | « Vous n'avez pas le droit de modifier les appareils de ce groupe. » | Renommage refusé par le serveur. | Demandez ce droit à l'administrateur. |
 
 ## Raccourci, démarrage et mises à jour
@@ -161,6 +161,6 @@ quittez Mesh Control, puis supprimez `settings.json` dans
 ## Voir aussi
 
 - [Installation et premier lancement](Installation-et-premier-lancement)
-- [Réglages](Reglages)
+- [Réglages](Réglages)
 - [Configuration du serveur](Configuration-du-serveur)
 - [Liste des appareils](Liste-des-appareils)

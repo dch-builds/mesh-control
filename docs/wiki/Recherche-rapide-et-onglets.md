@@ -1,5 +1,3 @@
-# Recherche rapide et onglets
-
 La recherche rapide ouvre une machine en quelques touches, depuis n'importe
 quelle application. Les onglets regroupent ensuite vos sessions dans une seule
 fenêtre.
@@ -71,7 +69,7 @@ faites Ctrl+Maj+W.
 
 ### Changer le raccourci
 
-1. Ouvrez les [Réglages](Reglages) (bouton ⚙ en haut à droite de la fenêtre
+1. Ouvrez les [Réglages](Réglages) (bouton ⚙ en haut à droite de la fenêtre
    principale).
 2. Dans la section **Recherche rapide**, cliquez dans le champ
    **Raccourci clavier**.
@@ -125,7 +123,7 @@ seule session, ils partent vers la machine distante, où ils gardent leur sens
 
 Pour ouvrir chaque session dans sa propre fenêtre :
 
-1. Ouvrez les [Réglages](Reglages).
+1. Ouvrez les [Réglages](Réglages).
 2. Dans la section **Bureau à distance**, décochez
    **Regrouper les sessions en onglets**.
 3. Cliquez sur **Enregistrer**.
@@ -140,11 +138,11 @@ toujours à part.
   Entrée, et le bureau à distance est ouvert.
 - Pour garder la palette à portée de clavier quand vous fermez la fenêtre
   principale, laissez cochée **Garder l'application dans la zone de
-  notification**, dans les [Réglages](Reglages).
+  notification**, dans les [Réglages](Réglages).
 
 ## Voir aussi
 
 - [Liste des appareils](Liste-des-appareils)
-- [Bureau à distance](Bureau-a-distance)
+- [Bureau à distance](Bureau-à-distance)
 - [Raccourcis clavier](Raccourcis-clavier)
-- [Réglages](Reglages)
+- [Réglages](Réglages)

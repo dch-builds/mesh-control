@@ -1,5 +1,3 @@
-# Files and transfers
-
 The **Files** window browses a machine's folders and transfers files both
 ways, to one machine or several at once.
 

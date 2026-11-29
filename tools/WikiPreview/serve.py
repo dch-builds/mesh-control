@@ -5,7 +5,7 @@ Lancement, depuis la racine du dépôt :
     python tools/WikiPreview/serve.py          # http://localhost:8765
     python tools/WikiPreview/serve.py 9000     # autre port
 
-Une adresse sans extension (/, /Bureau-a-distance) renvoie la page d'aperçu,
+Une adresse sans extension (/, /Bureau-à-distance) renvoie la page d'aperçu,
 qui charge la page .md correspondante, le menu latéral et le pied de page.
 Tout le reste (.md, images) vient de docs/wiki. Les liens des pages
 s'écrivent donc comme sur GitHub, sans extension, et fonctionnent tels quels.

@@ -1,5 +1,3 @@
-# Remote desktop
-
 Remote desktop shows a machine's screen and sends your mouse and keyboard
 input to it.
 

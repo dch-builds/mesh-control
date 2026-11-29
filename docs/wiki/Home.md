@@ -21,7 +21,7 @@ claire de vos appareils.
 - [Cas concrets](Cas-concrets) : six situations courantes, pas à pas.
 
 ### Travailler sur une machine
-- [Bureau à distance](Bureau-a-distance)
+- [Bureau à distance](Bureau-à-distance)
 - [Terminal et SSH](Terminal-et-SSH)
 - [Fichiers et transferts](Fichiers-et-transferts)
 - [Outils de la machine](Outils-de-la-machine) : processus, informations
@@ -30,9 +30,9 @@ claire de vos appareils.
 ### Aller plus loin
 - [Recherche rapide et onglets](Recherche-rapide-et-onglets)
 - [Raccourcis clavier](Raccourcis-clavier)
-- [Réglages](Reglages)
+- [Réglages](Réglages)
 - [Configuration du serveur](Configuration-du-serveur)
-- [Dépannage et FAQ](Depannage-et-FAQ)
+- [Dépannage et FAQ](Dépannage-et-FAQ)
 
 **Télécharger :** [dernière version](https://github.com/dch-builds/mesh-control-releases/releases/latest)
 (Windows et macOS).

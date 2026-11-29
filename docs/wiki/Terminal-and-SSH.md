@@ -1,5 +1,3 @@
-# Terminal and SSH
-
 The terminal opens a command line on the remote machine, through the
 MeshCentral agent or over SSH, without leaving Mesh Control.
 

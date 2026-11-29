@@ -1,5 +1,3 @@
-# Raccourcis clavier
-
 Cette page réunit tous les raccourcis clavier de Mesh Control, classés selon
 l'endroit où ils agissent.
 
@@ -12,7 +10,7 @@ des boutons les indiquent entre parenthèses.
 
 | Raccourci | Effet |
 |---|---|
-| Ctrl+Alt+W | Ouvrir ou fermer la [recherche rapide](Recherche-rapide-et-onglets), même depuis une autre application. Modifiable dans les [Réglages](Reglages). |
+| Ctrl+Alt+W | Ouvrir ou fermer la [recherche rapide](Recherche-rapide-et-onglets), même depuis une autre application. Modifiable dans les [Réglages](Réglages). |
 
 ## Liste des appareils
 
@@ -91,7 +89,7 @@ machine distante. Les autres touches lui sont envoyées, sauf la touche Windows.
 | Ctrl+Maj+W | Ouvrir la page web MeshCentral de la machine |
 
 La touche Windows n'est pas transmise : passez par le menu **Raccourcis** de la
-barre d'outils. Voir [Bureau à distance](Bureau-a-distance).
+barre d'outils. Voir [Bureau à distance](Bureau-à-distance).
 
 ## Terminal
 
@@ -160,6 +158,6 @@ La version macOS reprend ces raccourcis, avec quelques équivalents :
 
 - [Liste des appareils](Liste-des-appareils)
 - [Recherche rapide et onglets](Recherche-rapide-et-onglets)
-- [Bureau à distance](Bureau-a-distance)
+- [Bureau à distance](Bureau-à-distance)
 - [Terminal et SSH](Terminal-et-SSH)
 - [Fichiers et transferts](Fichiers-et-transferts)

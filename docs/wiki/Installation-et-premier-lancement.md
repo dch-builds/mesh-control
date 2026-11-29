@@ -68,7 +68,7 @@ adresse n'est préremplie.
 3. **Continuer** : Mesh Control vérifie que le serveur répond
    (« Vérification de mesh.example.com… »), puis affiche l'écran de connexion.
    En cas d'échec, le message s'affiche sous le bouton : voir
-   [Dépannage et FAQ](Depannage-et-FAQ).
+   [Dépannage et FAQ](Dépannage-et-FAQ).
 
 ### Certificat auto-signé
 
@@ -80,7 +80,7 @@ réseau ne peut donc pas se faire passer pour votre serveur.
   retenir.
 - Si le certificat du serveur est renouvelé, la connexion est refusée avec un
   message explicite. La marche à suivre est dans
-  [Dépannage et FAQ](Depannage-et-FAQ).
+  [Dépannage et FAQ](Dépannage-et-FAQ).
 
 ## Se connecter
 
@@ -143,7 +143,7 @@ pas.
 
 Pour créer le jeton, connectez-vous, ouvrez les réglages (bouton ⚙ en haut à
 droite), puis descendez jusqu'à la section **Compte**. Les repères 1 à 3 sont
-décrits dans [Réglages](Reglages#serveur).
+décrits dans [Réglages](Réglages#serveur).
 
 4. L'état du poste, sous **Code à deux facteurs** : « Le code à deux facteurs
    est demandé à chaque connexion. », « Ce poste est mémorisé jusqu'au… »
@@ -172,7 +172,7 @@ pas déjà été ouverte avec un jeton.
 ![Sections Recherche rapide et Comportement du volet des réglages](images/fr/settings-behavior.png)
 
 Dans **Réglages** › **Comportement** (les repères 1 et 2 concernent la
-[recherche rapide](Reglages#recherche-rapide)) :
+[recherche rapide](Réglages#recherche-rapide)) :
 
 3. **Garder l'application dans la zone de notification** (cochée par défaut) :
    la croix de la fenêtre réduit Mesh Control au lieu de le quitter. La
@@ -216,7 +216,7 @@ barre des menus**. L'icône se trouve alors dans la barre des menus.
 2. **Rechercher maintenant** : lance la vérification tout de suite. Si rien de
    neuf n'est publié, le message « Mesh Control … est à jour. » s'affiche.
 
-Les repères 3 à 5 sont décrits dans [Réglages](Reglages#diagnostic).
+Les repères 3 à 5 sont décrits dans [Réglages](Réglages#diagnostic).
 
 Quand une version est disponible, la fenêtre « Mesh Control … est disponible »
 s'ouvre. Elle indique la version installée, la taille du téléchargement et,
@@ -244,6 +244,6 @@ jour ne sont proposées que sur une version installée. »
 ## Voir aussi
 
 - [Liste des appareils](Liste-des-appareils)
-- [Réglages](Reglages)
+- [Réglages](Réglages)
 - [Configuration du serveur](Configuration-du-serveur)
-- [Dépannage et FAQ](Depannage-et-FAQ)
+- [Dépannage et FAQ](Dépannage-et-FAQ)

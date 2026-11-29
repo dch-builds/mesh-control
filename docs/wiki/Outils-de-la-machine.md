@@ -1,5 +1,3 @@
-# Outils de la machine
-
 Le menu d'une machine regroupe ses outils d'administration : processus,
 informations système, lien de partage, ouverture d'une URL, page web
 MeshCentral, alimentation et alerte de retour en ligne.
@@ -237,7 +235,7 @@ Pour poser l'alerte, sur une machine hors ligne :
 
 - [Liste des appareils](Liste-des-appareils) : sélection multiple, barre
   latérale des dossiers
-- [Bureau à distance](Bureau-a-distance) : redémarrage depuis la session
+- [Bureau à distance](Bureau-à-distance) : redémarrage depuis la session
 - [Terminal et SSH](Terminal-et-SSH)
 - [Recherche rapide et onglets](Recherche-rapide-et-onglets) : les mêmes
   actions depuis la palette

@@ -1,5 +1,3 @@
-# Practical guides
-
 Six common situations, step by step. Each guide links to its reference page
 for the details.
 

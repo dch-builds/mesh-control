@@ -27,7 +27,7 @@ jour**, **Diagnostic**.
 
 « Valeurs appliquées à chaque nouvelle session. » Une session déjà ouverte
 garde ses réglages, et chacun se change aussi en cours de session : voir
-[Bureau à distance](Bureau-a-distance).
+[Bureau à distance](Bureau-à-distance).
 
 | Réglage | Choix | Par défaut |
 |---|---|---|
@@ -181,7 +181,7 @@ Repères 3 à 5 de la capture précédente.
 5. Le numéro de version de Mesh Control, en bas du volet.
 
 L'emplacement des journaux et leur usage sont décrits dans
-[Dépannage et FAQ](Depannage-et-FAQ).
+[Dépannage et FAQ](Dépannage-et-FAQ).
 
 ## Sous macOS
 
@@ -207,7 +207,7 @@ Pour le raccourci global, les modificateurs sont ⌃, ⌥, ⇧ et ⌘.
 ## Voir aussi
 
 - [Installation et premier lancement](Installation-et-premier-lancement)
-- [Bureau à distance](Bureau-a-distance)
+- [Bureau à distance](Bureau-à-distance)
 - [Recherche rapide et onglets](Recherche-rapide-et-onglets)
 - [Configuration du serveur](Configuration-du-serveur)
-- [Dépannage et FAQ](Depannage-et-FAQ)
+- [Dépannage et FAQ](Dépannage-et-FAQ)

@@ -100,7 +100,9 @@
     for (const a of root.querySelectorAll('a[href]')) {
       const href = a.getAttribute('href');
       if (/^([a-z]+:|#|\/\/)/i.test(href)) continue;
-      const [page, anchor] = href.split('#');
+      // marked encode les liens (Réglages → R%C3%A9glages) : on revient au nom.
+      const [encoded, anchor] = href.split('#');
+      const page = decodeURIComponent(encoded);
       if (!page || page.includes('.')) continue;
       if (!pages.has(page)) pages.set(page, load(page));
       const markdown = await pages.get(page);

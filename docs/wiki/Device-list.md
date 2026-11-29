@@ -1,5 +1,3 @@
-# Device list
-
 The main window shows every machine on your MeshCentral server, with its status
 in real time. This is where you open a session or run an action on a machine.
 

@@ -1,5 +1,3 @@
-# Machine tools
-
 A machine's menu gathers its administration tools: processes, system
 information, share links, opening a URL, the MeshCentral web page, power
 actions, and back-online alerts.

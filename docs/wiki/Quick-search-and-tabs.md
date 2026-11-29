@@ -1,5 +1,3 @@
-# Quick search and tabs
-
 Quick search opens a machine in a few keystrokes, from any application. Tabs
 then group your sessions in a single window.
 

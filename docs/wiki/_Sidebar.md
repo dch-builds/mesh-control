@@ -3,15 +3,15 @@
 **Français**
 - [Installation](Installation-et-premier-lancement)
 - [Liste des appareils](Liste-des-appareils)
-- [Bureau à distance](Bureau-a-distance)
+- [Bureau à distance](Bureau-à-distance)
 - [Terminal et SSH](Terminal-et-SSH)
 - [Fichiers et transferts](Fichiers-et-transferts)
 - [Outils de la machine](Outils-de-la-machine)
 - [Recherche rapide et onglets](Recherche-rapide-et-onglets)
 - [Raccourcis clavier](Raccourcis-clavier)
-- [Réglages](Reglages)
+- [Réglages](Réglages)
 - [Configuration du serveur](Configuration-du-serveur)
-- [Dépannage et FAQ](Depannage-et-FAQ)
+- [Dépannage et FAQ](Dépannage-et-FAQ)
 - [Cas concrets](Cas-concrets)
 
 **English**

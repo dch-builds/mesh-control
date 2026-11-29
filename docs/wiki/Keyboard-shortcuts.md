@@ -1,5 +1,3 @@
-# Keyboard shortcuts
-
 This page gathers every keyboard shortcut in Mesh Control, grouped by where
 they work.
 
