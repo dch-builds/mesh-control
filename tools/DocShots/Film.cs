@@ -44,6 +44,10 @@ internal sealed class Film : IDisposable
     private const int CaptureFps = 15;
 
     private static readonly Color Backdrop = Color.FromArgb(243, 243, 243);
+
+    /// <summary>DOCSHOTS_TRACE=1 : décrit chaque fenêtre composée (style, transparence relevée), une fois.</summary>
+    private static readonly bool Trace = Environment.GetEnvironmentVariable("DOCSHOTS_TRACE") == "1";
+    private static readonly HashSet<IntPtr> Traced = new();
     private static readonly Color Accent = Color.FromArgb(229, 72, 77);
 
     private readonly int _processId;
@@ -248,7 +252,7 @@ internal sealed class Film : IDisposable
             var visible = Rectangle.Intersect(drawn, _area);
             if (visible.Width <= 0 || visible.Height <= 0) continue;
 
-            var image = Snap(hwnd, wr, layered);
+            var image = Snap(hwnd, wr, layered, out var content);
             var origin = new Point(wr.Left, wr.Top);
             if (image is null)
             {
@@ -258,6 +262,9 @@ internal sealed class Film : IDisposable
             }
             using (image)
             {
+                if (!content.IsEmpty)
+                    DrawShadow(g, new RectangleF(wr.Left + content.X - _area.X, wr.Top + content.Y - _area.Y,
+                                                 content.Width, content.Height));
                 g.DrawImage(image,
                             new Rectangle(visible.X - _area.X, visible.Y - _area.Y, visible.Width, visible.Height),
                             visible.X - origin.X, visible.Y - origin.Y, visible.Width, visible.Height,
@@ -271,8 +278,13 @@ internal sealed class Film : IDisposable
     /// La fenêtre par PrintWindow (PW_RENDERFULLCONTENT), dans une image 32 bits
     /// qui garde la transparence des menus. Null si la capture est vide.
     /// </summary>
-    private static Bitmap? Snap(IntPtr hwnd, Native.RECT wr, bool layered)
+    /// <param name="content">
+    /// Fenêtre détourée (voir <see cref="Matte"/>) : la zone de son contenu
+    /// dans l'image, pour lui redessiner une ombre ; vide sinon.
+    /// </param>
+    private static Bitmap? Snap(IntPtr hwnd, Native.RECT wr, bool layered, out Rectangle content)
     {
+        content = Rectangle.Empty;
         int w = wr.Right - wr.Left, h = wr.Bottom - wr.Top;
         if (w <= 0 || h <= 0) return null;
 
@@ -305,26 +317,37 @@ internal sealed class Film : IDisposable
         }
         if (!ok) return null;
 
-        var anyAlpha = false;
+        if (Trace && Traced.Add(hwnd))
+        {
+            byte min = 255, max = 0;
+            for (var i = 3; i < pixels.Length; i += 4) { min = Math.Min(min, pixels[i]); max = Math.Max(max, pixels[i]); }
+            var style = (long)Native.GetWindowLongPtr(hwnd, -20);
+            Console.WriteLine($"    [trace] fenêtre {hwnd:X} « {Native.TitleOf(hwnd)} » {w}×{h} exstyle=0x{style:X} "
+                              + $"layered={layered} alpha {min}..{max} coin=({pixels[0]},{pixels[1]},{pixels[2]},{pixels[3]})");
+        }
+
+        byte minAlpha = 255, maxAlpha = 0;
         var anyColor = false;
         for (var i = 0; i < pixels.Length; i += 4)
         {
-            if (pixels[i + 3] != 0) anyAlpha = true;
+            minAlpha = Math.Min(minAlpha, pixels[i + 3]);
+            maxAlpha = Math.Max(maxAlpha, pixels[i + 3]);
             if (pixels[i] != 0 || pixels[i + 1] != 0 || pixels[i + 2] != 0) anyColor = true;
-            if (anyAlpha && anyColor) break;
         }
-        if (!anyColor && !anyAlpha) return null;   // rien rendu
-        if (layered && !anyAlpha) return null;     // transparence perdue : l'ombre d'un menu sortirait noire
+        if (!anyColor && maxAlpha == 0) return null;   // rien rendu
 
         PixelFormat format;
-        if (layered && anyAlpha)
+        if (layered && minAlpha < 255 && maxAlpha > 0)
         {
-            format = PixelFormat.Format32bppPArgb;    // alpha prémultiplié, comme le rend DWM
+            format = PixelFormat.Format32bppPArgb;    // vraie transparence, alpha prémultiplié
         }
         else
         {
-            // Fenêtre opaque : l'alpha rendu par GDI n'a pas de sens.
+            // Fenêtre opaque, ou fenêtre à transparence que PrintWindow rend
+            // opaque sur fond noir (menus, info-bulles, palette) : l'alpha
+            // rendu n'a pas de sens.
             for (var i = 3; i < pixels.Length; i += 4) pixels[i] = 255;
+            if (layered) content = Matte(pixels, w, h);
             format = PixelFormat.Format32bppArgb;
         }
 
@@ -340,6 +363,81 @@ internal sealed class Film : IDisposable
             bmp.UnlockBits(data);
         }
         return bmp;
+    }
+
+    /// <summary>
+    /// Détourage d'une fenêtre à transparence rendue sur fond noir : le noir
+    /// relié au bord de l'image (marge d'ombre, coins arrondis) devient
+    /// transparent, le noir du contenu reste. Rend la zone du contenu.
+    /// </summary>
+    private static Rectangle Matte(byte[] px, int w, int h)
+    {
+        var clear = new bool[w * h];
+        var queue = new Queue<int>();
+        bool Dark(int i) => px[i * 4] <= 10 && px[i * 4 + 1] <= 10 && px[i * 4 + 2] <= 10;
+        void Seed(int i)
+        {
+            if (clear[i] || !Dark(i)) return;
+            clear[i] = true;
+            queue.Enqueue(i);
+        }
+        for (var x = 0; x < w; x++) { Seed(x); Seed((h - 1) * w + x); }
+        for (var y = 0; y < h; y++) { Seed(y * w); Seed(y * w + w - 1); }
+        while (queue.Count > 0)
+        {
+            var i = queue.Dequeue();
+            int x = i % w, y = i / w;
+            if (x > 0) Seed(i - 1);
+            if (x < w - 1) Seed(i + 1);
+            if (y > 0) Seed(i - w);
+            if (y < h - 1) Seed(i + w);
+        }
+
+        int minX = w, minY = h, maxX = -1, maxY = -1;
+        for (var i = 0; i < clear.Length; i++)
+        {
+            if (clear[i])
+            {
+                px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = px[i * 4 + 3] = 0;
+                continue;
+            }
+            int x = i % w, y = i / w;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+        }
+        return maxX < 0 ? Rectangle.Empty : Rectangle.FromLTRB(minX, minY, maxX + 1, maxY + 1);
+    }
+
+    /// <summary>
+    /// Ombre douce sous une fenêtre détourée : PrintWindow perd celle que
+    /// dessine l'application, et un menu blanc se confondrait avec le fond.
+    /// </summary>
+    private static void DrawShadow(Graphics g, RectangleF r)
+    {
+        var smoothing = g.SmoothingMode;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        for (var k = 7; k >= 1; k--)
+        {
+            var layer = new RectangleF(r.X - k, r.Y - k + 3, r.Width + 2 * k, r.Height + 2 * k);
+            using var path = RoundedPath(layer, 8 + k);
+            using var brush = new SolidBrush(Color.FromArgb(7, 0, 0, 0));
+            g.FillPath(brush, path);
+        }
+        g.SmoothingMode = smoothing;
+    }
+
+    private static GraphicsPath RoundedPath(RectangleF r, float radius)
+    {
+        var d = Math.Min(radius * 2, Math.Min(r.Width, r.Height));
+        var path = new GraphicsPath();
+        path.AddArc(r.Left, r.Top, d, d, 180, 90);
+        path.AddArc(r.Right - d, r.Top, d, d, 270, 90);
+        path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+        path.AddArc(r.Left, r.Bottom - d, d, d, 90, 90);
+        path.CloseFigure();
+        return path;
     }
 
     /// <summary>

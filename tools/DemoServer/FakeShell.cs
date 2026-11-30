@@ -530,7 +530,7 @@ public sealed class FakeShell
         ("polkitd", 731, 8_448, 308_160, "0:00", "Ssl", "/usr/lib/polkit-1/polkitd --no-debug"),
         ("root", 742, 7_552, 17_960, "0:01", "Ss", "/usr/lib/systemd/systemd-logind"),
         ("root", 755, 34_816, 1_953_316, "0:57", "Ssl", "/usr/lib/snapd/snapd"),
-        ("root", 811, 23_168, 109_844, "0:00", "Ssl", "/usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal"),
+        ("root", 811, 21_504, 107_268, "0:00", "Ss", "/usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers"),
     ];
 
     /// <summary>« ps aux » (trié par mémoire avec --sort=-%mem) : processus de la machine et services de base.</summary>

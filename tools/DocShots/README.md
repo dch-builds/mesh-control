@@ -125,6 +125,11 @@ Fabrication :
   figurer. La copie d'écran ne sert qu'en dernier recours, pour une fenêtre que
   PrintWindow rendrait vide, avec les protections des captures fixes ; le
   nombre de ces copies est indiqué en fin d'animation.
+- **Fenêtres à transparence.** PrintWindow rend les menus, les info-bulles et
+  la palette de recherche opaques sur fond noir : le noir relié au bord de leur
+  image est détouré, et une ombre douce est redessinée dessous.
+  `DOCSHOTS_TRACE=1` décrit chaque fenêtre composée (style, transparence
+  relevée), pour diagnostiquer un rendu.
 - **Cadre fixe.** La fenêtre filmée garde sa taille pendant tout
   l'enregistrement ; pour une session (bureau, fichiers, terminal), c'est la
   fenêtre de la session qui est filmée.
@@ -144,8 +149,9 @@ Fabrication :
 
 Les protections des captures fixes s'appliquent aussi aux gestes : clics et
 glissers seulement sur une fenêtre de Mesh Control, frappes seulement si elle
-est au premier plan. `quick-search` est sautée tant qu'une autre instance de
-Mesh Control tourne. Le tournage s'arrête net si la session Windows se
+est au premier plan. `quick-search`, tournée en dernier, est sautée si une
+autre instance de Mesh Control tourne (vérifié juste avant), ou si l'en-tête a
+signalé le raccourci indisponible au lancement. Le tournage s'arrête net si la session Windows se
 verrouille (code de sortie 3) : le robot le vérifie avant chaque geste et à
 chaque image.
 

@@ -27,10 +27,11 @@ internal static class Clips
     public static List<Clip> All() =>
     [
         new("device-list", "Liste des machines : recherche, filtre, actions rapides au survol", DeviceList),
-        new("quick-search", "Recherche rapide (Ctrl+Alt+W) : une machine, puis une action", QuickSearch),
         new("remote-desktop", "Bureau à distance : choix de l'écran, puis loupe", RemoteDesktop),
         new("files", "Fichiers en double volet : deux fichiers glissés vers le serveur", Files),
         new("terminal", "Terminal : menu Commandes (Ctrl+Maj+K) et sa sortie", Terminal),
+        // En dernier : une autre instance de Mesh Control a pu être quittée entre-temps.
+        new("quick-search", "Recherche rapide (Ctrl+Alt+W) : une machine, puis une action", QuickSearch),
     ];
 
     // Fenêtre principale pendant les animations : une taille qui garde le
@@ -50,38 +51,38 @@ internal static class Clips
         Thread.Sleep(500);
 
         film.Roll(main);
-        Gesture.Hold(900);
+        Gesture.Hold(700);
 
         // Recherche tapée lettre par lettre : la liste se filtre à chaque frappe.
-        Gesture.Click(Gesture.At(box, 0.2, 0.5), glideMs: 650);
-        Gesture.Type(s.Cast.Path("compta", "acct"));
-        Gesture.Hold(1000);
+        Gesture.Click(Gesture.At(box, 0.2, 0.5), glideMs: 600);
+        Gesture.Type(s.Cast.Path("compta", "acct"), 150);
+        Gesture.Hold(800);
 
         // Pastille « Hors ligne », puis retour à « Tous ».
-        Gesture.Click(offline, glideMs: 600);
+        Gesture.Click(offline, glideMs: 550);
         Ui.WaitUntil(() => Ui.IsOn(offline), "filtre Hors ligne actif", 4000);
-        Gesture.Hold(1400);
-        Gesture.Click(all, glideMs: 450);
-        Gesture.Hold(600);
+        Gesture.Hold(1200);
+        Gesture.Click(all, glideMs: 400);
+        Gesture.Hold(400);
 
         // Recherche effacée par sa croix : la liste entière revient.
         var clear = s.Ui.Get(main, "ClearSearchButton");
-        Gesture.Click(clear, glideMs: 650);
+        Gesture.Click(clear, glideMs: 600);
         Ui.WaitUntil(() => ((ValuePattern)box.GetCurrentPattern(ValuePattern.Pattern)).Current.Value.Length == 0,
                      "recherche effacée", 4000);
-        Gesture.Hold(700);
+        Gesture.Hold(500);
 
         // Survol d'une ligne : ses actions rapides apparaissent, avec leur info-bulle.
         var row = s.DeviceRows("COMPTA-01")[0];
-        Gesture.Glide(Gesture.At(row, 0.42, 0.5), 700);
+        Gesture.Glide(Gesture.At(row, 0.42, 0.5), 650);
         Ui.WaitUntil(() => Scenarios.Buttons(row) > 1, "actions rapides au survol", 4000);
-        Gesture.Hold(450);
+        Gesture.Hold(300);
         var desktop = Ui.WaitFor(() => Ui.ButtonWithTip(row, s.T.Key("Common_RemoteDesktop")), "action rapide Bureau à distance", 4000);
-        Gesture.Glide(Gesture.At(desktop), 550);
-        Gesture.Hold(1800);
+        Gesture.Glide(Gesture.At(desktop), 500);
+        Gesture.Hold(1500);
 
-        Gesture.Glide(rest, 750);
-        Gesture.Hold(700);
+        Gesture.Glide(rest, 700);
+        Gesture.Hold(500);
         film.Cut();
     }
 
@@ -91,6 +92,9 @@ internal static class Clips
     {
         // Le raccourci global doit appartenir à l'instance du robot : sinon
         // c'est la palette d'une autre instance, avec de vraies données, qui s'ouvrirait.
+        // Vérifié aussi à l'instant même : l'état relevé au lancement peut avoir changé.
+        if (Program.ForeignInstance(Program.FindRepoRoot()) is { } other)
+            throw new ScenarioSkipped($"une autre instance de Mesh Control tourne ({other}) : elle pourrait recevoir le raccourci");
         s.RequireOwnHotkey();
         var main = PrepareMain(s);
         var rest = HeaderRest(main);
@@ -123,7 +127,11 @@ internal static class Clips
         var files = s.Ui.NewWindow(opened, "fenêtre Fichiers");
         if (!files.Current.Name.Contains(s.T.Key("Common_Files"), StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"fenêtre inattendue : « {files.Current.Name} »");
-        Gesture.Hold(2600);
+        // Le curseur quitte la barre d'outils de la fenêtre ouverte (il y
+        // ferait surgir une info-bulle) pour une zone vide de sa liste.
+        Gesture.Hold(400);
+        Gesture.Glide(Gesture.At(files, 0.62, 0.78), 650);
+        Gesture.Hold(2000);
         film.Cut();
     }
 
@@ -152,46 +160,35 @@ internal static class Clips
         var w = AutomationElement.FromHandle(hwnd);
         var display = s.Ui.Get(w, "DisplayButton");
         Ui.WaitUntil(() => !display.Current.IsOffscreen && display.Current.BoundingRectangle.Width > 0, "bouton des écrans", 15000);
-        Gesture.Hold(1100);
-
-        // Choix de l'écran : tous les écrans, puis retour au premier.
-        Gesture.Click(display, glideMs: 650);
-        var allDisplays = s.Ui.MenuItem(s.T.Key("Desktop_AllDisplays"));
-        Gesture.Hold(350);
-        Gesture.Click(allDisplays, glideMs: 450);
-        Gesture.Hold(1700);
-        Gesture.Click(display, glideMs: 500);
-        var first = s.Ui.MenuItem(string.Format(s.T.Key("Desktop_DisplayLabelSize"), 1, 1920, 1080));
-        Gesture.Hold(300);
-        Gesture.Click(first, glideMs: 400);
         Gesture.Hold(700);
 
-        // Loupe : par le menu ⋯ (la barre est trop étroite pour son bouton),
-        // puis une zone tracée sur l'écran distant.
-        var zoom = Ui.ById(w, "ZoomButton");
-        if (zoom is not null && !zoom.Current.IsOffscreen && zoom.Current.BoundingRectangle.Width > 0)
-        {
-            Gesture.Click(zoom, glideMs: 650);
-        }
-        else
-        {
-            Gesture.Click(s.Ui.Get(w, "MoreButton"), glideMs: 650);
-            var magnifier = s.Ui.InPopups("OverflowZoomItem");
-            Gesture.Hold(350);
-            Gesture.Click(magnifier, glideMs: 450);
-        }
+        // Choix de l'écran : tous les écrans, puis retour au premier.
+        Gesture.Click(display, glideMs: 600);
+        var allDisplays = s.Ui.MenuItem(s.T.Key("Desktop_AllDisplays"));
+        Gesture.Hold(250);
+        Gesture.Click(allDisplays, glideMs: 400);
+        Gesture.Hold(1300);
+        Gesture.Click(display, glideMs: 450);
+        var first = s.Ui.MenuItem(string.Format(s.T.Key("Desktop_DisplayLabelSize"), 1, 1920, 1080));
+        Gesture.Hold(200);
+        Gesture.Click(first, glideMs: 350);
         Gesture.Hold(500);
+
+        // Loupe par son raccourci (à cette largeur, son bouton passe dans le
+        // menu ⋯, qui déborderait de la fenêtre), puis une zone tracée sur l'écran distant.
+        Gesture.Press("^+z", Keycap(s, "Ctrl", "Shift", "Z"), 250);
+        Gesture.Hold(350);
         var image = ScreenImageArea(w);
         Point Spot(double fx, double fy) => new((int)(image.Left + image.Width * fx), (int)(image.Top + image.Height * fy));
-        Gesture.Drag(Spot(0.185, 0.11), Spot(0.58, 0.47), 1000);
+        Gesture.Drag(Spot(0.185, 0.11), Spot(0.58, 0.47), 900);
         var badge = s.Ui.Get(w, "ZoomBadge");
         Ui.WaitUntil(() => !badge.Current.IsOffscreen && badge.Current.BoundingRectangle.Width > 0, "zoom appliqué", 4000);
-        Gesture.Hold(1800);
+        Gesture.Hold(1500);
 
         // Retour à la vue entière par la pastille « Zoom ×… ».
-        Gesture.Click(badge, glideMs: 650);
-        Gesture.Hold(600);
-        Gesture.Glide(rest, 650);
+        Gesture.Click(badge, glideMs: 600);
+        Gesture.Hold(400);
+        Gesture.Glide(rest, 600);
         Gesture.Hold(400);
         film.Cut();
     }

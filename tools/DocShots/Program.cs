@@ -408,7 +408,7 @@ internal static class Program
     /// rapide et ouvrirait alors SA palette, avec de vraies données. Rend son
     /// numéro de processus.
     /// </summary>
-    private static string? ForeignInstance(string repoRoot)
+    internal static string? ForeignInstance(string repoRoot)
     {
         var prefix = repoRoot.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
         foreach (var p in Process.GetProcessesByName("Mesh Control"))
@@ -480,7 +480,7 @@ internal static class Program
         return port == 443 ? "localhost" : $"localhost:{port}";
     }
 
-    private static string FindRepoRoot()
+    internal static string FindRepoRoot()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
             if (File.Exists(Path.Combine(dir.FullName, "MeshControl.csproj"))) return dir.FullName;
