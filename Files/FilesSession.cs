@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.IO;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
@@ -513,11 +514,35 @@ public sealed class FilesSession : IDisposable
     /// un exécutable avant son lancement, et Office ouvre les documents en mode
     /// protégé. Sans effet sur un disque qui ne gère pas les flux NTFS.
     /// </summary>
+    /// <remarks>
+    /// Sous macOS, l'équivalent est l'attribut de quarantaine : Gatekeeper
+    /// contrôle alors une application ou un script avant sa première
+    /// ouverture. Y écrire le flux Windows créerait un fichier parasite
+    /// « nom:Zone.Identifier » à côté du fichier reçu.
+    /// </remarks>
     private static void MarkFromRemote(string path)
     {
-        try { File.WriteAllText(path + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\n"); }
-        catch { /* FAT, exFAT, partage réseau : pas de flux alternatif */ }
+        if (OperatingSystem.IsWindows())
+        {
+            try { File.WriteAllText(path + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\n"); }
+            catch { /* FAT, exFAT, partage réseau : pas de flux alternatif */ }
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            try
+            {
+                // Format : drapeaux;date (hexadécimal);application;identifiant.
+                // 0081 : téléchargé, pas encore approuvé par l'utilisateur.
+                var value = Encoding.UTF8.GetBytes(
+                    $"0081;{DateTimeOffset.UtcNow.ToUnixTimeSeconds():x};Mesh Control;{Guid.NewGuid().ToString().ToUpperInvariant()}");
+                setxattr(path, "com.apple.quarantine", value, (nuint)value.Length, 0, 0);
+            }
+            catch { /* volume sans attributs étendus : sans conséquence */ }
+        }
     }
+
+    [DllImport("libc", SetLastError = true)]
+    private static extern int setxattr(string path, string name, byte[] value, nuint size, uint position, int options);
 
     private static string LastSegment(string id)
     {

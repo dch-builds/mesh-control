@@ -118,6 +118,9 @@ L'adresse a été copiée dans le presse-papiers.</value>
 L'application reste utilisable. Le détail technique a été enregistré dans :
 {1}</value>
   </data>
+  <data name="App_UnexpectedErrorNotice" xml:space="preserve">
+    <value>Erreur inattendue : {0}</value>
+  </data>
   <data name="Common_AppName" xml:space="preserve">
     <value>Mesh Control</value>
   </data>

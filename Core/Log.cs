@@ -128,7 +128,8 @@ public static class Log
     {
         Info(new string('─', 60));
         Info($"Mesh Control {version} — démarrage");
-        Info($"Windows {Environment.OSVersion.Version} · .NET {Environment.Version} · "
+        var system = OperatingSystem.IsMacOS() ? "macOS" : OperatingSystem.IsWindows() ? "Windows" : "Système";
+        Info($"{system} {Environment.OSVersion.Version} · .NET {Environment.Version} · "
            + $"{Environment.UserName}@{Environment.MachineName}");
     }
 }

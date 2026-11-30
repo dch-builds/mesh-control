@@ -113,6 +113,9 @@ The address was copied to the clipboard.</value>
 The application is still usable. Technical details were saved in:
 {1}</value>
   </data>
+  <data name="App_UnexpectedErrorNotice" xml:space="preserve">
+    <value>Unexpected error: {0}</value>
+  </data>
   <data name="Common_AppName" xml:space="preserve">
     <value>Mesh Control</value>
   </data>

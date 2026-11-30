@@ -37,14 +37,14 @@
       <!-- Machine choisie : visible seulement à l'étape des actions -->
       <Border x:Name="ContextPanel" IsVisible="False" Background="{DynamicResource AccentSoftBrush}"
               CornerRadius="14,14,0,0" Padding="18,9">
-        <StackPanel Orientation="Horizontal">
+        <DockPanel>
           <TextBlock Text="🖥" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" Opacity="0.7" />
           <TextBlock x:Name="ContextLabel" FontSize="12" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                      TextTrimming="CharacterEllipsis" />
           <TextBlock Text="{x:Static loc:Strings.QuickSearch_ChooseAction}" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"
                      Foreground="{DynamicResource TextSecondaryBrush}" />
-        </StackPanel>
+        </DockPanel>
       </Border>
 
       <!-- Champ de saisie -->

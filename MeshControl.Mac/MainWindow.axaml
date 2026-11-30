@@ -476,7 +476,7 @@
                                        FontFamily="Cascadia Mono, Consolas, Menlo, monospace" FontSize="11.5"
                                        Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"
                                        VerticalAlignment="Center" Margin="0,0,12,0" />
-                            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <DockPanel Grid.Column="4" VerticalAlignment="Center" Margin="0,0,12,0">
                               <Border Width="22" Height="22" CornerRadius="11" VerticalAlignment="Center"
                                       Margin="0,0,7,0" Background="{Binding SessionAvatarBackground}"
                                       IsVisible="{Binding SessionVisible}" ToolTip.Tip="{Binding SessionTooltip}">
@@ -487,7 +487,7 @@
                               <TextBlock Text="{Binding SessionLabel}" FontSize="12"
                                          Foreground="{DynamicResource TextPrimaryBrush}"
                                          TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                            </StackPanel>
+                            </DockPanel>
                             <TextBlock Grid.Column="5" Text="{Binding PresenceShort}" Foreground="{Binding PresenceColor}"
                                        FontSize="11.5" VerticalAlignment="Center" ToolTip.Tip="{Binding PresenceText}" />
                             <StackPanel Grid.Column="6" Orientation="Horizontal" HorizontalAlignment="Right"

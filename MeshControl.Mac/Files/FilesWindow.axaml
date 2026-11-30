@@ -14,7 +14,7 @@
          Deux jeux de largeurs : vue simple, et double volet (resserrée). -->
     <DataTemplate x:Key="FileRowWide" DataType="local:FileRow">
       <Grid ColumnDefinitions="*,110,150,150" Background="Transparent">
-        <StackPanel Orientation="Horizontal">
+        <DockPanel>
           <Border Width="28" Height="28" CornerRadius="7" Background="{Binding GlyphBackground}" Margin="4,0,0,0">
             <local:Icon Kind="{Binding Glyph}" Size="13" Foreground="{Binding GlyphColor}"
                         HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -22,7 +22,7 @@
           <TextBlock Text="{Binding Name}" Margin="11,0,0,0" FontSize="12.5"
                      Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                      TextTrimming="CharacterEllipsis" />
-        </StackPanel>
+        </DockPanel>
         <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="12" Margin="10,0,0,0"
                    Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
         <TextBlock Grid.Column="2" Text="{Binding ModifiedText}" FontSize="12" Margin="10,0,0,0"
@@ -34,7 +34,7 @@
     </DataTemplate>
     <DataTemplate x:Key="FileRowNarrow" DataType="local:FileRow">
       <Grid ColumnDefinitions="*,80,125,110" Background="Transparent">
-        <StackPanel Orientation="Horizontal">
+        <DockPanel>
           <Border Width="28" Height="28" CornerRadius="7" Background="{Binding GlyphBackground}" Margin="4,0,0,0">
             <local:Icon Kind="{Binding Glyph}" Size="13" Foreground="{Binding GlyphColor}"
                         HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -42,7 +42,7 @@
           <TextBlock Text="{Binding Name}" Margin="11,0,0,0" FontSize="12.5"
                      Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                      TextTrimming="CharacterEllipsis" />
-        </StackPanel>
+        </DockPanel>
         <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="12" Margin="10,0,0,0"
                    Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
         <TextBlock Grid.Column="2" Text="{Binding ModifiedText}" FontSize="12" Margin="10,0,0,0"
@@ -301,12 +301,12 @@
           <Border Classes="card" Padding="0,0,0,6">
             <DockPanel>
               <StackPanel DockPanel.Dock="Top" Margin="12,12,12,4">
-                <StackPanel x:Name="RemotePaneTitle" Orientation="Horizontal" Margin="4,0,0,8" IsVisible="False">
+                <DockPanel x:Name="RemotePaneTitle" Margin="4,0,0,8" IsVisible="False">
                   <local:Icon Kind="Network" Size="12" Foreground="{DynamicResource TextSecondaryBrush}"
                               VerticalAlignment="Center" Margin="0,0,7,0" />
                   <TextBlock x:Name="RemotePaneTitleText" FontSize="12" FontWeight="SemiBold"
                              Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
+                </DockPanel>
                 <Grid ColumnDefinitions="Auto,Auto,*">
                   <Button x:Name="UpButton" Classes="header" Click="Up_Click" Padding="9,8" Margin="0,0,6,0"
                           ToolTip.Tip="{x:Static loc:Strings.Files_ParentFolderBackspace}">
