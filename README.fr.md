@@ -55,6 +55,18 @@ clavier ; il s'agrandit par son coin, ou se replie sur son en-tête.
 
 ![Terminal avec le bureau à distance ancré en bas à droite, puis agrandi et replié](docs/media/en/terminal-desktop.gif)
 
+**Envoyer des fichiers à plusieurs machines d'un coup.** Sélectionnez les
+machines, ajoutez vos fichiers : ils partent en parallèle, avec une
+destination par famille de systèmes.
+
+![Trois machines sélectionnées, Envoyer des fichiers, puis les envois en parallèle](docs/media/en/send-multiple.gif)
+
+**Un presse-papiers partagé avec la machine.** Collez sur la machine un texte
+copié sur votre poste, ou copiez sur la machine et collez ici : avec la
+synchronisation (⇄), les deux côtés se suivent.
+
+![Bureau à distance : un chemin collé dans une note de la machine, puis un nom copié là-bas et collé dans la recherche](docs/media/en/clipboard.gif)
+
 *Animations de l'interface anglaise, enregistrées sur un serveur de
 démonstration aux données entièrement fictives.*
 

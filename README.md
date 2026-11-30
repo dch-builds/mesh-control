@@ -51,6 +51,17 @@ resize it from its corner, or fold it down to its header.
 
 ![Terminal with the remote desktop docked in the bottom-right corner, then resized and folded](docs/media/en/terminal-desktop.gif)
 
+**Send files to several machines at once.** Select the machines, add your
+files, and they are sent in parallel, with one destination per system family.
+
+![Three machines selected, Send files, then the uploads running in parallel](docs/media/en/send-multiple.gif)
+
+**A clipboard shared with the machine.** Paste on the machine a text copied on
+your PC, or copy on the machine and paste here: with sync on (⇄), both sides
+follow each other.
+
+![Remote desktop: a path pasted into a note on the machine, then a name copied there and pasted into the search](docs/media/en/clipboard.gif)
+
 *Recorded on a demo server with entirely fictitious data.*
 
 ## Documentation
