@@ -99,10 +99,12 @@ décrites dans [Clips.cs](Clips.cs) et enregistrées par [Film.cs](Film.cs) :
 | Animation | Ce qu'elle montre |
 |---|---|
 | `device-list` | Recherche tapée lettre par lettre, pastille « Hors ligne », retour, actions rapides au survol d'une ligne |
+| `sidebar` | Barre latérale ouverte par le bouton de vue : vues et dossiers avec leurs compteurs, un dossier en cartes, son menu ; barre refermée à la fin |
 | `quick-search` | `Ctrl+Alt+W`, une machine, Tab vers ses actions, ouverture de ses fichiers |
 | `remote-desktop` | Ouverture du bureau de COMPTA-01 / ACCT-01, choix de l'écran, loupe |
 | `files` | Double volet : deux fichiers de « Ce poste » glissés vers SRV-FICHIERS / SRV-FILES |
 | `terminal` | Terminal de SRV-WEB01, menu Commandes (`Ctrl+Maj+K`), sortie de la commande |
+| `terminal-desktop` | Terminal de COMPTA-01 / ACCT-01 : bureau en vignette (`Ctrl+Maj+D`), commande tapée, clic dans la vignette (cadre bleu), agrandissement, retour au terminal, repli sur l'en-tête |
 
 ```powershell
 dotnet build MeshControl.csproj -c Release

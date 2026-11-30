@@ -27,9 +27,11 @@ internal static class Clips
     public static List<Clip> All() =>
     [
         new("device-list", "Liste des machines : recherche, filtre, actions rapides au survol", DeviceList),
+        new("sidebar", "Barre latérale : vues, dossiers et compteurs, liste en cartes, menu d'un dossier", Sidebar),
         new("remote-desktop", "Bureau à distance : choix de l'écran, puis loupe", RemoteDesktop),
         new("files", "Fichiers en double volet : deux fichiers glissés vers le serveur", Files),
         new("terminal", "Terminal : menu Commandes (Ctrl+Maj+K) et sa sortie", Terminal),
+        new("terminal-desktop", "Terminal : bureau ancré en vignette (Ctrl+Maj+D), clavier partagé, agrandi puis replié", TerminalDesktop),
         // En dernier : une autre instance de Mesh Control a pu être quittée entre-temps.
         new("quick-search", "Recherche rapide (Ctrl+Alt+W) : une machine, puis une action", QuickSearch),
     ];
@@ -84,6 +86,82 @@ internal static class Clips
         Gesture.Glide(rest, 700);
         Gesture.Hold(500);
         film.Cut();
+    }
+
+    // MARK: - Barre latérale des dossiers
+
+    private static void Sidebar(Shot s, Film film)
+    {
+        var main = PrepareMain(s);
+        // Départ : liste en colonnes, barre latérale masquée.
+        s.ShowFolderPane(false);
+        var rest = HeaderRest(main);
+        Gesture.Rest(rest);
+        var toggle = s.Ui.Get(main, "ToggleViewButton");
+        Thread.Sleep(400);
+        try
+        {
+            film.Roll(main);
+            Gesture.Hold(600);
+
+            // Bouton de vue : la barre latérale s'ouvre, la liste passe en cartes.
+            Gesture.Click(toggle, glideMs: 600);
+            var folders = s.Ui.Get(main, "FolderList");
+            Ui.WaitUntil(() => !folders.Current.IsOffscreen && folders.Current.BoundingRectangle.Width > 0, "barre latérale", 4000);
+            Gesture.Hold(700);
+
+            // Les vues et leurs compteurs, survolées une à une.
+            var rows = Ui.WaitFor(() =>
+            {
+                var found = folders.FindAll(TreeScope.Descendants,
+                        new PropertyCondition(AutomationElement.AutomationIdProperty, "FolderName"))
+                    .Cast<AutomationElement>()
+                    .Select(t => TreeWalker.ControlViewWalker.GetParent(t))
+                    .Where(r => r is not null)
+                    .OrderBy(r => r.Current.BoundingRectangle.Top)
+                    .ToList();
+                return found.Count >= 6 ? found : null;
+            }, "vues et dossiers");
+            for (var k = 1; k < 4; k++)
+            {
+                Gesture.Glide(Gesture.At(rows[k], 0.3, 0.5), k == 1 ? 550 : 260);
+                Gesture.Hold(180);
+            }
+
+            // Un dossier : ses machines en cartes, sous le titre de la vue.
+            var accounting = s.FolderItem(s.Cast.Path("Comptabilité", "Accounting"));
+            Gesture.Click(Gesture.At(accounting, 0.3, 0.5), glideMs: 450);
+            Gesture.Hold(1100);
+
+            // Clic droit : les actions sur tout le dossier.
+            Gesture.RightClick(Gesture.At(accounting, 0.3, 0.8), glideMs: 250);
+            Ui.WaitUntil(s.Ui.HasOpenPopup, "menu du dossier", 4000);
+            Gesture.Hold(1500);
+            Gesture.Press("{ESC}", Keycap(s, "Esc"), 250);
+            Gesture.Hold(200);
+
+            // Retour : toutes les machines, puis barre refermée.
+            Gesture.Click(Gesture.At(s.FolderItem(s.T.Key("List_AllMachines")), 0.3, 0.5), glideMs: 550);
+            Gesture.Hold(400);
+            Gesture.Click(toggle, glideMs: 600);
+            Ui.WaitUntil(() => Ui.ById(main, "FolderFilterBox") is not { } box || box.Current.IsOffscreen
+                               || box.Current.BoundingRectangle.Width <= 0, "barre latérale refermée", 4000);
+            Gesture.Glide(rest, 500);
+            Gesture.Hold(500);
+            film.Cut();
+        }
+        finally
+        {
+            // État de départ, quoi qu'il arrive : la disposition est retenue d'une fois à l'autre.
+            try
+            {
+                if (Native.ForegroundProcessId() == s.Ui.ProcessId && s.Ui.HasOpenPopup()) Ui.Keys("{ESC}", 200);
+                if (Ui.ById(main, "FolderList") is { } list && !list.Current.IsOffscreen && list.Current.BoundingRectangle.Width > 0)
+                    Ui.Select(s.FolderItem(s.T.Key("List_AllMachines")));
+                s.ShowFolderPane(false);
+            }
+            catch { }
+        }
     }
 
     // MARK: - Recherche rapide
@@ -289,6 +367,65 @@ internal static class Clips
         film.Cut();
     }
 
+    // MARK: - Bureau ancré dans le terminal
+
+    private static void TerminalDesktop(Shot s, Film film)
+    {
+        // Une machine Windows avec un bureau (celui des factures).
+        var w = s.OpenFromList("COMPTA-01", "MenuTerminal");
+        Ui.Place(w, MainLeft, MainTop, MainWidth, 680);
+        try
+        {
+            Ui.WaitUntil(() => Ui.ById(w, "IdentityText") is { } id && id.Current.Name.Length > 0
+                               && id.Current.BoundingRectangle.Width > 0, "compte du shell", 10000);
+        }
+        catch (TimeoutException) { }
+        Thread.Sleep(1500);
+        s.Ui.Front(w);
+
+        // Un clic dans le terminal, hors champ : le clavier y va.
+        var r = w.Current.BoundingRectangle;
+        var rest = new Point((int)(r.Left + r.Width * 0.3), (int)(r.Top + r.Height * 0.8));
+        Gesture.Rest(rest);
+        Ui.EnsureOwnWindowAt(rest.X, rest.Y);
+        Native.Click(rest.X, rest.Y);
+        Thread.Sleep(500);
+
+        film.Roll(w);
+        Gesture.Hold(700);
+
+        // Ctrl+Maj+D : le bureau s'ouvre en vignette, ancrée en bas à droite.
+        Gesture.Press("^+d", Keycap(s, "Ctrl", "Shift", "D"), 300);
+        var collapse = s.Ui.Get(w, "CollapseButton");
+        Ui.WaitUntil(() => !collapse.Current.IsOffscreen && collapse.Current.BoundingRectangle.Width > 0, "vignette du bureau", 8000);
+        Gesture.Hold(1100);
+
+        // Le clavier reste au terminal : une commande, pendant que la vignette montre l'écran.
+        Gesture.Type("ipconfig", 120);
+        Gesture.Press("{ENTER}", null, 300);
+        Gesture.Hold(900);
+
+        // Un clic dans la vignette : le clavier va au bureau (cadre bleu).
+        var image = ScreenImageArea(w);
+        Gesture.Click(new Point((int)(image.Left + image.Width * 0.55), (int)(image.Top + image.Height * 0.55)), glideMs: 600);
+        Gesture.Hold(1200);
+
+        // Agrandie par son coin haut gauche.
+        var grip = s.Ui.Get(w, "ResizeGrip");
+        var from = Gesture.At(grip);
+        Gesture.Drag(from, new Point(from.X - 150, from.Y - 90), 800);
+        Gesture.Hold(600);
+
+        // Retour au terminal d'un clic : le cadre redevient neutre.
+        Gesture.Click(rest, glideMs: 600);
+        Gesture.Hold(600);
+
+        // Ctrl+Maj+D encore : la vignette se replie sur son en-tête (flux d'images suspendu).
+        Gesture.Press("^+d", Keycap(s, "Ctrl", "Shift", "D"), 300);
+        Gesture.Hold(1200);
+        film.Cut();
+    }
+
     // MARK: - Outils
 
     /// <summary>Fenêtre principale au premier plan, à la taille des animations.</summary>
@@ -329,6 +466,7 @@ internal static class Clips
         {
             "Shift" => "Maj",
             "Enter" => "Entrée",
+            "Esc" => "Échap",
             "click" => "clic",
             _ => k,
         }));
@@ -444,6 +582,19 @@ internal static class Gesture
         Thread.Sleep(pauseMs);
     }
 
+    /// <summary>Vrai clic droit (menu contextuel), après un glisser jusqu'au point, seulement sur Mesh Control.</summary>
+    public static void RightClick(Point p, int glideMs = 550, int pauseMs = 300)
+    {
+        Glide(p, glideMs);
+        Thread.Sleep(90);
+        Ui.EnsureOwnWindowAt(p.X, p.Y);
+        Native.mouse_event(Native.MouseRightDown, 0, 0, 0, UIntPtr.Zero);
+        Film.Current?.Click(p.X, p.Y);
+        Thread.Sleep(70);
+        Native.mouse_event(Native.MouseRightUp, 0, 0, 0, UIntPtr.Zero);
+        Thread.Sleep(pauseMs);
+    }
+
     /// <summary>Ctrl+clic (ajout à la sélection), Ctrl relâché quoi qu'il arrive.</summary>
     public static void CtrlClick(Point p, string caption, int glideMs = 550)
     {
@@ -515,12 +666,15 @@ internal static class Gesture
         }
     }
 
-    /// <summary>Raccourci clavier, rappelé par une pastille en bas de l'image.</summary>
-    public static void Press(string sendKeys, string caption, int pauseMs = 400)
+    /// <summary>Raccourci clavier, rappelé par une pastille en bas de l'image (sauf <paramref name="caption"/> null : Entrée d'une commande).</summary>
+    public static void Press(string sendKeys, string? caption, int pauseMs = 400)
     {
         Guard();
-        Film.Current?.Caption(caption);
-        Thread.Sleep(120);
+        if (caption is not null)
+        {
+            Film.Current?.Caption(caption);
+            Thread.Sleep(120);
+        }
         Ui.Keys(sendKeys, pauseMs);
     }
 }
