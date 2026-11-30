@@ -11,6 +11,36 @@ Written in C# / WPF on .NET 10. Its only external dependency is
 The interface is available in English and French: it follows the system
 language, and can be changed in the settings (Appearance).
 
+## At a glance
+
+**Find any machine as you type.** Search by name, IP address or user, combine
+filter chips, and open the remote desktop, terminal or files right from the
+row.
+
+![Device list: typing a search, filtering offline machines, quick actions on hover](docs/media/en/device-list.gif)
+
+**Quick search, from any application.** Ctrl+Alt+W opens a palette on top of
+your other windows: type a few letters, press Tab, pick an action.
+
+![Quick search palette: finding a server, choosing Files in its actions](docs/media/en/quick-search.gif)
+
+**Remote desktop.** Switch between displays or show them all, and zoom into a
+region with the magnifier while keeping control of the mouse.
+
+![Remote desktop: display selection, then the magnifier zooming into a window](docs/media/en/remote-desktop.gif)
+
+**Files.** Dual-pane view: drag files from this PC to the machine, and follow
+the transfers below.
+
+![File browser in dual-pane view: two files dragged to the server and uploaded](docs/media/en/files.gif)
+
+**Terminal.** A Commands menu written for the shell actually open: here, the
+processes using the most memory on a Linux server.
+
+![Terminal: Commands menu, Information, then the top processes by memory](docs/media/en/terminal.gif)
+
+*Recorded on a demo server with entirely fictitious data.*
+
 ## Documentation
 
 The **[user guide](https://github.com/dch-builds/mesh-control/wiki)**, in

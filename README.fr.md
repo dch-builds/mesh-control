@@ -13,6 +13,38 @@ mises à jour.
 L'interface existe en français et en anglais : elle suit la langue du
 système, et se change dans les réglages (Apparence).
 
+## En un coup d'œil
+
+**Retrouver une machine en tapant.** Recherche par nom, adresse IP ou
+utilisateur, pastilles de filtre cumulables, et bureau à distance, terminal ou
+fichiers directement depuis la ligne.
+
+![Liste des appareils : recherche tapée, filtre des machines hors ligne, actions rapides au survol](docs/media/en/device-list.gif)
+
+**Recherche rapide, depuis n'importe quelle application.** Ctrl+Alt+W ouvre
+une palette par-dessus vos autres fenêtres : quelques lettres, Tab, puis
+l'action voulue.
+
+![Palette de recherche rapide : un serveur trouvé, puis Fichiers choisi dans ses actions](docs/media/en/quick-search.gif)
+
+**Bureau à distance.** Passer d'un écran à l'autre ou les afficher tous, et
+grossir une zone avec la loupe sans perdre la main sur la souris.
+
+![Bureau à distance : choix de l'écran, puis la loupe sur une fenêtre](docs/media/en/remote-desktop.gif)
+
+**Fichiers.** Vue en double volet : glisser des fichiers de ce poste vers la
+machine, et suivre les transferts en dessous.
+
+![Fichiers en double volet : deux fichiers glissés vers le serveur et envoyés](docs/media/en/files.gif)
+
+**Terminal.** Un menu Commandes écrit pour le shell réellement ouvert : ici,
+les processus qui occupent le plus de mémoire sur un serveur Linux.
+
+![Terminal : menu Commandes, Informations, puis les processus par mémoire](docs/media/en/terminal.gif)
+
+*Animations de l'interface anglaise, enregistrées sur un serveur de
+démonstration aux données entièrement fictives.*
+
 ## Documentation
 
 Le **[guide d'utilisation](https://github.com/dch-builds/mesh-control/wiki)**,
