@@ -19,6 +19,12 @@ row.
 
 ![Device list: typing a search, filtering offline machines, quick actions on hover](docs/media/en/device-list.gif)
 
+**Views and folders in a sidebar.** All machines, favorites, recent and in
+session, then your folders with their online counters; right-click a folder to
+wake its machines, send them files or be notified when they come back.
+
+![Sidebar: views and folders, the Accounting folder opened, then its right-click menu](docs/media/en/sidebar.gif)
+
 **Quick search, from any application.** Ctrl+Alt+W opens a palette on top of
 your other windows: type a few letters, press Tab, pick an action.
 
@@ -38,6 +44,12 @@ the transfers below.
 processes using the most memory on a Linux server.
 
 ![Terminal: Commands menu, Information, then the top processes by memory](docs/media/en/terminal.gif)
+
+**Watch the screen while you type.** Ctrl+Shift+D docks the machine's remote
+desktop in a corner of the terminal. Click it to send the keyboard there,
+resize it from its corner, or fold it down to its header.
+
+![Terminal with the remote desktop docked in the bottom-right corner, then resized and folded](docs/media/en/terminal-desktop.gif)
 
 *Recorded on a demo server with entirely fictitious data.*
 

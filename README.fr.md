@@ -21,6 +21,13 @@ fichiers directement depuis la ligne.
 
 ![Liste des appareils : recherche tapée, filtre des machines hors ligne, actions rapides au survol](docs/media/en/device-list.gif)
 
+**Vues et dossiers dans une barre latérale.** Toutes les machines, favoris,
+récentes et en session, puis vos dossiers avec leur compteur de machines en
+ligne ; un clic droit sur un dossier réveille ses machines, leur envoie des
+fichiers ou vous prévient de leur retour.
+
+![Barre latérale : vues et dossiers, le dossier Accounting ouvert, puis son menu contextuel](docs/media/en/sidebar.gif)
+
 **Recherche rapide, depuis n'importe quelle application.** Ctrl+Alt+W ouvre
 une palette par-dessus vos autres fenêtres : quelques lettres, Tab, puis
 l'action voulue.
@@ -41,6 +48,12 @@ machine, et suivre les transferts en dessous.
 les processus qui occupent le plus de mémoire sur un serveur Linux.
 
 ![Terminal : menu Commandes, Informations, puis les processus par mémoire](docs/media/en/terminal.gif)
+
+**Garder l'écran sous les yeux en tapant.** Ctrl+Maj+D ancre le bureau à
+distance de la machine dans un coin du terminal. Un clic dessus lui donne le
+clavier ; il s'agrandit par son coin, ou se replie sur son en-tête.
+
+![Terminal avec le bureau à distance ancré en bas à droite, puis agrandi et replié](docs/media/en/terminal-desktop.gif)
 
 *Animations de l'interface anglaise, enregistrées sur un serveur de
 démonstration aux données entièrement fictives.*
