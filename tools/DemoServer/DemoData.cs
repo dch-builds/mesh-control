@@ -130,6 +130,18 @@ public abstract class DemoData
     /// <summary>Contenu initial du presse-papiers des machines.</summary>
     public abstract string Clipboard { get; }
 
+    /// <summary>
+    /// Machine dont le bureau montre une note de passation (assets/desktop-notes*.jpg),
+    /// pour la démonstration du presse-papiers partagé.
+    /// </summary>
+    public abstract string NotesMachine { get; }
+
+    /// <summary>Texte qui, collé dans la note (Ctrl+V), y apparaît (desktop-notes-pasted).</summary>
+    public abstract string NotesPaste { get; }
+
+    /// <summary>Mot sélectionné d'un clic dans la note, et copié par Ctrl+C (desktop-notes-selected).</summary>
+    public abstract string NotesCopy { get; }
+
     /// <summary>Nom de l'invité d'un partage quand le client n'en donne pas.</summary>
     public abstract string DefaultGuestName { get; }
 

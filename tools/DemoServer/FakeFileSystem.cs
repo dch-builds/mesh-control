@@ -51,7 +51,10 @@ public sealed class FakeFileSystem
 
     /// <summary>Composants d'un chemin envoyé par le client, quels que soient les séparateurs.</summary>
     public static List<string> Split(string? path)
-        => (path ?? "").Split('/', '\\', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        // Tableau de séparateurs explicite : Split('/', '\\', options) prendrait
+        // l'antislash pour un nombre maximal de morceaux, et un chemin Windows
+        // (C:\Users\Public) ne serait jamais découpé.
+        => (path ?? "").Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 
     public FsEntry? Resolve(string? path)
     {

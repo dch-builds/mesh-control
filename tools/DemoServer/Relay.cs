@@ -47,7 +47,7 @@ public static class Relay
             switch (protocol)
             {
                 case 2:
-                    await new DesktopSimulation(peer, node, state.Data).RunAsync(context.RequestAborted);
+                    await new DesktopSimulation(peer, node, state).RunAsync(context.RequestAborted);
                     break;
                 case 5:
                     await new FilesSimulation(peer, state.FileSystemOf(node)).RunAsync(context.RequestAborted);
@@ -122,13 +122,26 @@ public static class Relay
 /// en une seule tuile JPEG (encapsulée en trame « jumbo » au-delà de 64 Ko).
 /// L'image est celle de la langue des données (assets/desktop-windows-en.jpg…),
 /// sauf la console Linux, sans texte à traduire.
+///
+/// La machine de la note de passation (DemoData.NotesMachine) réagit au
+/// presse-papiers partagé : Ctrl+V y colle le texte attendu, un clic dans la
+/// note sélectionne un nom de machine, Ctrl+C le copie dans son presse-papiers.
 /// </summary>
-public sealed class DesktopSimulation(WsPeer peer, DemoNode node, DemoData data)
+public sealed class DesktopSimulation(WsPeer peer, DemoNode node, DemoState state)
 {
     private const ushort AllDisplays = 0xFFFF;
 
+    private readonly DemoData data = state.Data;
     private ushort _display = 1;
     private bool _paused;
+
+    /// <summary>Étapes de la note de passation, chacune avec son image.</summary>
+    private enum NoteScene { Empty, Pasted, Selected }
+
+    private NoteScene _note;
+    private bool _ctrl;
+
+    private bool IsNotesMachine => node.Name == data.NotesMachine;
 
     private static readonly Dictionary<string, byte[]> Images = new();
 
@@ -146,6 +159,12 @@ public sealed class DesktopSimulation(WsPeer peer, DemoNode node, DemoData data)
 
     private (int W, int H, string Image) Screen => (node.Os, _display) switch
     {
+        _ when IsNotesMachine => (1920, 1080, _note switch
+        {
+            NoteScene.Pasted => "desktop-notes-pasted",
+            NoteScene.Selected => "desktop-notes-selected",
+            _ => "desktop-notes",
+        } + data.ImageSuffix),
         (OsKind.WindowsServer, _) => (1920, 1080, "desktop-server-locked" + data.ImageSuffix),
         (OsKind.Linux, _) => (1280, 800, "desktop-linux-console"),
         (OsKind.MacOS, _) => (1920, 1080, "desktop-macos" + data.ImageSuffix),
@@ -222,6 +241,18 @@ public sealed class DesktopSimulation(WsPeer peer, DemoNode node, DemoData data)
     {
         switch (cmd)
         {
+            case 1 when IsNotesMachine && payload.Length >= 2:     // Touche : [action, code VK]
+                await NoteKeyAsync(down: payload[0] is 0 or 4, payload[1]);
+                break;
+            case 2 when IsNotesMachine && payload.Length >= 2:     // Souris : [0, boutons, x, y]
+                // Clic gauche dans la note, une fois le chemin collé : le nom de
+                // machine de sa première ligne se sélectionne.
+                if ((payload[1] & 0x02) != 0 && _note == NoteScene.Pasted)
+                {
+                    _note = NoteScene.Selected;
+                    await SendFrameAsync();
+                }
+                break;
             case 6:     // Rafraîchir
                 await SendFrameAsync();
                 break;
@@ -240,6 +271,34 @@ public sealed class DesktopSimulation(WsPeer peer, DemoNode node, DemoData data)
                     await SendFrameAsync();
                 }
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Clavier de la note : Ctrl+V colle le presse-papiers de la machine s'il
+    /// contient le texte attendu (l'image collée le montre) ; Ctrl+C copie le
+    /// nom sélectionné dans ce presse-papiers.
+    /// </summary>
+    private async Task NoteKeyAsync(bool down, byte vk)
+    {
+        if (vk is 0x11 or 0xA2 or 0xA3)     // Ctrl, gauche ou droit
+        {
+            _ctrl = down;
+            return;
+        }
+        if (!down || !_ctrl) return;
+
+        if (vk == (byte)'V' && _note == NoteScene.Empty
+            && state.ClipboardOf(node).Trim() == data.NotesPaste)
+        {
+            _note = NoteScene.Pasted;
+            Console.WriteLine($"[bureau] {node.Name} : texte collé dans la note");
+            await SendFrameAsync();
+        }
+        else if (vk == (byte)'C' && _note == NoteScene.Selected)
+        {
+            state.SetClipboard(node, data.NotesCopy);
+            Console.WriteLine($"[bureau] {node.Name} : « {data.NotesCopy} » copié");
         }
     }
 
@@ -323,6 +382,9 @@ public sealed class FilesSimulation(WsPeer peer, FakeFileSystem fs)
 
     private Upload? _upload;
 
+    /// <summary>Débit simulé d'un envoi, par session (environ 800 Ko/s).</summary>
+    private const double UploadBytesPerSecond = 800 * 1024;
+
     public async Task RunAsync(CancellationToken ct)
     {
         while (await peer.ReceiveAsync(ct) is { } message)
@@ -336,10 +398,15 @@ public sealed class FilesSimulation(WsPeer peer, FakeFileSystem fs)
                     await HandleJsonAsync(Encoding.UTF8.GetString(bytes));
                     break;
                 case WsIn.Binary(var bytes) when _upload is { } upload:
+                {
                     // Un bloc commençant par « { » ou par 0 est précédé d'un 0 d'échappement.
-                    upload.Received += bytes.Length > 0 && bytes[0] == 0 ? bytes.Length - 1 : bytes.Length;
+                    var size = bytes.Length > 0 && bytes[0] == 0 ? bytes.Length - 1 : bytes.Length;
+                    upload.Received += size;
+                    // Débit d'un vrai lien : la progression d'un envoi se voit.
+                    await Task.Delay(TimeSpan.FromSeconds((double)size / UploadBytesPerSecond));
                     await peer.SendJsonAsync(new { action = "uploadack", reqid = upload.ReqId });
                     break;
+                }
             }
         }
     }

@@ -161,6 +161,9 @@ internal sealed class EnglishDemoData : DemoData
     // MARK: - Divers
 
     public override string Clipboard => "Invoice INV-2026-0412 — $1,240.00";
+    public override string NotesMachine => "FRONTDESK-01";
+    public override string NotesPaste => @"\\SRV-FILES\Common\printer-driver-v5.2.zip";
+    public override string NotesCopy => "ACCT-03";
     public override string DefaultGuestName => "Guest";
     public override string DownloadedFileLine => "Mesh Control demo file — placeholder content.\n";
 

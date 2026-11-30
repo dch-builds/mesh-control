@@ -299,9 +299,6 @@ public sealed class ControlChannel
 
     // MARK: - Messages vers les agents
 
-    /// <summary>Contenu du presse-papiers des machines, tel que modifié pendant la démonstration.</summary>
-    private static readonly Dictionary<string, string> Clipboards = new();
-
     private async Task HandleDeviceMessageAsync(JsonElement json)
     {
         var node = _state.FindNode(Str(json, "nodeid"));
@@ -314,16 +311,11 @@ public sealed class ControlChannel
                 break;
 
             case "getclip":
-            {
-                string data;
-                lock (Clipboards)
-                    data = Clipboards.GetValueOrDefault(node.Id, _state.Data.Clipboard);
-                await SendAsync(new { action = "msg", type = "getclip", sessionid = "demo", tag = 3, data });
+                await SendAsync(new { action = "msg", type = "getclip", sessionid = "demo", tag = 3, data = _state.ClipboardOf(node) });
                 break;
-            }
 
             case "setclip":
-                lock (Clipboards) Clipboards[node.Id] = Str(json, "data") ?? "";
+                _state.SetClipboard(node, Str(json, "data") ?? "");
                 break;
 
             case "ps":

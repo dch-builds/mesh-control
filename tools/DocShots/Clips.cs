@@ -32,6 +32,8 @@ internal static class Clips
         new("files", "Fichiers en double volet : deux fichiers glissés vers le serveur", Files),
         new("terminal", "Terminal : menu Commandes (Ctrl+Maj+K) et sa sortie", Terminal),
         new("terminal-desktop", "Terminal : bureau ancré en vignette (Ctrl+Maj+D), clavier partagé, agrandi puis replié", TerminalDesktop),
+        new("send-multiple", "Envoi de fichiers à trois machines (dont une Linux), en parallèle", SendMultiple),
+        new("clipboard", "Presse-papiers partagé avec le bureau distant, dans les deux sens", SharedClipboard),
         // En dernier : une autre instance de Mesh Control a pu être quittée entre-temps.
         new("quick-search", "Recherche rapide (Ctrl+Alt+W) : une machine, puis une action", QuickSearch),
     ];
@@ -426,6 +428,176 @@ internal static class Clips
         film.Cut();
     }
 
+    // MARK: - Envoi à plusieurs machines
+
+    private static void SendMultiple(Shot s, Film film)
+    {
+        // Hors champ : la fenêtre Fichiers de SRV-FICHIERS, en double volet,
+        // rangée derrière la fenêtre principale. Son volet « Ce poste » sert de
+        // source au second plan, sans boîte de dialogue système.
+        var files = s.OpenFromList("SRV-FICHIERS", "MenuFiles");
+        try
+        {
+            var local = Scenarios.SetDualPane(s, files, true)!;
+            var main = PrepareMain(s);
+            s.ClearSearch();
+            s.ClearSelection();   // la ligne de SRV-FICHIERS, sélectionnée pour ouvrir ses fichiers
+            // Un clic dans la recherche, hors champ : la ligne désélectionnée
+            // garderait sinon son cadre de focus.
+            Gesture.Click(Gesture.At(s.Ui.Get(main, "SearchBox"), 0.5, 0.5), glideMs: 0);
+            var rest = HeaderRest(main);
+            Gesture.Rest(rest);
+            // Deux postes Windows et un serveur Linux : une destination par famille.
+            var rows = new[] { "COMPTA-01", "COMPTA-02", "SRV-WEB01" }.Select(m => s.DeviceRows(m)[0]).ToList();
+            Thread.Sleep(400);
+
+            film.Roll(main);
+            Gesture.Hold(400);
+
+            // Trois machines, la deuxième et la troisième par Ctrl+clic.
+            Gesture.Click(Gesture.OnName(rows[0]), glideMs: 600);
+            Gesture.Hold(100);
+            Gesture.CtrlClick(Gesture.OnName(rows[1]), Keycap(s, "Ctrl", "click"), glideMs: 450);
+            Gesture.Hold(100);
+            Gesture.CtrlClick(Gesture.OnName(rows[2]), Keycap(s, "Ctrl", "click"), glideMs: 450);
+            Ui.WaitUntil(() => s.SelectionBarShown, "barre de sélection", 4000);
+            Gesture.Hold(300);
+
+            // « Envoyer des fichiers » de la barre de sélection : les trois sont cochées.
+            var before = s.Ui.WindowHandles();
+            Gesture.Click(s.Ui.Get(main, "BulkSendFilesButton"), glideMs: 600);
+            var send = s.Ui.NewWindow(before, "fenêtre Envoyer des fichiers");
+            Gesture.Hold(600);
+
+            // Coupe : la fenêtre Fichiers vient se poser sur la liste des machines
+            // de la fenêtre d'envoi, sans couvrir sa zone de dépôt ni son bouton.
+            film.Pause();
+            var sr = send.Current.BoundingRectangle;
+            var mr = main.Current.BoundingRectangle;
+            const int filesWidth = 720, filesHeight = 470;
+            Ui.Place(files, mr.Right - filesWidth, sr.Top + 96, filesWidth, filesHeight);
+            s.Ui.Front(files);
+            var demo = DemoLocalFolder.Files(s.Lang);
+            AutomationElement Row(string name)
+                => Ui.WaitFor(() => Scenarios.Ancestor(s.Ui.GetByName(local, name), ControlType.ListItem, ControlType.DataItem),
+                              $"fichier local {name}");
+            var driver = Row(demo[2].Name);      // pilote d'imprimante, 1,2 Mo : la progression se voit
+            var order = Row(demo[0].Name);       // bon de commande
+            Thread.Sleep(700);
+            film.Resume();
+
+            Gesture.Hold(250);
+            Gesture.Click(Gesture.OnName(driver), glideMs: 600);
+            Gesture.Hold(100);
+            Gesture.CtrlClick(Gesture.OnName(order), Keycap(s, "Ctrl", "click"), glideMs: 450);
+            Gesture.Hold(200);
+            var drop = s.Ui.GetByName(send, s.T.Key("Files_DropFilesHere"));
+            Gesture.Drag(Gesture.OnName(order), Gesture.At(drop), 700);
+            var list = s.Ui.Get(send, "FileListBox");
+            Ui.WaitUntil(() => list.FindAll(TreeScope.Descendants, new PropertyCondition(
+                                   AutomationElement.ControlTypeProperty, ControlType.ListItem)).Count >= 2,
+                         "fichiers ajoutés à l'envoi", 8000);
+            Gesture.Hold(300);
+
+            // Envoi : une session par machine, en parallèle, puis le bilan.
+            Gesture.Click(s.Ui.Get(send, "SendButton"), glideMs: 600);
+            Ui.WaitUntil(() => Ui.ById(send, "CloseButton") is { } close && !close.Current.IsOffscreen
+                               && close.Current.BoundingRectangle.Width > 0
+                               && Ui.ById(send, "OverallPercent") is { } percent && percent.Current.Name.Contains("100"),
+                         "envoi terminé", 15000);
+            Gesture.Hold(1100);
+            film.Cut();
+        }
+        finally
+        {
+            // Le double volet est retenu : on le rend.
+            try { Scenarios.SetDualPane(s, files, false); } catch { }
+        }
+    }
+
+    // MARK: - Presse-papiers partagé
+
+    private static void SharedClipboard(Shot s, Film film)
+    {
+        var main = PrepareMain(s);
+        s.ClearSearch();
+        // Le presse-papiers de l'utilisateur est mis de côté (texte seulement)
+        // et rendu à la fin. Pendant la scène, il ne contient que du texte inventé.
+        var saved = LocalClipboard.SaveText();
+        AutomationElement? w = null;
+        AutomationElement? sync = null;
+        try
+        {
+            // Contenu neutre avant d'activer la synchronisation : elle envoie
+            // aussitôt le presse-papiers du poste à la machine.
+            LocalClipboard.Set(s.Cast.Path("Passation accueil", "Front desk handover"));
+
+            // Le bureau de la machine d'accueil (une note de passation), sous
+            // la recherche de la fenêtre principale, qui reste visible.
+            w = s.OpenFromList("ACCUEIL-01", "MenuDesktop");
+            // L'ouverture passe par la liste : sa recherche et sa sélection ne doivent pas rester à l'écran.
+            s.ClearSearch();
+            s.ClearSelection();
+            var mr = main.Current.BoundingRectangle;
+            const int headerKept = 160;
+            Ui.Place(w, mr.Left, mr.Top + headerKept, mr.Width, mr.Height - headerKept);
+            var image = s.Ui.Get(w, "ScreenImage");
+            Ui.WaitUntil(() => !image.Current.IsOffscreen && image.Current.BoundingRectangle.Width > 100, "image du bureau", 15000);
+            Thread.Sleep(1500);
+            s.Ui.Front(w);
+            sync = s.Ui.Get(w, "ClipboardSyncButton");
+            var paste = s.Ui.Get(w, "PasteButton");
+            var area = ScreenImageArea(w);
+            var rest = new Point((int)(area.Left + area.Width * 0.72), (int)(area.Top + area.Height * 0.62));
+            Gesture.Rest(rest);
+            Thread.Sleep(400);
+
+            film.Roll(main);
+            Gesture.Hold(700);
+
+            // Synchronisation du presse-papiers (⇄).
+            Gesture.Click(sync, glideMs: 650);
+            Gesture.Hold(700);
+
+            // Poste → machine : un texte copié sur ce poste, puis « Coller ».
+            var copied = s.Cast.Path(@"\\SRV-FICHIERS\Commun\pilote-imprimante-v5.2.zip", @"\\SRV-FILES\Common\printer-driver-v5.2.zip");
+            film.Caption((s.Lang == "fr" ? "Copié sur ce poste : " : "Copied on this PC: ") + copied, 2300);
+            LocalClipboard.Set(copied);
+            Gesture.Hold(1300);
+            Gesture.Click(paste, glideMs: 650);
+            Gesture.Hold(1400);
+
+            // Machine → poste : un nom de machine sélectionné dans la note, Ctrl+C.
+            var name = new Point((int)(area.Left + area.Width * 0.19), (int)(area.Top + area.Height * 0.283));
+            Gesture.DoubleClick(name, glideMs: 650);
+            Gesture.Hold(500);
+            Gesture.Press("^c", Keycap(s, "Ctrl", "C"), 200);
+            var expected = s.Cast.Machine("COMPTA-03");
+            Ui.WaitUntil(() => LocalClipboard.Text() == expected, "presse-papiers ramené de la machine", 8000);
+            Gesture.Hold(600);
+
+            // Collé dans Mesh Control : la recherche de la liste des machines.
+            Gesture.Click(Gesture.At(s.Ui.Get(main, "SearchBox"), 0.25, 0.5), glideMs: 650);
+            Gesture.Press("^v", Keycap(s, "Ctrl", "V"), 300);
+            Gesture.Hold(1600);
+            film.Cut();
+        }
+        finally
+        {
+            // Synchronisation coupée (réglage retenu) et fenêtre fermée avant de
+            // rendre le presse-papiers : rien du poste ne part vers la machine.
+            try
+            {
+                if (sync is not null && sync.Current.HelpText == s.T.Key("Desktop_ClipboardSyncOnTip")) Ui.Invoke(sync);
+            }
+            catch { }
+            try { if (w is not null) ((WindowPattern)w.GetCurrentPattern(WindowPattern.Pattern)).Close(); } catch { }
+            Thread.Sleep(500);
+            try { s.ClearSearch(); } catch { }
+            LocalClipboard.Restore(saved);
+        }
+    }
+
     // MARK: - Outils
 
     /// <summary>Fenêtre principale au premier plan, à la taille des animations.</summary>
@@ -582,6 +754,23 @@ internal static class Gesture
         Thread.Sleep(pauseMs);
     }
 
+    /// <summary>Double-clic réel, seulement sur Mesh Control.</summary>
+    public static void DoubleClick(Point p, int glideMs = 550, int pauseMs = 250)
+    {
+        Glide(p, glideMs);
+        Thread.Sleep(90);
+        Ui.EnsureOwnWindowAt(p.X, p.Y);
+        for (var i = 0; i < 2; i++)
+        {
+            Native.LeftDown();
+            if (i == 0) Film.Current?.Click(p.X, p.Y);
+            Thread.Sleep(50);
+            Native.LeftUp();
+            Thread.Sleep(70);
+        }
+        Thread.Sleep(pauseMs);
+    }
+
     /// <summary>Vrai clic droit (menu contextuel), après un glisser jusqu'au point, seulement sur Mesh Control.</summary>
     public static void RightClick(Point p, int glideMs = 550, int pauseMs = 300)
     {
@@ -676,5 +865,81 @@ internal static class Gesture
             Thread.Sleep(120);
         }
         Ui.Keys(sendKeys, pauseMs);
+    }
+}
+
+/// <summary>
+/// Presse-papiers de ce poste, posé par le robot lui-même. Celui de
+/// l'utilisateur est mis de côté avant la scène et rendu après (texte
+/// seulement) ; il n'est ni affiché ni transmis.
+///
+/// Tout passe par un fil STA dédié qui traite ses messages : le dernier à
+/// écrire devient propriétaire du presse-papiers, et Windows lui écrit quand
+/// une autre application le remplace. Le fil principal du robot, occupé à
+/// attendre, bloquerait sinon Mesh Control au moment où sa synchronisation
+/// recopie le texte de la machine.
+/// </summary>
+internal static class LocalClipboard
+{
+    private static readonly Lazy<System.Windows.Threading.Dispatcher> Pump = new(() =>
+    {
+        System.Windows.Threading.Dispatcher? dispatcher = null;
+        using var ready = new ManualResetEventSlim();
+        var thread = new Thread(() =>
+        {
+            dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+            ready.Set();
+            System.Windows.Threading.Dispatcher.Run();
+        }) { IsBackground = true, Name = "clipboard" };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        ready.Wait();
+        return dispatcher!;
+    });
+
+    private static T On<T>(Func<T> action) => Pump.Value.Invoke(() => Retry(action));
+
+    public static string? SaveText() => On(() => System.Windows.Clipboard.ContainsText() ? System.Windows.Clipboard.GetText() : null);
+
+    public static string? Text() => SaveText();
+
+    public static void Set(string text) => On<object?>(() =>
+    {
+        System.Windows.Clipboard.SetText(text);
+        return null;
+    });
+
+    /// <summary>Rend le texte mis de côté, ou vide le presse-papiers s'il n'en contenait pas.</summary>
+    public static void Restore(string? saved)
+    {
+        try
+        {
+            On<object?>(() =>
+            {
+                if (saved is null) System.Windows.Clipboard.Clear();
+                else System.Windows.Clipboard.SetText(saved);
+                return null;
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"    (presse-papiers non rendu : {ex.Message})");
+        }
+    }
+
+    /// <summary>Une autre application peut tenir le presse-papiers un instant : quelques essais.</summary>
+    private static T Retry<T>(Func<T> action)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return action();
+            }
+            catch (System.Runtime.InteropServices.COMException) when (attempt < 10)
+            {
+                Thread.Sleep(60);
+            }
+        }
     }
 }

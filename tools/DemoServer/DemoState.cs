@@ -71,6 +71,16 @@ public sealed class DemoState(DemoOptions options)
     public FakeFileSystem FileSystemOf(DemoNode node)
         => _fileSystems.GetOrAdd(node.Id, _ => FakeFileSystem.For(node, Data));
 
+    private readonly ConcurrentDictionary<string, string> _clipboards = new();
+
+    /// <summary>
+    /// Presse-papiers d'une machine : texte inventé au départ, puis ce que
+    /// Mesh Control y écrit (setclip) ou ce que le bureau simulé y copie (Ctrl+C).
+    /// </summary>
+    public string ClipboardOf(DemoNode node) => _clipboards.GetValueOrDefault(node.Id, Data.Clipboard);
+
+    public void SetClipboard(DemoNode node, string text) => _clipboards[node.Id] = text;
+
     public static string RandomToken(int bytes = 24)
         => Convert.ToBase64String(RandomNumberGenerator.GetBytes(bytes)).Replace('+', '@').Replace('/', '$');
 

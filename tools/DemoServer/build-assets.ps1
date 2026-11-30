@@ -3,6 +3,7 @@
 #
 #   .\tools\DemoServer\build-assets.ps1                  # toutes les images
 #   .\tools\DemoServer\build-assets.ps1 -Language en     # seulement les anglaises
+#   .\tools\DemoServer\build-assets.ps1 -Only desktop-notes*    # seulement ces pages
 #
 # Chaque page existe en deux langues : desktop-windows.html (français, et
 # pages sans texte à traduire comme la console Linux) et desktop-windows-en.html
@@ -13,7 +14,11 @@
 
 param(
     [ValidateSet('all', 'fr', 'en')]
-    [string] $Language = 'all'
+    [string] $Language = 'all',
+
+    # Motif des pages à rendre (nom sans extension) : les autres images ne
+    # sont pas réécrites.
+    [string] $Only = '*'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,7 +51,8 @@ $quality = New-Object Drawing.Imaging.EncoderParameters 1
 $quality.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), 88L
 
 try {
-    $pages = Get-ChildItem $src -Filter *.html | Where-Object { (Get-PageLanguage $_.BaseName) -in $languages }
+    $pages = Get-ChildItem $src -Filter *.html |
+        Where-Object { (Get-PageLanguage $_.BaseName) -in $languages -and $_.BaseName -like $Only }
     foreach ($page in $pages) {
         $png = Join-Path $profileDir "$($page.BaseName).png"
         New-Item -ItemType Directory -Force $profileDir | Out-Null
@@ -68,8 +74,9 @@ try {
     }
 
     # « Tous les écrans » d'une machine à deux écrans : les deux côte à côte,
-    # pour chaque langue.
-    foreach ($lang in $languages) {
+    # pour chaque langue (seulement si l'un des deux écrans vient d'être rendu).
+    $screens = @($pages | Where-Object { $_.BaseName -match '^desktop-windows(-2)?(-en)?$' })
+    foreach ($lang in $(if ($screens.Count -gt 0) { $languages } else { @() })) {
         $s = $suffixes[$lang]
         $left = [Drawing.Image]::FromFile((Join-Path $out "desktop-windows$s.jpg"))
         $right = [Drawing.Image]::FromFile((Join-Path $out "desktop-windows-2$s.jpg"))

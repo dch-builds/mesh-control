@@ -160,6 +160,9 @@ internal sealed class FrenchDemoData : DemoData
     // MARK: - Divers
 
     public override string Clipboard => "Facture F-2026-0412 — 1 240,00 €";
+    public override string NotesMachine => "ACCUEIL-01";
+    public override string NotesPaste => @"\\SRV-FICHIERS\Commun\pilote-imprimante-v5.2.zip";
+    public override string NotesCopy => "COMPTA-03";
     public override string DefaultGuestName => "Invité";
     public override string DownloadedFileLine => "Fichier de démonstration Mesh Control — contenu fictif.\n";
 

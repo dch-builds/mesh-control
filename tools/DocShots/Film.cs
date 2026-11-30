@@ -119,6 +119,7 @@ internal sealed class Film : IDisposable
     public void Cut()
     {
         if (_capture is null) throw new InvalidOperationException("enregistrement jamais commencé");
+        Resume();
         if (!_stop)
         {
             _stop = true;
@@ -135,7 +136,7 @@ internal sealed class Film : IDisposable
     /// <summary>Clic à cette position de l'écran : un anneau s'y dessine brièvement.</summary>
     public void Click(int x, int y)
     {
-        lock (_overlayLock) _clicks.Add((new Point(x, y), _clock.ElapsedMilliseconds));
+        lock (_overlayLock) _clicks.Add((new Point(x, y), Now));
     }
 
     /// <summary>Raccourci clavier rappelé en bas de l'image (« Ctrl + Maj + K »).</summary>
@@ -144,8 +145,36 @@ internal sealed class Film : IDisposable
         lock (_overlayLock)
         {
             _caption = text;
-            _captionUntil = _clock.ElapsedMilliseconds + ms;
+            _captionUntil = Now + ms;
         }
+    }
+
+    // Temps du film : les pauses n'y comptent pas.
+    private long _pausedTotal;
+    private long _pauseStart;
+    private volatile bool _paused;
+    private volatile bool _grabbing;
+
+    private long Now => _clock.ElapsedMilliseconds - _pausedTotal;
+
+    /// <summary>
+    /// Coupe franche : plus aucune image n'est prise jusqu'à <see cref="Resume"/>,
+    /// et le temps passé ne compte pas. Sert à ranger les fenêtres hors champ
+    /// entre deux plans. Rend la main une fois l'image en cours terminée.
+    /// </summary>
+    public void Pause()
+    {
+        if (!Rolling || _paused) return;
+        _pauseStart = _clock.ElapsedMilliseconds;
+        _paused = true;
+        while (_grabbing) Thread.Sleep(5);
+    }
+
+    public void Resume()
+    {
+        if (!_paused) return;
+        _pausedTotal += _clock.ElapsedMilliseconds - _pauseStart;
+        _paused = false;
     }
 
     public void Dispose()
@@ -166,9 +195,9 @@ internal sealed class Film : IDisposable
         while (!_stop)
         {
             var now = _clock.ElapsedMilliseconds;
-            if (now < next)
+            if (now < next || _paused)
             {
-                Thread.Sleep((int)Math.Max(1, next - now));
+                Thread.Sleep((int)Math.Clamp(next - now, 1, 20));
                 continue;
             }
             next = now + interval;
@@ -177,17 +206,22 @@ internal sealed class Film : IDisposable
                 Locked = true;
                 break;
             }
+            _grabbing = true;
             try
             {
-                Grab(now);
+                if (!_paused) Grab(Now);
             }
             catch (Exception ex)
             {
                 Failure = ex;
                 break;
             }
+            finally
+            {
+                _grabbing = false;
+            }
         }
-        _endMs = _clock.ElapsedMilliseconds;
+        _endMs = Now;
         _stop = true;
     }
 

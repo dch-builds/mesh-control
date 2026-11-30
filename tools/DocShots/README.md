@@ -105,6 +105,13 @@ décrites dans [Clips.cs](Clips.cs) et enregistrées par [Film.cs](Film.cs) :
 | `files` | Double volet : deux fichiers de « Ce poste » glissés vers SRV-FICHIERS / SRV-FILES |
 | `terminal` | Terminal de SRV-WEB01, menu Commandes (`Ctrl+Maj+K`), sortie de la commande |
 | `terminal-desktop` | Terminal de COMPTA-01 / ACCT-01 : bureau en vignette (`Ctrl+Maj+D`), commande tapée, clic dans la vignette (cadre bleu), agrandissement, retour au terminal, repli sur l'en-tête |
+| `send-multiple` | Trois machines (dont SRV-WEB01, Linux) choisies par Ctrl+clic, fenêtre d'envoi ; coupe franche vers une fenêtre Fichiers d'où deux fichiers sont glissés ; envoi en parallèle et bilan |
+| `clipboard` | Bureau d'ACCUEIL-01 / FRONTDESK-01 sous la recherche de la liste : synchronisation ⇄, texte copié sur ce poste puis collé dans la note distante, nom de machine copié sur la machine puis collé dans la recherche |
+
+`clipboard` remplace le presse-papiers du poste par du texte inventé le temps
+de la scène, puis rend le texte qu'il contenait (texte seulement : une image ou
+des fichiers copiés sont perdus). La synchronisation n'est activée qu'une fois
+ce texte inventé en place, et coupée avant de rendre celui de l'utilisateur.
 
 ```powershell
 dotnet build MeshControl.csproj -c Release
