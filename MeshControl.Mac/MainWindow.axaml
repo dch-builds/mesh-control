@@ -264,6 +264,15 @@
                         <local:Icon Kind="Close" Size="10" />
                       </Button>
                       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <!-- Une session par machine : bureau, terminal ou fichiers. -->
+                        <Button x:Name="BulkOpenButton" Classes="tool" Padding="10,5" Margin="0,0,6,0"
+                                Click="BulkOpen_Click" ToolTip.Tip="{x:Static loc:Strings.Main_BulkOpenTooltip}">
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{x:Static loc:Strings.Main_BulkOpen}" VerticalAlignment="Center" />
+                            <local:Icon Kind="ChevronDown" Size="8" Foreground="{Binding $parent[Button].Foreground}"
+                                        VerticalAlignment="Center" Margin="7,1,0,0" />
+                          </StackPanel>
+                        </Button>
                         <Button x:Name="BulkWakeButton" Classes="tool" Padding="10,5" Margin="0,0,6,0"
                                 Content="{x:Static loc:Strings.Common_WakeUp}" Click="BulkWake_Click"
                                 ToolTip.Tip="{x:Static loc:Strings.Main_BulkWakeTooltip}" />

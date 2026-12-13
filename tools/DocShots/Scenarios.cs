@@ -681,6 +681,45 @@ internal static class Scenarios
                 marks.Add(new Highlight(close, 2, Padding: 2));
             s.Save("sessions-tabs", w, marks: marks);
         }),
+
+        new("sessions-grid", "Bureaux ouverts d'un coup depuis la sélection, puis vue grille", s =>
+        {
+            var viewer = s.OpenSettings();
+            var tabbed = s.Ui.Get(s.Main, "TabbedSessionsCheck");
+            Ui.ScrollToTop(viewer, tabbed, 120);
+            Ui.SetToggle(tabbed, true);
+            Ui.Invoke(s.Ui.ButtonWithText(s.Main, s.T.Key("Common_Save")));
+            Thread.Sleep(900);
+
+            // Cinq postes, dont un hors ligne (COMPTA-04) : quatre bureaux s'ouvrent.
+            s.Ui.Front(s.Main);
+            Ui.SetText(s.Ui.Get(s.Main, "SearchBox"), s.Cast.Path("COMPTA", "ACCT"));
+            Thread.Sleep(600);
+            s.SelectMachines(groupRow: true, "COMPTA-01", "COMPTA-02", "COMPTA-03", "COMPTA-04", "COMPTA-05");
+            var before = s.Ui.WindowHandles();
+            Ui.Invoke(s.Ui.Get(s.Main, "BulkOpenButton"));
+            Thread.Sleep(400);
+            var four = string.Format(s.T.Key("Device_Machines_Other"), 4);
+            Ui.Invoke(s.Ui.InPopups(string.Format(s.T.Key("Main_OpenDesktopMany"), four)));
+
+            var w = s.Ui.NewWindow(before, "fenêtre des sessions");
+            var tabControl = s.Ui.Get(w, "Tabs");
+            Ui.WaitUntil(() => TabItems(tabControl).Count == 4, "quatre onglets", 15000);
+            s.ClearSelection();
+
+            var toggle = s.Ui.Get(w, "GridToggle");
+            Ui.SetToggle(toggle, true);
+            Thread.Sleep(4000);
+            s.Ui.Front(w);
+            Ui.MouseAway();
+            Thread.Sleep(400);
+            s.Save("sessions-grid", w, marks: [new Highlight(toggle, 1, Padding: 2)]);
+
+            // Retour aux onglets : chaque bureau a regagné le sien.
+            Ui.SetToggle(toggle, false);
+            Thread.Sleep(1500);
+            Ui.WaitUntil(() => TabItems(tabControl).Count == 4 && !Ui.IsOn(toggle), "retour aux onglets", 4000);
+        }),
     ];
 
     /// <summary>

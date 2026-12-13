@@ -202,9 +202,14 @@ public sealed class DesktopSession : IDisposable
     /// dépannage si elle est plus petite. Le choix de l'utilisateur est
     /// conservé et revient quand on quitte ce mode.
     /// </summary>
-    public int EffectiveScalePercent => IsTroubleshootMode
-        ? Math.Min(_scalePercent, _troubleshootScale)
-        : _scalePercent;
+    public int EffectiveScalePercent
+    {
+        get
+        {
+            var scale = IsTroubleshootMode ? Math.Min(_scalePercent, _troubleshootScale) : _scalePercent;
+            return IsTileMode ? Math.Min(scale, _tileScale) : scale;
+        }
+    }
 
     /// <summary>Cadence réellement demandée à l'agent, en images par seconde.</summary>
     public int EffectiveFrameRate
@@ -216,14 +221,23 @@ public sealed class DesktopSession : IDisposable
         }
     }
 
-    private ushort EffectiveFrameTimerMs => _quality switch
+    private ushort EffectiveFrameTimerMs
     {
-        // Une trame toutes les 200 ms au plus : moins de trames, c'est autant
-        // de tuiles en moins sur une liaison saturée.
-        DesktopQuality.Troubleshoot => Math.Max(_frameTimerMs, (ushort)(1000 / TroubleshootMaxFrameRate)),
-        DesktopQuality.Fluid => Math.Min(_frameTimerMs, FluidFrameTimerMs),
-        _ => _frameTimerMs,
-    };
+        get
+        {
+            var timer = _quality switch
+            {
+                // Une trame toutes les 200 ms au plus : moins de trames, c'est autant
+                // de tuiles en moins sur une liaison saturée.
+                DesktopQuality.Troubleshoot => Math.Max(_frameTimerMs, (ushort)(1000 / TroubleshootMaxFrameRate)),
+                DesktopQuality.Fluid => Math.Min(_frameTimerMs, FluidFrameTimerMs),
+                _ => _frameTimerMs,
+            };
+            // Vue grille : on surveille, on ne pilote pas ; quelques images
+            // par seconde suffisent, multipliées par le nombre de tuiles.
+            return IsTileMode ? Math.Max(timer, (ushort)(1000 / TileMaxFrameRate)) : timer;
+        }
+    }
 
     /// <summary>
     /// Intervalle entre deux trames côté agent, en millisecondes (100 ms = 10 img/s).
@@ -1130,12 +1144,16 @@ public sealed class DesktopSession : IDisposable
     private void UpdateTroubleshootScale()
     {
         var before = EffectiveScalePercent;
-        if (!RecomputeTroubleshootScale())
+        var known = RecomputeTroubleshootScale();
+        RecomputeTileScale();
+        if (!known)
         {
             ProbeNativeWidthLater();
             return;
         }
-        if (!IsTroubleshootMode || EffectiveScalePercent == before) return;
+        // Seuls le mode dépannage et la vue grille réduisent l'échelle : hors
+        // de ces modes, l'échelle effective ne bouge pas.
+        if (EffectiveScalePercent == before) return;
 
         SendCompressionSettings();
         SendCommand(Kvm.Refresh);
@@ -1162,17 +1180,113 @@ public sealed class DesktopSession : IDisposable
     /// </summary>
     private void ProbeNativeWidthLater()
     {
-        if (!IsTroubleshootMode || NativeWidth() > 0) return;
+        if (!(IsTroubleshootMode || IsTileMode) || NativeWidth() > 0) return;
         if (Interlocked.Exchange(ref _probeScheduled, 1) != 0) return;
 
         _ = Task.Run(async () =>
         {
             try { await Task.Delay(TimeSpan.FromMilliseconds(ScalingSettleMs + 500)).ConfigureAwait(false); }
             finally { Volatile.Write(ref _probeScheduled, 0); }
-            if (IsTroubleshootMode && !_stopped && State == DesktopSessionState.Connected
+            if ((IsTroubleshootMode || IsTileMode) && !_stopped && State == DesktopSessionState.Connected
                 && NativeWidth() <= 0)
                 SendCommand(Kvm.Refresh);
         });
+    }
+
+    // MARK: - Vue grille : échelle et cadence d'une tuile
+
+    /// <summary>Cadence plafonnée d'un bureau affiché en tuile, en images par seconde.</summary>
+    private const int TileMaxFrameRate = 5;
+
+    /// <summary>Qualité JPEG maximale d'une tuile.</summary>
+    private const byte TileMaxQuality = 40;
+
+    /// <summary>Échelle d'une tuile tant que la taille réelle de l'écran est inconnue.</summary>
+    private const int TileDefaultScale = 50;
+
+    /// <summary>Largeur de la tuile en pixels d'écran ; 0 hors de la vue grille.</summary>
+    private int _tileWidth;
+
+    /// <summary>Échelle calculée pour la tuile, par paliers de 5 points.</summary>
+    private int _tileScale = TileDefaultScale;
+
+    /// <summary>Vrai quand le bureau est affiché en tuile dans la vue grille.</summary>
+    public bool IsTileMode => _tileWidth > 0;
+
+    /// <summary>
+    /// Largeur, en pixels d'écran, de la tuile qui affiche ce bureau dans la
+    /// vue grille ; 0 pour en sortir. L'agent réduit alors lui-même l'image à
+    /// cette largeur et n'envoie que quelques images par seconde : neuf
+    /// bureaux surveillés ne doivent pas coûter neuf flux complets. Le choix
+    /// de l'utilisateur (échelle, cadence, qualité) est conservé et revient à
+    /// la sortie de la grille. À ne fixer qu'une fois la taille stabilisée :
+    /// chaque changement d'échelle fait renvoyer une image complète.
+    /// </summary>
+    public int TileWidth
+    {
+        get => _tileWidth;
+        set
+        {
+            value = Math.Max(0, value);
+            if (value == _tileWidth) return;
+            var scaleBefore = EffectiveScalePercent;
+            var timerBefore = EffectiveFrameTimerMs;
+            var wasTile = IsTileMode;
+            _tileWidth = value;
+            RecomputeTileScale();
+
+            if (wasTile != IsTileMode || EffectiveScalePercent != scaleBefore
+                || EffectiveFrameTimerMs != timerBefore)
+                SendCompressionSettings();
+            // Nouvelle échelle : l'agent annonce une nouvelle taille d'écran,
+            // l'image doit être reconstruite.
+            if (EffectiveScalePercent != scaleBefore) SendCommand(Kvm.Refresh);
+
+            ProbeNativeWidthLater();
+        }
+    }
+
+    /// <summary>
+    /// Fixe la largeur de tuile d'après la place disponible, en pixels
+    /// d'écran : l'image s'ajuste à la tuile en gardant ses proportions, sa
+    /// largeur utile est donc limitée par la hauteur quand l'écran distant
+    /// est plus large que la tuile. Une taille nulle sort de la vue grille.
+    /// </summary>
+    public void SetTileSize(double width, double height)
+    {
+        if (width <= 0 || height <= 0)
+        {
+            TileWidth = 0;
+            return;
+        }
+        var aspect = ScreenWidth > 0 && ScreenHeight > 0
+            ? (double)ScreenWidth / ScreenHeight
+            : MultiSession.ScreenAspect;
+        TileWidth = Math.Max(1, (int)Math.Round(Math.Min(width, height * aspect)));
+    }
+
+    /// <summary>
+    /// Met à jour l'échelle de la tuile sans rien envoyer. Arrondie au palier
+    /// de 5 supérieur : l'image ne doit pas arriver plus petite que la tuile.
+    ///
+    /// L'échelle en place est gardée tant qu'elle couvre la tuile sans la
+    /// dépasser de beaucoup : la largeur réelle de l'écran est estimée à
+    /// quelques pixels près, et à la limite d'un palier l'échelle oscillerait
+    /// sinon d'une annonce à l'autre, chaque bascule coûtant une image complète.
+    /// </summary>
+    private void RecomputeTileScale()
+    {
+        if (!IsTileMode) return;
+        var native = NativeWidth();
+        if (native <= 0) return;
+
+        var needed = Math.Min(100, _tileWidth * 100.0 / native);
+        if (_tileScale >= needed - 0.5 && _tileScale <= Math.Max(needed, 25) + 7) return;
+
+        var fit = Math.Clamp((int)Math.Ceiling(needed / 5) * 5, 25, 100);
+        if (fit == _tileScale) return;
+        _tileScale = fit;
+        Log.Debug($"{_node.Name} : tuile de {_tileWidth} px, échelle {fit} %.", "Bureau");
     }
 
     /// <summary>
@@ -1316,6 +1430,9 @@ public sealed class DesktopSession : IDisposable
             DesktopQuality.High => 80,
             _ => 50,
         };
+        // Vue grille : une image réduite à la taille d'une tuile supporte une
+        // compression plus forte sans que cela se voie.
+        if (IsTileMode) quality = Math.Min(quality, TileMaxQuality);
 
         // 1024 = 100 %. L'agent attend cette unité, pas un pourcentage.
         ushort scaling = (ushort)(1024 * EffectiveScalePercent / 100);

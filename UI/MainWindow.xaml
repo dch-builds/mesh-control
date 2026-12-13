@@ -472,6 +472,17 @@
                                     Content="&#xE711;" Margin="4,0,0,0"
                                     Click="ClearSelection_Click" ToolTip="{x:Static loc:Strings.Main_DeselectTooltip}"/>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <!-- Une session par machine : bureau, terminal ou fichiers. -->
+                                <Button x:Name="BulkOpenButton" Style="{StaticResource ToolButton}"
+                                        Padding="10,5" Margin="0,0,6,0" Click="BulkOpen_Click"
+                                        ToolTip="{x:Static loc:Strings.Main_BulkOpenTooltip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{x:Static loc:Strings.Main_BulkOpen}"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="8"
+                                                   VerticalAlignment="Center" Margin="7,1,0,0"/>
+                                    </StackPanel>
+                                </Button>
                                 <Button x:Name="BulkWakeButton" Style="{StaticResource ToolButton}"
                                         Padding="10,5" Margin="0,0,6,0" Content="{x:Static loc:Strings.Common_WakeUp}"
                                         Click="BulkWake_Click"

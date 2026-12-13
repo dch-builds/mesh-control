@@ -705,6 +705,9 @@ public partial class MainWindow : ChromeWindow
             var offline = nodes.Where(n => !n.IsOnline).ToList();
             var reachable = nodes.Where(IsReachable).ToList();
 
+            var desktops = OpenableNodes(nodes, DeviceAction.Desktop);
+            Add(string.Format(Strings.Main_FolderOpenDesktops, desktops.Count), desktops.Count > 0,
+                () => OpenMany(desktops, DeviceAction.Desktop));
             Add(string.Format(Strings.Main_FolderWakeOffline, offline.Count), offline.Count > 0,
                 () => RunBulk(offline, DeviceAction.Wake));
             Add(string.Format(Strings.Main_FolderSendFilesOnline, reachable.Count), reachable.Count > 0,
@@ -2410,7 +2413,8 @@ public partial class MainWindow : ChromeWindow
     }
 
     /// <summary>Ouvre le bureau à distance, en signalant les cas impossibles.</summary>
-    private void OpenDesktop(MeshNode node)
+    /// <param name="select">Faux pour l'ouvrir en arrière-plan (ouverture en série).</param>
+    private void OpenDesktop(MeshNode node, bool select = true)
     {
         if (_connection is null) return;
 
@@ -2428,25 +2432,72 @@ public partial class MainWindow : ChromeWindow
         }
 
         RememberRecent(node);
-        OpenSession(new Desktop.DesktopWindow(_connection, node, _settings), node.Name, "🖥");
+        var connection = _connection;
+        OpenSession(node, DeviceAction.Desktop,
+            () => new Desktop.DesktopWindow(connection, node, _settings), "🖥", select);
+    }
+
+    /// <summary>
+    /// Sessions ouvertes depuis la liste, par machine et par type : rouvrir
+    /// le bureau d'une machine ramène celui qui est déjà ouvert, au lieu d'une
+    /// seconde connexion dans un second onglet.
+    /// </summary>
+    private readonly Dictionary<(string NodeId, DeviceAction Kind), Window> _openSessions = new();
+
+    /// <summary>
+    /// Ouvre une session de ce type sur la machine, ou ramène au premier plan
+    /// celle qui est déjà ouverte.
+    /// </summary>
+    private void OpenSession(MeshNode node, DeviceAction kind, Func<Window> create, string glyph,
+                             bool select = true)
+    {
+        var key = (node.Id, kind);
+        if (_openSessions.TryGetValue(key, out var existing))
+        {
+            if (select) BringSessionToFront(existing);
+            return;
+        }
+
+        var session = create();
+        _openSessions[key] = session;
+        session.Closed += (_, _) =>
+        {
+            if (_openSessions.TryGetValue(key, out var current) && ReferenceEquals(current, session))
+                _openSessions.Remove(key);
+        };
+        OpenSession(session, node.Name, glyph, select);
+    }
+
+    /// <summary>Ramène une session ouverte au premier plan, en onglet ou dans sa fenêtre.</summary>
+    private static void BringSessionToFront(Window session)
+    {
+        if (SessionsWindow.Activate(session)) return;
+        if (!session.IsVisible) return;
+        if (session.WindowState == WindowState.Minimized) session.WindowState = WindowState.Normal;
+        session.Activate();
     }
 
     /// <summary>
     /// Présente une session selon la préférence : dans un onglet de la fenêtre
     /// commune, ou dans sa propre fenêtre.
     /// </summary>
-    private void OpenSession(Window session, string title, string glyph)
+    /// <param name="select">
+    /// Faux pour une session ouverte en série, derrière la première : elle ne
+    /// prend pas le premier plan.
+    /// </param>
+    private void OpenSession(Window session, string title, string glyph, bool select = true)
     {
         if (_settings.UseTabbedSessions)
         {
-            SessionsWindow.AddSession(session, title, glyph);
+            SessionsWindow.AddSession(session, title, glyph, select);
         }
         else
         {
             // Owner volontairement non défini : la session survit à une
             // réduction de la fenêtre principale dans la zone de notification.
+            if (!select) session.ShowActivated = false;
             session.Show();
-            session.Activate();
+            if (select) session.Activate();
         }
     }
 
@@ -2523,6 +2574,9 @@ public partial class MainWindow : ChromeWindow
             return;
         }
         MenuCopyName.Header = Strings.Main_CopyName;
+        MenuDesktop.Header = Strings.Common_RemoteDesktop;
+        MenuTerminal.Header = Strings.Common_Terminal;
+        MenuFiles.Header = Strings.Common_Files;
         foreach (var single in SingleOnlyMenuItems) single.Visibility = Visibility.Visible;
 
         var node = nodes.FirstOrDefault();
@@ -2641,6 +2695,7 @@ public partial class MainWindow : ChromeWindow
         BulkRebootButton.IsEnabled = anyReachable;
         BulkPowerOffButton.IsEnabled = anyReachable;
         BulkSendFilesButton.IsEnabled = anyReachable;
+        BulkOpenButton.IsEnabled = anyReachable;
         BulkFavoriteButton.Content = nodes.Any(n => !_settings.IsFavorite(n.Id))
             ? Strings.Main_AddToFavorites : Strings.QuickSearch_RemoveFavorite;
         if (SelectionBar.Visibility != Visibility.Visible)
@@ -2656,10 +2711,42 @@ public partial class MainWindow : ChromeWindow
     private void BulkFavorite_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.ToggleFavorite);
     private void BulkSendFiles_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.SendFiles);
 
+    /// <summary>
+    /// Bouton « Ouvrir » de la barre de sélection : choix du type de session à
+    /// ouvrir sur chaque machine, avec le nombre de machines concernées.
+    /// </summary>
+    private void BulkOpen_Click(object sender, RoutedEventArgs e)
+    {
+        var nodes = SelectedNodes;
+        var menu = new ContextMenu
+        {
+            PlacementTarget = BulkOpenButton,
+            Placement = PlacementMode.Top,
+        };
+        foreach (var (action, format, gesture) in new[]
+                 {
+                     (DeviceAction.Desktop, Strings.Main_OpenDesktopMany, Strings.Keys_Enter),
+                     (DeviceAction.Terminal, Strings.Main_OpenTerminalMany, "Ctrl+T"),
+                     (DeviceAction.Files, Strings.Main_OpenFilesMany, "Ctrl+E"),
+                 })
+        {
+            var targets = OpenableNodes(nodes, action);
+            var item = new MenuItem
+            {
+                Header = string.Format(format, Machines(targets.Count)),
+                InputGestureText = gesture,
+                IsEnabled = targets.Count > 0,
+            };
+            item.Click += (_, _) => OpenMany(nodes, action);
+            menu.Items.Add(item);
+        }
+        menu.IsOpen = true;
+    }
+
     /// <summary>Entrées du menu qui ne valent que pour une machine à la fois.</summary>
     private IEnumerable<FrameworkElement> SingleOnlyMenuItems =>
     [
-        MenuDesktop, MenuTerminal, MenuFiles, MenuSsh, MenuToolsSeparator, MenuProcesses,
+        MenuSsh, MenuToolsSeparator, MenuProcesses,
         MenuOpenUrl, MenuShare, MenuRename, MenuInfo, MenuWebPage,
     ];
 
@@ -2667,6 +2754,19 @@ public partial class MainWindow : ChromeWindow
     private void ConfigureMenuForSelection(List<MeshNode> nodes)
     {
         foreach (var single in SingleOnlyMenuItems) single.Visibility = Visibility.Collapsed;
+
+        // Une session par machine joignable : bureau, terminal, fichiers.
+        foreach (var (item, action, format) in new[]
+                 {
+                     (MenuDesktop, DeviceAction.Desktop, Strings.Main_OpenDesktopMany),
+                     (MenuTerminal, DeviceAction.Terminal, Strings.Main_OpenTerminalMany),
+                     (MenuFiles, DeviceAction.Files, Strings.Main_OpenFilesMany),
+                 })
+        {
+            var count = OpenableNodes(nodes, action).Count;
+            item.Header = string.Format(format, Machines(count));
+            item.IsEnabled = count > 0;
+        }
 
         var anyReachable = nodes.Any(IsReachable);
         var offline = nodes.Where(n => !n.IsOnline).ToList();
@@ -2917,7 +3017,14 @@ public partial class MainWindow : ChromeWindow
 
         if (!DeviceList.IsKeyboardFocusWithin || Keyboard.FocusedElement is TextBox) return;
 
-        if (args.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None)
+        if (args.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None
+            && SelectedNodes is { Count: > 1 } selection)
+        {
+            // Plusieurs machines sélectionnées : un bureau pour chacune.
+            OpenMany(selection, DeviceAction.Desktop);
+            args.Handled = true;
+        }
+        else if (args.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None)
         {
             // La ligne qui porte le focus : c'est elle qu'on voit encadrée.
             var row = (Keyboard.FocusedElement as ListBoxItem)?.DataContext as DeviceRow
@@ -3022,18 +3129,8 @@ public partial class MainWindow : ChromeWindow
 
         switch (action)
         {
-            case DeviceAction.Desktop:
-                OpenDesktop(node);
-                break;
-
-            case DeviceAction.Terminal:
-                RememberRecent(node);
-                OpenSession(new Ssh.TerminalWindow(_connection, node), node.Name, "▶");
-                break;
-
-            case DeviceAction.Files:
-                RememberRecent(node);
-                OpenSession(new Files.FilesWindow(_connection, node, _settings), node.Name, "📁");
+            case DeviceAction.Desktop or DeviceAction.Terminal or DeviceAction.Files:
+                OpenNodeSession(node, action, select: true);
                 break;
 
             case DeviceAction.SendFiles:
@@ -3041,9 +3138,12 @@ public partial class MainWindow : ChromeWindow
                 break;
 
             case DeviceAction.Ssh:
+            {
                 RememberRecent(node);
-                OpenSession(new Ssh.SshWindow(_connection, node), node.Name, "▶");
+                var connection = _connection;
+                OpenSession(node, DeviceAction.Ssh, () => new Ssh.SshWindow(connection, node), "▶");
                 break;
+            }
 
             case DeviceAction.Wake:
                 // Le réveil n'est pas destructif : pas de confirmation.
@@ -3117,6 +3217,100 @@ public partial class MainWindow : ChromeWindow
     /// notification : WPF refuse alors une fenêtre invisible comme propriétaire.
     /// </summary>
     private Window? ActionOwner => IsLoaded && IsVisible ? this : null;
+
+    /// <summary>Bureau, terminal ou fichiers de la machine.</summary>
+    /// <param name="select">Faux pour l'ouvrir en arrière-plan (ouverture en série).</param>
+    private void OpenNodeSession(MeshNode node, DeviceAction action, bool select)
+    {
+        if (_connection is not { } connection) return;
+        switch (action)
+        {
+            case DeviceAction.Desktop:
+                OpenDesktop(node, select);
+                break;
+            case DeviceAction.Terminal:
+                RememberRecent(node);
+                OpenSession(node, action, () => new Ssh.TerminalWindow(connection, node), "▶", select);
+                break;
+            case DeviceAction.Files:
+                RememberRecent(node);
+                OpenSession(node, action, () => new Files.FilesWindow(connection, node, _settings), "📁", select);
+                break;
+        }
+    }
+
+    // MARK: - Ouverture groupée
+
+    /// <summary>Sessions qui s'ouvrent sur plusieurs machines d'un coup.</summary>
+    private static bool IsMultiOpenAction(DeviceAction action)
+        => action is DeviceAction.Desktop or DeviceAction.Terminal or DeviceAction.Files;
+
+    /// <summary>Machines sur lesquelles cette session peut s'ouvrir.</summary>
+    private List<MeshNode> OpenableNodes(IEnumerable<MeshNode> nodes, DeviceAction action)
+        => nodes.Where(n => IsActionAvailable(n, action)).ToList();
+
+    /// <summary>
+    /// Ouvre une session (bureau, terminal, fichiers) sur chacune des
+    /// machines : un onglet par machine, le premier au premier plan, les
+    /// autres derrière. Les machines injoignables sont écartées et signalées ;
+    /// au-delà de quelques machines, une confirmation les liste. Les
+    /// connexions partent l'une après l'autre, pas toutes à la fois.
+    /// </summary>
+    private async void OpenMany(IReadOnlyList<MeshNode> nodes, DeviceAction action)
+    {
+        if (_connection is null || nodes.Count == 0) return;
+
+        var targets = OpenableNodes(nodes, action);
+        var skipped = nodes.Count - targets.Count;
+        if (targets.Count == 0)
+        {
+            ShowToast(Strings.Main_BulkOpenNone);
+            return;
+        }
+        if (targets.Count == 1 && skipped == 0)
+        {
+            OpenNodeSession(targets[0], action, select: true);
+            return;
+        }
+
+        var skippedNote = skipped > 0
+            ? " " + string.Format(skipped == 1 ? Strings.Device_BulkSkipped_One : Strings.Device_BulkSkipped_Other,
+                                  Machines(skipped))
+            : "";
+        if (targets.Count > MultiSession.ConfirmThreshold)
+        {
+            var detail = string.Format(Strings.Main_BulkOpenConfirmDetail, NameList(targets));
+            if (skipped > 0) detail += "\n\n" + skippedNote.Trim();
+            if (!Confirm(string.Format(Strings.Main_BulkOpenConfirmTitle, targets.Count), detail)) return;
+        }
+
+        ShowToast(string.Format(Strings.Main_BulkOpening, Machines(targets.Count)) + skippedNote);
+        Log.Info($"Ouverture groupée ({action}) sur {targets.Count} machine(s), {skipped} écartée(s).", "Sessions");
+
+        Window? first = null;
+        var cascade = 0;
+        for (var i = 0; i < targets.Count; i++)
+        {
+            if (_connection is null) break;
+            if (i > 0) await Task.Delay(MultiSession.StaggerMs);
+            var key = (targets[i].Id, action);
+            var alreadyOpen = _openSessions.ContainsKey(key);
+            OpenNodeSession(targets[i], action, select: i == 0);
+
+            // Fenêtres séparées : en cascade, pour qu'elles ne s'empilent pas
+            // exactement au même endroit. Une fenêtre déjà ouverte ne bouge pas.
+            if (_settings.UseTabbedSessions || alreadyOpen
+                || !_openSessions.TryGetValue(key, out var window)) continue;
+            if (first is null) first = window;
+            else if (window.WindowState == WindowState.Normal && first.WindowState == WindowState.Normal
+                     && window.IsVisible && first.IsVisible)
+            {
+                cascade++;
+                window.Left = first.Left + 32 * cascade;
+                window.Top = first.Top + 32 * cascade;
+            }
+        }
+    }
 
     /// <summary>
     /// Ouvre la fiche de la machine dans MeshCentral, avec le navigateur par
@@ -3238,6 +3432,7 @@ public partial class MainWindow : ChromeWindow
         if (nodes.Count > 1)
         {
             if (IsBulkAction(action)) RunBulk(nodes, action);
+            else if (IsMultiOpenAction(action)) OpenMany(nodes, action);
             return;
         }
         if (nodes.Count == 1) RunAction(nodes[0], action);

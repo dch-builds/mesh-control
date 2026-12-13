@@ -1995,6 +1995,26 @@ Utilisez le clic droit pour tenter un réveil (Wake-on-LAN).</value>
   <data name="Main_AddToFavorites" xml:space="preserve">
     <value>Ajouter aux favoris</value>
   </data>
+  <data name="Main_BulkOpen" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="Main_BulkOpenConfirmDetail" xml:space="preserve">
+    <value>Une session va s'ouvrir sur chacune de ces machines :
+
+{0}</value>
+  </data>
+  <data name="Main_BulkOpenConfirmTitle" xml:space="preserve">
+    <value>Ouvrir {0} sessions à la fois ?</value>
+  </data>
+  <data name="Main_BulkOpening" xml:space="preserve">
+    <value>Ouverture des sessions sur {0}…</value>
+  </data>
+  <data name="Main_BulkOpenNone" xml:space="preserve">
+    <value>Aucune des machines sélectionnées n'est joignable.</value>
+  </data>
+  <data name="Main_BulkOpenTooltip" xml:space="preserve">
+    <value>Ouvrir une session sur chaque machine en ligne de la sélection</value>
+  </data>
   <data name="Main_BulkSendFilesTooltip" xml:space="preserve">
     <value>Envoyer des fichiers aux machines en ligne de la sélection</value>
   </data>
@@ -2045,6 +2065,9 @@ Utilisez le clic droit pour tenter un réveil (Wake-on-LAN).</value>
   </data>
   <data name="Main_FolderHide" xml:space="preserve">
     <value>Masquer ce dossier</value>
+  </data>
+  <data name="Main_FolderOpenDesktops" xml:space="preserve">
+    <value>Ouvrir les bureaux à distance des machines en ligne ({0})</value>
   </data>
   <data name="Main_FolderPaneResizeTooltip" xml:space="preserve">
     <value>Tirer pour élargir le volet</value>
@@ -2123,6 +2146,15 @@ Utilisez le clic droit pour tenter un réveil (Wake-on-LAN).</value>
   </data>
   <data name="Main_NotifyWhenBack" xml:space="preserve">
     <value>Me prévenir à son retour</value>
+  </data>
+  <data name="Main_OpenDesktopMany" xml:space="preserve">
+    <value>Ouvrir le bureau à distance de {0}</value>
+  </data>
+  <data name="Main_OpenFilesMany" xml:space="preserve">
+    <value>Ouvrir les fichiers de {0}</value>
+  </data>
+  <data name="Main_OpenTerminalMany" xml:space="preserve">
+    <value>Ouvrir un terminal sur {0}</value>
   </data>
   <data name="Main_OpenUrlEllipsis" xml:space="preserve">
     <value>Ouvrir une URL…</value>
@@ -2642,11 +2674,32 @@ Sur « {1} ». Les processus seront terminés sans enregistrer leur travail.</va
   <data name="Sessions_CloseTabTip" xml:space="preserve">
     <value>Fermer cet onglet (Ctrl+F4, ou clic du milieu)</value>
   </data>
+  <data name="Sessions_GridTip" xml:space="preserve">
+    <value>Afficher les bureaux en grille (Ctrl+Maj+G)</value>
+  </data>
+  <data name="Sessions_GridTitle" xml:space="preserve">
+    <value>Grille de {0} bureaux</value>
+  </data>
   <data name="Sessions_NextTabsTip" xml:space="preserve">
     <value>Onglets suivants (ou molette sur les onglets)</value>
   </data>
   <data name="Sessions_PreviousTabsTip" xml:space="preserve">
     <value>Onglets précédents (ou molette sur les onglets)</value>
+  </data>
+  <data name="Sessions_TabsTip" xml:space="preserve">
+    <value>Revenir aux onglets (Ctrl+Maj+G)</value>
+  </data>
+  <data name="Sessions_TileControlTip" xml:space="preserve">
+    <value>Prendre la main sur ce bureau sans quitter la grille</value>
+  </data>
+  <data name="Sessions_TileEnlargeTip" xml:space="preserve">
+    <value>Agrandir dans son onglet (double-clic)</value>
+  </data>
+  <data name="Sessions_TileReleaseTip" xml:space="preserve">
+    <value>Rendre la main et revenir à la surveillance</value>
+  </data>
+  <data name="Sessions_TileShieldTip" xml:space="preserve">
+    <value>Double-cliquez pour agrandir ce bureau</value>
   </data>
   <data name="Settings_Account" xml:space="preserve">
     <value>Compte</value>

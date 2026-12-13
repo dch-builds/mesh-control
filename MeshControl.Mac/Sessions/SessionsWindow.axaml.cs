@@ -54,6 +54,8 @@ public partial class SessionsWindow : ChromeWindow
             e.Handled = true;
         };
         TabScroller.ScrollChanged += (_, _) => UpdateTabScrollButtons();
+        WindowDecorationProperties.SetElementRole(GridToggle, WindowDecorationsElementRole.User);
+        MosaicHost.SizeChanged += (_, _) => UpdateMosaicLayout();
         TabScroller.SizeChanged += (_, _) => UpdateTabScrollButtons();
 
         // Changement d'application : rien ne doit rester enfoncé côté distant.
@@ -85,7 +87,8 @@ public partial class SessionsWindow : ChromeWindow
             return;
         }
         if (sessions.WindowState == WindowState.Minimized) sessions.WindowState = WindowState.Normal;
-        sessions.Select(tab);
+        // Bureau visible dans la grille : il est déjà sous les yeux.
+        if (!(sessions._gridMode && sessions._tiles.ContainsKey(tab))) sessions.Select(tab);
         sessions.Activate();
     }
 
@@ -93,7 +96,12 @@ public partial class SessionsWindow : ChromeWindow
     /// Ajoute une session dans un onglet. La fenêtre passée n'est jamais
     /// affichée : seul son contenu est repris.
     /// </summary>
-    public static void AddSession(ChromeWindow sessionWindow, string title, string glyph)
+    /// <param name="select">
+    /// Faux pour l'ouvrir en arrière-plan, sans quitter la session affichée :
+    /// c'est le cas des sessions ouvertes en série depuis une sélection, dont
+    /// seule la première vient au premier plan.
+    /// </param>
+    public static void AddSession(ChromeWindow sessionWindow, string title, string glyph, bool select = true)
     {
         _instance ??= new SessionsWindow();
         var sessions = _instance;
@@ -130,9 +138,23 @@ public partial class SessionsWindow : ChromeWindow
         // code), l'onglet doit disparaître aussi.
         sessionWindow.Closed += (_, _) => sessions.RemoveTab(tab);
 
-        sessions.Select(tab);
+        if (sessions._gridMode && sessionWindow is DesktopWindow desktop)
+        {
+            // Vue grille affichée : un nouveau bureau y prend sa place.
+            sessions.AddTile(tab, desktop);
+            sessions.UpdateMosaicLayout();
+            sessions.UpdateLayoutForCount();
+        }
+        else if (select || sessions._current is null && !sessions._gridMode)
+        {
+            sessions.Select(tab);
+        }
+        else
+        {
+            sessions.UpdateLayoutForCount();
+        }
         sessions.Show();
-        sessions.Activate();
+        if (select) sessions.Activate();
 
         // La fenêtre porteuse n'étant jamais affichée, Opened ne se déclenche
         // pas : c'est à nous de lancer la session.
@@ -176,6 +198,12 @@ public partial class SessionsWindow : ChromeWindow
 
     private void Select(SessionTab tab)
     {
+        // Depuis la grille : on revient aux onglets, sur celui-ci.
+        if (_gridMode)
+        {
+            ExitGrid(tab);
+            return;
+        }
         if (_current == tab)
         {
             FocusCurrentContent();
@@ -209,9 +237,15 @@ public partial class SessionsWindow : ChromeWindow
         foreach (var tab in _tabs)
             if (tab.Window is ISessionWindow session) session.SessionTitleBar.IsEmbedded = multiple;
 
-        Title = _current is null ? "Sessions — Mesh Control" : $"{_current.Title} — Mesh Control";
+        Title = _gridMode
+            ? $"{string.Format(Strings.Sessions_GridTitle, _tiles.Count)} — Mesh Control"
+            : _current is null ? "Sessions — Mesh Control" : $"{_current.Title} — Mesh Control";
         WindowTitleBar.Title = Title;
         UpdateTabScrollButtons();
+
+        GridToggle.IsVisible = CanShowGrid || _gridMode;
+        GridToggle.IsChecked = _gridMode;
+        ToolTip.SetTip(GridToggle, _gridMode ? Strings.Sessions_TabsTip : Strings.Sessions_GridTip);
     }
 
     protected override void OnHostWindowStateChanged()
@@ -232,6 +266,7 @@ public partial class SessionsWindow : ChromeWindow
 
     private void ReleaseRemoteKeyboard()
     {
+        foreach (var tile in _tiles.Values.Where(t => t.HasControl)) tile.Desktop.ReleaseKeyboard();
         if (_current?.Window is ISessionWindow session) session.ReleaseKeyboard();
     }
 
@@ -261,6 +296,10 @@ public partial class SessionsWindow : ChromeWindow
                 break;
             case >= Key.D1 and <= Key.D9:
                 SelectByPosition(e.Key - Key.D1);
+                break;
+            case Key.G when e.KeyModifiers.HasFlag(KeyModifiers.Shift):
+                if (!CanShowGrid && !_gridMode) return;   // pas de grille : la frappe va au bureau
+                ToggleGrid();
                 break;
             default:
                 return;   // touche qui ne nous concerne pas : elle suit son chemin
@@ -297,6 +336,7 @@ public partial class SessionsWindow : ChromeWindow
     {
         var index = _tabs.IndexOf(tab);
         if (index < 0) return;
+        RemoveTile(tab);
         _tabs.RemoveAt(index);
         TabPanel.Children.Remove(tab.Button);
         tab.Window.SetHost(null);
@@ -312,7 +352,17 @@ public partial class SessionsWindow : ChromeWindow
             Close();
             return;
         }
-        if (_current is null) Select(_tabs[Math.Min(index, _tabs.Count - 1)]);
+        if (_gridMode)
+        {
+            // Plus assez de bureaux pour une grille : retour aux onglets.
+            if (!CanShowGrid) ExitGrid(null);
+            else
+            {
+                UpdateMosaicLayout();
+                UpdateLayoutForCount();
+            }
+        }
+        else if (_current is null) Select(_tabs[Math.Min(index, _tabs.Count - 1)]);
         else UpdateLayoutForCount();
     }
 
@@ -331,4 +381,135 @@ public partial class SessionsWindow : ChromeWindow
 
     private void ScrollTabsRight_Click(object? sender, RoutedEventArgs e)
         => TabScroller.Offset = TabScroller.Offset.WithX(TabScroller.Offset.X + TabScrollStep);
+
+    // MARK: - Vue grille
+
+    /// <summary>Vrai tant que les bureaux sont affichés en grille.</summary>
+    private bool _gridMode;
+
+    /// <summary>Tuile de chaque bureau affiché dans la grille.</summary>
+    private readonly Dictionary<SessionTab, SessionTile> _tiles = new();
+
+    /// <summary>Onglet affiché avant la grille, retrouvé à sa sortie.</summary>
+    private SessionTab? _tabBeforeGrid;
+
+    /// <summary>
+    /// La grille a un sens à partir de deux bureaux. Pas en plein écran, qui
+    /// masque le bandeau et son bouton.
+    /// </summary>
+    private bool CanShowGrid => _tabs.Count(t => t.Window is DesktopWindow) >= 2
+                                && WindowState != WindowState.FullScreen;
+
+    private void GridToggle_Click(object? sender, RoutedEventArgs e) => ToggleGrid();
+
+    private void ToggleGrid()
+    {
+        if (_gridMode) ExitGrid(null);
+        else EnterGrid();
+    }
+
+    /// <summary>
+    /// Affiche tous les bureaux côte à côte. Chacun quitte son onglet pour une
+    /// tuile, avec sa connexion : rien n'est rouvert. Les terminaux et
+    /// navigateurs de fichiers restent dans leurs onglets.
+    /// </summary>
+    private void EnterGrid()
+    {
+        if (_gridMode || !CanShowGrid) return;
+
+        ReleaseRemoteKeyboard();
+        _tabBeforeGrid = _current;
+        _gridMode = true;
+
+        // Aucun onglet sélectionné en grille : un clic sur n'importe lequel,
+        // même celui affiché avant, ramène à cette session.
+        SessionHost.Children.Clear();
+        SessionHost.IsVisible = false;
+        _current = null;
+        foreach (var tab in _tabs) tab.Button.Classes.Set("selected", false);
+
+        foreach (var tab in _tabs)
+            if (tab.Window is DesktopWindow desktop) AddTile(tab, desktop);
+
+        MosaicHost.IsVisible = true;
+        UpdateMosaicLayout();
+        UpdateLayoutForCount();
+
+        // Le clavier ne va à aucun bureau tant qu'on n'en a pas pris la main.
+        MosaicHost.Focus();
+        Log.Info($"Vue grille : {_tiles.Count} bureaux.", "Sessions");
+    }
+
+    /// <summary>
+    /// Revient aux onglets. Chaque bureau regagne le sien ; on affiche
+    /// <paramref name="select"/>, ou à défaut l'onglet d'avant la grille.
+    /// </summary>
+    private void ExitGrid(SessionTab? select)
+    {
+        if (!_gridMode) return;
+
+        foreach (var tab in _tiles.Keys.ToList()) RemoveTile(tab);
+        _gridMode = false;
+        MosaicHost.IsVisible = false;
+        SessionHost.IsVisible = true;
+
+        var target = select
+            ?? (_tabBeforeGrid is not null && _tabs.Contains(_tabBeforeGrid) ? _tabBeforeGrid : null)
+            ?? _tabs.FirstOrDefault();
+        _tabBeforeGrid = null;
+        if (target is not null) Select(target);
+        else UpdateLayoutForCount();
+    }
+
+    /// <summary>Loge le bureau de cet onglet dans une tuile, à sa place dans l'ordre des onglets.</summary>
+    private void AddTile(SessionTab tab, DesktopWindow desktop)
+    {
+        if (_tiles.ContainsKey(tab)) return;
+
+        var tile = new SessionTile(desktop, tab.Root, this);
+        tile.EnlargeRequested += _ => Select(tab);
+        tile.CloseRequested += _ => CloseTab(tab);
+        tile.ControlRequested += ToggleTileControl;
+        _tiles[tab] = tile;
+
+        var order = _tabs.IndexOf(tab);
+        var index = _tiles.Keys.Count(t => t != tab && _tabs.IndexOf(t) < order);
+        Mosaic.Children.Insert(Math.Min(index, Mosaic.Children.Count), tile);
+    }
+
+    /// <summary>Retire la tuile de cet onglet, s'il en a une ; son contenu lui revient.</summary>
+    private void RemoveTile(SessionTab tab)
+    {
+        if (!_tiles.Remove(tab, out var tile)) return;
+        var hadControl = tile.HasControl;
+        tile.Release();
+        Mosaic.Children.Remove(tile);
+        if (hadControl && _gridMode) MosaicHost.Focus();
+    }
+
+    /// <summary>
+    /// Prend la main sur un bureau de la grille, ou la rend. Une seule tuile à
+    /// la fois : la frappe ne doit jamais partir vers deux machines.
+    /// </summary>
+    private void ToggleTileControl(SessionTile tile)
+    {
+        var take = !tile.HasControl;
+        foreach (var other in _tiles.Values.Where(t => t != tile)) other.SetControl(false);
+        tile.SetControl(take);
+        if (!take) MosaicHost.Focus();
+    }
+
+    /// <summary>Colonnes et rangées de la mosaïque, pour des bureaux les plus grands possible.</summary>
+    private void UpdateMosaicLayout()
+    {
+        var count = _tiles.Count;
+        if (count == 0) return;
+        var margin = Mosaic.Margin;
+        var columns = MultiSession.GridColumns(count,
+            MosaicHost.Bounds.Width - margin.Left - margin.Right,
+            MosaicHost.Bounds.Height - margin.Top - margin.Bottom,
+            gap: 8, headerHeight: SessionTile.HeaderHeight + 4);
+        Mosaic.Columns = columns;
+        Mosaic.Rows = (count + columns - 1) / columns;
+    }
 }

@@ -83,4 +83,11 @@ public partial class DesktopWindow
 
     /// <summary>Donne le clavier à la machine distante.</summary>
     public void FocusRemote() => RootPanel.Focus();
+
+    /// <summary>
+    /// Place disponible pour l'image dans une tuile de la vue grille, en
+    /// pixels d'écran : l'agent réduit l'image et la cadence en conséquence.
+    /// Une taille nulle rend à la session ses réglages habituels.
+    /// </summary>
+    public void SetTileSize(double width, double height) => _session.SetTileSize(width, height);
 }

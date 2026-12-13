@@ -91,6 +91,38 @@
     <Style Selector="RepeatButton.tabScroll:disabled">
       <Setter Property="Opacity" Value="0.35" />
     </Style>
+
+    <!-- Bascule onglets / grille, à gauche des onglets ; enfoncée, elle prend
+         la teinte de l'onglet actif. -->
+    <Style Selector="ToggleButton.gridToggle">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="Margin" Value="0,0,4,0" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" Background="Transparent" CornerRadius="6">
+            <ContentPresenter Name="Presenter" Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ToggleButton.gridToggle:pointerover /template/ Border#Bd">
+      <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.gridToggle:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.gridToggle:checked /template/ Border#Bd">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.gridToggle:checked">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
   </local:ChromeWindow.Styles>
 
   <DockPanel>
@@ -99,6 +131,11 @@
         <!-- Une seule rangée qui défile (molette, flèches) ; les flèches ne
              paraissent que si les onglets débordent. -->
         <DockPanel x:Name="TabStrip">
+          <!-- Vue grille des bureaux : visible dès deux bureaux ouverts. -->
+          <ToggleButton x:Name="GridToggle" DockPanel.Dock="Left" Classes="gridToggle" IsVisible="False"
+                        Click="GridToggle_Click" ToolTip.Tip="{x:Static loc:Strings.Sessions_GridTip}">
+            <local:Icon Kind="Grid" Size="11" />
+          </ToggleButton>
           <RepeatButton x:Name="ScrollTabsLeft" DockPanel.Dock="Left" Classes="tabScroll" IsVisible="False"
                         Click="ScrollTabsLeft_Click" ToolTip.Tip="{x:Static loc:Strings.Sessions_PreviousTabsTip}">
             <local:Icon Kind="ArrowLeft" Size="10" />
@@ -115,7 +152,14 @@
       </local:TitleBar.Content>
     </local:TitleBar>
 
-    <!-- Contenu de la session affichée -->
-    <Panel x:Name="SessionHost" />
+    <Panel>
+      <!-- Contenu de la session affichée -->
+      <Panel x:Name="SessionHost" />
+      <!-- Vue grille : les bureaux à distance côte à côte, chacun dans sa
+           tuile (SessionTile). Le bandeau d'onglets reste accessible. -->
+      <Panel x:Name="MosaicHost" IsVisible="False" Background="#1B1D21" Focusable="True">
+        <UniformGrid x:Name="Mosaic" Margin="6" />
+      </Panel>
+    </Panel>
   </DockPanel>
 </local:ChromeWindow>

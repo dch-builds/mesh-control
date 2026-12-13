@@ -80,6 +80,9 @@ public partial class MainWindow
             var offline = nodes.Where(n => !n.IsOnline).ToList();
             var reachable = nodes.Where(n => n is { IsOnline: true, HasAgent: true }).ToList();
 
+            var desktops = OpenableNodes(nodes, DeviceAction.Desktop);
+            Add(string.Format(Strings.Main_FolderOpenDesktops, desktops.Count), desktops.Count > 0,
+                () => OpenMany(desktops, DeviceAction.Desktop));
             Add(string.Format(Strings.Main_FolderWakeOffline, offline.Count), offline.Count > 0, () =>
             {
                 if (_connection is { } connection)

@@ -66,6 +66,7 @@ public enum IconKind
     Stop,            // E71A
     BellOff,         // EA8F
     Home,            // E80F
+    Grid,          // E80A
 }
 
 /// <summary>
@@ -199,6 +200,7 @@ public sealed class Icon : Control
         [IconKind.Warning] = ("M 8,1.5 L 15,14 L 1,14 Z M 8,6 L 8,9.5 M 8,11.5 L 8,12", false),
         [IconKind.Network] = ("M 14.5,8 A 6.5,6.5 0 1 1 1.5,8 A 6.5,6.5 0 1 1 14.5,8 Z M 1.5,8 L 14.5,8 M 8,1.5 C 4.5,5 4.5,11 8,14.5 M 8,1.5 C 11.5,5 11.5,11 8,14.5", false),
         [IconKind.BackToWindow] = ("M 5.5,1.5 L 5.5,5.5 L 1.5,5.5 M 10.5,1.5 L 10.5,5.5 L 14.5,5.5 M 14.5,10.5 L 10.5,10.5 L 10.5,14.5 M 5.5,14.5 L 5.5,10.5 L 1.5,10.5", false),
+        [IconKind.Grid] = ("M 1.5,1.5 L 7,1.5 L 7,7 L 1.5,7 Z M 9,1.5 L 14.5,1.5 L 14.5,7 L 9,7 Z M 1.5,9 L 7,9 L 7,14.5 L 1.5,14.5 Z M 9,9 L 14.5,9 L 14.5,14.5 L 9,14.5 Z", false),
         [IconKind.FullScreen] = ("M 1.5,5.5 L 1.5,1.5 L 5.5,1.5 M 10.5,1.5 L 14.5,1.5 L 14.5,5.5 M 14.5,10.5 L 14.5,14.5 L 10.5,14.5 M 5.5,14.5 L 1.5,14.5 L 1.5,10.5", false),
     };
 }

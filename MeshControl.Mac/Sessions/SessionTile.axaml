@@ -1,0 +1,98 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:MeshControl.Mac"
+             xmlns:loc="using:MeshControl"
+             x:Class="MeshControl.Mac.SessionTile"
+             Margin="4">
+
+  <!-- Portage de UI/SessionTile.xaml (version Windows) : un bureau à distance
+       dans la vue grille, réduit à la taille de sa case, avec un en-tête
+       (machine, état, actions). Le contenu est repris de la fenêtre porteuse
+       du bureau, et lui est rendu à la sortie de la grille. -->
+  <UserControl.Styles>
+    <!-- Bouton d'en-tête, discret : icône seule, sans fond au repos. Non
+         focalisable : le clavier ne part vers aucun bureau tant qu'on n'en a
+         pas pris la main. -->
+    <Style Selector="Button.tile">
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Margin" Value="2,0,0,0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Bd" Background="{TemplateBinding Background}" CornerRadius="5">
+            <ContentPresenter Name="Presenter" Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.tile:pointerover /template/ Border#Bd">
+      <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+    </Style>
+    <Style Selector="Button.tile:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <!-- Main prise : bouton teinté, cadre en couleur d'accent. -->
+    <Style Selector="Button.tile.active">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Border#Frame">
+      <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+    </Style>
+    <Style Selector="Border#Frame.control">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border x:Name="Frame" CornerRadius="8" BorderThickness="1.5" Background="{DynamicResource CardBrush}">
+    <DockPanel>
+      <!-- En-tête : un double-clic agrandit le bureau dans son onglet. -->
+      <Border x:Name="Header" DockPanel.Dock="Top" Background="Transparent" Height="30" Padding="12,0,5,0">
+        <Grid ColumnDefinitions="*,Auto">
+          <DockPanel VerticalAlignment="Center" Margin="0,0,8,0">
+            <!-- Couleur posée par le code (UpdateState) : une ressource dynamique
+                 posée ici reprendrait le dessus sur elle. -->
+            <Ellipse x:Name="StatusDot" DockPanel.Dock="Left" Width="7" Height="7"
+                     VerticalAlignment="Center" Margin="0,0,7,0" />
+            <TextBlock x:Name="TitleText" DockPanel.Dock="Left" FontSize="12" FontWeight="SemiBold" MaxWidth="260"
+                       Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="StateText" Classes="caption" FontSize="11" VerticalAlignment="Center"
+                       Margin="8,0,0,0" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="ReconnectButton" Classes="tile" IsVisible="False" Click="Reconnect_Click"
+                    ToolTip.Tip="{x:Static loc:Strings.Desktop_DockReopenTip}">
+              <local:Icon Kind="Refresh" Size="10" />
+            </Button>
+            <Button x:Name="ControlButton" Classes="tile" Click="Control_Click"
+                    ToolTip.Tip="{x:Static loc:Strings.Sessions_TileControlTip}">
+              <local:Icon Kind="Keyboard" Size="11" />
+            </Button>
+            <Button Classes="tile" Click="Enlarge_Click" ToolTip.Tip="{x:Static loc:Strings.Sessions_TileEnlargeTip}">
+              <local:Icon Kind="FullScreen" Size="10" />
+            </Button>
+            <Button Classes="tile" Click="Close_Click" ToolTip.Tip="{x:Static loc:Strings.Desktop_CloseRemoteDesktop}">
+              <local:Icon Kind="Close" Size="10" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Panel Margin="1,0,1,1">
+        <!-- Contenu du bureau à distance, repris de sa fenêtre porteuse. -->
+        <Border x:Name="ContentHost" Background="#1B1D21" ClipToBounds="True" />
+        <!-- Écran de surveillance : tant qu'on n'a pas pris la main, il arrête
+             la souris pour qu'aucun clic ne parte par erreur vers la machine.
+             Un double-clic agrandit le bureau. -->
+        <Border x:Name="Shield" Background="Transparent"
+                ToolTip.Tip="{x:Static loc:Strings.Sessions_TileShieldTip}" />
+      </Panel>
+    </DockPanel>
+  </Border>
+</UserControl>

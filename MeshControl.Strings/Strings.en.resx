@@ -1990,6 +1990,26 @@ Right-click to try to wake it up (Wake-on-LAN).</value>
   <data name="Main_AddToFavorites" xml:space="preserve">
     <value>Add to favorites</value>
   </data>
+  <data name="Main_BulkOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Main_BulkOpenConfirmDetail" xml:space="preserve">
+    <value>A session will open on each of these machines:
+
+{0}</value>
+  </data>
+  <data name="Main_BulkOpenConfirmTitle" xml:space="preserve">
+    <value>Open {0} sessions at once?</value>
+  </data>
+  <data name="Main_BulkOpening" xml:space="preserve">
+    <value>Opening sessions on {0}…</value>
+  </data>
+  <data name="Main_BulkOpenNone" xml:space="preserve">
+    <value>None of the selected machines can be reached.</value>
+  </data>
+  <data name="Main_BulkOpenTooltip" xml:space="preserve">
+    <value>Open a session on each online machine in the selection</value>
+  </data>
   <data name="Main_BulkSendFilesTooltip" xml:space="preserve">
     <value>Send files to the online machines in the selection</value>
   </data>
@@ -2040,6 +2060,9 @@ Right-click to try to wake it up (Wake-on-LAN).</value>
   </data>
   <data name="Main_FolderHide" xml:space="preserve">
     <value>Hide this folder</value>
+  </data>
+  <data name="Main_FolderOpenDesktops" xml:space="preserve">
+    <value>Open remote desktops of online machines ({0})</value>
   </data>
   <data name="Main_FolderPaneResizeTooltip" xml:space="preserve">
     <value>Drag to widen the pane</value>
@@ -2118,6 +2141,15 @@ Right-click to try to wake it up (Wake-on-LAN).</value>
   </data>
   <data name="Main_NotifyWhenBack" xml:space="preserve">
     <value>Notify me when it is back</value>
+  </data>
+  <data name="Main_OpenDesktopMany" xml:space="preserve">
+    <value>Open remote desktops on {0}</value>
+  </data>
+  <data name="Main_OpenFilesMany" xml:space="preserve">
+    <value>Open files on {0}</value>
+  </data>
+  <data name="Main_OpenTerminalMany" xml:space="preserve">
+    <value>Open terminals on {0}</value>
   </data>
   <data name="Main_OpenUrlEllipsis" xml:space="preserve">
     <value>Open a URL…</value>
@@ -2637,11 +2669,32 @@ On “{1}”. The processes will be ended without saving their work.</value>
   <data name="Sessions_CloseTabTip" xml:space="preserve">
     <value>Close this tab (Ctrl+F4, or middle-click)</value>
   </data>
+  <data name="Sessions_GridTip" xml:space="preserve">
+    <value>Show desktops in a grid (Ctrl+Shift+G)</value>
+  </data>
+  <data name="Sessions_GridTitle" xml:space="preserve">
+    <value>Grid of {0} desktops</value>
+  </data>
   <data name="Sessions_NextTabsTip" xml:space="preserve">
     <value>Next tabs (or mouse wheel over the tabs)</value>
   </data>
   <data name="Sessions_PreviousTabsTip" xml:space="preserve">
     <value>Previous tabs (or mouse wheel over the tabs)</value>
+  </data>
+  <data name="Sessions_TabsTip" xml:space="preserve">
+    <value>Back to tabs (Ctrl+Shift+G)</value>
+  </data>
+  <data name="Sessions_TileControlTip" xml:space="preserve">
+    <value>Take control of this desktop without leaving the grid</value>
+  </data>
+  <data name="Sessions_TileEnlargeTip" xml:space="preserve">
+    <value>Enlarge in its tab (double-click)</value>
+  </data>
+  <data name="Sessions_TileReleaseTip" xml:space="preserve">
+    <value>Release control and go back to watching</value>
+  </data>
+  <data name="Sessions_TileShieldTip" xml:space="preserve">
+    <value>Double-click to enlarge this desktop</value>
   </data>
   <data name="Settings_Account" xml:space="preserve">
     <value>Account</value>

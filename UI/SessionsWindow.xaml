@@ -45,8 +45,45 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Bascule onglets / grille, à gauche des onglets. Même allure que
+             les flèches de défilement ; enfoncée, elle prend la teinte de
+             l'onglet actif. -->
+        <Style x:Key="GridToggleButton" TargetType="ToggleButton">
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Margin" Value="0,0,4,0"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{StaticResource RowHoverBrush}"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{StaticResource AccentSoftBrush}"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </ui:ChromeWindow.Resources>
 
+    <Grid>
     <TabControl x:Name="Tabs" Background="Transparent" BorderThickness="0"
                 Padding="0" SelectionChanged="Tabs_SelectionChanged">
 
@@ -164,6 +201,12 @@
                              titre coupait la seconde rangée. Les flèches ne
                              paraissent que si les onglets débordent. -->
                         <DockPanel Margin="6,0,6,0">
+                            <!-- Vue grille des bureaux : visible dès deux bureaux ouverts. -->
+                            <ToggleButton x:Name="GridToggle" DockPanel.Dock="Left"
+                                          Content="&#xE80A;" Style="{StaticResource GridToggleButton}"
+                                          Checked="GridToggle_Changed" Unchecked="GridToggle_Changed"
+                                          Visibility="Collapsed"
+                                          ToolTip="{x:Static loc:Strings.Sessions_GridTip}"/>
                             <RepeatButton x:Name="ScrollTabsLeft" DockPanel.Dock="Left"
                                           Content="&#xE76B;" Style="{StaticResource TabScrollButton}"
                                           Click="ScrollTabsLeft_Click" Visibility="Collapsed"
@@ -187,4 +230,14 @@
             </ControlTemplate>
         </TabControl.Template>
     </TabControl>
+
+    <!-- Vue grille : les bureaux à distance côte à côte, chacun dans sa tuile
+         (SessionTile). Posée par-dessus la zone de contenu des onglets ; le
+         bandeau d'onglets, logé dans la barre de titre, reste accessible. -->
+    <Grid x:Name="MosaicHost" Visibility="Collapsed" Background="#1B1D21"
+          Focusable="True" FocusVisualStyle="{x:Null}"
+          SizeChanged="MosaicHost_SizeChanged">
+        <UniformGrid x:Name="Mosaic" Margin="6"/>
+    </Grid>
+    </Grid>
 </ui:ChromeWindow>
