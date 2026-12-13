@@ -90,6 +90,7 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
         _session.StateChanged += UpdateState;
         _session.ScreenSizeChanged += OnScreenSizeChanged;
         _session.FrameUpdated += OnFrameUpdated;
+        _session.CursorChanged += OnRemoteCursorChanged;
         _session.DisplaysChanged += UpdateDisplays;
         _session.SlowLinkDetected += OnSlowLinkDetected;
 
@@ -223,6 +224,40 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
         ScreenImageNative.Source = _framebuffer.Bitmap;
         UpdateState();
         UpdateStats();
+    }
+
+    /// <summary>Curseurs déjà créés, un par forme : Avalonia les alloue côté système.</summary>
+    private static readonly Dictionary<StandardCursorType, Cursor> CursorCache = new();
+
+    /// <summary>
+    /// Reprend sur l'image la forme du curseur distant, comme le client web et
+    /// l'interface Windows : barre de texte, main sur un lien, flèches…
+    /// </summary>
+    private void OnRemoteCursorChanged()
+    {
+        var type = _session.Cursor switch
+        {
+            RemoteCursor.AppStarting => StandardCursorType.AppStarting,
+            RemoteCursor.Cross => StandardCursorType.Cross,
+            RemoteCursor.Hand => StandardCursorType.Hand,
+            RemoteCursor.Help => StandardCursorType.Help,
+            RemoteCursor.IBeam => StandardCursorType.Ibeam,
+            RemoteCursor.NoDrop or RemoteCursor.NotAllowed => StandardCursorType.No,
+            RemoteCursor.SizeAll => StandardCursorType.SizeAll,
+            RemoteCursor.SizeNESW => StandardCursorType.TopRightCorner,
+            RemoteCursor.SizeNS or RemoteCursor.RowResize => StandardCursorType.SizeNorthSouth,
+            RemoteCursor.SizeNWSE => StandardCursorType.TopLeftCorner,
+            RemoteCursor.SizeWE or RemoteCursor.ColumnResize => StandardCursorType.SizeWestEast,
+            RemoteCursor.UpArrow => StandardCursorType.UpArrow,
+            RemoteCursor.Wait => StandardCursorType.Wait,
+            RemoteCursor.None => StandardCursorType.None,
+            RemoteCursor.Copy => StandardCursorType.DragCopy,
+            _ => StandardCursorType.Arrow,
+        };
+        if (!CursorCache.TryGetValue(type, out var cursor))
+            CursorCache[type] = cursor = new Cursor(type);
+        ScreenImage.Cursor = cursor;
+        ScreenImageNative.Cursor = cursor;
     }
 
     private void OnFrameUpdated()

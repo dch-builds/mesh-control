@@ -28,6 +28,20 @@ internal static class Kvm
     public const ushort UnicodeKey = 85;
     public const ushort InputLock = 87;
     public const ushort DisplayGeometry = 82;
+    public const ushort MouseCursor = 88;
+}
+
+/// <summary>
+/// Forme du curseur de la machine distante, telle que l'agent la signale
+/// (commande 88). Mêmes numéros que l'agent et le client web de MeshCentral :
+/// chaque interface les traduit en curseur local.
+/// </summary>
+public enum RemoteCursor : byte
+{
+    Arrow = 0, AppStarting = 1, Cross = 2, Hand = 3, Help = 4, IBeam = 5, NoDrop = 6,
+    SizeAll = 7, SizeNESW = 8, SizeNS = 9, SizeNWSE = 10, SizeWE = 11, UpArrow = 12,
+    Wait = 13, None = 14, NotAllowed = 15, ColumnResize = 16, RowResize = 17,
+    Copy = 18, ZoomIn = 19, ZoomOut = 20,
 }
 
 /// <summary>
@@ -258,6 +272,16 @@ public sealed class DesktopSession : IDisposable
     /// moment de le relire, plutôt que de l'interroger en continu. Thread UI.
     /// </summary>
     public event Action? CopyShortcutSent;
+
+    /// <summary>
+    /// Forme actuelle du curseur distant. Sans ce suivi, l'image affichait
+    /// toujours une flèche : ni barre de texte au-dessus d'un champ, ni main
+    /// sur un lien, ni flèches au bord d'une fenêtre.
+    /// </summary>
+    public RemoteCursor Cursor { get; private set; } = RemoteCursor.Arrow;
+
+    /// <summary>La forme du curseur distant a changé. Thread UI.</summary>
+    public event Action? CursorChanged;
 
     /// <summary>
     /// Compteur des actions de l'utilisateur transmises (clics, frappes). Une
@@ -1700,6 +1724,16 @@ public sealed class DesktopSession : IDisposable
 
                 UpdateTroubleshootScale();
                 _uiDispatcher.Post(() => DisplaysChanged?.Invoke());
+                break;
+            }
+            case Kvm.MouseCursor:
+            {
+                if (body.Length < 5) return;
+                // Numéro inconnu (agent plus récent) : flèche, comme le client web.
+                var shape = body[4] <= (byte)RemoteCursor.ZoomOut ? (RemoteCursor)body[4] : RemoteCursor.Arrow;
+                if (shape == Cursor) return;
+                Cursor = shape;
+                _uiDispatcher.Post(() => CursorChanged?.Invoke());
                 break;
             }
             case Kvm.Message:

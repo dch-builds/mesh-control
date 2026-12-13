@@ -155,6 +155,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
 
         TitleText.Text = node.Name;
         _session.FrameUpdated += OnFrameUpdated;
+        _session.CursorChanged += OnRemoteCursorChanged;
         _session.ScreenSizeChanged += OnScreenSizeChanged;
         _session.StateChanged += OnStateChanged;
         _session.DisplaysChanged += OnDisplaysChanged;
@@ -324,6 +325,34 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
             ApplyFitMode();
         // Les compteurs vivent désormais dans la barre d'état ; StatsText est
         // réservé aux messages ponctuels (« Copié », « Envoyé : … »).
+    }
+
+    /// <summary>
+    /// Reprend sur l'image la forme du curseur distant, comme le client web :
+    /// barre de texte, main sur un lien, flèches de redimensionnement…
+    /// </summary>
+    private void OnRemoteCursorChanged()
+    {
+        var cursor = _session.Cursor switch
+        {
+            RemoteCursor.AppStarting => Cursors.AppStarting,
+            RemoteCursor.Cross => Cursors.Cross,
+            RemoteCursor.Hand => Cursors.Hand,
+            RemoteCursor.Help => Cursors.Help,
+            RemoteCursor.IBeam => Cursors.IBeam,
+            RemoteCursor.NoDrop or RemoteCursor.NotAllowed => Cursors.No,
+            RemoteCursor.SizeAll => Cursors.SizeAll,
+            RemoteCursor.SizeNESW => Cursors.SizeNESW,
+            RemoteCursor.SizeNS or RemoteCursor.RowResize => Cursors.SizeNS,
+            RemoteCursor.SizeNWSE => Cursors.SizeNWSE,
+            RemoteCursor.SizeWE or RemoteCursor.ColumnResize => Cursors.SizeWE,
+            RemoteCursor.UpArrow => Cursors.UpArrow,
+            RemoteCursor.Wait => Cursors.Wait,
+            RemoteCursor.None => Cursors.None,
+            _ => Cursors.Arrow,
+        };
+        ScreenImage.Cursor = cursor;
+        ScreenImageNative.Cursor = cursor;
     }
 
     private void OnScreenSizeChanged()

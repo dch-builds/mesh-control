@@ -469,12 +469,7 @@ public sealed class FilesSession : IDisposable
         var completed = false;
         try
         {
-            using var handler = new HttpClientHandler();
-            if (_connection.Profile.AllowSelfSigned)
-                handler.ServerCertificateCustomValidationCallback =
-                    CertificateTrust.HttpCallback(baseUri.Authority);
-
-            using var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
+            var http = DownloadClient(baseUri.Authority, _connection.Profile.AllowSelfSigned);
             using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct)
                                            .ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
@@ -507,6 +502,31 @@ public sealed class FilesSession : IDisposable
             SetTransfer(null);
         }
     }
+
+    /// <summary>
+    /// Clients HTTP des téléchargements, un par serveur, partagés entre les
+    /// fichiers et les sessions. Un client neuf par fichier rouvrait à chaque
+    /// fois la connexion TCP et la négociation TLS — de 50 à 300 ms perdues
+    /// par fichier, sensibles sur un dossier de petits fichiers. Le client
+    /// partagé garde la connexion ouverte d'un fichier à l'autre.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, HttpClient> DownloadClients = new();
+
+    private static HttpClient DownloadClient(string authority, bool allowSelfSigned) =>
+        DownloadClients.GetOrAdd($"{authority}|{allowSelfSigned}", _ =>
+        {
+            var handler = new SocketsHttpHandler
+            {
+                // Connexion inutilisée refermée vite ; renouvelée de temps en
+                // temps, pour que le certificat soit revérifié (épinglage).
+                PooledConnectionIdleTimeout = TimeSpan.FromSeconds(60),
+                PooledConnectionLifetime = TimeSpan.FromMinutes(10),
+            };
+            if (allowSelfSigned)
+                handler.SslOptions.RemoteCertificateValidationCallback =
+                    CertificateTrust.WebSocketCallback(authority);
+            return new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
+        });
 
     /// <summary>
     /// Marque le fichier reçu comme venant d'ailleurs (« Mark of the Web »,
