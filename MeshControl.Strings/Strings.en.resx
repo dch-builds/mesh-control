@@ -2666,6 +2666,15 @@ On “{1}”. The processes will be ended without saving their work.</value>
   <data name="QuickSearch_WindowTitle" xml:space="preserve">
     <value>Quick search</value>
   </data>
+  <data name="Sessions_CloseOtherTabs" xml:space="preserve">
+    <value>Close other tabs</value>
+  </data>
+  <data name="Sessions_CloseSelectedTabs" xml:space="preserve">
+    <value>Close the {0} selected tabs</value>
+  </data>
+  <data name="Sessions_CloseTab" xml:space="preserve">
+    <value>Close tab</value>
+  </data>
   <data name="Sessions_CloseTabTip" xml:space="preserve">
     <value>Close this tab (Ctrl+F4, or middle-click)</value>
   </data>
@@ -2683,6 +2692,10 @@ On “{1}”. The processes will be ended without saving their work.</value>
   </data>
   <data name="Sessions_TabsTip" xml:space="preserve">
     <value>Back to tabs (Ctrl+Shift+G)</value>
+  </data>
+  <data name="Sessions_TabTip" xml:space="preserve">
+    <value>{0}
+Shift+click or Ctrl+click: select several tabs</value>
   </data>
   <data name="Sessions_TileControlTip" xml:space="preserve">
     <value>Take control of this desktop without leaving the grid</value>

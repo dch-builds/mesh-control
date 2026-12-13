@@ -68,9 +68,11 @@ public partial class SessionsWindow : ChromeWindow
         {
             Header = title,
             Content = content,
-            ToolTip = title,
+            ToolTip = string.Format(Strings.Sessions_TabTip, title),
             Tag = glyph,     // affiché devant le titre par le modèle d'onglet
+            ContextMenu = new ContextMenu(),
         };
+        tab.ContextMenuOpening += sessions.Tab_ContextMenuOpening;
 
         sessions._hosts[tab] = sessionWindow;
         sessions._gridChanging = true;
@@ -171,7 +173,7 @@ public partial class SessionsWindow : ChromeWindow
                 if (Tabs.SelectedItem is TabItem current)
                 {
                     ReleaseRemoteKeyboard();
-                    CloseTab(current);
+                    CloseTabOrSelection(current);
                 }
                 break;
 
@@ -244,12 +246,127 @@ public partial class SessionsWindow : ChromeWindow
     /// </summary>
     private void Tabs_PreviewMouseDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ChangedButton != MouseButton.Middle) return;
         if (e.OriginalSource is not DependencyObject source) return;
         if (FindParent<TabItem>(source) is not { } tab) return;
 
-        e.Handled = true;
-        CloseTab(tab);
+        switch (e.ChangedButton)
+        {
+            case MouseButton.Middle:
+                e.Handled = true;
+                CloseTabOrSelection(tab);
+                break;
+
+            case MouseButton.Left:
+                // Le bouton de fermeture garde son propre rôle, touches enfoncées ou non.
+                if (FindParent<Button>(source) is not null) return;
+                var modifiers = Keyboard.Modifiers;
+                if (modifiers.HasFlag(ModifierKeys.Shift)) MarkRange(tab);
+                else if (modifiers.HasFlag(ModifierKeys.Control)) ToggleMark(tab);
+                else
+                {
+                    ClearMarks();   // simple clic : on revient à un seul onglet
+                    return;
+                }
+                e.Handled = true;   // l'onglet affiché ne change pas
+                break;
+        }
+    }
+
+    // MARK: - Sélection de plusieurs onglets
+
+    /// <summary>
+    /// Onglet pris dans une sélection multiple. Propriété attachée pour que le
+    /// modèle d'onglet puisse le montrer par un simple déclencheur.
+    /// </summary>
+    public static readonly DependencyProperty IsMarkedProperty = DependencyProperty.RegisterAttached(
+        "IsMarked", typeof(bool), typeof(SessionsWindow), new PropertyMetadata(false));
+
+    public static bool GetIsMarked(DependencyObject element) => (bool)element.GetValue(IsMarkedProperty);
+    public static void SetIsMarked(DependencyObject element, bool value) => element.SetValue(IsMarkedProperty, value);
+
+    /// <summary>Onglets sélectionnés ensemble, l'onglet affiché compris.</summary>
+    private readonly HashSet<TabItem> _marked = new();
+
+    /// <summary>Point de départ d'un Maj+clic : le dernier onglet cliqué avec une touche.</summary>
+    private TabItem? _markAnchor;
+
+    /// <summary>Ctrl+clic : ajoute l'onglet à la sélection, ou l'en retire.</summary>
+    private void ToggleMark(TabItem tab)
+    {
+        // Première touche : l'onglet affiché fait partie de la sélection.
+        if (_marked.Count == 0 && Tabs.SelectedItem is TabItem current && current != tab)
+            Mark(current, true);
+        Mark(tab, !_marked.Contains(tab));
+        _markAnchor = tab;
+    }
+
+    /// <summary>Maj+clic : tous les onglets entre le point de départ et celui-ci.</summary>
+    private void MarkRange(TabItem tab)
+    {
+        var anchor = _markAnchor is { } a && Tabs.Items.Contains(a) ? a : Tabs.SelectedItem as TabItem ?? tab;
+        var from = Tabs.Items.IndexOf(anchor);
+        var to = Tabs.Items.IndexOf(tab);
+        if (from > to) (from, to) = (to, from);
+
+        foreach (var item in _marked.ToList()) Mark(item, false);
+        for (var i = from; i <= to; i++)
+            if (Tabs.Items[i] is TabItem item) Mark(item, true);
+        _markAnchor = anchor;
+    }
+
+    private void Mark(TabItem tab, bool marked)
+    {
+        if (marked) _marked.Add(tab);
+        else _marked.Remove(tab);
+        SetIsMarked(tab, marked);
+    }
+
+    private void ClearMarks()
+    {
+        foreach (var tab in _marked.ToList()) Mark(tab, false);
+        _markAnchor = null;
+    }
+
+    /// <summary>
+    /// Ferme l'onglet, ou toute la sélection s'il en fait partie : la croix,
+    /// le clic du milieu et Ctrl+F4 agissent sur tous les onglets sélectionnés.
+    /// </summary>
+    private void CloseTabOrSelection(TabItem tab)
+    {
+        if (_marked.Contains(tab)) CloseTabs(_marked.ToList());
+        else CloseTab(tab);
+    }
+
+    private void CloseTabs(IReadOnlyCollection<TabItem> tabs)
+    {
+        if (tabs.Count > 1) Log.Info($"Fermeture de {tabs.Count} onglets à la fois.", "Sessions");
+        ClearMarks();
+        foreach (var tab in tabs)
+            if (Tabs.Items.Contains(tab)) CloseTab(tab);
+    }
+
+    /// <summary>
+    /// Menu de l'onglet, construit à l'ouverture : il dépend de la sélection.
+    /// </summary>
+    private void Tab_ContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (sender is not TabItem tab || tab.ContextMenu is not { } menu) return;
+        menu.Items.Clear();
+
+        var selection = _marked.Contains(tab) && _marked.Count > 1;
+        var close = new MenuItem
+        {
+            Header = selection ? string.Format(Strings.Sessions_CloseSelectedTabs, _marked.Count) : Strings.Sessions_CloseTab,
+            InputGestureText = "Ctrl+F4",
+        };
+        close.Click += (_, _) => CloseTabOrSelection(tab);
+        menu.Items.Add(close);
+
+        var keep = selection ? _marked.ToHashSet() : new HashSet<TabItem> { tab };
+        var others = Tabs.Items.OfType<TabItem>().Where(t => !keep.Contains(t)).ToList();
+        var closeOthers = new MenuItem { Header = Strings.Sessions_CloseOtherTabs, IsEnabled = others.Count > 0 };
+        closeOthers.Click += (_, _) => CloseTabs(others);
+        menu.Items.Add(closeOthers);
     }
 
     // MARK: - Fermeture d'onglet
@@ -259,8 +376,17 @@ public partial class SessionsWindow : ChromeWindow
         // Le bouton vit dans le modèle de l'onglet : on remonte l'arbre visuel
         // pour retrouver le TabItem auquel il appartient.
         if (sender is DependencyObject start && FindParent<TabItem>(start) is { } tab)
-            CloseTab(tab);
+            CloseTabOrSelection(tab);
         e.Handled = true;   // ne pas sélectionner l'onglet qu'on ferme
+    }
+
+    /// <summary>Infobulle de la croix : elle dit si elle fermera toute la sélection.</summary>
+    private void CloseTab_ToolTipOpening(object sender, ToolTipEventArgs e)
+    {
+        if (sender is not FrameworkElement button || FindParent<TabItem>(button) is not { } tab) return;
+        button.ToolTip = _marked.Contains(tab) && _marked.Count > 1
+            ? string.Format(Strings.Sessions_CloseSelectedTabs, _marked.Count)
+            : Strings.Sessions_CloseTabTip;
     }
 
     private static T? FindParent<T>(DependencyObject child) where T : DependencyObject
@@ -290,6 +416,8 @@ public partial class SessionsWindow : ChromeWindow
     /// </summary>
     private void RemoveTabItem(TabItem tab)
     {
+        Mark(tab, false);
+        if (_markAnchor == tab) _markAnchor = null;
         _gridChanging = true;
         try { Tabs.Items.Remove(tab); }
         finally { _gridChanging = false; }

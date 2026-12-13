@@ -47,6 +47,14 @@
     <Style Selector="Button.sessionTab.selected">
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
+    <!-- Onglet pris dans une sélection multiple (Maj+clic, Ctrl/Cmd+clic) :
+         même fond que l'onglet actif, sans son trait. -->
+    <Style Selector="Button.sessionTab.marked /template/ Border#Bd">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    </Style>
+    <Style Selector="Button.sessionTab.marked">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
 
     <Style Selector="Button.tabClose">
       <Setter Property="Width" Value="20" />

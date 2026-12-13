@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using MeshControl.Core;
 
 namespace MeshControl.Mac;
@@ -119,16 +120,16 @@ public partial class SessionsWindow : ChromeWindow
             Glyph = glyph,
             Button = sessions.CreateTabButton(title, glyph),
         };
-        tab.Button.Click += (_, _) => sessions.Select(tab);
-        tab.Button.PointerPressed += (_, e) =>
+        tab.Button.Click += (_, _) =>
         {
-            // Clic du milieu : l'onglet se ferme, comme dans un navigateur.
-            if (e.GetCurrentPoint(tab.Button).Properties.IsMiddleButtonPressed)
-            {
-                e.Handled = true;
-                sessions.CloseTab(tab);
-            }
+            sessions.ClearMarks();   // simple clic : on revient à un seul onglet
+            sessions.Select(tab);
         };
+        // En tunnel : le bouton capte sinon l'appui pour son propre clic.
+        tab.Button.AddHandler(PointerPressedEvent, (_, e) => sessions.TabButton_PointerPressed(tab, e),
+            RoutingStrategies.Tunnel);
+        tab.Button.ContextMenu = new ContextMenu();
+        tab.Button.ContextMenu.Opening += (_, _) => sessions.FillTabMenu(tab);
 
         sessions._tabs.Add(tab);
         sessions.TabPanel.Children.Add(tab.Button);
@@ -182,14 +183,22 @@ public partial class SessionsWindow : ChromeWindow
 
         var button = new Button { Content = content };
         button.Classes.Add("sessionTab");
-        ToolTip.SetTip(button, title);
+        ToolTip.SetTip(button, string.Format(Strings.Sessions_TabTip, title));
         WindowDecorationProperties.SetElementRole(button, WindowDecorationsElementRole.User);
         WindowDecorationProperties.SetElementRole(close, WindowDecorationsElementRole.User);
 
         close.Click += (_, e) =>
         {
             e.Handled = true;   // ne pas sélectionner l'onglet qu'on ferme
-            if (_tabs.FirstOrDefault(t => t.Button == button) is { } tab) CloseTab(tab);
+            if (_tabs.FirstOrDefault(t => t.Button == button) is { } tab) CloseTabOrSelection(tab);
+        };
+        // Infobulle de la croix : elle dit si elle fermera toute la sélection.
+        close.PointerEntered += (_, _) =>
+        {
+            var tab = _tabs.FirstOrDefault(t => t.Button == button);
+            ToolTip.SetTip(close, tab is not null && _marked.Contains(tab) && _marked.Count > 1
+                ? string.Format(Strings.Sessions_CloseSelectedTabs, _marked.Count)
+                : Strings.Sessions_CloseTabTip);
         };
         return button;
     }
@@ -291,7 +300,7 @@ public partial class SessionsWindow : ChromeWindow
                 if (_current is { } current)
                 {
                     ReleaseRemoteKeyboard();
-                    CloseTab(current);
+                    CloseTabOrSelection(current);
                 }
                 break;
             case >= Key.D1 and <= Key.D9:
@@ -322,6 +331,112 @@ public partial class SessionsWindow : ChromeWindow
         if (target >= 0 && target < _tabs.Count) Select(_tabs[target]);
     }
 
+    // MARK: - Sélection de plusieurs onglets
+
+    /// <summary>Onglets sélectionnés ensemble, l'onglet affiché compris.</summary>
+    private readonly HashSet<SessionTab> _marked = new();
+
+    /// <summary>Point de départ d'un Maj+clic : le dernier onglet cliqué avec une touche.</summary>
+    private SessionTab? _markAnchor;
+
+    /// <summary>
+    /// Appui sur un onglet. Clic du milieu : il se ferme (avec la sélection
+    /// s'il en fait partie). Maj+clic : plage d'onglets ; Ctrl+clic, ou
+    /// Cmd+clic sur macOS : un onglet de plus ou de moins. L'onglet affiché ne
+    /// change pas.
+    /// </summary>
+    private void TabButton_PointerPressed(SessionTab tab, PointerPressedEventArgs e)
+    {
+        var point = e.GetCurrentPoint(tab.Button);
+        if (point.Properties.IsMiddleButtonPressed)
+        {
+            e.Handled = true;
+            CloseTabOrSelection(tab);
+            return;
+        }
+        if (!point.Properties.IsLeftButtonPressed) return;
+        // Le bouton de fermeture garde son propre rôle, touches enfoncées ou non.
+        if (e.Source is Visual source && source.FindAncestorOfType<Button>(includeSelf: true) != tab.Button) return;
+
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift)) MarkRange(tab);
+        else if (e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta)) ToggleMark(tab);
+        else return;
+        e.Handled = true;
+    }
+
+    private void ToggleMark(SessionTab tab)
+    {
+        // Première touche : l'onglet affiché fait partie de la sélection.
+        if (_marked.Count == 0 && !_gridMode && _current is { } current && current != tab)
+            Mark(current, true);
+        Mark(tab, !_marked.Contains(tab));
+        _markAnchor = tab;
+    }
+
+    private void MarkRange(SessionTab tab)
+    {
+        var anchor = _markAnchor is { } a && _tabs.Contains(a) ? a : !_gridMode && _current is { } c ? c : tab;
+        var from = _tabs.IndexOf(anchor);
+        var to = _tabs.IndexOf(tab);
+        if (from > to) (from, to) = (to, from);
+
+        foreach (var item in _marked.ToList()) Mark(item, false);
+        for (var i = from; i <= to; i++) Mark(_tabs[i], true);
+        _markAnchor = anchor;
+    }
+
+    private void Mark(SessionTab tab, bool marked)
+    {
+        if (marked) _marked.Add(tab);
+        else _marked.Remove(tab);
+        tab.Button.Classes.Set("marked", marked);
+    }
+
+    private void ClearMarks()
+    {
+        foreach (var tab in _marked.ToList()) Mark(tab, false);
+        _markAnchor = null;
+    }
+
+    /// <summary>
+    /// Ferme l'onglet, ou toute la sélection s'il en fait partie : la croix,
+    /// le clic du milieu et Ctrl+F4 agissent sur tous les onglets sélectionnés.
+    /// </summary>
+    private void CloseTabOrSelection(SessionTab tab)
+    {
+        if (_marked.Contains(tab)) CloseTabs(_marked.ToList());
+        else CloseTab(tab);
+    }
+
+    private void CloseTabs(IReadOnlyCollection<SessionTab> tabs)
+    {
+        if (tabs.Count > 1) Log.Info($"Fermeture de {tabs.Count} onglets à la fois.", "Sessions");
+        ClearMarks();
+        foreach (var tab in tabs) CloseTab(tab);
+    }
+
+    /// <summary>Menu de l'onglet, construit à l'ouverture : il dépend de la sélection.</summary>
+    private void FillTabMenu(SessionTab tab)
+    {
+        if (tab.Button.ContextMenu is not { } menu) return;
+        menu.Items.Clear();
+
+        var selection = _marked.Contains(tab) && _marked.Count > 1;
+        var close = new MenuItem
+        {
+            Header = selection ? string.Format(Strings.Sessions_CloseSelectedTabs, _marked.Count) : Strings.Sessions_CloseTab,
+            InputGesture = new KeyGesture(Key.F4, KeyModifiers.Control),
+        };
+        close.Click += (_, _) => CloseTabOrSelection(tab);
+        menu.Items.Add(close);
+
+        var keep = selection ? _marked.ToHashSet() : new HashSet<SessionTab> { tab };
+        var others = _tabs.Where(t => !keep.Contains(t)).ToList();
+        var closeOthers = new MenuItem { Header = Strings.Sessions_CloseOtherTabs, IsEnabled = others.Count > 0 };
+        closeOthers.Click += (_, _) => CloseTabs(others);
+        menu.Items.Add(closeOthers);
+    }
+
     // MARK: - Fermeture d'onglet
 
     private void CloseTab(SessionTab tab)
@@ -337,6 +452,8 @@ public partial class SessionsWindow : ChromeWindow
         var index = _tabs.IndexOf(tab);
         if (index < 0) return;
         RemoveTile(tab);
+        Mark(tab, false);
+        if (_markAnchor == tab) _markAnchor = null;
         _tabs.RemoveAt(index);
         TabPanel.Children.Remove(tab.Button);
         tab.Window.SetHost(null);

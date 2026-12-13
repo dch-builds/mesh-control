@@ -2671,6 +2671,15 @@ Sur « {1} ». Les processus seront terminés sans enregistrer leur travail.</va
   <data name="QuickSearch_WindowTitle" xml:space="preserve">
     <value>Recherche rapide</value>
   </data>
+  <data name="Sessions_CloseOtherTabs" xml:space="preserve">
+    <value>Fermer les autres onglets</value>
+  </data>
+  <data name="Sessions_CloseSelectedTabs" xml:space="preserve">
+    <value>Fermer les {0} onglets sélectionnés</value>
+  </data>
+  <data name="Sessions_CloseTab" xml:space="preserve">
+    <value>Fermer l'onglet</value>
+  </data>
   <data name="Sessions_CloseTabTip" xml:space="preserve">
     <value>Fermer cet onglet (Ctrl+F4, ou clic du milieu)</value>
   </data>
@@ -2688,6 +2697,10 @@ Sur « {1} ». Les processus seront terminés sans enregistrer leur travail.</va
   </data>
   <data name="Sessions_TabsTip" xml:space="preserve">
     <value>Revenir aux onglets (Ctrl+Maj+G)</value>
+  </data>
+  <data name="Sessions_TabTip" xml:space="preserve">
+    <value>{0}
+Maj+clic ou Ctrl+clic : sélectionner plusieurs onglets</value>
   </data>
   <data name="Sessions_TileControlTip" xml:space="preserve">
     <value>Prendre la main sur ce bureau sans quitter la grille</value>

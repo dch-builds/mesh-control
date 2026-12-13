@@ -133,6 +133,7 @@
                                                 Cursor="Hand" Focusable="False"
                                                 Foreground="{StaticResource TextSecondaryBrush}"
                                                 Click="CloseTab_Click"
+                                                ToolTipOpening="CloseTab_ToolTipOpening"
                                                 ToolTip="{x:Static loc:Strings.Sessions_CloseTabTip}">
                                             <Button.Template>
                                                 <ControlTemplate TargetType="Button">
@@ -176,6 +177,16 @@
                                             Value="{StaticResource RowHoverBrush}"/>
                                     <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                                 </MultiTrigger>
+                                <!-- Onglet pris dans une sélection multiple (Maj+clic,
+                                     Ctrl+clic) : même fond que l'onglet actif, sans
+                                     son trait. Placé après le survol pour l'emporter. -->
+                                <Trigger Property="ui:SessionsWindow.IsMarked" Value="True">
+                                    <Setter TargetName="Bd" Property="Background"
+                                            Value="{StaticResource AccentSoftBrush}"/>
+                                    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                    <Setter TargetName="CloseBtn" Property="Foreground"
+                                            Value="{StaticResource TextPrimaryBrush}"/>
+                                </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>

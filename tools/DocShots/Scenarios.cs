@@ -719,6 +719,24 @@ internal static class Scenarios
             Ui.SetToggle(toggle, false);
             Thread.Sleep(1500);
             Ui.WaitUntil(() => TabItems(tabControl).Count == 4 && !Ui.IsOn(toggle), "retour aux onglets", 4000);
+
+            // Maj+clic sur le troisième onglet : les trois premiers sont
+            // sélectionnés ; leur croix les ferme d'un coup.
+            s.Ui.Front(w);
+            var tabs = TabItems(tabControl);
+            Ui.ShiftClick(tabs[2]);
+            Ui.MouseAway();
+            Thread.Sleep(400);
+            s.Save("sessions-tabs-selected", w, marks: [new Highlight(Ui.Union(tabs[0], tabs[1], tabs[2]), 1, Padding: 2)]);
+
+            var close = tabs[1].FindFirst(TreeScope.Descendants,
+                new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button));
+            Ui.Click(close);
+            // Une seule session restante : le bandeau d'onglets se masque, la
+            // fenêtre prend le nom de la dernière machine.
+            var last = s.Cast.Machine("COMPTA-05");
+            Ui.WaitUntil(() => TabItems(tabControl).Count <= 1 && w.Current.Name.StartsWith(last),
+                         "fermeture des trois onglets", 6000);
         }),
     ];
 

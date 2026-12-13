@@ -300,6 +300,18 @@ internal sealed class Ui(int processId)
         Thread.Sleep(pauseMs);
     }
 
+    /// <summary>Vrai clic gauche, touche Maj maintenue (sélection d'une plage).</summary>
+    public static void ShiftClick(AutomationElement e, int pauseMs = 400)
+    {
+        var r = e.Current.BoundingRectangle;
+        var (x, y) = ((int)(r.Left + Math.Min(60, r.Width / 2)), (int)(r.Top + r.Height / 2));
+        EnsureOwnWindowAt(x, y);
+        Native.keybd_event(0x10, 0, 0, UIntPtr.Zero);   // VK_SHIFT enfoncée
+        try { Native.Click(x, y); }
+        finally { Native.keybd_event(0x10, 0, 2, UIntPtr.Zero); }
+        Thread.Sleep(pauseMs);
+    }
+
     /// <param name="atBottom">
     /// Clic au bas de l'élément : un menu qui s'ouvre sous la souris laisse alors
     /// l'élément visible (dossiers de la barre latérale).
