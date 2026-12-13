@@ -76,6 +76,19 @@ public partial class QuickSearchWindow : Window
         Deactivated += (_, _) => DismissSafely();
     }
 
+    /// <summary>
+    /// Toute fermeture marque la palette, d'où qu'elle vienne : raccourci
+    /// pressé une seconde fois (la fenêtre principale appelle Close), Alt+F4,
+    /// fin de session Windows. Sans cela, la perte de focus qui accompagne la
+    /// fermeture rappelait Close() en pleine fermeture, et WPF levait une
+    /// InvalidOperationException — l'erreur la plus fréquente du journal.
+    /// </summary>
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        _closing = true;
+        base.OnClosing(e);
+    }
+
     /// <summary>Ferme la palette une seule fois, sans risque de réentrance.</summary>
     private void DismissSafely()
     {

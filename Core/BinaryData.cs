@@ -11,6 +11,13 @@ public static class BinaryData
         return (ushort)((data[offset] << 8) | data[offset + 1]);
     }
 
+    /// <summary>Lecture sans copie, sur une portion d'un tampon de réception.</summary>
+    public static ushort? BeUInt16(this ReadOnlySpan<byte> data, int offset)
+    {
+        if (offset < 0 || data.Length < offset + 2) return null;
+        return (ushort)((data[offset] << 8) | data[offset + 1]);
+    }
+
     public static uint? BeUInt32(this byte[] data, int offset)
     {
         if (data.Length < offset + 4) return null;

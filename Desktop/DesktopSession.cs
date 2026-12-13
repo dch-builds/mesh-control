@@ -252,6 +252,21 @@ public sealed class DesktopSession : IDisposable
     /// </summary>
     public event Action? DisplaysChanged;
 
+    /// <summary>
+    /// Un raccourci de copie vient de partir vers la machine (Ctrl+C, Ctrl+X,
+    /// Ctrl+Inser, Maj+Suppr). Le presse-papiers distant va changer : c'est le
+    /// moment de le relire, plutôt que de l'interroger en continu. Thread UI.
+    /// </summary>
+    public event Action? CopyShortcutSent;
+
+    /// <summary>
+    /// Compteur des actions de l'utilisateur transmises (clics, frappes). Une
+    /// copie à la souris passe forcément par un clic : tant que ce compteur ne
+    /// bouge pas, le presse-papiers distant n'a pas pu changer de notre fait.
+    /// </summary>
+    public long InputCount => Interlocked.Read(ref _inputCount);
+    private long _inputCount;
+
     private readonly MeshServerConnection _connection;
     private readonly MeshNode _node;
     private readonly IUiDispatcher _uiDispatcher;
@@ -313,6 +328,8 @@ public sealed class DesktopSession : IDisposable
             // Voir la reconnexion : les premières tailles annoncées peuvent
             // être à l'échelle par défaut de l'agent.
             _scalingChangedAt = Stopwatch.GetTimestamp();
+            MarkTunnelOpened();
+            Log.Info($"{_node.Name} : bureau à distance connecté.", "Bureau");
             SetState(DesktopSessionState.Connected);
             StartSenderLoop(socket, _cts.Token);
             StartReceiveLoop(socket, _cts.Token);
@@ -322,6 +339,7 @@ public sealed class DesktopSession : IDisposable
         {
             if (_stopped) return;
             CloseReason = ex.Message;
+            Log.Warning($"{_node.Name} : ouverture du bureau à distance impossible ({ex.Message}).", "Bureau");
             // Première connexion : on tente aussi de reprendre. La machine peut
             // être en cours de démarrage au moment de l'ouverture.
             if (!TryBeginReconnect()) SetState(DesktopSessionState.Closed);
@@ -416,8 +434,11 @@ public sealed class DesktopSession : IDisposable
                     _socket = socket;
                     _cts = new CancellationTokenSource();
 
+                    Log.Info($"{_node.Name} : bureau à distance rétabli "
+                           + $"(tentative {_reconnectAttempt}).", "Bureau");
                     _reconnectAttempt = 0;
                     CloseReason = null;
+                    MarkTunnelOpened();
                     SetState(DesktopSessionState.Connected);
 
                     StartSenderLoop(socket, _cts.Token);
@@ -436,12 +457,15 @@ public sealed class DesktopSession : IDisposable
                 catch (Exception ex)
                 {
                     CloseReason = ex.Message;   // on repart pour un tour
+                    Log.Debug($"{_node.Name} : tentative {_reconnectAttempt} échouée ({ex.Message}).", "Bureau");
                 }
             }
 
             // Tentatives épuisées : la session reste fermée.
             if (!_stopped)
             {
+                Log.Warning($"{_node.Name} : bureau à distance abandonné après "
+                          + $"{MaxReconnectAttempts} tentatives ({CloseReason}).", "Bureau");
                 CloseReason = string.Format(Strings.Desktop_ReconnectFailed, MaxReconnectAttempts);
                 SetState(DesktopSessionState.Closed);
             }
@@ -501,16 +525,78 @@ public sealed class DesktopSession : IDisposable
                     try
                     {
                         if (item.IsText)
-                            await socket.SendAsync(Encoding.UTF8.GetString(item.Data), ct).ConfigureAwait(false);
+                            await socket.SendTextAsync(item.Data, ct).ConfigureAwait(false);
                         else
                             await socket.SendAsync(item.Data, ct).ConfigureAwait(false);
                     }
-                    catch { break; }
+                    catch (Exception ex)
+                    {
+                        if (ct.IsCancellationRequested) return;
+                        // Envoi impossible : le tunnel est mort, même si la
+                        // réception ne s'en est pas encore aperçue. On le ferme
+                        // pour que la boucle de réception déclenche la reprise,
+                        // au lieu de laisser une session muette indéfiniment.
+                        AbortTunnel(socket, $"envoi impossible ({ex.Message})");
+                        return;
+                    }
                 }
             }
             catch (OperationCanceledException) { }
         }, ct);
     }
+
+    // MARK: - Surveillance du tunnel
+
+    /// <summary>Ouverture du tunnel en cours, pour mesurer sa durée de vie.</summary>
+    private long _tunnelOpenedAt = Stopwatch.GetTimestamp();
+
+    /// <summary>Dernière trame reçue de l'agent, quelle qu'elle soit.</summary>
+    private long _lastReceiveAt = Stopwatch.GetTimestamp();
+
+    /// <summary>
+    /// Vrai dès qu'une réponse « rtt » est revenue sur le tunnel en cours :
+    /// l'agent répond, le contrôle de silence peut s'y fier. Un agent trop
+    /// ancien pour répondre ne doit pas provoquer de reprises en boucle.
+    /// </summary>
+    private bool _rttAnswered;
+
+    /// <summary>
+    /// Silence au-delà duquel le tunnel est jugé mort. L'agent répond au
+    /// « rtt » toutes les 5 s, même image en pause : 45 s sans rien, c'est
+    /// neuf réponses manquées. Une liaison saturée retarde les réponses, mais
+    /// les images, elles, continuent d'arriver et comptent aussi.
+    /// </summary>
+    private static readonly TimeSpan TunnelSilenceLimit = TimeSpan.FromSeconds(45);
+
+    private void MarkTunnelOpened()
+    {
+        _tunnelOpenedAt = Stopwatch.GetTimestamp();
+        Volatile.Write(ref _lastReceiveAt, Stopwatch.GetTimestamp());
+        _rttAnswered = false;
+    }
+
+    /// <summary>Durée de vie du tunnel en cours, lisible dans le journal.</summary>
+    private string TunnelAge()
+    {
+        var age = Stopwatch.GetElapsedTime(_tunnelOpenedAt);
+        return age.TotalMinutes >= 1
+            ? $"{(int)age.TotalMinutes} min {age.Seconds:00} s"
+            : $"{(int)age.TotalSeconds} s";
+    }
+
+    /// <summary>
+    /// Ferme un tunnel jugé mort. La boucle de réception échoue alors, et
+    /// lance la reprise automatique comme pour toute coupure.
+    /// </summary>
+    private void AbortTunnel(MeshWebSocket socket, string reason)
+    {
+        if (_stopped || !ReferenceEquals(socket, _socket)) return;
+        _abortReason = reason;
+        socket.Close();
+    }
+
+    /// <summary>Cause d'une fermeture décidée de notre côté, pour le journal.</summary>
+    private string? _abortReason;
 
     private void SendCommand(ushort command, byte[]? payload = null)
     {
@@ -542,10 +628,22 @@ public sealed class DesktopSession : IDisposable
 
     private void StartRtt(CancellationToken ct)
     {
+        var socket = _socket;
         _rttTask = Task.Run(async () =>
         {
             while (!ct.IsCancellationRequested)
             {
+                // Tunnel à demi ouvert (NAT ou pare-feu qui a oublié la
+                // session, poste distant figé) : rien ne revient, mais rien ne
+                // signale non plus la coupure. Sans ce contrôle, l'image restait
+                // gelée sans que la reprise automatique ne parte jamais.
+                var silence = Stopwatch.GetElapsedTime(Volatile.Read(ref _lastReceiveAt));
+                if (_rttAnswered && silence > TunnelSilenceLimit && socket is not null)
+                {
+                    AbortTunnel(socket, $"aucune trame de l'agent depuis {(int)silence.TotalSeconds} s");
+                    return;
+                }
+
                 SendControl(new { ctrlChannel = 102938, type = "rtt",
                                   time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
                 // Toutes les 5 s : assez souvent pour repérer une liaison
@@ -668,6 +766,9 @@ public sealed class DesktopSession : IDisposable
         var cy = (ushort)Math.Max(0, Math.Min(y, ScreenHeight));
         _lastMouseX = cx;
         _lastMouseY = cy;
+        // Appui d'un bouton (gauche 0x02, droit 0x08, milieu 0x20) : une action
+        // de l'utilisateur, qui a pu copier quelque chose à la souris.
+        if ((button & 0x2A) != 0) Interlocked.Increment(ref _inputCount);
         SendCommand(Kvm.Mouse, MousePayload(button, cx, cy));
     }
 
@@ -709,7 +810,41 @@ public sealed class DesktopSession : IDisposable
 
     /// <summary>Touche virtuelle (codes VK Windows).</summary>
     public void SendKey(byte keyCode, KeyAction action)
-        => SendCommand(Kvm.Key, new byte[] { (byte)action, keyCode });
+    {
+        bool down = action is KeyAction.Down or KeyAction.ExtendedDown;
+        TrackCopyShortcut(keyCode, down);
+        SendCommand(Kvm.Key, new byte[] { (byte)action, keyCode });
+    }
+
+    // MARK: - Repérage des copies
+
+    /// <summary>Modificateurs tenus côté distant, d'après ce que nous avons transmis.</summary>
+    private bool _ctrlHeld, _shiftHeld;
+
+    /// <summary>
+    /// Suit Ctrl et Maj, et signale les raccourcis de copie au moment où ils
+    /// partent. Un raccourci à modificateur fixe (Ctrl+Maj, Alt…) n'en est pas
+    /// un : Ctrl+Maj+C ouvre les outils de développement d'un navigateur, il
+    /// ne copie rien.
+    /// </summary>
+    private void TrackCopyShortcut(byte vk, bool down)
+    {
+        switch (vk)
+        {
+            case 0x11 or 0xA2 or 0xA3:   // Ctrl, Ctrl gauche, Ctrl droit
+                _ctrlHeld = down;
+                return;
+            case 0x10 or 0xA0 or 0xA1:   // Maj, Maj gauche, Maj droite
+                _shiftHeld = down;
+                return;
+        }
+        if (!down) return;
+        Interlocked.Increment(ref _inputCount);
+
+        bool copy = (_ctrlHeld && !_shiftHeld && vk is 0x43 or 0x58 or 0x2D)   // Ctrl+C, Ctrl+X, Ctrl+Inser
+                    || (_shiftHeld && !_ctrlHeld && vk == 0x2E);                // Maj+Suppr
+        if (copy) _uiDispatcher.Post(() => CopyShortcutSent?.Invoke());
+    }
 
     public void SendKeyTap(byte keyCode, bool extended = false)
     {
@@ -1105,15 +1240,23 @@ public sealed class DesktopSession : IDisposable
     {
         _receiveTask = Task.Run(async () =>
         {
-            var buffer = new List<byte>();
+            // Propre à chaque tunnel : une reprise repart d'un tampon vide.
+            var reassembler = new KvmReassembler(this);
             while (!ct.IsCancellationRequested)
             {
                 WsMessage message;
                 try { message = await socket.ReceiveAsync(ct).ConfigureAwait(false); }
-                catch
+                catch (Exception ex)
                 {
-                    if (State != DesktopSessionState.Closed)
+                    if (State != DesktopSessionState.Closed && !_stopped && !ct.IsCancellationRequested)
                     {
+                        // Trace de chaque coupure, avec sa cause et la durée
+                        // de vie du tunnel : sans elle, une session qui tombe
+                        // toujours au bout du même temps restait inexplicable.
+                        var cause = _abortReason ?? socket.CloseDescription ?? ex.Message;
+                        _abortReason = null;
+                        Log.Warning($"{_node.Name} : bureau à distance coupé après {TunnelAge()} ({cause}).", "Bureau");
+
                         CloseReason = Strings.Desktop_SessionEnded;
                         // Coupure non demandée (redémarrage du poste, réseau) :
                         // on tente de reprendre plutôt que de rester fermé.
@@ -1121,6 +1264,7 @@ public sealed class DesktopSession : IDisposable
                     }
                     return;
                 }
+                Volatile.Write(ref _lastReceiveAt, Stopwatch.GetTimestamp());
 
                 // Protection globale : un défaut de décodage ne doit jamais
                 // terminer le processus. On journalise et on continue.
@@ -1134,13 +1278,13 @@ public sealed class DesktopSession : IDisposable
                         case WsMessage.Binary(var data):
                             BytesReceived += data.Length;
                             AccumulateThroughput(data.Length);
-                            buffer.AddRange(data);
-                            DrainCommands(buffer);
+                            reassembler.Push(data);
                             break;
                     }
                 }
                 catch (Exception ex)
                 {
+                    reassembler.Reset();
                     Log.Debug($"Décodage ignoré : {ex.Message}", "KVM");
                 }
             }
@@ -1180,6 +1324,7 @@ public sealed class DesktopSession : IDisposable
                 // L'agent renvoie l'horodatage que nous avions émis : la
                 // différence donne l'aller-retour complet.
                 var elapsed = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - sent.GetInt64();
+                _rttAnswered = true;
                 if (elapsed >= 0 && elapsed < 60000)
                 {
                     LatencyMs = (int)elapsed;
@@ -1286,49 +1431,112 @@ public sealed class DesktopSession : IDisposable
     /// </summary>
     private const uint MaxJumboSize = 64 * 1024 * 1024;
 
-    /// <summary>Extrait les commandes complètes du buffer de réassemblage.</summary>
-    private void DrainCommands(List<byte> buffer)
+    /// <summary>
+    /// Découpe le flux binaire du tunnel en commandes KVM complètes.
+    ///
+    /// Le cas courant — un message websocket qui contient exactement une ou
+    /// plusieurs commandes entières — est traité sur place, sans copie. Seul
+    /// un reste incomplet passe par un tampon, lu par décalage. L'ancienne
+    /// version empilait chaque octet dans une List puis la décalait après
+    /// chaque commande : sur une tuile de 200 Ko, des centaines de milliers
+    /// d'opérations élémentaires par image, sur le fil de réception.
+    /// </summary>
+    private sealed class KvmReassembler
     {
-        while (buffer.Count >= 4)
+        private readonly DesktopSession _session;
+        private byte[] _pending = Array.Empty<byte>();
+        private int _pendingCount;
+
+        /// <summary>Au-delà, un tampon vidé est rendu : une rafale ne doit pas le garder gonflé.</summary>
+        private const int KeepCapacity = 1024 * 1024;
+
+        public KvmReassembler(DesktopSession session) => _session = session;
+
+        public void Reset() => _pendingCount = 0;
+
+        public void Push(byte[] data)
         {
-            ushort command = (ushort)((buffer[0] << 8) | buffer[1]);
-            ushort sizeField = (ushort)((buffer[2] << 8) | buffer[3]);
-            int totalLength = sizeField;
-            byte[] body;
-
-            if (command == Kvm.Jumbo && sizeField == 8)
+            if (_pendingCount == 0)
             {
-                if (buffer.Count < 8) return;
-                uint realSize = ((uint)buffer[4] << 24) | ((uint)buffer[5] << 16)
-                              | ((uint)buffer[6] << 8) | buffer[7];
-                // Taille aberrante : la trame est malformée, et l'attendre ferait
-                // grossir le tampon sans fin. On abandonne ce qui est en attente.
-                if (realSize < 2 || realSize > MaxJumboSize)
+                int used = Drain(data, data.Length);
+                if (used < 0) return;   // malformé : tout est jeté
+                if (used < data.Length) Append(data.AsSpan(used));
+                return;
+            }
+
+            Append(data);
+            int consumed = Drain(_pending, _pendingCount);
+            if (consumed < 0) { Reset(); return; }
+            if (consumed > 0)
+            {
+                _pendingCount -= consumed;
+                if (_pendingCount > 0)
+                    Buffer.BlockCopy(_pending, consumed, _pending, 0, _pendingCount);
+            }
+            if (_pendingCount == 0 && _pending.Length > KeepCapacity)
+                _pending = Array.Empty<byte>();
+        }
+
+        private void Append(ReadOnlySpan<byte> data)
+        {
+            int needed = _pendingCount + data.Length;
+            if (needed > _pending.Length)
+            {
+                var grown = new byte[Math.Max(needed, Math.Max(64 * 1024, _pending.Length * 2))];
+                Buffer.BlockCopy(_pending, 0, grown, 0, _pendingCount);
+                _pending = grown;
+            }
+            data.CopyTo(_pending.AsSpan(_pendingCount));
+            _pendingCount = needed;
+        }
+
+        /// <summary>
+        /// Traite les commandes complètes au début de <paramref name="buffer"/>.
+        /// Renvoie le nombre d'octets consommés, ou -1 si le flux est malformé.
+        /// </summary>
+        private int Drain(byte[] buffer, int count)
+        {
+            int offset = 0;
+            while (count - offset >= 4)
+            {
+                var span = buffer.AsSpan(offset, count - offset);
+                ushort command = (ushort)((span[0] << 8) | span[1]);
+                ushort sizeField = (ushort)((span[2] << 8) | span[3]);
+                int totalLength = sizeField;
+                ReadOnlySpan<byte> body;
+
+                if (command == Kvm.Jumbo && sizeField == 8)
                 {
-                    Log.Warning($"Trame KVM de {realSize} octets ignorée (malformée).", "Bureau");
-                    buffer.Clear();
-                    return;
+                    if (span.Length < 8) break;
+                    uint realSize = ((uint)span[4] << 24) | ((uint)span[5] << 16)
+                                  | ((uint)span[6] << 8) | span[7];
+                    // Taille aberrante : la trame est malformée, et l'attendre
+                    // ferait grossir le tampon sans fin. On abandonne tout.
+                    if (realSize < 2 || realSize > MaxJumboSize)
+                    {
+                        Log.Warning($"Trame KVM de {realSize} octets ignorée (malformée).", "Bureau");
+                        return -1;
+                    }
+                    totalLength = 8 + (int)realSize;
+                    if (span.Length < totalLength) break;
+                    body = span.Slice(8, totalLength - 8);
+                    command = (ushort)((body[0] << 8) | body[1]);
                 }
-                totalLength = 8 + (int)realSize;
-                if (buffer.Count < totalLength) return;
-                body = new byte[totalLength - 8];
-                buffer.CopyTo(8, body, 0, totalLength - 8);
-                command = body.Length >= 2 ? (ushort)((body[0] << 8) | body[1]) : (ushort)0;
-            }
-            else
-            {
-                if (totalLength < 4) { buffer.Clear(); return; } // malformé : on jette
-                if (buffer.Count < totalLength) return;
-                body = new byte[totalLength];
-                buffer.CopyTo(0, body, 0, totalLength);
-            }
+                else
+                {
+                    if (totalLength < 4) return -1;   // malformé : on jette
+                    if (span.Length < totalLength) break;
+                    body = span.Slice(0, totalLength);
+                }
 
-            Process(command, body);
-            buffer.RemoveRange(0, totalLength);
+                _session.Process(command, body);
+                offset += totalLength;
+            }
+            return offset;
         }
     }
 
-    private void Process(ushort command, byte[] body)
+    private void Process(ushort command, ReadOnlySpan<byte> body)
     {
         switch (command)
         {
@@ -1339,8 +1547,7 @@ public sealed class DesktopSession : IDisposable
                 if (x is null || y is null || body.Length <= 8) return;
                 TilesReceived++;
                 Volatile.Write(ref _lastTileAt, Stopwatch.GetTimestamp());
-                var imageData = new byte[body.Length - 8];
-                Array.Copy(body, 8, imageData, 0, imageData.Length);
+                var imageData = body.Slice(8).ToArray();
 
                 // DÉCODAGE JPEG ici, sur le thread de fond (on y est déjà) : c'est
                 // l'opération coûteuse, on la sort du thread UI. Seule la copie de
@@ -1421,7 +1628,7 @@ public sealed class DesktopSession : IDisposable
             {
                 if (body.Length > 4)
                 {
-                    var text = Encoding.UTF8.GetString(body, 4, body.Length - 4);
+                    var text = Encoding.UTF8.GetString(body.Slice(4));
                     if (!text.StartsWith(".")) RemoteMessage = text;
                 }
                 break;

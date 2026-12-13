@@ -18,8 +18,17 @@ namespace MeshControl.Desktop;
 ///   dans le Bloc-notes puis cliquer dans la session suffit donc pour coller
 ///   avec un simple Ctrl+V côté distant.
 /// - Distant → local : l'agent MeshCentral ne signale pas les changements de
-///   son presse-papiers. On le relit toutes les deux secondes, uniquement
-///   pour la session au premier plan.
+///   son presse-papiers. On le relit quand il a pu changer : juste après un
+///   raccourci de copie transmis (Ctrl+C, Ctrl+X…), et quand on quitte la
+///   session après y avoir cliqué ou tapé (copie à la souris, pour coller
+///   ailleurs).
+///
+/// Pourquoi pas une relecture périodique : sur un poste Windows, chaque
+/// lecture fait lancer par l'agent un processus dans la session de
+/// l'utilisateur. Toutes les deux secondes, comme le faisaient les versions
+/// précédentes, cela chargeait les postes modestes au point de faire tomber
+/// le bureau à distance au bout de quelques minutes — ce que le client web,
+/// qui ne lit le presse-papiers qu'à la demande, ne provoque pas.
 ///
 /// Pourquoi seulement au premier plan : la réponse de l'agent ne porte pas
 /// l'identifiant de la machine, et la connexion n'attend qu'une réponse à la
@@ -56,9 +65,29 @@ public partial class DesktopWindow
     /// <summary>Un échange de synchronisation est en cours.</summary>
     private bool _clipboardSyncBusy;
 
+    /// <summary>
+    /// Lecture de référence à faire : à l'activation et après une reprise,
+    /// une fois l'envoi du contenu local passé. Faite une seule fois, qu'elle
+    /// aboutisse ou non (un presse-papiers distant vide ne répond pas).
+    /// </summary>
+    private bool _remoteBaselinePending;
+
+    /// <summary>
+    /// Valeur de <see cref="DesktopSession.InputCount"/> à la dernière lecture
+    /// distante : sans clic ni frappe depuis, rien n'a pu être copié.
+    /// </summary>
+    private long _inputCountAtRemoteRead;
+
+    /// <summary>Numéro de la dernière copie signalée : une nouvelle copie annule l'attente de la précédente.</summary>
+    private int _copyReadGeneration;
+
+    /// <summary>
+    /// Reprise des envois en échec (presse-papiers distant occupé, connexion
+    /// momentanément indisponible). Ne lit jamais le presse-papiers distant.
+    /// </summary>
     private readonly DispatcherTimer _clipboardPollTimer = new()
     {
-        Interval = TimeSpan.FromSeconds(2),
+        Interval = TimeSpan.FromSeconds(5),
     };
 
     /// <summary>
@@ -73,6 +102,7 @@ public partial class DesktopWindow
     private void InitializeClipboardSync()
     {
         _clipboardPollTimer.Tick += async (_, _) => await ClipboardSyncTickAsync();
+        _session.CopyShortcutSent += OnRemoteCopyShortcut;
         _localClipboardDebounce.Tick += async (_, _) =>
         {
             _localClipboardDebounce.Stop();
@@ -83,7 +113,17 @@ public partial class DesktopWindow
         // de suite, avant que l'utilisateur ne tape Ctrl+V côté distant.
         RootPanel.IsKeyboardFocusWithinChanged += async (_, e) =>
         {
-            if (e.NewValue is true && _localPushPending) await ClipboardSyncTickAsync();
+            if (e.NewValue is true)
+            {
+                if (_localPushPending) await ClipboardSyncTickAsync();
+            }
+            else
+            {
+                // On quitte la session (autre application, autre onglet) :
+                // si l'on y a cliqué ou tapé, une copie à la souris a pu
+                // remplir le presse-papiers distant, qu'on voudra coller ici.
+                await ReadRemoteOnLeaveAsync();
+            }
         };
 
         // Après une reconnexion (redémarrage de la machine notamment), le
@@ -95,6 +135,7 @@ public partial class DesktopWindow
             _remoteClipKnown = null;
             _remoteClipRebaseline = false;
             _localPushPending = true;
+            _remoteBaselinePending = true;
         };
 
         Closed += (_, _) =>
@@ -133,6 +174,7 @@ public partial class DesktopWindow
                 // À l'activation, le poste local fait foi : son contenu part
                 // vers la machine, c'est ce qu'on s'attend à pouvoir y coller.
                 _localPushPending = true;
+                _remoteBaselinePending = true;
                 _clipboardPollTimer.Start();
             }
             else
@@ -184,8 +226,9 @@ public partial class DesktopWindow
     }
 
     /// <summary>
-    /// Un pas de synchronisation : envoi du contenu local s'il a changé, sinon
-    /// relecture du presse-papiers distant.
+    /// Un pas de synchronisation : envoi du contenu local s'il a changé, puis,
+    /// une seule fois après l'activation, lecture de référence du presse-papiers
+    /// distant. Aucune relecture périodique : voir la remarque en tête de fichier.
     /// </summary>
     private async Task ClipboardSyncTickAsync()
     {
@@ -203,10 +246,65 @@ public partial class DesktopWindow
                 _localPushPending = false;
                 await PushLocalClipboardAsync();
             }
-            else
+            else if (_remoteBaselinePending)
             {
-                await PollRemoteClipboardAsync();
+                _remoteBaselinePending = false;
+                await PollRemoteClipboardAsync(userCopied: false);
             }
+        }
+        finally
+        {
+            _clipboardSyncBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// Un raccourci de copie vient de partir : l'application distante met un
+    /// instant à remplir son presse-papiers, d'où une première lecture après
+    /// une demi-seconde, et une seconde un peu plus tard si rien n'avait
+    /// encore changé (poste lent, gros volume copié).
+    /// </summary>
+    private async void OnRemoteCopyShortcut()
+    {
+        if (!_clipboardSync) return;
+        var generation = ++_copyReadGeneration;
+
+        foreach (var delayMs in new[] { 500, 1500 })
+        {
+            await Task.Delay(delayMs);
+            if (generation != _copyReadGeneration || !ClipboardSyncCanExchange) return;
+            if (await ReadRemoteNowAsync(userCopied: true)) return;
+        }
+    }
+
+    /// <summary>Relecture au départ de la session, s'il y a eu clic ou frappe depuis la précédente.</summary>
+    private async Task ReadRemoteOnLeaveAsync()
+    {
+        if (!_clipboardSync || _session.State != DesktopSessionState.Connected) return;
+        if (_session.InputCount == _inputCountAtRemoteRead) return;
+        await ReadRemoteNowAsync(userCopied: false);
+    }
+
+    /// <summary>
+    /// Une lecture du presse-papiers distant, si aucun autre échange n'est en
+    /// cours. Renvoie vrai si un texte nouveau a été recopié en local.
+    /// </summary>
+    private async Task<bool> ReadRemoteNowAsync(bool userCopied)
+    {
+        if (_clipboardSyncBusy || _pasteBusy || !CopyFromRemoteButton.IsEnabled) return false;
+        if (!_clipboardSync || _session.State != DesktopSessionState.Connected) return false;
+
+        _clipboardSyncBusy = true;
+        try
+        {
+            if (_localPushPending)
+            {
+                // Le contenu local passe d'abord : la lecture qui suit
+                // vérifiera qu'il a pris.
+                _localPushPending = false;
+                await PushLocalClipboardAsync();
+            }
+            return await PollRemoteClipboardAsync(userCopied);
         }
         finally
         {
@@ -255,8 +353,14 @@ public partial class DesktopWindow
         }
     }
 
-    private async Task PollRemoteClipboardAsync()
+    /// <param name="userCopied">
+    /// Lecture qui suit une copie de l'utilisateur : même sans référence
+    /// connue, le contenu lu est recopié en local — c'est ce qu'il attend.
+    /// </param>
+    /// <returns>Vrai si un texte nouveau a été recopié en local.</returns>
+    private async Task<bool> PollRemoteClipboardAsync(bool userCopied)
     {
+        _inputCountAtRemoteRead = _session.InputCount;
         string remote;
         try
         {
@@ -267,36 +371,43 @@ public partial class DesktopWindow
         }
         catch
         {
-            return;
+            return false;
         }
 
-        if (!_clipboardSync) return;   // désactivée pendant l'attente
+        if (!_clipboardSync) return false;   // désactivée pendant l'attente
 
-        // Première lecture : simple référence.
-        if (_remoteClipKnown is null)
+        // Première lecture : simple référence, pour ne pas écraser le
+        // presse-papiers local à l'ouverture — sauf si l'utilisateur vient
+        // justement de copier.
+        if (_remoteClipKnown is null && !userCopied)
         {
             _remoteClipKnown = remote;
-            return;
+            return false;
         }
 
         // Lecture de contrôle après une écriture.
         if (_remoteClipRebaseline)
         {
             _remoteClipRebaseline = false;
-            if (SameClipboardBeginning(remote, _remoteClipKnown))
+            if (SameClipboardBeginning(remote, _remoteClipKnown!))
             {
                 _remoteClipboardWritable = true;
+                _remoteClipKnown = remote;
+                return false;
             }
-            else
+            if (!userCopied)
             {
                 Log.Info($"{_node.Name} : le presse-papiers distant n'a pas pris le texte "
                        + "synchronisé (clipboardset désactivé sur le serveur ?).", "Bureau");
+                _remoteClipKnown = remote;
+                return false;
             }
-            _remoteClipKnown = remote;
-            return;
+            // Contenu différent juste après une copie de l'utilisateur : c'est
+            // sa copie, elle est recopiée en local ci-dessous.
         }
 
-        if (string.IsNullOrEmpty(remote) || SameClipboardText(remote, _remoteClipKnown)) return;
+        if (string.IsNullOrEmpty(remote)) return false;
+        if (_remoteClipKnown is not null && SameClipboardText(remote, _remoteClipKnown)) return false;
 
         // Garde-fous, le texte arrivant sans action de l'utilisateur : taille
         // bornée comme dans l'autre sens, et pas de caractères de contrôle —
@@ -306,7 +417,7 @@ public partial class DesktopWindow
         {
             _remoteClipKnown = remote;
             StatsText.Text = string.Format(Strings.Desktop_RemoteClipboardTooLarge, remote.Length / 1024);
-            return;
+            return false;
         }
         // La référence garde le texte brut, pour que la relecture suivante ne
         // passe pas pour un nouveau changement.
@@ -321,12 +432,15 @@ public partial class DesktopWindow
         {
             Clipboard.SetText(local);
             StatsText.Text = string.Format(Strings.Desktop_ClipboardFromMachine, local.Length);
+            return true;
         }
         catch
         {
-            // Presse-papiers local occupé par une autre application : on
-            // retentera au prochain pas.
+            // Presse-papiers local occupé par une autre application : la
+            // prochaine copie ou le prochain départ de la session retentera.
             _remoteClipKnown = previous;
+            _inputCountAtRemoteRead = -1;
+            return false;
         }
     }
 

@@ -68,6 +68,18 @@ public partial class QuickSearchWindow : Window
         Deactivated += (_, _) => DismissSafely();
     }
 
+    /// <summary>
+    /// Toute fermeture marque la palette, d'où qu'elle vienne (raccourci pressé
+    /// une seconde fois, Cmd+W…) : la perte de focus qui l'accompagne ne doit
+    /// pas relancer une fermeture. Même garde que sous Windows, où WPF lève
+    /// une exception dans ce cas.
+    /// </summary>
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        _closing = true;
+        base.OnClosing(e);
+    }
+
     /// <summary>Ferme la palette une seule fois, sans risque de réentrance.</summary>
     public void DismissSafely()
     {

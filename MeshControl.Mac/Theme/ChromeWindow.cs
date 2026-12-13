@@ -61,6 +61,10 @@ public class ChromeWindow : Window
         {
             if (HostedIn is null) OnHostActivated();
         };
+        Deactivated += (_, _) =>
+        {
+            if (HostedIn is null) OnHostDeactivated();
+        };
 
         try { Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://MeshControl.Mac/Assets/app.png"))); }
         catch { /* icône absente : celle par défaut */ }
@@ -87,12 +91,14 @@ public class ChromeWindow : Window
         {
             previous.PropertyChanged -= OnHostPropertyChanged;
             previous.Activated -= OnHostActivatedHandler;
+            previous.Deactivated -= OnHostDeactivatedHandler;
         }
         HostedIn = host;
         if (host is not null)
         {
             host.PropertyChanged += OnHostPropertyChanged;
             host.Activated += OnHostActivatedHandler;
+            host.Deactivated += OnHostDeactivatedHandler;
         }
         OnHostWindowStateChanged();
     }
@@ -104,11 +110,16 @@ public class ChromeWindow : Window
 
     private void OnHostActivatedHandler(object? sender, EventArgs e) => OnHostActivated();
 
+    private void OnHostDeactivatedHandler(object? sender, EventArgs e) => OnHostDeactivated();
+
     /// <summary>La fenêtre affichée a changé d'état (plein écran notamment).</summary>
     protected virtual void OnHostWindowStateChanged() { }
 
     /// <summary>La fenêtre affichée revient au premier plan.</summary>
     protected virtual void OnHostActivated() { }
+
+    /// <summary>La fenêtre affichée passe en arrière-plan.</summary>
+    protected virtual void OnHostDeactivated() { }
 
     private static readonly ControlTheme NoDrawnDecorations = new(typeof(WindowDrawnDecorations))
     {
