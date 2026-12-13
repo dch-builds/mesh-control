@@ -28,6 +28,7 @@ them in parentheses.
 | Ctrl+Shift+W | Open the MeshCentral web page of the selected machine |
 | Ctrl+click, Shift+click | Add to the selection, select a range |
 | Ctrl+A | Select all |
+| Enter, Ctrl+T, Ctrl+E, with several machines selected | Open remote desktop, terminal or files on every selected machine |
 | Esc, with several machines selected | Clear the selection |
 | Enter or ↓, in **Filter folders** | Open the first folder found |
 | Esc, in **Filter folders** | Clear the folder filter |
@@ -58,8 +59,11 @@ single session, they go to the remote machine.
 | Ctrl+Shift+Tab | Previous tab |
 | Ctrl+1 to Ctrl+8 | Tab at that position |
 | Ctrl+9 | Last tab |
-| Ctrl+F4 | Close the tab on display |
-| Middle-click a tab | Close that tab |
+| Ctrl+F4 | Close the tab on display, or all selected tabs |
+| Middle-click a tab | Close that tab, or all selected tabs |
+| Shift+click a tab | Select the tabs from the one on display to this one |
+| Ctrl+click a tab | Add the tab to the selection, or remove it |
+| Ctrl+Shift+G | Switch to grid view, or back to tabs |
 | Mouse wheel over the tabs | Scroll the tab strip when the tabs overflow |
 
 ## Remote desktop
@@ -149,7 +153,8 @@ The macOS version keeps these shortcuts, with a few equivalents:
 - quick search: ⌃⌥W by default;
 - device list: ⌘F, ⌘T and ⌘E replace Ctrl+F, Ctrl+T and Ctrl+E;
 - remote desktop and tabs: the Control key still applies, for example ⌃⇧V to
-  paste or ⌃Tab to switch tabs;
+  paste, ⌃Tab to switch tabs or ⌃⇧G for the grid view; to select tabs, ⇧click
+  takes a range and ⌘click adds or removes a tab;
 - terminal: ⌘C copies, ⌘V pastes, ⌘F searches, ⌘K clears the screen, ⌃⌘F
   toggles full screen, ⌘+, ⌘− and ⌘0 set the text size. ⌃C always interrupts
   the command.

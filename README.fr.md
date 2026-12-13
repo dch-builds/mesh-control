@@ -61,6 +61,12 @@ destination par famille de systèmes.
 
 ![Trois machines sélectionnées, Envoyer des fichiers, puis les envois en parallèle](docs/media/en/send-multiple.gif)
 
+**Surveiller plusieurs machines à la fois.** Sélectionnez les machines et
+ouvrez tous leurs bureaux à distance d'un coup, puis affichez-les côte à côte
+en grille (Ctrl+Maj+G). Un Maj+clic sur les onglets les referme ensemble.
+
+![Cinq machines sélectionnées, Ouvrir, quatre bureaux en onglets, la vue grille, puis les onglets fermés d'un coup](docs/media/en/multi-sessions.gif)
+
 **Un presse-papiers partagé avec la machine.** Collez sur la machine un texte
 copié sur votre poste, ou copiez sur la machine et collez ici : avec la
 synchronisation (⇄), les deux côtés se suivent.
@@ -109,7 +115,9 @@ et cas concrets pas à pas.
   masqués ; clic droit sur un dossier pour réveiller ses machines, leur
   envoyer des fichiers ou être prévenu de leur retour
 - Sélection multiple (Ctrl+clic, Maj+clic, Ctrl+A) et actions groupées :
-  réveiller, redémarrer, éteindre, envoyer des fichiers, mettre en favoris
+  ouvrir d'un coup bureaux à distance, terminaux ou fichiers (un onglet par
+  machine, machines hors ligne écartées), réveiller, redémarrer, éteindre,
+  envoyer des fichiers, mettre en favoris
 - « Me prévenir à son retour » : une notification Windows dès qu'une machine
   hors ligne se reconnecte ; un clic dessus ouvre le bureau à distance
 - Clavier dans la liste : Entrée ouvre le bureau à distance, Ctrl+T le
@@ -270,6 +278,12 @@ et cas concrets pas à pas.
   seuls, ils gardent tout leur sens sur la machine distante. Quand les onglets
   débordent, le bandeau défile (molette ou flèches) et l'onglet actif reste
   visible
+- Plusieurs onglets sélectionnés par Maj+clic ou Ctrl+clic et fermés d'un coup
+  (croix, clic du milieu, Ctrl+F4 ou menu du clic droit)
+- Vue grille des bureaux à distance ouverts (Ctrl+Maj+G) : tuiles en vue seule
+  par défaut, une tuile peut prendre la main sans quitter la grille, un
+  double-clic l'agrandit dans son onglet ; chaque machine envoie alors une
+  image réduite à sa tuile, à 5 images par seconde au plus
 - Page web MeshCentral d'une machine par Ctrl+Maj+W, où que l'on se trouve :
   sur la machine sélectionnée dans la liste, sur celle en surbrillance dans la
   palette de recherche rapide, et sur celle affichée par une session de bureau

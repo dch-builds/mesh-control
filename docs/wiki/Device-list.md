@@ -152,6 +152,8 @@ filter.
 
 ![Menu of the Remote workers folder (1): actions on its machines, pin, hide](images/en/device-list-folder-menu.png)
 
+- **Open remote desktops of online machines (2)**: one tab per machine, as
+  with [opening several sessions at once](#open-several-sessions-at-once);
 - **Wake up offline machines (3)**: sends a Wake-on-LAN signal to all of its
   offline machines;
 - **Send files to online machines (2)**: opens the send files window with
@@ -182,7 +184,7 @@ that entry, then choose **Show “Workshop” again** or **Show all again**.
    all.
 2. As soon as two machines are selected, the selection bar (1) appears below
    the list. It shows how many machines are selected and how many are online.
-3. Click an action: **Wake up**, **Restart…**, **Shut down…**,
+3. Click an action: **Open**, **Wake up**, **Restart…**, **Shut down…**,
    **Add to favorites** or **Send files**.
 
 - A button is enabled only if at least one machine qualifies. **Wake up**
@@ -196,6 +198,33 @@ that entry, then choose **Show “Workshop” again** or **Show all again**.
 - Right-clicking the selection offers only the bulk actions, including
   **Sleep…**, **Notify me when they are back (1)** and **Copy names (3)**.
 - To clear the selection, press Esc or click the cross at the end of the bar.
+
+### Open several sessions at once
+
+![Five Accounting computers selected: Open button of the selection bar (1) and its menu, Open remote desktops on 4 machines (2)](images/en/device-list-open-many.png)
+
+1. Select the machines, for example a whole folder with a Shift+click.
+2. Click **Open** (1), at the start of the selection bar.
+3. Choose **Open remote desktops on 4 machines** (2),
+   **Open terminals on 4 machines** or **Open files on 4 machines**.
+
+Each machine opens in its own tab. The first one comes to the front, the
+others are added behind it. To see them all at once, switch to the
+[grid view](Quick-search-and-tabs#grid-view-of-remote-desktops).
+
+- Enter, Ctrl+T and Ctrl+E do the same on a selection, and so does
+  right-clicking the selection.
+- Machines that are offline or have no agent are skipped, and a notification
+  says so. In the screenshot, ACCT-04, offline, is left out: four desktops
+  open for five selected machines.
+- A session that is already open is not opened twice: its tab is simply
+  reused.
+- Connections start one after the other, a third of a second apart, so as not
+  to overload the server.
+- Beyond eight sessions, Mesh Control asks for confirmation and lists the
+  machines.
+- If each session opens in its own window (**Group sessions in tabs**
+  cleared), the windows are cascaded.
 
 ## Notify me when it is back
 
@@ -284,7 +313,8 @@ star. Their tooltip tells what they do:
 ## Tips
 
 - Enter opens remote desktop on the selected machine, Ctrl+T its terminal,
-  Ctrl+E its files. The full list is in [Keyboard shortcuts](Keyboard-shortcuts).
+  Ctrl+E its files. On a selection, they open those of every selected machine.
+  The full list is in [Keyboard shortcuts](Keyboard-shortcuts).
 - To fit more machines on screen, choose **Compact** under **List density**, in
   the **Appearance** section of [Settings](Settings).
 - To open a machine without going through this window, use

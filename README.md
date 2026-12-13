@@ -56,6 +56,12 @@ files, and they are sent in parallel, with one destination per system family.
 
 ![Three machines selected, Send files, then the uploads running in parallel](docs/media/en/send-multiple.gif)
 
+**Keep an eye on several machines at once.** Select the machines and open all
+their remote desktops in one go, then show them side by side in a grid
+(Ctrl+Shift+G). Shift+click the tabs to close them together.
+
+![Five machines selected, Open, four remote desktops in tabs, the grid view, then the tabs closed at once](docs/media/en/multi-sessions.gif)
+
 **A clipboard shared with the machine.** Paste on the machine a text copied on
 your PC, or copy on the machine and paste here: with sync on (⇄), both sides
 follow each other.
@@ -100,7 +106,9 @@ guides.
   hidden; right-click a folder to wake its machines, send them files or be
   notified when they come back
 - Multiple selection (Ctrl+click, Shift+click, Ctrl+A) with grouped actions:
-  wake up, restart, shut down, send files, add to favorites
+  open remote desktops, terminals or files in one go (one tab per machine,
+  offline machines skipped), wake up, restart, shut down, send files, add to
+  favorites
 - "Notify me when it is back": a Windows notification as soon as an offline
   machine reconnects; clicking it opens the remote desktop
 - Keyboard in the list: Enter opens the remote desktop, Ctrl+T the terminal,
@@ -252,6 +260,12 @@ guides.
   shortcuts are only captured once two sessions are open: with a single one,
   they keep their meaning on the remote machine. When tabs overflow, the tab
   strip scrolls (wheel or arrows) and the active tab stays in view
+- Several tabs selected with Shift+click or Ctrl+click and closed at once
+  (cross, middle-click, Ctrl+F4 or right-click menu)
+- Grid view of the open remote desktops (Ctrl+Shift+G): view-only tiles by
+  default, one tile can take control without leaving the grid, double-click
+  enlarges it in its tab; each machine then sends an image scaled to its tile,
+  at 5 frames per second at most
 - MeshCentral web page of a machine with Ctrl+Shift+W, wherever you are: for
   the machine selected in the list, the one highlighted in the quick search
   palette, and the one shown in a remote desktop session

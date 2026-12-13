@@ -89,12 +89,69 @@ display.
 - From the second session on, the tab strip (1) moves into the title bar. Each
   tab shows an icon (🖥 desktop, ▶ terminal, 📁 files) and the machine name.
 - To close a tab, click its cross (2), middle-click it, or press Ctrl+F4.
+  Right-clicking a tab also offers **Close tab** and **Close other tabs**.
 - When the tabs overflow, arrows appear at both ends of the strip. The mouse
   wheel over the tabs scrolls them too. The active tab always stays visible.
 - A remote desktop moved to the background stops receiving images. It resumes
   with a full image when you come back to its tab.
 - Closing the last tab closes the window. Closing the window closes all of its
   sessions.
+
+### Select and close several tabs
+
+![Shift+click on ACCT-03: tabs ACCT-01 to ACCT-03 are selected (1), ACCT-05 is not](images/en/sessions-tabs-selected.png)
+
+1. Shift+click a tab: every tab between the one on display and this one is
+   selected (1). Ctrl+click adds a tab to the selection, or removes it.
+2. Click the cross of any of them: all the selected tabs close at once. A
+   middle click and Ctrl+F4 do the same.
+
+- Selected tabs get the same background as the active tab. The session on
+  display does not change.
+- The cross's tooltip says what it closes, for example
+  "Close the 3 selected tabs".
+- Right-clicking a selected tab offers **Close the 3 selected tabs** and
+  **Close other tabs**, which keeps the selection and closes the rest.
+- A plain click on a tab clears the selection.
+
+### Grid view of remote desktops
+
+![Grid of four remote desktops, ACCT-01, 02, 03 and 05, opened with the button left of the tabs (1)](images/en/sessions-grid.png)
+
+To watch several machines at once, the grid view shows every open remote
+desktop side by side.
+
+1. Open at least two remote desktops, for example all at once from the
+   [selection](Device-list#open-several-sessions-at-once).
+2. Click the grid button (1), left of the tabs, or press Ctrl+Shift+G. The
+   window title becomes "Grid of 4 desktops".
+3. To go back to tabs, click the button again, press Ctrl+Shift+G or click a
+   tab.
+
+Each tile has a header: status dot, machine name, connection state, then three
+buttons, described by their tooltips:
+
+- the keyboard, "Take control of this desktop without leaving the grid": the
+  tile gets the keyboard and mouse, and is framed in color. Another click
+  gives control back. Only one tile at a time has control;
+- the arrows, "Enlarge in its tab (double-click)": the desktop comes back full
+  size in its tab. Double-clicking the tile does the same;
+- the cross: closes the remote desktop of that machine.
+
+When the connection is lost, one more button, "Reopen the remote desktop
+session", appears in the header.
+
+- By default, tiles are view-only: a click on a desktop is not sent to the
+  machine. Nothing can be clicked on the wrong computer by mistake.
+- The layout adapts to the number of desktops, from 2 side by side to a 3 × 3
+  grid or more, to give each one the largest possible image.
+- To spare the network, each machine sends in the grid an image scaled down
+  to its tile, at a lighter quality and 5 frames per second at most. It goes
+  back to the chosen quality as soon as its desktop returns to a tab.
+- A desktop opened while the grid is shown takes its place in it.
+- Only remote desktops go into the grid. Terminals and file browsers stay in
+  their tabs.
+- The grid closes by itself when fewer than two desktops remain.
 
 ### Tab shortcuts
 
@@ -104,7 +161,9 @@ display.
 | Ctrl+Shift+Tab | Previous tab |
 | Ctrl+1 to Ctrl+8 | Tab at that position |
 | Ctrl+9 | Last tab |
-| Ctrl+F4 | Close the tab on display |
+| Ctrl+F4 | Close the tab on display, or all selected tabs |
+| Shift+click, Ctrl+click on a tab | Select a range of tabs, add or remove a tab |
+| Ctrl+Shift+G | Switch to grid view, or back to tabs |
 
 These shortcuts are only caught when two or more sessions are open. With a
 single session, they go to the remote machine, where they keep their meaning

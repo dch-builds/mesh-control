@@ -165,6 +165,8 @@ retenue.
 
 ![Menu du dossier Télétravail (1) : actions sur ses machines, épingler, masquer](images/fr/device-list-folder-menu.png)
 
+- **Ouvrir les bureaux à distance des machines en ligne (2)** : un onglet par
+  machine, comme l'[ouverture groupée](#ouvrir-plusieurs-sessions-dun-coup) ;
 - **Réveiller les machines hors ligne (3)** : envoie un signal Wake-on-LAN à
   toutes ses machines hors ligne ;
 - **Envoyer des fichiers aux machines en ligne (2)** : ouvre l'envoi de
@@ -196,8 +198,8 @@ Pour le réafficher, faites un clic droit sur cette entrée, puis
    sélectionner.
 2. Dès deux machines, la barre de sélection (1) apparaît sous la liste. Elle
    indique le nombre de machines choisies et combien sont en ligne.
-3. Cliquez sur une action : **Réveiller**, **Redémarrer…**, **Éteindre…**,
-   **Ajouter aux favoris** ou **Envoyer des fichiers**.
+3. Cliquez sur une action : **Ouvrir**, **Réveiller**, **Redémarrer…**,
+   **Éteindre…**, **Ajouter aux favoris** ou **Envoyer des fichiers**.
 
 - Un bouton n'est actif que si une machine au moins s'y prête.
   **Réveiller** vise les machines hors ligne ; **Redémarrer…**,
@@ -213,6 +215,35 @@ Pour le réafficher, faites un clic droit sur cette entrée, puis
   **Copier les noms (3)**.
 - Pour désélectionner, faites Échap ou cliquez sur la croix au bout de la
   barre.
+
+### Ouvrir plusieurs sessions d'un coup
+
+![Cinq postes de la Comptabilité sélectionnés : bouton Ouvrir de la barre de sélection (1) et son menu, Ouvrir le bureau à distance de 4 machines (2)](images/fr/device-list-open-many.png)
+
+1. Sélectionnez les machines, par exemple tout un dossier d'un Maj+clic.
+2. Cliquez sur **Ouvrir** (1), au début de la barre de sélection.
+3. Choisissez **Ouvrir le bureau à distance de 4 machines** (2),
+   **Ouvrir un terminal sur 4 machines** ou
+   **Ouvrir les fichiers de 4 machines**.
+
+Chaque machine s'ouvre dans son onglet. La première passe au premier plan, les
+autres s'ajoutent derrière elle. Pour les voir toutes à la fois, passez en
+[vue grille](Recherche-rapide-et-onglets#vue-grille-des-bureaux).
+
+- Entrée, Ctrl+T et Ctrl+E font de même sur une sélection, comme le clic droit
+  sur la sélection.
+- Les machines hors ligne ou sans agent sont écartées, et une notification le
+  signale. Sur la capture, COMPTA-04, hors ligne, est laissée de côté : quatre
+  bureaux s'ouvrent pour cinq machines choisies.
+- Une session déjà ouverte n'est pas ouverte une seconde fois : son onglet est
+  simplement réutilisé.
+- Les connexions partent l'une après l'autre, à un tiers de seconde
+  d'intervalle, pour ne pas encombrer le serveur.
+- Au-delà de huit sessions, Mesh Control demande confirmation et cite les
+  machines.
+- Si les sessions s'ouvrent chacune dans sa fenêtre (réglage
+  **Regrouper les sessions en onglets** décoché), les fenêtres se placent en
+  cascade.
 
 ## Me prévenir à son retour
 
@@ -303,7 +334,8 @@ juste avant l'étoile. Leur info-bulle donne leur rôle :
 ## Astuces
 
 - Entrée ouvre le bureau à distance de la machine sélectionnée, Ctrl+T son
-  terminal, Ctrl+E ses fichiers. La liste complète est dans
+  terminal, Ctrl+E ses fichiers. Sur une sélection, ils ouvrent ceux de toutes
+  les machines choisies. La liste complète est dans
   [Raccourcis clavier](Raccourcis-clavier).
 - Pour gagner de la place, choisissez **Compact** dans **Densité de la liste**,
   section **Apparence** des [Réglages](Réglages).

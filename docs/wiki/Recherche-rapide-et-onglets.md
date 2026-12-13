@@ -96,7 +96,8 @@ reprend le nom de la machine affichée.
   de titre. Chaque onglet montre une icône (🖥 bureau, ▶ terminal, 📁 fichiers)
   et le nom de la machine.
 - Pour fermer un onglet, cliquez sur sa croix (2), faites un clic du milieu
-  dessus, ou faites Ctrl+F4.
+  dessus, ou faites Ctrl+F4. Le clic droit sur un onglet propose aussi
+  **Fermer l'onglet** et **Fermer les autres onglets**.
 - Quand les onglets débordent, des flèches apparaissent aux deux bouts du
   bandeau. La molette sur les onglets les fait défiler aussi. L'onglet actif
   reste toujours visible.
@@ -104,6 +105,65 @@ reprend le nom de la machine affichée.
   reprend sur une image complète quand vous revenez sur son onglet.
 - Fermer le dernier onglet ferme la fenêtre. Fermer la fenêtre ferme toutes ses
   sessions.
+
+### Sélectionner et fermer plusieurs onglets
+
+![Maj+clic sur COMPTA-03 : les onglets COMPTA-01 à COMPTA-03 sont sélectionnés (1), COMPTA-05 ne l'est pas](images/fr/sessions-tabs-selected.png)
+
+1. Faites Maj+clic sur un onglet : tous les onglets entre l'onglet affiché et
+   celui-ci sont sélectionnés (1). Ctrl+clic ajoute un onglet à la sélection,
+   ou l'en retire.
+2. Cliquez sur la croix de l'un d'eux : tous les onglets sélectionnés se
+   ferment d'un coup. Le clic du milieu et Ctrl+F4 font de même.
+
+- Les onglets sélectionnés prennent le même fond que l'onglet actif. La
+  session affichée ne change pas.
+- L'info-bulle de la croix indique ce qu'elle ferme, par exemple
+  « Fermer les 3 onglets sélectionnés ».
+- Le clic droit sur un onglet sélectionné propose
+  **Fermer les 3 onglets sélectionnés** et **Fermer les autres onglets**,
+  qui garde la sélection et ferme le reste.
+- Un simple clic sur un onglet annule la sélection.
+
+### Vue grille des bureaux
+
+![Grille de quatre bureaux à distance, COMPTA-01, 02, 03 et 05, ouverte par le bouton à gauche des onglets (1)](images/fr/sessions-grid.png)
+
+Pour surveiller plusieurs machines à la fois, la vue grille affiche tous les
+bureaux à distance ouverts côte à côte.
+
+1. Ouvrez au moins deux bureaux à distance, par exemple d'un coup depuis la
+   [sélection](Liste-des-appareils#ouvrir-plusieurs-sessions-dun-coup).
+2. Cliquez sur le bouton grille (1), à gauche des onglets, ou faites
+   Ctrl+Maj+G. Le titre de la fenêtre devient « Grille de 4 bureaux ».
+3. Pour revenir aux onglets, cliquez de nouveau sur le bouton, faites
+   Ctrl+Maj+G ou cliquez sur un onglet.
+
+Chaque tuile a un en-tête : point d'état, nom de la machine, état de la
+connexion, puis trois boutons, décrits par leur info-bulle :
+
+- le clavier, « Prendre la main sur ce bureau sans quitter la grille » : la
+  tuile reçoit le clavier et la souris, et s'encadre en couleur. Un nouveau
+  clic rend la main. Une seule tuile à la fois a la main ;
+- les flèches, « Agrandir dans son onglet (double-clic) » : le bureau revient
+  en grand dans son onglet. Un double-clic sur la tuile fait de même ;
+- la croix : ferme le bureau à distance de cette machine.
+
+Quand la connexion est perdue, un bouton de plus, « Rouvrir la session de
+bureau à distance », apparaît dans l'en-tête.
+
+- Par défaut, les tuiles sont en vue seule : un clic sur un bureau ne part pas
+  vers la machine. Rien ne risque donc d'être cliqué par erreur sur le
+  mauvais poste.
+- La disposition s'adapte au nombre de bureaux, de 2 côte à côte à une grille
+  de 3 × 3 ou plus, pour donner à chacun la plus grande image possible.
+- Pour ménager le réseau, chaque machine envoie en grille une image réduite à
+  la taille de sa tuile, en qualité allégée et à 5 images par seconde au plus.
+  Elle revient à la qualité choisie dès que son bureau repasse en onglet.
+- Un bureau ouvert pendant que la grille est affichée y prend sa place.
+- Seuls les bureaux à distance vont dans la grille. Les terminaux et les
+  navigateurs de fichiers restent dans leurs onglets.
+- La grille se referme d'elle-même quand il reste moins de deux bureaux.
 
 ### Raccourcis des onglets
 
@@ -113,7 +173,9 @@ reprend le nom de la machine affichée.
 | Ctrl+Maj+Tab | Onglet précédent |
 | Ctrl+1 à Ctrl+8 | Onglet de cette position |
 | Ctrl+9 | Dernier onglet |
-| Ctrl+F4 | Fermer l'onglet affiché |
+| Ctrl+F4 | Fermer l'onglet affiché, ou tous les onglets sélectionnés |
+| Maj+clic, Ctrl+clic sur un onglet | Sélectionner une plage d'onglets, ajouter ou retirer un onglet |
+| Ctrl+Maj+G | Passer en vue grille, ou revenir aux onglets |
 
 Ces raccourcis ne sont captés qu'à partir de deux sessions ouvertes. Avec une
 seule session, ils partent vers la machine distante, où ils gardent leur sens

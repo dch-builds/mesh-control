@@ -28,6 +28,7 @@ des boutons les indiquent entre parenthèses.
 | Ctrl+Maj+W | Ouvrir la page web MeshCentral de la machine sélectionnée |
 | Ctrl+clic, Maj+clic | Ajouter à la sélection, sélectionner une plage |
 | Ctrl+A | Tout sélectionner |
+| Entrée, Ctrl+T, Ctrl+E, sélection multiple | Ouvrir le bureau à distance, le terminal ou les fichiers de toutes les machines choisies |
 | Échap, sélection multiple | Désélectionner |
 | Entrée ou ↓, dans **Filtrer les dossiers** | Ouvrir le premier dossier trouvé |
 | Échap, dans **Filtrer les dossiers** | Effacer le filtre des dossiers |
@@ -58,8 +59,11 @@ seule, ils partent vers la machine distante.
 | Ctrl+Maj+Tab | Onglet précédent |
 | Ctrl+1 à Ctrl+8 | Onglet de cette position |
 | Ctrl+9 | Dernier onglet |
-| Ctrl+F4 | Fermer l'onglet affiché |
-| Clic du milieu sur un onglet | Fermer cet onglet |
+| Ctrl+F4 | Fermer l'onglet affiché, ou tous les onglets sélectionnés |
+| Clic du milieu sur un onglet | Fermer cet onglet, ou tous les onglets sélectionnés |
+| Maj+clic sur un onglet | Sélectionner les onglets de l'onglet affiché jusqu'à celui-ci |
+| Ctrl+clic sur un onglet | Ajouter l'onglet à la sélection, ou l'en retirer |
+| Ctrl+Maj+G | Passer en vue grille, ou revenir aux onglets |
 | Molette sur les onglets | Faire défiler le bandeau quand les onglets débordent |
 
 ## Bureau à distance
@@ -149,7 +153,9 @@ La version macOS reprend ces raccourcis, avec quelques équivalents :
 - recherche rapide : ⌃⌥W par défaut ;
 - liste des appareils : ⌘F, ⌘T et ⌘E remplacent Ctrl+F, Ctrl+T et Ctrl+E ;
 - bureau à distance et onglets : la touche Contrôle reste de mise, par exemple
-  ⌃⇧V pour coller ou ⌃Tab pour changer d'onglet ;
+  ⌃⇧V pour coller, ⌃Tab pour changer d'onglet ou ⌃⇧G pour la vue grille ;
+  pour sélectionner des onglets, ⇧clic prend une plage et ⌘clic ajoute ou
+  retire un onglet ;
 - terminal : ⌘C copie, ⌘V colle, ⌘F recherche, ⌘K efface l'écran, ⌃⌘F passe
   en plein écran, ⌘+, ⌘− et ⌘0 règlent la taille du texte. ⌃C interrompt
   toujours la commande.

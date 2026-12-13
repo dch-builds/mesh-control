@@ -1,7 +1,8 @@
-Six common situations, step by step. Each guide links to its reference page
+Seven common situations, step by step. Each guide links to its reference page
 for the details.
 
 - [Helping a user over a slow connection](#helping-a-user-over-a-slow-connection)
+- [Checking the screens of several computers at once](#checking-the-screens-of-several-computers-at-once)
 - [Sending a file to several computers](#sending-a-file-to-several-computers)
 - [Waking up a folder's machines in the morning](#waking-up-a-folders-machines-in-the-morning)
 - [Getting notified when a laptop is back](#getting-notified-when-a-laptop-is-back)
@@ -33,6 +34,33 @@ one screen is sent from a machine with several monitors.
 
 For details: [Remote desktop](Remote-desktop). The default quality of new
 sessions is set in [Settings](Settings).
+
+## Checking the screens of several computers at once
+
+After the Invoice Pro update, you need to make sure the software displays
+correctly on every Accounting computer.
+
+![Grid of the desktops of ACCT-01, 02, 03 and 05](images/en/sessions-grid.png)
+
+1. In the list, select ACCT-01, then Shift+click ACCT-05. You can also
+   right-click the **Accounting** folder and choose
+   **Open remote desktops of online machines (4)**.
+2. Press Enter, or click **Open**, then **Open remote desktops on 4 machines**.
+   ACCT-04, offline, is skipped.
+3. The four desktops open in tabs. Press Ctrl+Shift+G: they are shown
+   together, in a grid.
+4. One computer needs attention? Double-click its tile: its desktop comes back
+   full size. For a single click without leaving the grid, use the keyboard
+   button of its header instead, "Take control of this desktop without
+   leaving the grid".
+5. Once you are done, Shift+click the last tab, then click a cross: all the
+   tabs close at once.
+
+In the grid, each computer sends a scaled-down image, at 5 frames per second
+at most: watching several screens does not saturate the link.
+
+For details: [Quick search and tabs](Quick-search-and-tabs) and
+[Device list](Device-list).
 
 ## Sending a file to several computers
 

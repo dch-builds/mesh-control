@@ -684,12 +684,7 @@ internal static class Scenarios
 
         new("sessions-grid", "Bureaux ouverts d'un coup depuis la sélection, puis vue grille", s =>
         {
-            var viewer = s.OpenSettings();
-            var tabbed = s.Ui.Get(s.Main, "TabbedSessionsCheck");
-            Ui.ScrollToTop(viewer, tabbed, 120);
-            Ui.SetToggle(tabbed, true);
-            Ui.Invoke(s.Ui.ButtonWithText(s.Main, s.T.Key("Common_Save")));
-            Thread.Sleep(900);
+            SetTabbedSessions(s, true);
 
             // Cinq postes, dont un hors ligne (COMPTA-04) : quatre bureaux s'ouvrent.
             s.Ui.Front(s.Main);
@@ -697,10 +692,16 @@ internal static class Scenarios
             Thread.Sleep(600);
             s.SelectMachines(groupRow: true, "COMPTA-01", "COMPTA-02", "COMPTA-03", "COMPTA-04", "COMPTA-05");
             var before = s.Ui.WindowHandles();
-            Ui.Invoke(s.Ui.Get(s.Main, "BulkOpenButton"));
+            var open = s.Ui.Get(s.Main, "BulkOpenButton");
+            Ui.Invoke(open);
             Thread.Sleep(400);
             var four = string.Format(s.T.Key("Device_Machines_Other"), 4);
-            Ui.Invoke(s.Ui.InPopups(string.Format(s.T.Key("Main_OpenDesktopMany"), four)));
+            var desktops = s.Ui.InPopups(string.Format(s.T.Key("Main_OpenDesktopMany"), four));
+            Ui.MouseAway();
+            Thread.Sleep(300);
+            s.Save("device-list-open-many", s.Main, popups: true,
+                   marks: [new Highlight(open, 1, Padding: 2), new Highlight(desktops, 2, Padding: 2)]);
+            Ui.Invoke(desktops);
 
             var w = s.Ui.NewWindow(before, "fenêtre des sessions");
             var tabControl = s.Ui.Get(w, "Tabs");
@@ -1029,6 +1030,20 @@ internal static class Scenarios
     }
 
     /// <summary>Ouvre une session de plus : elle rejoint la fenêtre d'onglets, sans nouvelle fenêtre.</summary>
+    /// <summary>
+    /// Réglage « Regrouper les sessions en onglets », posé par la page des
+    /// réglages comme le ferait l'utilisateur, puis enregistré.
+    /// </summary>
+    internal static void SetTabbedSessions(Shot s, bool on)
+    {
+        var viewer = s.OpenSettings();
+        var check = s.Ui.Get(s.Main, "TabbedSessionsCheck");
+        Ui.ScrollToTop(viewer, check, 120);
+        Ui.SetToggle(check, on);
+        Ui.Invoke(s.Ui.ButtonWithText(s.Main, s.T.Key("Common_Save")));
+        Thread.Sleep(900);
+    }
+
     private static void AddTab(Shot s, string frenchMachine, string menuItem)
     {
         s.Ui.Front(s.Main);
@@ -1040,7 +1055,7 @@ internal static class Scenarios
         s.ClearSearch();
     }
 
-    private static List<AutomationElement> TabItems(AutomationElement tabControl)
+    internal static List<AutomationElement> TabItems(AutomationElement tabControl)
         => tabControl.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.TabItem))
                      .Cast<AutomationElement>().ToList();
 

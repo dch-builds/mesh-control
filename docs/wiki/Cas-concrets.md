@@ -1,7 +1,8 @@
-Six situations courantes, pas à pas. Chaque fiche renvoie à sa page de
+Sept situations courantes, pas à pas. Chaque fiche renvoie à sa page de
 référence pour le détail.
 
 - [Dépanner un poste sur une connexion lente](#dépanner-un-poste-sur-une-connexion-lente)
+- [Vérifier l'écran de plusieurs postes à la fois](#vérifier-lécran-de-plusieurs-postes-à-la-fois)
 - [Envoyer un fichier à plusieurs postes](#envoyer-un-fichier-à-plusieurs-postes)
 - [Réveiller les machines d'un dossier le matin](#réveiller-les-machines-dun-dossier-le-matin)
 - [Être prévenu du retour d'un portable](#être-prévenu-du-retour-dun-portable)
@@ -33,6 +34,34 @@ est transmis sur un poste à plusieurs moniteurs.
 
 Pour le détail : [Bureau à distance](Bureau-à-distance). La qualité par défaut
 des nouvelles sessions se règle dans les [Réglages](Réglages).
+
+## Vérifier l'écran de plusieurs postes à la fois
+
+Après la mise à jour de Factures Pro, il faut s'assurer que le logiciel
+s'affiche bien sur tous les postes de la Comptabilité.
+
+![Grille des bureaux de COMPTA-01, 02, 03 et 05](images/fr/sessions-grid.png)
+
+1. Dans la liste, sélectionnez COMPTA-01, puis faites Maj+clic sur COMPTA-05.
+   Vous pouvez aussi faire un clic droit sur le dossier **Comptabilité**, puis
+   choisir **Ouvrir les bureaux à distance des machines en ligne (4)**.
+2. Faites Entrée, ou cliquez sur **Ouvrir**, puis sur
+   **Ouvrir le bureau à distance de 4 machines**. COMPTA-04, hors ligne, est
+   écartée.
+3. Les quatre bureaux s'ouvrent en onglets. Faites Ctrl+Maj+G : ils
+   s'affichent ensemble, en grille.
+4. Un poste demande une intervention ? Double-cliquez sur sa tuile : son
+   bureau revient en grand. Pour un simple clic sans quitter la grille,
+   utilisez plutôt le bouton clavier de son en-tête, « Prendre la main sur ce
+   bureau sans quitter la grille ».
+5. La vérification terminée, faites Maj+clic sur le dernier onglet, puis
+   cliquez sur une croix : tous les onglets se ferment d'un coup.
+
+En grille, chaque poste envoie une image réduite, à 5 images par seconde au
+plus : surveiller plusieurs écrans ne sature pas la liaison.
+
+Pour le détail : [Recherche rapide et onglets](Recherche-rapide-et-onglets) et
+[Liste des appareils](Liste-des-appareils).
 
 ## Envoyer un fichier à plusieurs postes
 

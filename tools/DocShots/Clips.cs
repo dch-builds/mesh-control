@@ -33,6 +33,7 @@ internal static class Clips
         new("terminal", "Terminal : menu Commandes (Ctrl+Maj+K) et sa sortie", Terminal),
         new("terminal-desktop", "Terminal : bureau ancré en vignette (Ctrl+Maj+D), clavier partagé, agrandi puis replié", TerminalDesktop),
         new("send-multiple", "Envoi de fichiers à trois machines (dont une Linux), en parallèle", SendMultiple),
+        new("multi-sessions", "Bureaux de cinq postes ouverts d'un coup, vue grille, puis onglets fermés ensemble", MultiSessions),
         new("clipboard", "Presse-papiers partagé avec le bureau distant, dans les deux sens", SharedClipboard),
         // En dernier : une autre instance de Mesh Control a pu être quittée entre-temps.
         new("quick-search", "Recherche rapide (Ctrl+Alt+W) : une machine, puis une action", QuickSearch),
@@ -515,6 +516,101 @@ internal static class Clips
         }
     }
 
+    // MARK: - Plusieurs sessions à la fois
+
+    private static void MultiSessions(Shot s, Film film)
+    {
+        // Hors champ : sessions regroupées en onglets (le robot les ouvre
+        // d'ordinaire chacune dans sa fenêtre) et liste réduite à la Comptabilité.
+        Scenarios.SetTabbedSessions(s, true);
+        try
+        {
+            var main = PrepareMain(s);
+            s.ClearSelection();
+            Ui.SetText(s.Ui.Get(main, "SearchBox"), s.Cast.Path("COMPTA", "ACCT"));
+            Thread.Sleep(700);
+            Gesture.Click(Gesture.At(s.Ui.Get(main, "SearchBox"), 0.5, 0.5), glideMs: 0);
+            var rest = HeaderRest(main);
+            Gesture.Rest(rest);
+            var first = s.DeviceRows("COMPTA-01")[^1];
+            var last = s.DeviceRows("COMPTA-05")[^1];
+            Thread.Sleep(400);
+
+            film.Roll(main);
+            Gesture.Hold(500);
+
+            // Cinq postes d'un Maj+clic ; COMPTA-04, hors ligne, sera écarté.
+            Gesture.Click(Gesture.OnName(first), glideMs: 600);
+            Gesture.Hold(150);
+            Gesture.ShiftClick(Gesture.OnName(last), Keycap(s, "Shift", "click"), glideMs: 500);
+            Ui.WaitUntil(() => s.SelectionBarShown, "barre de sélection", 4000);
+            Gesture.Hold(500);
+
+            // « Ouvrir » de la barre de sélection, puis les bureaux à distance.
+            Gesture.Click(s.Ui.Get(main, "BulkOpenButton"), glideMs: 650);
+            var four = string.Format(s.T.Key("Device_Machines_Other"), 4);
+            var item = s.Ui.InPopups(string.Format(s.T.Key("Main_OpenDesktopMany"), four));
+            Gesture.Hold(700);
+            var before = s.Ui.WindowHandles();
+            Gesture.Click(item, glideMs: 500);
+
+            // La fenêtre des sessions se pose exactement sur la fenêtre principale.
+            var handle = FirstNewWindow(s, before, "fenêtre des sessions");
+            film.Pause();
+            var mr = main.Current.BoundingRectangle;
+            var w = AutomationElement.FromHandle(handle);
+            Ui.Place(w, mr.Left, mr.Top, mr.Width, mr.Height);
+            Thread.Sleep(150);
+            film.Resume();
+
+            var tabControl = s.Ui.Get(w, "Tabs");
+            var stripRest = new Point((int)(mr.Left + mr.Width * 0.72), (int)(mr.Top + 20));
+            Gesture.Glide(stripRest, 600);
+            Ui.WaitUntil(() => Scenarios.TabItems(tabControl).Count == 4, "quatre onglets", 15000);
+            Gesture.Hold(1300);
+
+            // Vue grille : les quatre bureaux à la fois.
+            var toggle = s.Ui.Get(w, "GridToggle");
+            Gesture.Click(toggle, glideMs: 700);
+            Film.Current?.Caption(Keycap(s, "Ctrl", "Shift", "G"), 1300);
+            Ui.WaitUntil(() => Ui.IsOn(toggle), "vue grille", 4000);
+            // Repos sur la partie libre du bandeau : aucune info-bulle de tuile.
+            Gesture.Glide(stripRest, 500);
+            Gesture.Hold(3000);
+
+            // Double-clic sur une tuile : son bureau revient en grand, dans son onglet.
+            // (La mosaïque n'est pas exposée à UI Automation : la première tuile
+            // se situe d'après la fenêtre, sous le bandeau d'onglets.)
+            var wr = w.Current.BoundingRectangle;
+            var firstTile = new Point((int)(wr.Left + wr.Width * 0.27), (int)(wr.Top + 46 + (wr.Height - 46) * 0.3));
+            Gesture.DoubleClick(firstTile, glideMs: 650);
+            Ui.WaitUntil(() => !Ui.IsOn(toggle), "retour aux onglets", 4000);
+            Gesture.Hold(1300);
+
+            // Maj+clic sur le dernier onglet, puis une seule croix : tout se ferme.
+            var tabs = Scenarios.TabItems(tabControl);
+            Gesture.ShiftClick(Gesture.At(tabs[^1], 0.35, 0.5), Keycap(s, "Shift", "click"), glideMs: 650);
+            Gesture.Hold(700);
+            var close = tabs[^1].FindFirst(TreeScope.Descendants,
+                new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button));
+            Gesture.Click(close, glideMs: 500);
+            Ui.WaitUntil(() => !Native.VisibleWindowsOf(s.Ui.ProcessId).Contains(handle), "fenêtre des sessions fermée", 8000);
+            Gesture.Hold(400);
+
+            // Retour au départ : sélection levée, le GIF boucle sans à-coup.
+            Gesture.Click(s.DeselectButton(), glideMs: 650);
+            Ui.WaitUntil(() => !s.SelectionBarShown, "sélection levée", 4000);
+            Gesture.Glide(rest, 600);
+            Gesture.Hold(700);
+            film.Cut();
+        }
+        finally
+        {
+            try { s.Reset(); } catch { }
+            try { Scenarios.SetTabbedSessions(s, false); } catch { }
+        }
+    }
+
     // MARK: - Presse-papiers partagé
 
     private static void SharedClipboard(Shot s, Film film)
@@ -786,14 +882,21 @@ internal static class Gesture
 
     /// <summary>Ctrl+clic (ajout à la sélection), Ctrl relâché quoi qu'il arrive.</summary>
     public static void CtrlClick(Point p, string caption, int glideMs = 550)
+        => ModifiedClick(p, caption, 0x11, glideMs);
+
+    /// <summary>Maj+clic (sélection d'une plage), Maj relâchée quoi qu'il arrive.</summary>
+    public static void ShiftClick(Point p, string caption, int glideMs = 550)
+        => ModifiedClick(p, caption, 0x10, glideMs);
+
+    private static void ModifiedClick(Point p, string caption, byte vk, int glideMs)
     {
         Glide(p, glideMs);
         Thread.Sleep(90);
         Ui.EnsureOwnWindowAt(p.X, p.Y);
         if (Ui.KeyboardTarget != 0 && Native.ForegroundProcessId() != Ui.KeyboardTarget)
-            throw new InvalidOperationException("Ctrl+clic annulé : Mesh Control n'est plus au premier plan");
+            throw new InvalidOperationException("clic avec touche annulé : Mesh Control n'est plus au premier plan");
         Film.Current?.Caption(caption, 1100);
-        Native.keybd_event(0x11, 0, 0, UIntPtr.Zero);   // Ctrl enfoncé
+        Native.keybd_event(vk, 0, 0, UIntPtr.Zero);   // Ctrl ou Maj enfoncée
         try
         {
             Thread.Sleep(120);
@@ -805,7 +908,7 @@ internal static class Gesture
         }
         finally
         {
-            Native.keybd_event(0x11, 0, 2, UIntPtr.Zero);
+            Native.keybd_event(vk, 0, 2, UIntPtr.Zero);
         }
         Thread.Sleep(200);
     }
