@@ -171,8 +171,8 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         // côté distant et le clavier semblerait « cassé » au retour.
         // Attaché au panneau : en mode onglets, la fenêtre n'est jamais activée,
         // donc son événement Deactivated ne se déclencherait pas.
-        Deactivated += (_, _) => _session.ReleaseModifiers();
-        RootPanel.LostKeyboardFocus += (_, _) => _session.ReleaseModifiers();
+        Deactivated += (_, _) => ReleaseAllKeys();
+        RootPanel.LostKeyboardFocus += (_, _) => ReleaseAllKeys();
 
         // Prendre le focus dès que le panneau est prêt, pour que le clavier
         // fonctionne sans clic préalable.
@@ -509,6 +509,8 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         // glisser-déposer qui dérape laissait l'icône collée au curseur.
         if (sender is UIElement image) image.CaptureMouse();
 
+        // Ctrl+clic : le Ctrl retenu (voir _ctrlDeferred) doit précéder le clic.
+        FlushDeferredCtrl();
         _session.SendMouseButton(button.Value, down: true, x, y);
     }
 
@@ -545,6 +547,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
     {
         if (_viewOnly) return;
         if (TryMapToRemote(e.GetPosition((IInputElement)sender), out int x, out int y))
+            FlushDeferredCtrl();   // Ctrl+molette : zoom côté distant
             _session.SendScroll(e.Delta, x, y); // WPF Delta déjà en multiples de 120
     }
 
@@ -587,7 +590,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
             && e.Key == Key.System && e.SystemKey == Key.V)
         {
             e.Handled = true;
-            _session.ReleaseModifiers();
+            ReleaseAllKeys();
             PasteAsTyping_Click(this, new RoutedEventArgs());
             return;
         }
@@ -598,7 +601,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         if (ctrlShift && e.Key is Key.Left or Key.Right && _displayChoices.Count > 0)
         {
             e.Handled = true;
-            _session.ReleaseModifiers();
+            ReleaseAllKeys();
             CycleDisplay(e.Key == Key.Right ? +1 : -1);
             return;
         }
@@ -611,7 +614,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
             // Ctrl et Maj ont déjà été transmis « enfoncés » par leurs propres
             // événements ; comme on intercepte ici, leur relâchement n'arriverait
             // jamais côté distant et la machine resterait bloquée en Ctrl+Maj.
-            _session.ReleaseModifiers();
+            ReleaseAllKeys();
 
             switch (e.Key)
             {
@@ -646,25 +649,60 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         // et évitent qu'une touche reste enfoncée côté distant.
         if (_viewOnly) return;
 
-        if (SendVirtualKey(e.Key, down: true)) e.Handled = true;
+        if (SendKeyDown(e)) e.Handled = true;
     }
 
     private void Content_PreviewKeyUp(object sender, KeyEventArgs e)
     {
-        if (SendVirtualKey(e.Key, down: false)) e.Handled = true;
+        if (SendKeyUp(e)) e.Handled = true;
     }
 
+    // MARK: - Clavier distant
+
     /// <summary>
-    /// Convertit une touche WPF en code VK Windows et l'envoie. MeshCentral
-    /// attend précisément des codes VK Windows, donc la conversion est directe
-    /// via KeyInterop — un avantage majeur du portage sur PC.
+    /// Touches transmises enfoncées, avec le code envoyé à l'appui : le
+    /// relâchement repart avec le même code, quels que soient les
+    /// modificateurs tenus entre-temps.
     /// </summary>
-    private bool SendVirtualKey(Key key, bool down)
+    private readonly Dictionary<Key, byte> _sentKeys = new();
+
+    /// <summary>
+    /// Ctrl gauche retenu un instant : sous Windows, AltGr arrive sous la forme
+    /// d'un faux Ctrl gauche suivi d'Alt droit, au même instant. Si Alt droit
+    /// suit dans les 50 ms, c'est AltGr, envoyé seul (voir DesktopSession.AltGrKey) ;
+    /// sinon le Ctrl part normalement, au plus tard après 100 ms. Le client web
+    /// de MeshCentral procède de la même façon.
+    /// </summary>
+    private bool _ctrlDeferred;
+    private int _ctrlDeferredAt;
+
+    /// <summary>Le faux Ctrl d'AltGr n'a pas été transmis : son relâchement ne doit pas l'être non plus.</summary>
+    private bool _swallowFakeCtrlUp;
+
+    private System.Windows.Threading.DispatcherTimer? _ctrlDeferTimer;
+
+    /// <summary>Écart maximal entre le faux Ctrl et Alt droit d'une même frappe AltGr.</summary>
+    private const int AltGrWindowMs = 50;
+
+    /// <summary>
+    /// Touche réellement frappée. Avec Alt enfoncé, WPF livre Key.System et
+    /// range la vraie touche dans SystemKey ; une touche morte (^, ¨) arrive
+    /// en DeadCharProcessed. L'ancien code prenait Key.System pour un nouvel
+    /// appui sur Alt : Alt+lettre envoyait Alt deux fois et jamais la lettre,
+    /// et un Alt droit relâché après Ctrl partait comme Alt gauche, laissant
+    /// Alt droit enfoncé sur la machine distante.
+    /// </summary>
+    private static Key RealKey(KeyEventArgs e) => e.Key switch
     {
-        // Alt (et certaines combinaisons) arrive à WPF sous forme de Key.System ;
-        // la vraie touche est alors dans SystemKey.
-        if (key == Key.System)
-            key = Keyboard.IsKeyDown(Key.RightAlt) ? Key.RightAlt : Key.LeftAlt;
+        Key.System => e.SystemKey,
+        Key.ImeProcessed => e.ImeProcessedKey,
+        Key.DeadCharProcessed => e.DeadCharProcessedKey,
+        _ => e.Key,
+    };
+
+    private bool SendKeyDown(KeyEventArgs e)
+    {
+        var key = RealKey(e);
 
         // La touche Windows n'est pas transmise. Windows l'intercepte de toute
         // façon en local : les deux menus Démarrer s'ouvraient ensemble, et
@@ -673,18 +711,162 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         // « Raccourcis » l'envoie proprement, seule ou en combinaison.
         if (key is Key.LWin or Key.RWin)
         {
-            if (down) StatsText.Text = Strings.Desktop_WindowsKeyHint;
+            StatsText.Text = Strings.Desktop_WindowsKeyHint;
+            return true;
+        }
+
+        // AltGr : voir _ctrlDeferred.
+        if (key == Key.LeftCtrl)
+        {
+            if (_ctrlDeferred) return true;   // répétition pendant l'attente
+            if (!_sentKeys.ContainsKey(Key.LeftCtrl))
+            {
+                _ctrlDeferred = true;
+                _ctrlDeferredAt = e.Timestamp;
+                _ctrlDeferTimer ??= CreateCtrlDeferTimer();
+                _ctrlDeferTimer.Start();
+                return true;
+            }
+        }
+        if (key == Key.RightAlt)
+        {
+            if (_ctrlDeferred && unchecked(e.Timestamp - _ctrlDeferredAt) < AltGrWindowMs)
+            {
+                CancelDeferredCtrl();
+                _swallowFakeCtrlUp = true;
+                _sentKeys[Key.RightAlt] = DesktopSession.AltGrKey;
+                _session.SendKey(DesktopSession.AltGrKey, KeyAction.Down);
+                return true;
+            }
+            // Répétition d'un AltGr tenu : même code.
+            if (_sentKeys.TryGetValue(Key.RightAlt, out var held) && held == DesktopSession.AltGrKey)
+            {
+                _session.SendKey(DesktopSession.AltGrKey, KeyAction.Down);
+                return true;
+            }
+        }
+        FlushDeferredCtrl();
+
+        // Pavé numérique : le caractère, plutôt que la touche. Les agents
+        // Linux traduisent mal les codes du pavé (selon l'état de Verr. Num
+        // côté distant, ils donnaient des flèches ou rien) ; le client web,
+        // lui, envoie déjà ces chiffres comme caractères. Avec Ctrl ou Alt, la
+        // touche reste une touche : Alt+0233 et Ctrl+« + » gardent leur sens.
+        if (NumpadCharacter(key) is { } character
+            && (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt)) == 0)
+        {
+            _session.SendUnicode(character);
             return true;
         }
 
         int vk = KeyInterop.VirtualKeyFromKey(key);
         if (vk <= 0 || vk > 255) return false;
 
-        // Touches « étendues » (flèches, Inser/Suppr, etc.) : le protocole a des
-        // actions dédiées 3/4, mais VK + down/up simple fonctionne pour l'essentiel.
-        _session.SendKey((byte)vk, down ? KeyAction.Down : KeyAction.Up);
+        _sentKeys[key] = (byte)vk;
+        _session.SendKey((byte)vk, KeyAction.Down);
         return true;
     }
+
+    private bool SendKeyUp(KeyEventArgs e)
+    {
+        var key = RealKey(e);
+        if (key is Key.LWin or Key.RWin) return true;
+
+        if (key == Key.LeftCtrl)
+        {
+            if (_swallowFakeCtrlUp)
+            {
+                _swallowFakeCtrlUp = false;
+                return true;
+            }
+            // Ctrl frappé seul, relâché avant la fin de l'attente.
+            FlushDeferredCtrl();
+        }
+
+        if (_sentKeys.Remove(key, out var sent))
+        {
+            _session.SendKey(sent, KeyAction.Up);
+            return true;
+        }
+
+        // Pavé numérique envoyé en caractère : rien à relâcher.
+        if (NumpadCharacter(key) is not null) return true;
+
+        // Touche enfoncée hors de la session (ou avant un raccourci local) :
+        // son relâchement part quand même, il ne peut rien déclencher.
+        int vk = KeyInterop.VirtualKeyFromKey(key);
+        if (vk <= 0 || vk > 255) return false;
+        _session.SendKey((byte)vk, KeyAction.Up);
+        return true;
+    }
+
+    private System.Windows.Threading.DispatcherTimer CreateCtrlDeferTimer()
+    {
+        var timer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(100),
+        };
+        timer.Tick += (_, _) => FlushDeferredCtrl();
+        return timer;
+    }
+
+    /// <summary>Le Ctrl retenu n'était pas celui d'AltGr : il part maintenant.</summary>
+    private void FlushDeferredCtrl()
+    {
+        if (!_ctrlDeferred) return;
+        CancelDeferredCtrl();
+        if (_viewOnly) return;
+        _sentKeys[Key.LeftCtrl] = 0xA2;
+        _session.SendKey(0xA2, KeyAction.Down);
+    }
+
+    private void CancelDeferredCtrl()
+    {
+        _ctrlDeferred = false;
+        _ctrlDeferTimer?.Stop();
+    }
+
+    /// <summary>
+    /// Relâche tout côté distant : touches suivies, AltGr, modificateurs.
+    /// Appelé quand la session perd le clavier et après chaque raccourci local.
+    /// </summary>
+    private void ReleaseAllKeys()
+    {
+        CancelDeferredCtrl();
+        _sentKeys.Clear();
+        _swallowFakeCtrlUp = false;
+        _session.ReleaseModifiers();
+    }
+
+    /// <summary>
+    /// Caractère d'une touche du pavé numérique (Verr. Num actif : sinon WPF
+    /// livre Origine, Fin, les flèches…). Null pour toute autre touche.
+    /// </summary>
+    private static int? NumpadCharacter(Key key) => key switch
+    {
+        >= Key.NumPad0 and <= Key.NumPad9 => '0' + (key - Key.NumPad0),
+        Key.Multiply => '*',
+        Key.Add => '+',
+        Key.Subtract => '-',
+        Key.Divide => '/',
+        Key.Decimal => DecimalKeyCharacter(),
+        _ => null,
+    };
+
+    /// <summary>
+    /// Ce que produit la touche décimale du pavé avec la disposition locale :
+    /// un point en français, une virgule en allemand.
+    /// </summary>
+    private static int DecimalKeyCharacter()
+    {
+        var c = MapVirtualKey(0x6E, MAPVK_VK_TO_CHAR) & 0xFFFF;
+        return c is > 0x20 and < 0xFFFF ? (int)c : '.';
+    }
+
+    private const uint MAPVK_VK_TO_CHAR = 2;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "MapVirtualKeyW")]
+    private static extern uint MapVirtualKey(uint code, uint mapType);
 
     // MARK: - Barre d'outils
 
@@ -1172,7 +1354,7 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
         // Vignette : passer en grand, c'est la sortir du terminal.
         if (_docked)
         {
-            _session.ReleaseModifiers();
+            ReleaseAllKeys();
             UndockRequested?.Invoke();
             return;
         }
@@ -1284,12 +1466,12 @@ public partial class DesktopWindow : MeshControl.UI.ChromeWindow, MeshControl.UI
     /// quand elle intercepte un raccourci : les touches parties « enfoncées »
     /// avant l'interception ne recevraient jamais leur relâchement.
     /// </summary>
-    public void ReleaseKeyboard() => _session.ReleaseModifiers();
+    public void ReleaseKeyboard() => ReleaseAllKeys();
 
     /// <summary>Secours si le clavier distant semble bloqué en Ctrl/Alt/Maj.</summary>
     private void ReleaseModifiers_Click(object sender, RoutedEventArgs e)
     {
-        _session.ReleaseModifiers();
+        ReleaseAllKeys();
         StatsText.Text = Strings.Desktop_ModifiersReleased;
     }
 

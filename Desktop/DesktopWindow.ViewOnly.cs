@@ -39,7 +39,7 @@ public partial class DesktopWindow
             // Rien ne doit rester « enfoncé » côté distant au moment où l'on
             // cesse d'y envoyer quoi que ce soit, ni une saisie continuer.
             _pasteCts?.Cancel();
-            _session.ReleaseModifiers();
+            ReleaseAllKeys();
             _session.ReleaseMouseButtons();
             Mouse.Capture(null);
         }

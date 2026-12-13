@@ -815,8 +815,19 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
     private readonly Dictionary<Key, byte> _sentKeys = new();
 
     private bool CommandHeld =>
-        _heldModifiers.Contains(Key.LeftCtrl) || _heldModifiers.Contains(Key.RightCtrl)
+        (!AltGrHeld && _heldModifiers.Contains(Key.LeftCtrl)) || _heldModifiers.Contains(Key.RightCtrl)
         || _heldModifiers.Contains(Key.LWin) || _heldModifiers.Contains(Key.RWin);
+
+    /// <summary>
+    /// AltGr tenu, sous Windows : le système le présente comme Ctrl gauche +
+    /// Alt droit. Ce n'est pas un raccourci : le caractère composé (@, #, €…)
+    /// part par la saisie de texte, comme sur Mac avec Option. Pour une touche
+    /// non imprimable, AltGr part sous son code propre (DesktopSession.AltGrKey),
+    /// comme dans l'interface Windows.
+    /// </summary>
+    private bool AltGrHeld =>
+        !OperatingSystem.IsMacOS()
+        && _heldModifiers.Contains(Key.LeftCtrl) && _heldModifiers.Contains(Key.RightAlt);
 
     /// <summary>
     /// Raccourcis locaux, comme sous Windows : Ctrl+Maj+lettre ne part pas
@@ -941,10 +952,13 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
         foreach (var modifier in _heldModifiers)
         {
             if (_sentModifiers.ContainsKey(modifier)) continue;
+            // Faux Ctrl d'AltGr : remplacé par le code d'AltGr, ci-dessous.
+            if (modifier == Key.LeftCtrl && AltGrHeld) continue;
             byte vk = modifier switch
             {
                 // Cmd devient Ctrl : les raccourcis Mac gardent leur sens sous Windows.
                 Key.LWin or Key.RWin => 0xA2,
+                Key.RightAlt when AltGrHeld => DesktopSession.AltGrKey,
                 _ => KeyMapping.ToVirtualKey(modifier),
             };
             if (vk == 0) continue;

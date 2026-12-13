@@ -573,6 +573,9 @@ public sealed class DesktopSession : IDisposable
         _tunnelOpenedAt = Stopwatch.GetTimestamp();
         Volatile.Write(ref _lastReceiveAt, Stopwatch.GetTimestamp());
         _rttAnswered = false;
+        // Nouveau tunnel : l'agent repart sans touche enfoncée.
+        lock (_keysLock) _keysDown.Clear();
+        _ctrlHeld = _shiftHeld = false;
     }
 
     /// <summary>Durée de vie du tunnel en cours, lisible dans le journal.</summary>
@@ -808,12 +811,78 @@ public sealed class DesktopSession : IDisposable
         }
     }
 
+    /// <summary>
+    /// Code d'AltGr pour l'agent. Le client web l'envoie seul, à la place du
+    /// couple Ctrl gauche + Alt droit que Windows fabrique pour cette touche :
+    /// l'agent le traduit en AltGr réel, sous Windows comme sous Linux.
+    /// </summary>
+    public const byte AltGrKey = 0xE1;
+
+    /// <summary>
+    /// Touches « étendues », envoyées avec les actions 3/4 du protocole. Même
+    /// liste que le client web de MeshCentral (flèches, bloc Inser/Suppr,
+    /// Verr. Num, / du pavé, Pause) ; Ctrl et Alt droits sont traités par
+    /// <see cref="NormalizeKey"/>.
+    /// </summary>
+    private static bool IsExtendedKey(byte vk) => vk is
+        0x21 or 0x22 or 0x23 or 0x24        // Page préc./suiv., Fin, Origine
+        or >= 0x25 and <= 0x28              // flèches
+        or 0x2D or 0x2E                     // Inser, Suppr
+        or 0x6F                             // / du pavé numérique
+        or 0x90                             // Verr. Num
+        or 0x13;                            // Pause
+
+    /// <summary>
+    /// Ramène un modificateur latéralisé au code qu'emploie le client web :
+    /// Ctrl et Alt génériques, la variante droite marquée « étendue ». Les
+    /// agents Linux ne connaissent pas tous les codes gauche/droite (0xA2 à
+    /// 0xA5) : une touche inconnue à l'appui mais connue au relâchement — ou
+    /// l'inverse — restait enfoncée côté distant. Maj droite garde son code
+    /// propre (0xA1), comme dans le client web.
+    /// </summary>
+    private static (byte Vk, bool Extended) NormalizeKey(byte vk) => vk switch
+    {
+        0xA0 => (0x10, false),   // Maj gauche
+        0xA2 => (0x11, false),   // Ctrl gauche
+        0xA3 => (0x11, true),    // Ctrl droit
+        0xA4 => (0x12, false),   // Alt gauche
+        0xA5 => (0x12, true),    // Alt droit
+        _ => (vk, IsExtendedKey(vk)),
+    };
+
+    /// <summary>
+    /// Touches transmises enfoncées et pas encore relâchées, avec leur forme
+    /// sur le fil. <see cref="ReleaseModifiers"/> les relâche toutes : un
+    /// relâchement perdu (fenêtre quittée en pleine frappe, raccourci capté
+    /// en local) ne laisse plus de touche bloquée sur la machine distante.
+    /// </summary>
+    private readonly Dictionary<byte, bool> _keysDown = new();
+    private readonly object _keysLock = new();
+
     /// <summary>Touche virtuelle (codes VK Windows).</summary>
     public void SendKey(byte keyCode, KeyAction action)
     {
         bool down = action is KeyAction.Down or KeyAction.ExtendedDown;
         TrackCopyShortcut(keyCode, down);
-        SendCommand(Kvm.Key, new byte[] { (byte)action, keyCode });
+
+        var (vk, extended) = NormalizeKey(keyCode);
+        // Une action étendue explicite (raccourcis du menu) est respectée.
+        extended |= action is KeyAction.ExtendedDown or KeyAction.ExtendedUp;
+
+        lock (_keysLock)
+        {
+            if (down) _keysDown[vk] = extended;
+            else _keysDown.Remove(vk);
+        }
+
+        var wire = (down, extended) switch
+        {
+            (true, true) => KeyAction.ExtendedDown,
+            (true, false) => KeyAction.Down,
+            (false, true) => KeyAction.ExtendedUp,
+            (false, false) => KeyAction.Up,
+        };
+        SendCommand(Kvm.Key, new byte[] { (byte)wire, vk });
     }
 
     // MARK: - Repérage des copies
@@ -917,7 +986,17 @@ public sealed class DesktopSession : IDisposable
     /// </summary>
     public void ReleaseModifiers()
     {
-        foreach (byte vk in new byte[] { 0x10, 0x11, 0x12, 0x5B, 0x5C, 0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5 })
+        // D'abord tout ce qui est encore enfoncé — AltGr compris, et les
+        // touches ordinaires dont le relâchement s'est perdu.
+        KeyValuePair<byte, bool>[] stillDown;
+        lock (_keysLock) stillDown = _keysDown.ToArray();
+        foreach (var (vk, extended) in stillDown)
+            SendKey(vk, extended ? KeyAction.ExtendedUp : KeyAction.Up);
+
+        // Puis les modificateurs, par précaution, sous chacune des formes que
+        // l'agent peut avoir enregistrées : Maj (et Maj droite), Ctrl et Alt
+        // gauches puis droits (étendus), Windows gauche et droite.
+        foreach (byte vk in new byte[] { 0x10, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0x5B, 0x5C })
             SendKey(vk, KeyAction.Up);
     }
 
