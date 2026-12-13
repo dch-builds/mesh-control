@@ -110,8 +110,13 @@
                                  Pas non plus sur le TabPanel : le parent logique
                                  d'un onglet est le TabControl, la valeur
                                  n'atteindrait pas les onglets. -->
+                            <!-- Info-bulle posée ici, pas sur l'onglet : le contenu de
+                                 l'onglet (la session) l'aurait sinon montrée au survol
+                                 de l'image du bureau. -->
                             <Grid Margin="2,0,0,0"
-                                  shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                                  shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                                  ToolTip="{Binding (ui:SessionsWindow.TabTip),
+                                            RelativeSource={RelativeSource TemplatedParent}}">
                                 <Border x:Name="Bd" CornerRadius="7"
                                         Background="Transparent" Padding="11,6,6,6">
                                     <StackPanel Orientation="Horizontal">

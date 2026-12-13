@@ -68,10 +68,10 @@ public partial class SessionsWindow : ChromeWindow
         {
             Header = title,
             Content = content,
-            ToolTip = string.Format(Strings.Sessions_TabTip, title),
             Tag = glyph,     // affiché devant le titre par le modèle d'onglet
             ContextMenu = new ContextMenu(),
         };
+        SetTabTip(tab, string.Format(Strings.Sessions_TabTip, title));
         tab.ContextMenuOpening += sessions.Tab_ContextMenuOpening;
 
         sessions._hosts[tab] = sessionWindow;
@@ -283,6 +283,17 @@ public partial class SessionsWindow : ChromeWindow
 
     public static bool GetIsMarked(DependencyObject element) => (bool)element.GetValue(IsMarkedProperty);
     public static void SetIsMarked(DependencyObject element, bool value) => element.SetValue(IsMarkedProperty, value);
+
+    /// <summary>
+    /// Info-bulle de l'onglet, montrée par son modèle. Pas TabItem.ToolTip :
+    /// le contenu de l'onglet en hérite, et le survol du bureau distant
+    /// l'afficherait.
+    /// </summary>
+    public static readonly DependencyProperty TabTipProperty = DependencyProperty.RegisterAttached(
+        "TabTip", typeof(string), typeof(SessionsWindow), new PropertyMetadata(null));
+
+    public static string? GetTabTip(DependencyObject element) => (string?)element.GetValue(TabTipProperty);
+    public static void SetTabTip(DependencyObject element, string? value) => element.SetValue(TabTipProperty, value);
 
     /// <summary>Onglets sélectionnés ensemble, l'onglet affiché compris.</summary>
     private readonly HashSet<TabItem> _marked = new();
