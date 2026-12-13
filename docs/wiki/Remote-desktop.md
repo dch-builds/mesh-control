@@ -120,6 +120,8 @@ reminder shows for a few seconds. Esc is not used: the key stays available for
 the machine.
 
 Move the mouse to the very top of the screen: a floating bar slides down.
+On macOS, the system menu bar also slides down there, so the floating bar
+appears a little lower, below it: move the mouse down to reach it.
 
 ![Full screen floating bar, with numbered items](images/en/remote-desktop-fullscreen.png)
 

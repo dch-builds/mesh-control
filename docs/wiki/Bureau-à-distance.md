@@ -142,6 +142,10 @@ Portez la souris tout en haut de l'écran : une barre flottante descend.
 La barre remonte quand la souris s'en éloigne. Pour revenir en fenêtre, vous
 pouvez aussi faire Ctrl+Maj+F.
 
+Sur macOS, la souris en haut de l'écran fait aussi descendre la barre des
+menus du système. La barre flottante s'affiche donc un peu plus bas, sous
+celle-ci : descendez la souris pour l'atteindre.
+
 ## Vue seule
 
 Pour observer une machine sans risque de clic malencontreux, cliquez sur

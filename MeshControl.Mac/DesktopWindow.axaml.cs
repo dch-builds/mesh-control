@@ -621,8 +621,27 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
     /// <summary>Hauteur, en pixels depuis le haut, de la bande qui fait apparaître la barre.</summary>
     private const double FullscreenBarTriggerHeight = 3;
 
+    /// <summary>
+    /// Sous macOS, la souris au bord haut d'une app en plein écran fait
+    /// descendre la barre des menus et la barre de titre du système, qui
+    /// recouvraient la barre flottante. Elle s'affiche donc plus bas, sous
+    /// cette zone (barre des menus d'un écran à encoche comprise).
+    /// </summary>
+    private const double MacFullscreenBarTop = 74;
+
+    /// <summary>Dernière ordonnée connue de la souris sur l'image, en plein écran.</summary>
+    private double _lastFullscreenPointerY = double.MaxValue;
+
     private void InitializeFullscreenBar()
     {
+        if (OperatingSystem.IsMacOS())
+        {
+            // Barre détachée du bord : coins arrondis et bordure tout autour.
+            FullscreenBar.Margin = new Avalonia.Thickness(0, MacFullscreenBarTop, 0, 0);
+            FullscreenBar.CornerRadius = new Avalonia.CornerRadius(10);
+            FullscreenBar.BorderThickness = new Avalonia.Thickness(1);
+        }
+
         _fullscreenBarHideTimer.Tick += (_, _) =>
         {
             _fullscreenBarHideTimer.Stop();
@@ -652,6 +671,7 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
 
     private void ScreenHost_PointerMoved(object? sender, PointerEventArgs e)
     {
+        _lastFullscreenPointerY = e.GetPosition(ScreenHost).Y;
         if (_docked || Host.WindowState != WindowState.FullScreen || FullscreenBar.IsVisible) return;
         // Pas pendant un glisser : la barre s'ouvrirait sous une sélection qui remonte.
         if (_buttonsDown.Count > 0) return;
@@ -674,6 +694,14 @@ public partial class DesktopWindow : ChromeWindow, ISessionWindow
     {
         var shortcutsOpen = ((MenuFlyout)BarShortcutsButton.Flyout!).IsOpen;
         if (FullscreenBar.IsPointerOver || shortcutsOpen) return;
+        // Sous macOS, la souris descend vers la barre en traversant la barre des
+        // menus du système, qui ne nous transmet rien : la dernière position
+        // connue reste au-dessus de la barre. On attend qu'elle l'ait rejointe.
+        if (OperatingSystem.IsMacOS() && _lastFullscreenPointerY < MacFullscreenBarTop)
+        {
+            RestartFullscreenBarHideTimer();
+            return;
+        }
         HideFullscreenBar();
     }
 
