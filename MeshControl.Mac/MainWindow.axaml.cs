@@ -36,13 +36,28 @@ public partial class MainWindow : ChromeWindow
     private readonly List<TerminalWindow> _terminals = new();
     private readonly List<FilesWindow> _filesWindows = new();
 
-    /// <summary>Ferme toutes les sessions ouvertes (bureau, terminal, fichiers) : elles reposent sur la liaison.</summary>
+    /// <summary>
+    /// Ferme toutes les sessions ouvertes (bureau, terminal, fichiers) et les
+    /// outils d'une machine (processus, partage, informations, envoi) : ils
+    /// reposent sur la liaison.
+    /// </summary>
     private void CloseSessions()
     {
         foreach (var window in _desktops.ToList()) window.Close();
         foreach (var window in _terminals.ToList()) window.Close();
         foreach (var window in _filesWindows.ToList()) window.Close();
+
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            foreach (var window in desktop.Windows
+                         .Where(w => w is ProcessWindow or ShareWindow or SystemInfoWindow or SendFilesWindow)
+                         .ToList())
+                window.Close();
+        }
     }
+
+    /// <summary>Sessions ouvertes, pour prévenir avant de les fermer.</summary>
+    private int OpenSessionCount => _desktops.Count + _terminals.Count + _filesWindows.Count;
 
     /// <summary>Touche de commande : Cmd sur Mac, Ctrl ailleurs.</summary>
     private static readonly KeyModifiers CommandKey =
@@ -89,31 +104,7 @@ public partial class MainWindow : ChromeWindow
         if (Settings.CheckForUpdates) _ = CheckForUpdatesAsync(manual: false);
     }
 
-    private void Start()
-    {
-        if (string.IsNullOrWhiteSpace(Settings.Host))
-        {
-            ShowServer(firstRun: true);
-            return;
-        }
-
-        var saved = Settings.RememberPassword
-            ? Keychain.Read(PasswordAccount(Settings.Host, Settings.Username))
-            : null;
-        // Un jeton de connexion suffit à ouvrir la session, même sans mot de passe mémorisé.
-        var hasToken = !string.IsNullOrEmpty(Settings.Username)
-                       && StoredLoginToken(Settings.Host, Settings.Username) is not null;
-        if (hasToken && string.IsNullOrEmpty(saved)) saved = "";
-        if ((!string.IsNullOrEmpty(saved) || hasToken) && !string.IsNullOrEmpty(Settings.Username))
-        {
-            // Identifiants mémorisés : connexion directe, comme sous Windows.
-            _ = ConnectAsync(Settings.Username, saved ?? "", token: null, automatic: true);
-        }
-        else
-        {
-            ShowLogin();
-        }
-    }
+    private void Start() => ConnectOrShowLogin();
 
     private void ShowOnly(Control view)
     {
@@ -122,21 +113,17 @@ public partial class MainWindow : ChromeWindow
         RefreshButton.IsVisible = view == DevicesPanel;
     }
 
-    private void ShowServer(bool firstRun)
-    {
-        ServerTitle.Text = firstRun ? Strings.Login_Welcome : Strings.App_ChangeServer;
-        ServerHostBox.Text = Settings.Host;
-        ServerSelfSignedCheck.IsChecked = Settings.AllowSelfSigned;
-        ServerStatusText.Text = "";
-        ServerContinueButton.IsEnabled = true;
-        ShowOnly(ServerPanel);
-        SetHeader(null, null, HeaderStatus.Idle);
-        ServerHostBox.Focus();
-    }
-
     private void ShowLogin()
     {
-        LoginServerLabel.Text = Settings.Host;
+        // Aucun serveur (premier lancement, dernier serveur retiré) : on
+        // commence par en demander un.
+        if (string.IsNullOrWhiteSpace(Settings.Host))
+        {
+            ShowServerSetup();
+            return;
+        }
+
+        LoginServerLabel.Text = ActiveServerLabel;
         UserBox.Text = Settings.Username;
         RememberCheck.IsChecked = Settings.RememberPassword;
         ConnectButton.IsEnabled = true;
@@ -198,9 +185,17 @@ public partial class MainWindow : ChromeWindow
     /// <summary>Le serveur en gras, puis le compte ou l'état en retrait, et le point d'état.</summary>
     private void SetHeader(string? host, string? detail, HeaderStatus status = HeaderStatus.Unchanged)
     {
+        // Le serveur actif s'affiche sous le nom que l'utilisateur lui a donné.
+        var label = string.IsNullOrEmpty(host) ? Strings.Main_HeaderDefault
+            : string.Equals(host, Settings.Host, StringComparison.OrdinalIgnoreCase) ? ActiveServerLabel
+            : host;
+        // Rien à choisir tant qu'aucun serveur n'est enregistré (premier lancement).
+        ServerSwitchButton.IsEnabled = Settings.Servers.Count > 0;
+        ServerSwitchChevron.IsVisible = ServerSwitchButton.IsEnabled;
+
         SubtitleText.Inlines = new InlineCollection
         {
-            new Run(string.IsNullOrEmpty(host) ? Strings.Main_HeaderDefault : host) { FontWeight = FontWeight.SemiBold },
+            new Run(label) { FontWeight = FontWeight.SemiBold },
             new Run(string.IsNullOrEmpty(detail) ? "" : $"  ·  {detail}")
             {
                 FontSize = 15,
@@ -214,46 +209,7 @@ public partial class MainWindow : ChromeWindow
         ToolTip.SetTip(ConnectionDot, status == HeaderStatus.Connected ? Strings.App_ConnectedToServer : detail);
     }
 
-    // MARK: - Choix du serveur
-
-    private void ServerHostBox_KeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Enter) return;
-        e.Handled = true;
-        ServerContinue_Click(sender, e);
-    }
-
-    private async void ServerContinue_Click(object? sender, RoutedEventArgs e)
-    {
-        var host = (ServerHostBox.Text ?? "").Trim();
-        if (host.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) host = host[8..];
-        host = host.TrimEnd('/');
-        if (host.Length == 0)
-        {
-            ServerStatusText.Text = Strings.App_ServerAddressMissing;
-            return;
-        }
-
-        ServerContinueButton.IsEnabled = false;
-        ServerStatusText.Text = Strings.App_ServerCheckingGeneric;
-        var profile = new ServerProfile { Host = host, AllowSelfSigned = ServerSelfSignedCheck.IsChecked == true };
-        var error = await MeshServerConnection.ProbeAsync(profile);
-        ServerContinueButton.IsEnabled = true;
-        if (error is not null)
-        {
-            ServerStatusText.Text = error;
-            return;
-        }
-
-        if (!string.Equals(Settings.Host, host, StringComparison.OrdinalIgnoreCase))
-            CertificateTrust.Forget(Settings.Host);
-        Settings.Host = host;
-        Settings.AllowSelfSigned = profile.AllowSelfSigned;
-        Settings.Save();
-        ShowLogin();
-    }
-
-    private void ChangeServer_Click(object? sender, RoutedEventArgs e) => ShowServer(firstRun: false);
+    // Choix, ajout, bascule et retrait des serveurs : voir MainWindow.Servers.cs.
 
     // MARK: - Connexion
 
@@ -310,17 +266,25 @@ public partial class MainWindow : ChromeWindow
         }
         catch (MeshTwoFactorRequiredException request)
         {
-            if (_connection == connection) _connection = null;
+            // Un changement de serveur pendant la connexion l'a remplacée :
+            // son résultat ne concerne plus le serveur actif.
+            if (_connection != connection) return;
+            _connection = null;
             ShowTwoFactor(request, codeRequested: token is "**email**" or "**sms**" or "**msg**");
             return;
         }
         catch (Exception ex)
         {
-            if (_connection == connection) _connection = null;
+            if (_connection != connection) return;
+            _connection = null;
             ShowLogin();
             StatusText.Text = connection.LastError ?? ex.Message;
             return;
         }
+
+        // Même cas, connexion réussie trop tard : l'écrire dans les réglages
+        // mêlerait le compte de l'ancien serveur à ceux du nouveau.
+        if (_connection != connection) return;
 
         _password = password;
         bool remember = automatic || RememberCheck.IsChecked == true;
@@ -431,6 +395,7 @@ public partial class MainWindow : ChromeWindow
             catch (MeshTwoFactorRequiredException)
             {
                 connection.Dispose();
+                if (_connection != lost) return;   // serveur quitté entre-temps
                 DisposeConnection();
                 ShowLogin();
                 StatusText.Text = Strings.App_TwoFactorRequiredAgain;
@@ -441,6 +406,7 @@ public partial class MainWindow : ChromeWindow
                 // Compte refusé (mot de passe, IP bannie…) : comme la version
                 // Windows, ne pas insister, au risque d'un bannissement d'IP.
                 connection.Dispose();
+                if (_connection != lost) return;   // serveur quitté entre-temps
                 DisposeConnection();
                 ShowLogin();
                 StatusText.Text = ex.Message;
@@ -2118,7 +2084,7 @@ public partial class MainWindow : ChromeWindow
 
     private void OpenSettings()
     {
-        SettingsSubtitle.Text = Settings.Host;
+        SettingsSubtitle.Text = ActiveServerLabel;
         DefaultQualityCombo.SelectedIndex = Math.Max(0, Array.IndexOf(QualityTags, Settings.DesktopQuality));
         DefaultFrameRateCombo.SelectedIndex = Math.Max(0, Array.IndexOf(FrameRates,
             Desktop.DesktopSession.NearestFrameRate(Settings.DesktopFrameRate)));
@@ -2134,6 +2100,7 @@ public partial class MainWindow : ChromeWindow
         StartMinimizedCheck.IsChecked = Settings.StartMinimized;
         CheckUpdatesCheck.IsChecked = Settings.CheckForUpdates;
         StartupWarning.IsVisible = false;
+        ServerNameBox.Text = ServerCatalog.Active(Settings)?.DisplayName ?? "";
         HostBox.Text = Settings.Host;
         SelfSignedCheck.IsChecked = Settings.AllowSelfSigned;
         RememberSettingCheck.IsChecked = Settings.RememberPassword;
@@ -2199,6 +2166,20 @@ public partial class MainWindow : ChromeWindow
 
     private void SaveSettings_Click(object? sender, RoutedEventArgs e)
     {
+        var host = (HostBox.Text ?? "").Trim();
+        if (host.Length > 0) host = ServerCatalog.CanonicalHost(host);
+
+        // Deux fiches pour un même serveur se disputeraient son compte et ses
+        // secrets : on renvoie vers la fiche existante.
+        if (host.Length > 0
+            && ServerCatalog.FindByHost(Settings, host) is { } other
+            && other.Id != Settings.ActiveServerId)
+        {
+            SettingsFeedback.Text = Strings.Servers_AlreadySaved;
+            HostBox.Focus();
+            return;
+        }
+
         if (DefaultQualityCombo.SelectedIndex >= 0) Settings.DesktopQuality = QualityTags[DefaultQualityCombo.SelectedIndex];
         if (DefaultFrameRateCombo.SelectedIndex >= 0) Settings.DesktopFrameRate = FrameRates[DefaultFrameRateCombo.SelectedIndex];
         if (DensityCombo.SelectedIndex >= 0) Settings.ListDensity = DensityCombo.SelectedIndex;
@@ -2218,7 +2199,6 @@ public partial class MainWindow : ChromeWindow
         Settings.RememberPassword = RememberSettingCheck.IsChecked == true;
         if (!Settings.RememberPassword) Keychain.Delete(PasswordAccount(Settings.Host, Settings.Username));
 
-        var host = (HostBox.Text ?? "").Trim().TrimEnd('/');
         bool serverChanged = !string.Equals(host, Settings.Host, StringComparison.OrdinalIgnoreCase)
                              || (SelfSignedCheck.IsChecked == true) != Settings.AllowSelfSigned;
         if (serverChanged && host.Length > 0)
@@ -2227,7 +2207,15 @@ public partial class MainWindow : ChromeWindow
             Settings.Host = host;
             Settings.AllowSelfSigned = SelfSignedCheck.IsChecked == true;
         }
+
+        // Nom affiché : porté par la fiche du serveur, créée au besoin.
+        ServerCatalog.SyncActive(Settings);
+        if (ServerCatalog.Active(Settings) is { } active)
+            active.DisplayName = (ServerNameBox.Text ?? "").Trim();
+
         Settings.Save();
+        SetHeader(Settings.Host, _connection?.UserInfo?.Name);
+        RefreshTrayServers();
         Palette.ApplyDensity(Application.Current!, Settings.ListDensity);
         ApplyColumnsPadding();
         CloseSettings();

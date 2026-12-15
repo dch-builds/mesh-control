@@ -11,8 +11,19 @@ namespace MeshControl.Mac;
 /// Emplacement : ~/Library/Application Support/Mesh Control/settings-mac.json
 /// (sous Windows, pendant le développement : %LOCALAPPDATA%\Mesh Control\).
 /// </summary>
-public sealed class MacSettings : ICertificatePinStore
+public sealed class MacSettings : ICertificatePinStore, IServerCatalogSettings
 {
+    /// <summary>
+    /// Serveurs enregistrés. Les champs à plat (adresse, compte, favoris,
+    /// dossiers) sont ceux du serveur actif ; sa fiche en est la copie (voir
+    /// Core/SavedServer.cs). Les secrets restent au Trousseau, sous une clé
+    /// « compte@serveur » : chaque serveur y a déjà les siens.
+    /// </summary>
+    public List<SavedServer> Servers { get; set; } = new();
+
+    /// <summary>Fiche du serveur actif dans <see cref="Servers"/>.</summary>
+    public Guid? ActiveServerId { get; set; }
+
     public string Host { get; set; } = "";
     public string Username { get; set; } = "";
     public bool AllowSelfSigned { get; set; }
@@ -133,7 +144,13 @@ public sealed class MacSettings : ICertificatePinStore
         try
         {
             if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<MacSettings>(File.ReadAllText(FilePath)) ?? new();
+            {
+                var settings = JsonSerializer.Deserialize<MacSettings>(File.ReadAllText(FilePath)) ?? new();
+                // Réglages d'une version à serveur unique : celui-ci devient la
+                // première fiche de la liste.
+                ServerCatalog.Migrate(settings);
+                return settings;
+            }
         }
         catch (Exception ex)
         {
@@ -147,6 +164,8 @@ public sealed class MacSettings : ICertificatePinStore
     {
         try
         {
+            // La fiche du serveur actif suit ses champs à plat.
+            ServerCatalog.SyncActive(this);
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
             var temp = FilePath + ".tmp";
             File.WriteAllText(temp, JsonSerializer.Serialize(this, JsonOptions));
@@ -156,6 +175,38 @@ public sealed class MacSettings : ICertificatePinStore
         {
             Log.Warning($"Enregistrement des réglages impossible : {ex.Message}", "Réglages");
         }
+    }
+
+    // MARK: - Serveurs enregistrés
+
+    /// <summary>Range l'état du serveur actif dans sa fiche (listes copiées).</summary>
+    public void CaptureServer(SavedServer target)
+    {
+        target.Host = Host;
+        target.Username = Username;
+        target.AllowSelfSigned = AllowSelfSigned;
+        target.RememberCredentials = RememberPassword;
+        target.SelectedFolder = SelectedFolder;
+        target.FavoriteNodeIds = new(FavoriteNodeIds);
+        target.RecentNodeIds = new(RecentNodeIds);
+        target.PinnedFolders = new(PinnedFolders);
+        target.HiddenFolders = new(HiddenFolders);
+        target.LoginTokenName = LoginTokenName;
+    }
+
+    /// <summary>Fait de la fiche donnée l'état du serveur actif.</summary>
+    public void LoadServer(SavedServer source)
+    {
+        Host = source.Host;
+        Username = source.Username;
+        AllowSelfSigned = source.AllowSelfSigned;
+        RememberPassword = source.RememberCredentials;
+        SelectedFolder = source.SelectedFolder;
+        FavoriteNodeIds = new(source.FavoriteNodeIds);
+        RecentNodeIds = new(source.RecentNodeIds);
+        PinnedFolders = new(source.PinnedFolders);
+        HiddenFolders = new(source.HiddenFolders);
+        LoginTokenName = source.LoginTokenName;
     }
 
     // MARK: - ICertificatePinStore

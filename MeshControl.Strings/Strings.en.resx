@@ -75,9 +75,6 @@ The address was copied to the clipboard.</value>
   <data name="App_ServerChecking" xml:space="preserve">
     <value>Checking {0}…</value>
   </data>
-  <data name="App_ServerCheckingGeneric" xml:space="preserve">
-    <value>Checking the server…</value>
-  </data>
   <data name="App_SettingsSaved" xml:space="preserve">
     <value>Settings saved.</value>
   </data>
@@ -2666,6 +2663,45 @@ On “{1}”. The processes will be ended without saving their work.</value>
   <data name="QuickSearch_WindowTitle" xml:space="preserve">
     <value>Quick search</value>
   </data>
+  <data name="Servers_Add" xml:space="preserve">
+    <value>Add server…</value>
+  </data>
+  <data name="Servers_AddTitle" xml:space="preserve">
+    <value>Add a server</value>
+  </data>
+  <data name="Servers_AlreadySaved" xml:space="preserve">
+    <value>This server is already saved: pick it from the server list.</value>
+  </data>
+  <data name="Servers_Menu" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Servers_Remove" xml:space="preserve">
+    <value>Remove server</value>
+  </data>
+  <data name="Servers_RemoveConfirm" xml:space="preserve">
+    <value>“{0}” will be removed from the server list. Its saved password, this computer's authorization and its favorites will be forgotten.</value>
+  </data>
+  <data name="Servers_RemoveConfirmTitle" xml:space="preserve">
+    <value>Remove this server?</value>
+  </data>
+  <data name="Servers_Removed" xml:space="preserve">
+    <value>“{0}” was removed from the list.</value>
+  </data>
+  <data name="Servers_RemoveSessionsNote" xml:space="preserve">
+    <value>Open sessions will be closed.</value>
+  </data>
+  <data name="Servers_RemoveTokenNote" xml:space="preserve">
+    <value>This computer's login token will still have to be revoked from “My Account” on the server.</value>
+  </data>
+  <data name="Servers_SwitchConfirm_One" xml:space="preserve">
+    <value>Switch to “{0}”? The open session will be closed.</value>
+  </data>
+  <data name="Servers_SwitchConfirm_Other" xml:space="preserve">
+    <value>Switch to “{0}”? The {1} open sessions will be closed.</value>
+  </data>
+  <data name="Servers_SwitchConfirmTitle" xml:space="preserve">
+    <value>Switch server?</value>
+  </data>
   <data name="Sessions_CloseOtherTabs" xml:space="preserve">
     <value>Close other tabs</value>
   </data>
@@ -2989,6 +3025,12 @@ Start the application again manually.</value>
   </data>
   <data name="Settings_ServerChanged" xml:space="preserve">
     <value>The server has changed: sign in again.</value>
+  </data>
+  <data name="Settings_ServerName" xml:space="preserve">
+    <value>Display name</value>
+  </data>
+  <data name="Settings_ServerNameHint" xml:space="preserve">
+    <value>Optional. Shown instead of the address in the header and the server list.</value>
   </data>
   <data name="Settings_SignedInAs" xml:space="preserve">
     <value>Signed in as “{0}”</value>

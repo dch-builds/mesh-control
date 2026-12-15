@@ -27,6 +27,12 @@ public sealed class TrayIcon : IDisposable
     /// <summary>Clic sur la dernière bulle de notification affichée.</summary>
     public event Action? BalloonClicked;
 
+    /// <summary>
+    /// Entrées du sous-menu « Serveurs », demandées à chaque ouverture du menu
+    /// pour suivre la liste et le serveur actif. Liste vide : sous-menu masqué.
+    /// </summary>
+    public Func<IReadOnlyList<object>>? ServerItemsProvider { get; set; }
+
     /// <summary>Identifiant de notre icône auprès du shell (arbitraire mais stable).</summary>
     private const int IconId = 1;
 
@@ -35,6 +41,7 @@ public sealed class TrayIcon : IDisposable
 
     private readonly HwndSource _window;
     private readonly ContextMenu _menu;
+    private MenuItem? _serversItem;
     private IntPtr _iconHandle;
     private string _tooltip = "Mesh Control";
     private bool _added;
@@ -89,6 +96,10 @@ public sealed class TrayIcon : IDisposable
         search.Click += (_, _) => QuickSearchRequested?.Invoke();
         menu.Items.Add(search);
 
+        // Rempli à l'ouverture (voir ShowMenu).
+        _serversItem = new MenuItem { Header = Strings.Servers_Menu, Visibility = Visibility.Collapsed };
+        menu.Items.Add(_serversItem);
+
         menu.Items.Add(new Separator());
 
         var exit = new MenuItem { Header = Strings.Tray_Quit };
@@ -105,8 +116,18 @@ public sealed class TrayIcon : IDisposable
         // à l'extérieur.
         NativeMethods.SetForegroundWindow(_window.Handle);
 
+        RefreshServerItems();
         _menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
         _menu.IsOpen = true;
+    }
+
+    private void RefreshServerItems()
+    {
+        if (_serversItem is null) return;
+        _serversItem.Items.Clear();
+        var items = ServerItemsProvider?.Invoke() ?? [];
+        foreach (var item in items) _serversItem.Items.Add(item);
+        _serversItem.Visibility = items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // MARK: - Messages du shell

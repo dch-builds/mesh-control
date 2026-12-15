@@ -14,11 +14,21 @@ namespace MeshControl.Core;
 /// que par la session Windows qui l'a écrit. On ne stocke jamais de mot de passe
 /// en clair sur le disque.
 /// </summary>
-public sealed class AppSettings
+public sealed class AppSettings : IServerCatalogSettings
 {
     /// <summary>
-    /// Adresse du serveur MeshCentral. Vide tant que l'utilisateur ne l'a pas
-    /// renseignée : aucune adresse n'est présumée, celle d'une entreprise
+    /// Serveurs enregistrés. Les champs à plat qui suivent (adresse, compte,
+    /// secrets, favoris, dossiers) sont ceux du serveur actif ; sa fiche dans
+    /// cette liste en est la copie (voir Core/SavedServer.cs).
+    /// </summary>
+    public List<SavedServer> Servers { get; set; } = new();
+
+    /// <summary>Fiche du serveur actif dans <see cref="Servers"/>.</summary>
+    public Guid? ActiveServerId { get; set; }
+
+    /// <summary>
+    /// Adresse du serveur MeshCentral actif. Vide tant que l'utilisateur ne l'a
+    /// pas renseignée : aucune adresse n'est présumée, celle d'une entreprise
     /// donnée n'ayant de sens que pour elle.
     /// </summary>
     public string Host { get; set; } = "";
@@ -317,6 +327,57 @@ public sealed class AppSettings
         SaveNow();
     }
 
+    // MARK: - Serveurs enregistrés
+
+    /// <summary>
+    /// Range l'état du serveur actif dans sa fiche. Les listes sont copiées :
+    /// partagées, la fiche suivrait les modifications faites après une bascule.
+    /// </summary>
+    public void CaptureServer(SavedServer target)
+    {
+        target.Host = Host;
+        target.Username = Username;
+        target.AllowSelfSigned = AllowSelfSigned;
+        target.RememberCredentials = RememberCredentials;
+
+        target.SelectedFolder = SelectedFolder;
+        target.FavoriteNodeIds = new(FavoriteNodeIds);
+        target.RecentNodeIds = new(RecentNodeIds);
+        target.CollapsedGroups = new(CollapsedGroups);
+        target.PinnedFolders = new(PinnedFolders);
+        target.HiddenFolders = new(HiddenFolders);
+
+        target.ProtectedPassword = ProtectedPassword;
+        target.ProtectedTwoFactorCookie = ProtectedTwoFactorCookie;
+        target.TwoFactorCookieExpiry = TwoFactorCookieExpiry;
+        target.ProtectedLoginTokenUser = ProtectedLoginTokenUser;
+        target.ProtectedLoginTokenPass = ProtectedLoginTokenPass;
+        target.LoginTokenName = LoginTokenName;
+    }
+
+    /// <summary>Fait de la fiche donnée l'état du serveur actif.</summary>
+    public void LoadServer(SavedServer source)
+    {
+        Host = source.Host;
+        Username = source.Username;
+        AllowSelfSigned = source.AllowSelfSigned;
+        RememberCredentials = source.RememberCredentials;
+
+        SelectedFolder = source.SelectedFolder;
+        FavoriteNodeIds = new(source.FavoriteNodeIds);
+        RecentNodeIds = new(source.RecentNodeIds);
+        CollapsedGroups = new(source.CollapsedGroups);
+        PinnedFolders = new(source.PinnedFolders);
+        HiddenFolders = new(source.HiddenFolders);
+
+        ProtectedPassword = source.ProtectedPassword;
+        ProtectedTwoFactorCookie = source.ProtectedTwoFactorCookie;
+        TwoFactorCookieExpiry = source.TwoFactorCookieExpiry;
+        ProtectedLoginTokenUser = source.ProtectedLoginTokenUser;
+        ProtectedLoginTokenPass = source.ProtectedLoginTokenPass;
+        LoginTokenName = source.LoginTokenName;
+    }
+
     // MARK: - Persistance
 
     private static string SettingsPath
@@ -335,7 +396,11 @@ public sealed class AppSettings
         {
             if (!File.Exists(SettingsPath)) return new AppSettings();
             var json = File.ReadAllText(SettingsPath);
-            return JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
+            var settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
+            // Réglages d'une version à serveur unique : celui-ci devient la
+            // première fiche de la liste.
+            ServerCatalog.Migrate(settings);
+            return settings;
         }
         catch
         {
@@ -378,7 +443,13 @@ public sealed class AppSettings
     public void Save()
     {
         string json;
-        try { json = JsonSerializer.Serialize(this, SerializerOptions); }
+        try
+        {
+            // La fiche du serveur actif suit ses champs à plat : sans cela, une
+            // bascule ou un retrait de serveur repartirait d'une copie périmée.
+            ServerCatalog.SyncActive(this);
+            json = JsonSerializer.Serialize(this, SerializerOptions);
+        }
         catch { return; }
 
         lock (WriteLock)

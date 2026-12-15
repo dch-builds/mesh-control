@@ -34,6 +34,7 @@
     <Compile Include="..\Core\MeshServerConnection.cs" Link="Core\MeshServerConnection.cs" />
     <Compile Include="..\Core\MeshWebSocket.cs" Link="Core\MeshWebSocket.cs" />
     <Compile Include="..\Core\MultiSession.cs" Link="Core\MultiSession.cs" />
+    <Compile Include="..\Core\SavedServer.cs" Link="Core\SavedServer.cs" />
     <Compile Include="..\Core\ServerProfile.cs" Link="Core\ServerProfile.cs" />
     <Compile Include="..\Core\TaskExtensions.cs" Link="Core\TaskExtensions.cs" />
 

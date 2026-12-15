@@ -137,6 +137,10 @@ public partial class MainWindow : ChromeWindow
         _tray.OpenRequested += RestoreMainWindow;
         _tray.QuickSearchRequested += ShowQuickSearch;
         _tray.BalloonClicked += OnBalloonClicked;
+        // Changer de serveur sans rouvrir la fenêtre d'abord.
+        _tray.ServerItemsProvider = () => _settings.Servers.Count > 0
+            ? BuildServerMenuItems(fromTray: true)
+            : new List<object>();
         _tray.ExitRequested += () =>
         {
             _exiting = true;
@@ -224,20 +228,7 @@ public partial class MainWindow : ChromeWindow
 
         if (startHidden) HideToTray();
 
-        // Connexion automatique si des identifiants sont mémorisés : l'utilisateur
-        // n'a plus rien à ressaisir au lancement. Un jeton de connexion suffit,
-        // même sans mot de passe enregistré.
-        if (hasHost
-            && _settings.RememberCredentials
-            && !string.IsNullOrEmpty(_settings.Username)
-            && (!string.IsNullOrEmpty(_settings.Password) || _settings.HasLoginToken))
-        {
-            await ConnectAsync(_settings.Username, _settings.Password, token: null, remember: true);
-        }
-        else
-        {
-            ShowLogin();
-        }
+        await ConnectOrShowLoginAsync();
 
         // Après la connexion, pour ne pas retarder l'affichage de la liste.
         // Volontairement non attendu : une recherche lente ou en échec ne doit
@@ -248,9 +239,9 @@ public partial class MainWindow : ChromeWindow
 
     private void ApplySettingsToUi()
     {
-        LoginServerLabel.Text = _settings.Host;
+        LoginServerLabel.Text = ActiveServerLabel;
         // Sans serveur, l'en-tête garderait sinon un vide à la place du nom.
-        SetHeader(string.IsNullOrEmpty(_settings.Host) ? Strings.Main_HeaderDefault : _settings.Host, null);
+        SetHeader(string.IsNullOrEmpty(_settings.Host) ? Strings.Main_HeaderDefault : _settings.Host, ConnectedAccountName);
         UserBox.Text = _settings.Username;
         RememberCheck.IsChecked = _settings.RememberCredentials;
         ApplyFolderView();
@@ -870,106 +861,14 @@ public partial class MainWindow : ChromeWindow
         SendCodeButton.Visibility = Visibility.Collapsed;
         TokenBox.Clear();
 
-        LoginServerLabel.Text = _settings.Host;
+        LoginServerLabel.Text = ActiveServerLabel;
         ConnectButton.IsEnabled = true;
 
         if (string.IsNullOrEmpty(UserBox.Text)) UserBox.Focus();
         else PassBox.Focus();
     }
 
-    /// <summary>
-    /// Choix du serveur : premier démarrage, ou « Changer » depuis l'écran de
-    /// connexion. Plus direct que les réglages, où l'adresse se perd parmi
-    /// une vingtaine d'options qu'un nouvel utilisateur n'a pas à voir.
-    /// </summary>
-    private void ShowServerSetup()
-    {
-        bool firstRun = string.IsNullOrWhiteSpace(_settings.Host);
-        ServerTitle.Text = firstRun ? Strings.Login_Welcome : Strings.App_ChangeServer;
-        ServerHostBox.Text = _settings.Host;
-        ServerSelfSignedCheck.IsChecked = _settings.AllowSelfSigned;
-        ServerStatusText.Text = "";
-        ServerContinueButton.IsEnabled = true;
-
-        ServerPanel.Visibility = Visibility.Visible;
-        LoginPanel.Visibility = Visibility.Collapsed;
-        DevicesPanel.Visibility = Visibility.Collapsed;
-        LoadingPanel.Visibility = Visibility.Collapsed;
-        RefreshButton.Visibility = Visibility.Collapsed;
-
-        ServerHostBox.Focus();
-        ServerHostBox.SelectAll();
-    }
-
-    private void ChangeServer_Click(object sender, RoutedEventArgs e) => ShowServerSetup();
-
-    private void ServerHostBox_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter) ServerContinue_Click(sender, e);
-    }
-
-    /// <summary>
-    /// Vérifie que le serveur répond, puis l'enregistre et passe à la connexion.
-    /// </summary>
-    private async void ServerContinue_Click(object sender, RoutedEventArgs e)
-    {
-        if (!ServerContinueButton.IsEnabled) return;
-
-        var profile = new ServerProfile
-        {
-            Host = ServerHostBox.Text.Trim(),
-            AllowSelfSigned = ServerSelfSignedCheck.IsChecked == true,
-        };
-        if (profile.BaseUri is not { } uri)
-        {
-            SetServerStatus(string.IsNullOrEmpty(profile.Host)
-                ? Strings.Settings_EnterServerAddress
-                : Strings.App_ServerAddressInvalid, isError: true);
-            ServerHostBox.Focus();
-            return;
-        }
-
-        // Retenue sous sa forme canonique, nom[:port] : le schéma et la barre
-        // finale qu'on colle souvent depuis le navigateur n'ont rien à y faire.
-        profile.Host = uri.Authority;
-
-        ServerContinueButton.IsEnabled = false;
-        SetServerStatus(string.Format(Strings.App_ServerChecking, profile.Host));
-        var error = await MeshServerConnection.ProbeAsync(profile);
-        ServerContinueButton.IsEnabled = true;
-        if (error is not null)
-        {
-            SetServerStatus(error, isError: true);
-            ServerHostBox.Focus();
-            return;
-        }
-
-        // Un autre serveur, c'est un autre compte : ce qui ouvrait une session
-        // sur l'ancien n'a plus cours.
-        if (!string.Equals(profile.Host, _settings.Host, StringComparison.OrdinalIgnoreCase)
-            && !string.IsNullOrEmpty(_settings.Host))
-        {
-            _settings.ProtectedPassword = null;
-            _settings.ClearDeviceTrust();
-        }
-
-        _settings.Host = profile.Host;
-        _settings.AllowSelfSigned = profile.AllowSelfSigned;
-        _settings.SaveNow();
-        Log.Info($"Serveur choisi : {profile.Host}", "Réglages");
-
-        ApplySettingsToUi();
-        SetStatus("");
-        ShowLogin();
-    }
-
-    private void SetServerStatus(string text, bool isError = false)
-    {
-        ServerStatusText.Text = text;
-        ServerStatusText.Foreground = isError
-            ? (System.Windows.Media.Brush)FindResource("DangerBrush")
-            : (System.Windows.Media.Brush)FindResource("TextSecondaryBrush");
-    }
+    // Choix, ajout, bascule et retrait des serveurs : voir MainWindow.Servers.cs.
 
     /// <summary>
     /// Durée, en jours, pendant laquelle le serveur accepte qu'un poste soit
@@ -1152,9 +1051,15 @@ public partial class MainWindow : ChromeWindow
             AllowSelfSigned = _settings.AllowSelfSigned,
         };
 
-        _connection = new MeshServerConnection(profile);
-        _connection.StateChanged += OnStateChanged;
-        _connection.DevicesChanged += OnDevicesChanged;
+        var connection = new MeshServerConnection(profile);
+        connection.StateChanged += OnStateChanged;
+        connection.DevicesChanged += OnDevicesChanged;
+        _connection = connection;
+
+        // Un changement de serveur pendant la connexion la remplace : son
+        // résultat ne concerne plus le serveur actif, et l'écrire dans les
+        // réglages mêlerait le compte de l'ancien serveur à ceux du nouveau.
+        bool Superseded() => !ReferenceEquals(_connection, connection);
 
         // Conservés en mémoire pour la reconnexion automatique (jamais écrits sur
         // disque si l'utilisateur n'a pas coché « mémoriser »).
@@ -1164,6 +1069,7 @@ public partial class MainWindow : ChromeWindow
         // Une connexion manuelle prend le pas sur une boucle de reconnexion en
         // cours : sans cela, les deux se disputeraient la connexion.
         _reconnecting = false;
+        _reconnectGeneration++;
 
         ConnectButton.IsEnabled = false;
         ShowLoading(_settings.Host);
@@ -1178,9 +1084,9 @@ public partial class MainWindow : ChromeWindow
             var login = BuildLogin(password, token, manual);
             try
             {
-                await _connection.ConnectAsync(login);
+                await connection.ConnectAsync(login);
             }
-            catch (MeshException) when (login.LoginTokenUser is not null)
+            catch (MeshException) when (login.LoginTokenUser is not null && !Superseded())
             {
                 // Jeton révoqué ou expiré côté serveur : l'oublier et repartir
                 // des identifiants du compte, quitte à redemander un code.
@@ -1190,8 +1096,10 @@ public partial class MainWindow : ChromeWindow
                 if (string.IsNullOrEmpty(password)) throw;
 
                 login = BuildLogin(password, token, manual);
-                await _connection.ConnectAsync(login);
+                await connection.ConnectAsync(login);
             }
+
+            if (Superseded()) return;
 
             // Mémoriser (ou effacer) les identifiants selon la case cochée. Une
             // session ouverte par jeton n'apporte aucun mot de passe nouveau :
@@ -1220,14 +1128,17 @@ public partial class MainWindow : ChromeWindow
                 && TrustDeviceCheck.IsChecked == true)
             {
                 await RememberThisDeviceAsync();
+                if (Superseded()) return;
             }
 
-            SetHeader(_settings.Host, _connection.UserInfo?.Name ?? user, HeaderStatus.Connected);
-            DeviceRow.CurrentUserName = _connection.UserInfo?.Name ?? user;
+            SetHeader(_settings.Host, connection.UserInfo?.Name ?? user, HeaderStatus.Connected);
+            DeviceRow.CurrentUserName = connection.UserInfo?.Name ?? user;
             ShowDevices();
         }
         catch (MeshTwoFactorRequiredException ex)
         {
+            if (Superseded()) return;
+
             // Si un cookie mémorisé vient d'être présenté et que le serveur
             // redemande un code, c'est qu'il ne l'accepte plus : expiré, ou
             // révoqué par un changement de clé côté serveur.
@@ -1238,7 +1149,8 @@ public partial class MainWindow : ChromeWindow
         }
         catch (Exception ex)
         {
-            SetStatus(_connection?.LastError ?? ex.Message, isError: true);
+            if (Superseded()) return;
+            SetStatus(connection.LastError ?? ex.Message, isError: true);
             PassBox.Clear();
             ShowLogin();
         }
@@ -1320,6 +1232,9 @@ public partial class MainWindow : ChromeWindow
     private int _reconnectAttempt;
     private bool _reconnecting;
 
+    /// <summary>Change à chaque arrêt de la reconnexion automatique (voir ReconnectLoopAsync).</summary>
+    private int _reconnectGeneration;
+
     /// <summary>Délais entre tentatives : progressifs, pour ne pas marteler le serveur.</summary>
     private static readonly int[] RetryDelaysSeconds = [3, 5, 10, 20, 30, 60];
 
@@ -1350,6 +1265,12 @@ public partial class MainWindow : ChromeWindow
         if (_reconnecting) return;
         _reconnecting = true;
 
+        // Une déconnexion, une connexion manuelle ou un changement de serveur
+        // changent la génération : cette boucle n'a alors plus rien à rétablir,
+        // et ne doit surtout pas rouvrir la liaison au serveur quitté.
+        var generation = ++_reconnectGeneration;
+        bool Abandoned() => generation != _reconnectGeneration;
+
         try
         {
             while (true)
@@ -1360,6 +1281,7 @@ public partial class MainWindow : ChromeWindow
                 ShowReconnecting(delay);
                 Log.Info($"Reconnexion dans {delay} s (tentative {_reconnectAttempt})", "Serveur");
                 await WaitBeforeRetryAsync(delay);
+                if (Abandoned()) return;
 
                 // L'utilisateur s'est reconnecté manuellement entre-temps.
                 if (_connection?.State == ConnectionState.Connected) return;
@@ -1393,6 +1315,19 @@ public partial class MainWindow : ChromeWindow
                     // rendrait toute reconnexion automatique impossible.
                     await connection.ConnectAsync(BuildLogin(_sessionPassword ?? "", null));
 
+                    if (Abandoned())
+                    {
+                        // Liaison rétablie trop tard : on l'abandonne, sauf si
+                        // c'est l'instance que gardent encore les sessions.
+                        if (!ReferenceEquals(_connection, connection))
+                        {
+                            connection.StateChanged -= OnStateChanged;
+                            connection.DevicesChanged -= OnDevicesChanged;
+                            connection.Dispose();
+                        }
+                        return;
+                    }
+
                     // Nouvelle instance (serveur ou compte changés) : elle
                     // remplace l'ancienne une fois établie.
                     if (!ReferenceEquals(_connection, connection))
@@ -1418,6 +1353,7 @@ public partial class MainWindow : ChromeWindow
                 catch (Exception ex)
                 {
                     Log.Warning($"Tentative de reconnexion échouée : {ex.Message}", "Serveur");
+                    if (Abandoned()) return;
 
                     // L'autorisation de ce poste n'est plus valable : rendre la
                     // main à l'utilisateur pour qu'il saisisse un code.
@@ -1442,7 +1378,9 @@ public partial class MainWindow : ChromeWindow
         }
         finally
         {
-            _reconnecting = false;
+            // Une boucle abandonnée ne touche plus à l'indicateur : il peut
+            // désormais appartenir à une boucle plus récente.
+            if (!Abandoned()) _reconnecting = false;
         }
     }
 
@@ -1479,6 +1417,7 @@ public partial class MainWindow : ChromeWindow
     private void StopReconnecting()
     {
         _reconnecting = false;
+        _reconnectGeneration++;
         _sessionUser = null;
         _sessionPassword = null;
         _reconnectAttempt = 0;
@@ -1657,9 +1596,20 @@ public partial class MainWindow : ChromeWindow
     /// En-tête de la fenêtre : le serveur en gras, puis le compte ou l'état en
     /// retrait, et le point d'état de la liaison.
     /// </summary>
+    /// <summary>Compte affiché dans l'en-tête tant que la liaison est ouverte ; null sinon.</summary>
+    private string? ConnectedAccountName => _connection is { State: ConnectionState.Connected } connection
+        ? connection.UserInfo?.Name ?? _sessionUser ?? _settings.Username
+        : null;
+
     private void SetHeader(string? host, string? detail, HeaderStatus status = HeaderStatus.Unchanged)
     {
-        HeaderHostRun.Text = string.IsNullOrEmpty(host) ? Strings.Main_HeaderDefault : host;
+        // Le serveur actif s'affiche sous le nom que l'utilisateur lui a donné.
+        HeaderHostRun.Text = string.IsNullOrEmpty(host) ? Strings.Main_HeaderDefault
+            : string.Equals(host, _settings.Host, StringComparison.OrdinalIgnoreCase) ? ActiveServerLabel
+            : host;
+        // Rien à choisir tant qu'aucun serveur n'est enregistré (premier lancement).
+        ServerSwitchButton.IsEnabled = _settings.Servers.Count > 0;
+        ServerSwitchChevron.Visibility = ServerSwitchButton.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
         HeaderDetailRun.Text = string.IsNullOrEmpty(detail) ? "" : $"  ·  {detail}";
 
         if (status == HeaderStatus.Unchanged) return;

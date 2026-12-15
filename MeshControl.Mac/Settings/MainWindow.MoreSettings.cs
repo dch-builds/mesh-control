@@ -175,7 +175,12 @@ public partial class MainWindow
     {
         Keychain.Delete(TokenUserAccount(host, user));
         Keychain.Delete(TokenPassAccount(host, user));
-        App.Settings.LoginTokenName = null;
+        // Le nom du jeton vit dans la fiche de ce serveur, qui n'est plus
+        // forcément le serveur actif (bascule pendant la connexion).
+        if (string.Equals(App.Settings.Host, host, StringComparison.OrdinalIgnoreCase))
+            App.Settings.LoginTokenName = null;
+        else if (ServerCatalog.FindByHost(App.Settings, host) is { } server)
+            server.LoginTokenName = null;
         App.Settings.Save();
     }
 

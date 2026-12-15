@@ -42,13 +42,16 @@ public partial class MainWindow
         search.Click += (_, _) => ShowQuickSearch();
         var quit = new NativeMenuItem(Strings.Tray_Quit);
         quit.Click += (_, _) => Quit();
+        // Changer de serveur sans rouvrir la fenêtre d'abord (voir MainWindow.Servers.cs).
+        _trayServersItem = new NativeMenuItem(Strings.Servers_Menu) { Menu = new NativeMenu() };
 
         _tray = new TrayIcon
         {
             ToolTipText = Strings.Tray_TooltipDisconnected,
-            Menu = new NativeMenu { Items = { open, search, new NativeMenuItemSeparator(), quit } },
+            Menu = new NativeMenu { Items = { open, search, _trayServersItem, new NativeMenuItemSeparator(), quit } },
             IsVisible = true,
         };
+        RefreshTrayServers();
         try { _tray.Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://MeshControl.Mac/Assets/app.png"))); }
         catch { /* icône absente : celle par défaut */ }
         // Sous Windows, un clic sur l'icône ouvre la fenêtre ; sous macOS, il déroule le menu.

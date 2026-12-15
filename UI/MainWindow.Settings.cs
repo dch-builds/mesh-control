@@ -96,6 +96,7 @@ public partial class MainWindow
         StartupWarning.Visibility = Visibility.Collapsed;
 
         // Serveur & compte
+        ServerNameBox.Text = ServerCatalog.Active(_settings)?.DisplayName ?? "";
         HostBox.Text = _settings.Host;
         SelfSignedCheck.IsChecked = _settings.AllowSelfSigned;
         RememberSettingCheck.IsChecked = _settings.RememberCredentials;
@@ -114,7 +115,7 @@ public partial class MainWindow
             .FirstOrDefault(i => (string)i.Tag == _settings.Language) ?? LanguageCombo.Items[0];
         UpdateLanguageRestartHint();
 
-        SettingsSubtitle.Text = _settings.Host;
+        SettingsSubtitle.Text = ActiveServerLabel;
         VersionText.Text = $"Mesh Control {App.Version}";
     }
 
@@ -155,6 +156,17 @@ public partial class MainWindow
         if (string.IsNullOrEmpty(host))
         {
             ShowSettingsFeedback(Strings.Settings_EnterServerAddress, isError: true);
+            HostBox.Focus();
+            return;
+        }
+        host = ServerCatalog.CanonicalHost(host);
+
+        // Deux fiches pour un même serveur se disputeraient son compte et ses
+        // secrets : on renvoie vers la fiche existante.
+        if (ServerCatalog.FindByHost(_settings, host) is { } other
+            && other.Id != _settings.ActiveServerId)
+        {
+            ShowSettingsFeedback(Strings.Servers_AlreadySaved, isError: true);
             HostBox.Focus();
             return;
         }
@@ -229,6 +241,11 @@ public partial class MainWindow
             StartupWarning.Text = Strings.Settings_AutoStartFailed;
             StartupWarning.Visibility = Visibility.Visible;
         }
+
+        // Nom affiché : porté par la fiche du serveur, créée au besoin.
+        ServerCatalog.SyncActive(_settings);
+        if (ServerCatalog.Active(_settings) is { } active)
+            active.DisplayName = ServerNameBox.Text.Trim();
 
         // Enregistrement explicite demandé par l'utilisateur : écriture immédiate,
         // les modifications par effet de bord (favoris, dossiers) restent différées.
@@ -451,9 +468,7 @@ public partial class MainWindow
     private async void Logout_Click(object sender, RoutedEventArgs e)
     {
         // Compter les sessions actives pour prévenir avant de les interrompre.
-        var openSessions = Application.Current.Windows.OfType<Window>()
-            .Count(w => w is Desktop.DesktopWindow or Ssh.TerminalWindow
-                          or Ssh.SshWindow or Files.FilesWindow);
+        var openSessions = OpenSessionCount();
 
         // Se déconnecter efface aussi l'autorisation de ce poste : laisser un
         // jeton de connexion derrière soi reviendrait à garder un accès ouvert.
@@ -488,30 +503,10 @@ public partial class MainWindow
     {
         Log.Info($"Déconnexion de {_settings.Username}", "Serveur");
 
-        // Fermer les fenêtres de session : sans connexion, elles ne peuvent plus
-        // rien faire et afficheraient des erreurs.
-        foreach (var window in Application.Current.Windows.OfType<Window>()
-                     .Where(w => w is Desktop.DesktopWindow or Ssh.TerminalWindow
-                                   or Ssh.SshWindow or Files.FilesWindow)
-                     .ToList())
-        {
-            try { window.Close(); } catch { /* déjà en cours de fermeture */ }
-        }
-
         CloseSettings();
-
-        // Interrompre une éventuelle boucle de reconnexion automatique, sinon
-        // elle rétablirait la session que l'on vient de fermer.
-        StopReconnecting();
-
-        if (_connection is not null)
-        {
-            _connection.StateChanged -= OnStateChanged;
-            _connection.DevicesChanged -= OnDevicesChanged;
-            _connection.Disconnect();
-            _connection.Dispose();
-            _connection = null;
-        }
+        // Fenêtres de session fermées, reconnexion automatique interrompue,
+        // liaison coupée.
+        CloseConnection();
 
         // Oublier les identifiants, l'autorisation de ce poste et l'inventaire
         // du serveur.

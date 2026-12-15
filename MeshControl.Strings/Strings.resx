@@ -80,9 +80,6 @@ L'adresse a été copiée dans le presse-papiers.</value>
   <data name="App_ServerChecking" xml:space="preserve">
     <value>Vérification de {0}…</value>
   </data>
-  <data name="App_ServerCheckingGeneric" xml:space="preserve">
-    <value>Vérification du serveur…</value>
-  </data>
   <data name="App_SettingsSaved" xml:space="preserve">
     <value>Réglages enregistrés.</value>
   </data>
@@ -2671,6 +2668,45 @@ Sur « {1} ». Les processus seront terminés sans enregistrer leur travail.</va
   <data name="QuickSearch_WindowTitle" xml:space="preserve">
     <value>Recherche rapide</value>
   </data>
+  <data name="Servers_Add" xml:space="preserve">
+    <value>Ajouter un serveur…</value>
+  </data>
+  <data name="Servers_AddTitle" xml:space="preserve">
+    <value>Ajouter un serveur</value>
+  </data>
+  <data name="Servers_AlreadySaved" xml:space="preserve">
+    <value>Ce serveur est déjà enregistré : choisissez-le dans la liste des serveurs.</value>
+  </data>
+  <data name="Servers_Menu" xml:space="preserve">
+    <value>Serveurs</value>
+  </data>
+  <data name="Servers_Remove" xml:space="preserve">
+    <value>Retirer un serveur</value>
+  </data>
+  <data name="Servers_RemoveConfirm" xml:space="preserve">
+    <value>« {0} » sera retiré de la liste des serveurs. Son mot de passe mémorisé, l'autorisation de ce poste et ses favoris seront oubliés.</value>
+  </data>
+  <data name="Servers_RemoveConfirmTitle" xml:space="preserve">
+    <value>Retirer ce serveur ?</value>
+  </data>
+  <data name="Servers_Removed" xml:space="preserve">
+    <value>« {0} » a été retiré de la liste.</value>
+  </data>
+  <data name="Servers_RemoveSessionsNote" xml:space="preserve">
+    <value>Les sessions en cours seront fermées.</value>
+  </data>
+  <data name="Servers_RemoveTokenNote" xml:space="preserve">
+    <value>Le jeton de connexion de ce poste restera à révoquer depuis « Mon compte » sur le serveur.</value>
+  </data>
+  <data name="Servers_SwitchConfirm_One" xml:space="preserve">
+    <value>Passer à « {0} » ? La session en cours sera fermée.</value>
+  </data>
+  <data name="Servers_SwitchConfirm_Other" xml:space="preserve">
+    <value>Passer à « {0} » ? Les {1} sessions en cours seront fermées.</value>
+  </data>
+  <data name="Servers_SwitchConfirmTitle" xml:space="preserve">
+    <value>Changer de serveur ?</value>
+  </data>
   <data name="Sessions_CloseOtherTabs" xml:space="preserve">
     <value>Fermer les autres onglets</value>
   </data>
@@ -2994,6 +3030,12 @@ Relancez l'application à la main.</value>
   </data>
   <data name="Settings_ServerChanged" xml:space="preserve">
     <value>Le serveur a changé : reconnectez-vous.</value>
+  </data>
+  <data name="Settings_ServerName" xml:space="preserve">
+    <value>Nom affiché</value>
+  </data>
+  <data name="Settings_ServerNameHint" xml:space="preserve">
+    <value>Facultatif. Remplace l'adresse dans l'en-tête et la liste des serveurs.</value>
   </data>
   <data name="Settings_SignedInAs" xml:space="preserve">
     <value>Connecté en tant que « {0} »</value>
