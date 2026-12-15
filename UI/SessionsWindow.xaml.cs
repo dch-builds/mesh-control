@@ -362,6 +362,16 @@ public partial class SessionsWindow : ChromeWindow
     private void Tab_ContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
         if (sender is not TabItem tab || tab.ContextMenu is not { } menu) return;
+
+        // Le menu d'un TabItem vaut aussi pour son contenu : sans ce filtre, un
+        // clic droit dans le bureau distant (qui part vers la machine) ouvrait
+        // en plus « Fermer l'onglet » par-dessus. Seul l'en-tête le propose.
+        if (!IsInTabHeader(e.OriginalSource as DependencyObject, tab))
+        {
+            e.Handled = true;
+            return;
+        }
+
         menu.Items.Clear();
 
         var selection = _marked.Contains(tab) && _marked.Count > 1;
@@ -378,6 +388,25 @@ public partial class SessionsWindow : ChromeWindow
         var closeOthers = new MenuItem { Header = Strings.Sessions_CloseOtherTabs, IsEnabled = others.Count > 0 };
         closeOthers.Click += (_, _) => CloseTabs(others);
         menu.Items.Add(closeOthers);
+    }
+
+    /// <summary>
+    /// Vrai si l'élément cliqué appartient à l'en-tête de l'onglet. Le contenu
+    /// s'affiche dans le cadre du TabControl, hors de l'arbre visuel du
+    /// TabItem : on le reconnaît à ce qu'on atteint le TabControl sans passer
+    /// par l'onglet.
+    /// </summary>
+    private bool IsInTabHeader(DependencyObject? source, TabItem tab)
+    {
+        for (var current = source; current is not null;
+             current = current is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D
+                 ? System.Windows.Media.VisualTreeHelper.GetParent(current)
+                 : LogicalTreeHelper.GetParent(current))
+        {
+            if (ReferenceEquals(current, tab)) return true;
+            if (ReferenceEquals(current, Tabs)) return false;
+        }
+        return false;
     }
 
     // MARK: - Fermeture d'onglet
