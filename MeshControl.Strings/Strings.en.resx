@@ -3980,11 +3980,11 @@ Start the application again manually.</value>
   <data name="Tunnel_CloseAll" xml:space="preserve">
     <value>Close all</value>
   </data>
+  <data name="Tunnel_CloseTip" xml:space="preserve">
+    <value>Close this tunnel</value>
+  </data>
   <data name="Tunnel_CommandRefused" xml:space="preserve">
     <value>The server refused the command: {0}</value>
-  </data>
-  <data name="Tunnel_CopyAddress" xml:space="preserve">
-    <value>Copy address</value>
   </data>
   <data name="Tunnel_Destination" xml:space="preserve">
     <value>Destination</value>
@@ -4035,10 +4035,7 @@ Start the application again manually.</value>
     <value>Open tunnels</value>
   </data>
   <data name="Tunnel_ListIntro" xml:space="preserve">
-    <value>Tunnels stay open as long as the app is running, even with this window closed.</value>
-  </data>
-  <data name="Tunnel_ListTitle" xml:space="preserve">
-    <value>Tunnels</value>
+    <value>They stay open as long as Mesh Control runs.</value>
   </data>
   <data name="Tunnel_LocalPort" xml:space="preserve">
     <value>Port on this computer</value>
@@ -4051,6 +4048,9 @@ Start the application again manually.</value>
   </data>
   <data name="Tunnel_Open" xml:space="preserve">
     <value>Open the tunnel</value>
+  </data>
+  <data name="Tunnel_Opened" xml:space="preserve">
+    <value>Tunnel to {0} open: {1}</value>
   </data>
   <data name="Tunnel_Pill_One" xml:space="preserve">
     <value>{0} tunnel</value>

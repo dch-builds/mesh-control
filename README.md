@@ -252,8 +252,8 @@ guides.
 - Open a URL on the remote machine
 - Port tunnels: a port on this computer (127.0.0.1 only) leads to a port on the
   machine or on a device of its network, through the server. Windows Remote
-  Desktop (RDP), web, SSH or VNC: the right program starts by itself. When you
-  leave RDP, the session goes back to the machine's screen. Tunnels close when
+  Desktop (RDP), web, SSH or VNC: the right program starts by itself. Open
+  tunnels are managed from the pill in the header. When you leave RDP, the session goes back to the machine's screen. Tunnels close when
   you switch servers or quit the application
 - Rename a device (F2, context menu or palette): the name shown in MeshCentral
   changes for all users, the machine's network name stays the same

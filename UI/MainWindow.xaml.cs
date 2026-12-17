@@ -142,7 +142,7 @@ public partial class MainWindow : ChromeWindow
         _tray.ServerItemsProvider = () => _settings.Servers.Count > 0
             ? BuildServerMenuItems(fromTray: true)
             : new List<object>();
-        _tray.TunnelsRequested += () => TunnelsWindow.ShowShared(IsVisible ? this : null);
+        _tray.TunnelsRequested += ShowTunnelsPanel;
         _tray.ExitRequested += () =>
         {
             _exiting = true;
@@ -150,24 +150,6 @@ public partial class MainWindow : ChromeWindow
         };
         UpdateTrayTooltip();
     }
-
-    // MARK: - Tunnels
-
-    /// <summary>La pastille de l'en-tête suit le nombre de tunnels ouverts.</summary>
-    private void SetupTunnelsPill()
-    {
-        TunnelManager.Shared.Changed += () => Dispatcher.BeginInvoke(UpdateTunnelsPill);
-        UpdateTunnelsPill();
-    }
-
-    private void UpdateTunnelsPill()
-    {
-        var count = TunnelManager.Shared.Count;
-        TunnelsPillButton.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        TunnelsPillText.Text = string.Format(count == 1 ? Strings.Tunnel_Pill_One : Strings.Tunnel_Pill_Other, count);
-    }
-
-    private void TunnelsPill_Click(object sender, RoutedEventArgs e) => TunnelsWindow.ShowShared(this);
 
     private void UpdateTrayTooltip()
     {
@@ -245,7 +227,7 @@ public partial class MainWindow : ChromeWindow
         SetupHotkey();
         SetupTray();
         SetupResumeWatch();
-        SetupTunnelsPill();
+        SetupTunnels();
 
         if (startHidden) HideToTray();
 
@@ -3165,7 +3147,7 @@ public partial class MainWindow : ChromeWindow
                 break;
 
             case DeviceAction.Tunnel:
-                new TunnelWindow(_connection, node) { Owner = ActionOwner }.ShowDialog();
+                OpenTunnelDialog(node);
                 break;
 
             case DeviceAction.ToggleFavorite:

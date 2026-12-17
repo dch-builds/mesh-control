@@ -269,7 +269,8 @@ et cas concrets pas à pas.
 - Tunnels de ports : un port de ce poste (127.0.0.1 seulement) mène à un port
   de la machine ou d'un appareil de son réseau, au travers du serveur. Bureau à
   distance Windows (RDP), web, SSH ou VNC : le programme voulu se lance tout
-  seul. En quittant RDP, la session est rendue à l'écran de la machine. Les
+  seul. Les tunnels ouverts se gèrent depuis la pastille de l'en-tête. En
+  quittant RDP, la session est rendue à l'écran de la machine. Les
   tunnels se ferment au changement de serveur et en quittant l'application
 - Renommage d'un appareil (F2, menu contextuel ou palette) : le nom affiché
   dans MeshCentral change pour tous les utilisateurs, le nom réseau de la

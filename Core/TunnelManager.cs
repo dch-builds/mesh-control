@@ -45,9 +45,10 @@ public sealed class TunnelManager
 
     /// <summary>
     /// Une session a été (ou non) rendue à l'écran après RDP, avec le message à
-    /// montrer. Levé hors du thread de l'interface.
+    /// montrer et s'il s'agit d'un échec à signaler. Levé hors du thread de
+    /// l'interface.
     /// </summary>
-    public event Action<PortTunnel, string>? ConsoleRestored;
+    public event Action<PortTunnel, string, bool>? ConsoleRestored;
 
     /// <summary>
     /// Ouvre un tunnel. Le port local proposé est stable pour une même cible ;
@@ -160,12 +161,13 @@ public sealed class TunnelManager
         try
         {
             var result = await RdpConsole.RestoreAsync(tunnel.Connection, tunnel.NodeId).ConfigureAwait(false);
-            ConsoleRestored?.Invoke(tunnel, result.Message(tunnel.NodeName));
+            var failed = result.Outcome is not (RdpRestoreOutcome.Restored or RdpRestoreOutcome.NothingToRestore);
+            ConsoleRestored?.Invoke(tunnel, result.Message(tunnel.NodeName), failed);
         }
         catch (Exception ex)
         {
             Log.Warning($"RDP : retour de session non envoyé ({ex.Message})");
-            ConsoleRestored?.Invoke(tunnel, ex.Message);
+            ConsoleRestored?.Invoke(tunnel, ex.Message, true);
         }
     }
 

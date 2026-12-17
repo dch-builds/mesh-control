@@ -2,6 +2,7 @@
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:local="using:MeshControl.Mac"
                    xmlns:loc="using:MeshControl"
+                   xmlns:core="using:MeshControl.Core"
                    x:Class="MeshControl.Mac.MainWindow"
                    Title="Mesh Control"
                    Width="1240" Height="820" MinWidth="740" MinHeight="440"
@@ -54,8 +55,69 @@
                            Foreground="{DynamicResource AccentBrush}" />
                 <TextBlock x:Name="TunnelsPillText" FontSize="12" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="⌄" FontSize="12" Margin="6,-4,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
               </StackPanel>
             </Button>
+            <!-- Panneau des tunnels, déroulé sous la pastille (voir Tools/MainWindow.Tunnels.cs). -->
+            <Popup x:Name="TunnelsPopup" PlacementTarget="{Binding #TunnelsPillButton}"
+                   Placement="BottomEdgeAlignedRight" VerticalOffset="6" IsLightDismissEnabled="True"
+                   Opened="TunnelsPopup_Opened" Closed="TunnelsPopup_Closed">
+              <Border x:Name="TunnelsPanel" Width="470" Background="{DynamicResource CardBrush}" CornerRadius="10"
+                      BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="1">
+                <StackPanel>
+                  <DockPanel Margin="16,13,12,8">
+                    <Button x:Name="TunnelsCloseAllButton" DockPanel.Dock="Right"
+                            Content="{x:Static loc:Strings.Tunnel_CloseAll}" Classes="tool" Padding="10,4" FontSize="11.5"
+                            Foreground="{DynamicResource DangerBrush}" Click="TunnelsCloseAll_Click" />
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{x:Static loc:Strings.Tunnel_ListHeader}" FontSize="13.5" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="{x:Static loc:Strings.Tunnel_ListIntro}" Classes="caption" Margin="0,2,0,0" />
+                    </StackPanel>
+                  </DockPanel>
+                  <Border Height="1" Background="{DynamicResource SeparatorBrush}" />
+                  <TextBlock x:Name="TunnelsEmptyText" Text="{x:Static loc:Strings.Tunnel_ListEmpty}" Classes="caption"
+                             TextWrapping="Wrap" Margin="16,12" IsVisible="False" />
+                  <ScrollViewer MaxHeight="340" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="TunnelList" Margin="0,4,0,6">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="core:TunnelRow">
+                          <Grid ColumnDefinitions="*,Auto" Margin="16,8,12,8">
+                            <StackPanel Margin="0,0,10,0">
+                              <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" />
+                              <TextBlock Text="{Binding Route}" FontSize="11.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                                         FontFamily="Cascadia Mono, Consolas, Menlo, monospace"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" />
+                              <TextBlock Classes="caption" Margin="0,2,0,0">
+                                <Run Text="{Binding Status}" /><Run Text="   " /><Run Text="{Binding Traffic}" />
+                              </TextBlock>
+                              <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Classes="caption"
+                                         Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                              <Button Content="{x:Static loc:Strings.Tunnel_Launch}" Classes="tool" Padding="9,3" FontSize="11"
+                                      Margin="0,0,5,0" IsVisible="{Binding CanLaunch}" Click="TunnelLaunch_Click" />
+                              <Button Content="{x:Static loc:Strings.Tunnel_RestoreNow}" Classes="tool" Padding="9,3" FontSize="11"
+                                      Margin="0,0,5,0" IsVisible="{Binding CanRestoreConsole}"
+                                      ToolTip.Tip="{x:Static loc:Strings.Tunnel_RestoreNowTip}" Click="TunnelRestore_Click" />
+                              <Button Content="{x:Static loc:Strings.Common_Copy}" Classes="tool" Padding="9,3" FontSize="11"
+                                      Margin="0,0,5,0" ToolTip.Tip="{Binding Tunnel.LocalAddress}" Click="TunnelCopy_Click" />
+                              <Button Content="✕" Classes="tool" Padding="8,3" FontSize="11"
+                                      Foreground="{DynamicResource DangerBrush}"
+                                      ToolTip.Tip="{x:Static loc:Strings.Tunnel_CloseTip}"
+                                      AutomationProperties.Name="{x:Static loc:Strings.Tunnel_CloseTip}"
+                                      Click="TunnelClose_Click" />
+                            </StackPanel>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </StackPanel>
+              </Border>
+            </Popup>
             <Button x:Name="RefreshButton" Classes="tool" Content="{x:Static loc:Strings.Common_Refresh}" Click="RefreshButton_Click"
                     IsVisible="False" Margin="0,0,8,0" />
             <Button x:Name="SettingsButton" Classes="tool" Click="SettingsButton_Click"

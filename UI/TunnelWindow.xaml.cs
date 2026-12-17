@@ -6,13 +6,19 @@ namespace MeshControl.UI;
 /// <summary>
 /// Ouvre un tunnel vers une machine : service (RDP, page web, SSH…),
 /// destination (la machine ou un appareil de son réseau) et ports. Le tunnel
-/// ouvert rejoint la liste commune (<see cref="TunnelsWindow"/>).
+/// ouvert apparaît sous la pastille de l'en-tête de la fenêtre principale.
 /// </summary>
 public partial class TunnelWindow : ChromeWindow
 {
     private readonly MeshServerConnection _connection;
     private readonly MeshNode _node;
     private readonly bool _isWindows;
+
+    /// <summary>Tunnel ouvert, ou null si la boîte a été annulée.</summary>
+    public PortTunnel? Result { get; private set; }
+
+    /// <summary>Le programme associé doit être lancé (case cochée).</summary>
+    public bool LaunchRequested { get; private set; }
 
     public TunnelWindow(MeshServerConnection connection, MeshNode node)
     {
@@ -133,13 +139,9 @@ public partial class TunnelWindow : ChromeWindow
             return;
         }
 
-        string? notice = null;
-        if (LaunchCheck.Visibility == Visibility.Visible && LaunchCheck.IsChecked == true)
-            notice = TunnelsWindow.Launch(tunnel);
-
-        var owner = Owner;
+        Result = tunnel;
+        LaunchRequested = LaunchCheck.Visibility == Visibility.Visible && LaunchCheck.IsChecked == true;
         Close();
-        TunnelsWindow.ShowShared(owner, notice);
     }
 
     internal static bool TryReadPort(string text, out int port)

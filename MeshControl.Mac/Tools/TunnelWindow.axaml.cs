@@ -6,8 +6,8 @@ namespace MeshControl.Mac;
 
 /// <summary>
 /// Ouvre un tunnel vers une machine (portage de UI/TunnelWindow.xaml.cs) :
-/// service, destination et ports. Le tunnel ouvert rejoint la liste commune
-/// (<see cref="TunnelsWindow"/>).
+/// service, destination et ports. Le tunnel ouvert apparaît sous la pastille
+/// de l'en-tête de la fenêtre principale.
 /// </summary>
 public partial class TunnelWindow : ChromeWindow
 {
@@ -15,8 +15,11 @@ public partial class TunnelWindow : ChromeWindow
     private readonly MeshNode _node;
     private readonly bool _isWindows;
 
-    /// <summary>Tunnel ouvert, et message à montrer dans la liste (lancement impossible…).</summary>
-    public (PortTunnel Tunnel, string? Notice)? Result { get; private set; }
+    /// <summary>Tunnel ouvert, ou null si la boîte a été annulée.</summary>
+    public PortTunnel? Result { get; private set; }
+
+    /// <summary>Le programme associé doit être lancé (case cochée).</summary>
+    public bool LaunchRequested { get; private set; }
 
     public TunnelWindow(MeshServerConnection connection, MeshNode node)
     {
@@ -75,7 +78,7 @@ public partial class TunnelWindow : ChromeWindow
         RdpPanel.IsVisible = Preset.Kind == TunnelKind.Rdp && _isWindows && !TargetsNetwork;
     }
 
-    private async void Open_Click(object? sender, RoutedEventArgs e)
+    private void Open_Click(object? sender, RoutedEventArgs e)
     {
         HideError();
 
@@ -138,12 +141,8 @@ public partial class TunnelWindow : ChromeWindow
             return;
         }
 
-        OpenButton.IsEnabled = false;
-        string? notice = null;
-        if (LaunchCheck.IsVisible && LaunchCheck.IsChecked == true)
-            notice = await TunnelsWindow.LaunchAsync(tunnel, this);
-
-        Result = (tunnel, notice);
+        Result = tunnel;
+        LaunchRequested = LaunchCheck.IsVisible && LaunchCheck.IsChecked == true;
         Close();
     }
 

@@ -3985,11 +3985,11 @@ Relancez l'application à la main.</value>
   <data name="Tunnel_CloseAll" xml:space="preserve">
     <value>Tout fermer</value>
   </data>
+  <data name="Tunnel_CloseTip" xml:space="preserve">
+    <value>Fermer ce tunnel</value>
+  </data>
   <data name="Tunnel_CommandRefused" xml:space="preserve">
     <value>Le serveur a refusé la commande : {0}</value>
-  </data>
-  <data name="Tunnel_CopyAddress" xml:space="preserve">
-    <value>Copier l'adresse</value>
   </data>
   <data name="Tunnel_Destination" xml:space="preserve">
     <value>Destination</value>
@@ -4040,10 +4040,7 @@ Relancez l'application à la main.</value>
     <value>Tunnels ouverts</value>
   </data>
   <data name="Tunnel_ListIntro" xml:space="preserve">
-    <value>Les tunnels restent ouverts tant que l'application tourne, même cette fenêtre fermée.</value>
-  </data>
-  <data name="Tunnel_ListTitle" xml:space="preserve">
-    <value>Tunnels</value>
+    <value>Ils restent ouverts tant que Mesh Control tourne.</value>
   </data>
   <data name="Tunnel_LocalPort" xml:space="preserve">
     <value>Port sur ce poste</value>
@@ -4056,6 +4053,9 @@ Relancez l'application à la main.</value>
   </data>
   <data name="Tunnel_Open" xml:space="preserve">
     <value>Ouvrir le tunnel</value>
+  </data>
+  <data name="Tunnel_Opened" xml:space="preserve">
+    <value>Tunnel vers {0} ouvert : {1}</value>
   </data>
   <data name="Tunnel_Pill_One" xml:space="preserve">
     <value>{0} tunnel</value>
