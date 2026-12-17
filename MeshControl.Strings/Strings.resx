@@ -4103,7 +4103,7 @@ Relancez l'application à la main.</value>
     <value>Retour de la session à l'écran de {0}…</value>
   </data>
   <data name="Tunnel_RestoreSent" xml:space="preserve">
-    <value>Demande envoyée à {0}, sans réponse de la machine pour l'instant.</value>
+    <value>Demande envoyée à {0}, sans réponse de la machine. Son agent exécute peut-être encore une autre commande (un PowerShell bloqué, par exemple) : arrêtez ce processus depuis « Processus… », ou redémarrez l'agent.</value>
   </data>
   <data name="Tunnel_RestoreSeveral" xml:space="preserve">
     <value>Plusieurs sessions sont ouvertes sur {0} : aucune n'a été renvoyée à l'écran.</value>
