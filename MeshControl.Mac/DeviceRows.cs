@@ -261,6 +261,13 @@ public sealed class DeviceRow : INotifyPropertyChanged
     /// <summary>Copie affichée en tête de la recherche rapide, parmi les dernières connexions.</summary>
     public bool IsRecent { get; init; }
 
+    private bool _isPicked;
+    /// <summary>
+    /// Cochée dans la recherche rapide, pour une action sur plusieurs machines.
+    /// Propre à la palette ouverte : remis à faux à sa fermeture.
+    /// </summary>
+    public bool IsPicked { get => _isPicked; set => Set(ref _isPicked, value); }
+
     public string GroupLabel => $"📁 {RealGroupName}";
 
     /// <summary>Légende de la recherche rapide : dossier, précédé de « Récente ».</summary>

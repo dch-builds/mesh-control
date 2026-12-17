@@ -1,0 +1,6 @@
+QuickSearch_MultiShortcut	Maj+↑↓	Shift+↑↓
+QuickSearch_Picked_One	1 machine sélectionnée	1 machine selected
+QuickSearch_Picked_Other	{0} machines sélectionnées	{0} machines selected
+QuickSearch_HintPicked	{0} · Entrée ouvrir les bureaux · Tab actions groupées · Échap vider la sélection	{0} · Enter open desktops · Tab group actions · Esc clear selection
+QuickSearch_ManyDetail	Sur {0}	On {0}
+QuickSearch_NoneEligible	Aucune machine concernée	No eligible machine

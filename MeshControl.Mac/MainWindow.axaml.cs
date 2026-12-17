@@ -2006,15 +2006,21 @@ public partial class MainWindow : ChromeWindow
     private async void BulkReboot_Click(object? sender, RoutedEventArgs e) => await PowerAsync(SelectedRows, PowerActionType.Reboot);
     private async void BulkPowerOff_Click(object? sender, RoutedEventArgs e) => await PowerAsync(SelectedRows, PowerActionType.PowerOff);
 
-    private void BulkFavorite_Click(object? sender, RoutedEventArgs e)
+    private void BulkFavorite_Click(object? sender, RoutedEventArgs e) => SetFavorites(SelectedRows);
+
+    /// <summary>
+    /// Ajoute ces machines aux favoris si l'une d'elles n'en est pas, les en
+    /// retire sinon : comme une case à cocher sur une sélection mêlée.
+    /// </summary>
+    private void SetFavorites(IReadOnlyList<DeviceRow> rows)
     {
-        var rows = SelectedRows;
         if (rows.Count == 0) return;
         bool add = !rows.All(r => r.IsFavorite);
         foreach (var row in rows)
         {
             if (Settings.IsFavorite(row.Node.Id) != add) Settings.ToggleFavorite(row.Node.Id);
             if (_rowsById.TryGetValue(row.Node.Id, out var original)) original.IsFavorite = add;
+            foreach (var copy in _virtualRows.Where(r => r.Node.Id == row.Node.Id)) copy.IsFavorite = add;
             row.IsFavorite = add;
         }
         Settings.Save();

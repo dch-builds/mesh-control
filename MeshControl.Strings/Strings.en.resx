@@ -2619,16 +2619,25 @@ On “{1}”. The processes will be ended without saving their work.</value>
     <value>Machine name…</value>
   </data>
   <data name="QuickSearch_HintMany" xml:space="preserve">
-    <value>{0} results · ↑↓ navigate · Enter desktop · {1} web page · Tab actions</value>
+    <value>{0} results · ↑↓ navigate · {2} several · Enter desktop · {1} web page · Tab actions</value>
   </data>
   <data name="QuickSearch_HintOne" xml:space="preserve">
     <value>1 result · Enter desktop · {0} web page · Tab other actions</value>
   </data>
+  <data name="QuickSearch_HintPicked" xml:space="preserve">
+    <value>{0} · Enter open desktops · Tab group actions · Esc clear selection</value>
+  </data>
   <data name="QuickSearch_HintRecent" xml:space="preserve">
-    <value>Recent connections first · ↑↓ navigate · Enter desktop · Tab actions</value>
+    <value>Recent connections first · ↑↓ navigate · {0} several · Enter desktop · Tab actions</value>
   </data>
   <data name="QuickSearch_MachineOffline" xml:space="preserve">
     <value>Machine offline</value>
+  </data>
+  <data name="QuickSearch_ManyDetail" xml:space="preserve">
+    <value>On {0}</value>
+  </data>
+  <data name="QuickSearch_MultiShortcut" xml:space="preserve">
+    <value>Shift+↑↓</value>
   </data>
   <data name="QuickSearch_NameCopied" xml:space="preserve">
     <value>“{0}” copied.</value>
@@ -2647,6 +2656,15 @@ On “{1}”. The processes will be ended without saving their work.</value>
   </data>
   <data name="QuickSearch_NoDevice" xml:space="preserve">
     <value>No matching machine.</value>
+  </data>
+  <data name="QuickSearch_NoneEligible" xml:space="preserve">
+    <value>No eligible machine</value>
+  </data>
+  <data name="QuickSearch_Picked_One" xml:space="preserve">
+    <value>1 machine selected</value>
+  </data>
+  <data name="QuickSearch_Picked_Other" xml:space="preserve">
+    <value>{0} machines selected</value>
   </data>
   <data name="QuickSearch_RemoveFavorite" xml:space="preserve">
     <value>Remove from favorites</value>

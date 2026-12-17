@@ -88,6 +88,12 @@
                 <Border Background="{DynamicResource SubtleFillBrush}" CornerRadius="8" />
                 <TextBlock Text="{Binding OsGlyph}" FontSize="15" Foreground="{Binding OsGlyphColor}"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <!-- Machine cochée pour une action groupée : la coche
+                     remplace le symbole du système. -->
+                <Border Background="{DynamicResource AccentBrush}" CornerRadius="8" IsVisible="{Binding IsPicked}">
+                  <TextBlock Text="✓" FontSize="15" FontWeight="Bold" Foreground="White"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
                 <Ellipse Width="10" Height="10" Fill="{Binding StatusBrush}" Stroke="{DynamicResource CardBrush}"
                          StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-1,-1" />
               </Panel>

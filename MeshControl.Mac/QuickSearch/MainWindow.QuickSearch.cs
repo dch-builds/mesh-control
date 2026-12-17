@@ -48,6 +48,7 @@ public partial class MainWindow
         _quickSearch = new QuickSearchWindow(
             _allRows,
             RunActionFromQuickSearch,
+            RunManyFromQuickSearch,
             IsActionAvailable,
             node => Settings.IsFavorite(node.Id),
             Settings.RecentNodeIds);
@@ -86,6 +87,57 @@ public partial class MainWindow
         }
 
         RunAction(node, action);
+    }
+
+    /// <summary>
+    /// Action groupée lancée depuis la palette, sur les machines qui y ont été
+    /// cochées : mêmes chemins que la barre de sélection de la liste. Les
+    /// actions qui demandent une confirmation ramènent la fenêtre principale,
+    /// comme pour une seule machine.
+    /// </summary>
+    private async void RunManyFromQuickSearch(IReadOnlyList<MeshNode> nodes, DeviceAction action)
+    {
+        if (_connection is not { } connection || nodes.Count == 0) return;
+        var rows = nodes.Select(n => _rowsById.GetValueOrDefault(n.Id)).OfType<DeviceRow>().ToList();
+
+        switch (action)
+        {
+            case DeviceAction.Desktop or DeviceAction.Terminal or DeviceAction.Files:
+                if (OpenableNodes(nodes, action).Count > MultiSession.ConfirmThreshold) RestoreMainWindow();
+                OpenMany(nodes, action);
+                break;
+            case DeviceAction.SendFiles:
+                OpenSendFiles(nodes.Where(n => IsActionAvailable(n, action)).ToList());
+                break;
+            case DeviceAction.Wake:
+                var offline = nodes.Where(n => !n.IsOnline).ToList();
+                if (offline.Count == 0) return;
+                var who = offline.Count == 1 ? Quoted(offline[0].Name) : Machines(offline.Count);
+                await RunPowerAsync(() => connection.WakeAsync(offline.Select(n => n.Id)),
+                                    string.Format(Strings.Main_WakeSignalSent, who));
+                break;
+            case DeviceAction.Reboot or DeviceAction.Sleep or DeviceAction.PowerOff:
+                RestoreMainWindow();
+                await PowerAsync(rows, action switch
+                {
+                    DeviceAction.Reboot => PowerActionType.Reboot,
+                    DeviceAction.Sleep => PowerActionType.Sleep,
+                    _ => PowerActionType.PowerOff,
+                });
+                break;
+            case DeviceAction.ToggleFavorite:
+                SetFavorites(rows);
+                break;
+            case DeviceAction.CopyName:
+                try
+                {
+                    if (Clipboard is { } clipboard)
+                        await clipboard.SetTextAsync(string.Join(Environment.NewLine, nodes.Select(n => n.Name)));
+                    ShowToast(string.Format(Strings.Device_NamesCopied, nodes.Count));
+                }
+                catch { /* presse-papiers occupé */ }
+                break;
+        }
     }
 
     /// <summary>Une action est-elle possible sur cette machine, en l'état ?</summary>

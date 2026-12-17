@@ -317,6 +317,7 @@ public partial class MainWindow : ChromeWindow
         _quickSearch = new QuickSearchWindow(
             _allRows,
             RunActionFromQuickSearch,
+            RunManyFromQuickSearch,
             IsActionAvailable,
             node => _settings.IsFavorite(node.Id),
             _settings.RecentNodeIds);
@@ -352,6 +353,17 @@ public partial class MainWindow : ChromeWindow
         }
 
         RunAction(node, action);
+    }
+
+    /// <summary>
+    /// Action groupée lancée depuis la palette, sur les machines qui y ont été
+    /// cochées : mêmes chemins que la barre de sélection de la liste.
+    /// </summary>
+    private void RunManyFromQuickSearch(IReadOnlyList<MeshNode> nodes, DeviceAction action)
+    {
+        if (_connection is null || nodes.Count == 0) return;
+        if (IsBulkAction(action)) RunBulk(nodes, action);
+        else if (IsMultiOpenAction(action)) OpenMany(nodes, action);
     }
 
     // MARK: - Vue à deux volets

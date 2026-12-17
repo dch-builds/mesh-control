@@ -163,6 +163,13 @@ public sealed class DeviceRow : INotifyPropertyChanged
     /// </summary>
     public bool IsRecent { get; init; }
 
+    private bool _isPicked;
+    /// <summary>
+    /// Cochée dans la recherche rapide, pour une action sur plusieurs machines.
+    /// Propre à la palette ouverte : remis à faux à sa fermeture.
+    /// </summary>
+    public bool IsPicked { get => _isPicked; set => Set(ref _isPicked, value); }
+
     /// <summary>Légende de la recherche rapide : dossier, précédé de « Récente ».</summary>
     public string PaletteCaption => IsRecent ? string.Format(Strings.Device_RecentCaption, GroupLabel) : GroupLabel;
 

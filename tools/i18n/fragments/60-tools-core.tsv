@@ -141,8 +141,8 @@ QuickSearch_DefaultHint	↑↓ naviguer · Entrée se connecter · Échap fermer
 QuickSearch_WebShortcut	Ctrl+Maj+W	Ctrl+Shift+W
 QuickSearch_NoDevice	Aucune machine ne correspond.	No matching machine.
 QuickSearch_HintOne	1 résultat · Entrée bureau · {0} page web · Tab autres actions	1 result · Enter desktop · {0} web page · Tab other actions
-QuickSearch_HintRecent	Dernières connexions en tête · ↑↓ naviguer · Entrée bureau · Tab actions	Recent connections first · ↑↓ navigate · Enter desktop · Tab actions
-QuickSearch_HintMany	{0} résultats · ↑↓ naviguer · Entrée bureau · {1} page web · Tab actions	{0} results · ↑↓ navigate · Enter desktop · {1} web page · Tab actions
+QuickSearch_HintRecent	Dernières connexions en tête · ↑↓ naviguer · {0} plusieurs · Entrée bureau · Tab actions	Recent connections first · ↑↓ navigate · {0} several · Enter desktop · Tab actions
+QuickSearch_HintMany	{0} résultats · ↑↓ naviguer · {2} plusieurs · Entrée bureau · {1} page web · Tab actions	{0} results · ↑↓ navigate · {2} several · Enter desktop · {1} web page · Tab actions
 QuickSearch_NoAction	Aucune action ne correspond.	No matching action.
 QuickSearch_ActionHint	{0} · Entrée exécuter · Échap ou ← revenir aux machines	{0} · Enter run · Esc or ← back to machines
 QuickSearch_AddFavorite	Ajouter aux favoris	Add to favorites

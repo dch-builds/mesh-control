@@ -81,6 +81,16 @@ public sealed record DeviceActionInfo(
     };
 
     /// <summary>
+    /// Action possible sur plusieurs machines à la fois : ouverture groupée
+    /// de sessions et actions de la barre de sélection. Sert à la recherche
+    /// rapide quand plusieurs machines y sont cochées.
+    /// </summary>
+    public bool AppliesToMany => Action is DeviceAction.Desktop or DeviceAction.Terminal
+        or DeviceAction.Files or DeviceAction.SendFiles or DeviceAction.Wake
+        or DeviceAction.Reboot or DeviceAction.Sleep or DeviceAction.PowerOff
+        or DeviceAction.ToggleFavorite or DeviceAction.CopyName;
+
+    /// <summary>
     /// Mots-clés supplémentaires pour la recherche : on veut retrouver « Bureau
     /// à distance » en tapant « rdp » ou « écran ». Ils suivent la langue de
     /// l'interface, comme les libellés qu'ils complètent.
