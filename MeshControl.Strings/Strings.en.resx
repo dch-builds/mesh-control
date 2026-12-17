@@ -1034,6 +1034,9 @@ The desktop session will resume on its own when the machine is back.</value>
   <data name="Device_ActionProcessesDetail" xml:space="preserve">
     <value>View and end processes</value>
   </data>
+  <data name="Device_ActionRdpDetail" xml:space="preserve">
+    <value>Opens the remembered RDP tunnel and starts the connection</value>
+  </data>
   <data name="Device_ActionRefused" xml:space="preserve">
     <value>Action refused: {0}</value>
   </data>
@@ -1150,6 +1153,9 @@ The desktop session will resume on its own when the machine is back.</value>
   </data>
   <data name="Device_Keywords_Processes" xml:space="preserve">
     <value>processes tasks task manager process kill end</value>
+  </data>
+  <data name="Device_Keywords_Rdp" xml:space="preserve">
+    <value>rdp mstsc tunnel remote desktop windows</value>
   </data>
   <data name="Device_Keywords_Rename" xml:space="preserve">
     <value>rename name change edit label</value>
@@ -2148,6 +2154,9 @@ Right-click to try to wake it up (Wake-on-LAN).</value>
   <data name="Main_Name" xml:space="preserve">
     <value>Name</value>
   </data>
+  <data name="Main_NewTunnelEllipsis" xml:space="preserve">
+    <value>New tunnel…</value>
+  </data>
   <data name="Main_NotifyWhenBack" xml:space="preserve">
     <value>Notify me when it is back</value>
   </data>
@@ -2240,6 +2249,9 @@ Right-click to try to wake it up (Wake-on-LAN).</value>
   </data>
   <data name="Main_TunnelEllipsis" xml:space="preserve">
     <value>Open a tunnel…</value>
+  </data>
+  <data name="Main_TunnelsMenu" xml:space="preserve">
+    <value>Tunnels</value>
   </data>
   <data name="Main_WakeOnLan" xml:space="preserve">
     <value>Wake up (Wake-on-LAN)</value>
@@ -2471,6 +2483,12 @@ On “{1}”. The processes will be ended without saving their work.</value>
   <data name="QuickCmd_DriveRoot" xml:space="preserve">
     <value>Drive root (C:\)</value>
   </data>
+  <data name="QuickCmd_EnableRdp" xml:space="preserve">
+    <value>Enable Remote Desktop (RDP)</value>
+  </data>
+  <data name="QuickCmd_EnableRdpNote" xml:space="preserve">
+    <value>In an administrator shell: allows connections and starts the service. The firewall is not changed: a Mesh Control tunnel goes through the agent, on the machine itself.</value>
+  </data>
   <data name="QuickCmd_ErrorsSinceBoot" xml:space="preserve">
     <value>Errors since startup</value>
   </data>
@@ -2695,6 +2713,35 @@ On “{1}”. The processes will be ended without saving their work.</value>
   </data>
   <data name="QuickSearch_WindowTitle" xml:space="preserve">
     <value>Quick search</value>
+  </data>
+  <data name="Rdp_AlreadyEnabled" xml:space="preserve">
+    <value>Remote Desktop is already on for {0} (port {1}): the machine did not answer for another reason. Try again in a moment.</value>
+  </data>
+  <data name="Rdp_EnableConfirmDetail" xml:space="preserve">
+    <value>{0} does not answer on the RDP port: Remote Desktop is probably turned off there.
+
+Mesh Control can turn it on (connections allowed, service started), then reconnect. The machine's firewall is not changed.</value>
+  </data>
+  <data name="Rdp_EnableConfirmTitle" xml:space="preserve">
+    <value>Enable Remote Desktop on {0}?</value>
+  </data>
+  <data name="Rdp_Enabled" xml:space="preserve">
+    <value>Remote Desktop enabled on {0}.</value>
+  </data>
+  <data name="Rdp_EnabledOtherPort" xml:space="preserve">
+    <value>Remote Desktop enabled on {0}, but it listens on port {1}: open a tunnel to that port.</value>
+  </data>
+  <data name="Rdp_EnableFailed" xml:space="preserve">
+    <value>Remote Desktop could not be enabled on {0}.</value>
+  </data>
+  <data name="Rdp_EnableNoReply" xml:space="preserve">
+    <value>No answer from {0} to enable Remote Desktop. Check that it is online and that you are allowed to open a terminal on it.</value>
+  </data>
+  <data name="Rdp_Enabling" xml:space="preserve">
+    <value>Enabling Remote Desktop on {0}…</value>
+  </data>
+  <data name="Rdp_HomeEdition" xml:space="preserve">
+    <value>{0} runs Windows Home, which does not accept Remote Desktop connections.</value>
   </data>
   <data name="Servers_Add" xml:space="preserve">
     <value>Add server…</value>
@@ -3989,6 +4036,9 @@ Start the application again manually.</value>
   <data name="Tunnel_Destination" xml:space="preserve">
     <value>Destination</value>
   </data>
+  <data name="Tunnel_ForgetTip" xml:space="preserve">
+    <value>Forget this tunnel (it stays open)</value>
+  </data>
   <data name="Tunnel_Header" xml:space="preserve">
     <value>Tunnel to {0}</value>
   </data>
@@ -4064,11 +4114,26 @@ Start the application again manually.</value>
   <data name="Tunnel_PortInUse" xml:space="preserve">
     <value>Port {0} is already in use on this computer. Choose another one, or leave the field empty.</value>
   </data>
+  <data name="Tunnel_PortLabel" xml:space="preserve">
+    <value>Port {0}</value>
+  </data>
+  <data name="Tunnel_RdpButtonTip" xml:space="preserve">
+    <value>Windows Remote Desktop (RDP), through the remembered tunnel</value>
+  </data>
   <data name="Tunnel_RdpWarning" xml:space="preserve">
     <value>On a desktop edition of Windows, an RDP connection takes the session away from the machine's screen. Remote Desktop must also be enabled on the machine.</value>
   </data>
   <data name="Tunnel_RelayFailed" xml:space="preserve">
     <value>Relay interrupted: {0}</value>
+  </data>
+  <data name="Tunnel_Remember" xml:space="preserve">
+    <value>Remember for this machine</value>
+  </data>
+  <data name="Tunnel_RememberHint" xml:space="preserve">
+    <value>It then reopens in one click, from the machine's menu.</value>
+  </data>
+  <data name="Tunnel_RememberTip" xml:space="preserve">
+    <value>Remember this tunnel for this machine</value>
   </data>
   <data name="Tunnel_RemotePort" xml:space="preserve">
     <value>Remote port</value>
@@ -4132,6 +4197,9 @@ Start the application again manually.</value>
   </data>
   <data name="Tunnel_Traffic" xml:space="preserve">
     <value>↑ {0} · ↓ {1}</value>
+  </data>
+  <data name="Tunnel_Unanswered" xml:space="preserve">
+    <value>No answer from {0} (tunnel through {1}).</value>
   </data>
   <data name="Tunnel_WindowTitle" xml:space="preserve">
     <value>Open a tunnel</value>

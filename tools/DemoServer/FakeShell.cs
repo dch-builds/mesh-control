@@ -258,11 +258,15 @@ public sealed class FakeShell
         {
             case "cls" or "clear":
                 return "\x1b[2J\x1b[H";
-            // Script de Mesh Control (retour de session RDP) : réponse d'une
-            // machine où la session 1 revient à l'écran.
+            // Scripts de Mesh Control : retour de session RDP (la session 1 revient
+            // à l'écran) ou activation du bureau à distance (réussie).
             case "powershell" or "powershell.exe" when _admin && args.Contains("-EncodedCommand", StringComparison.OrdinalIgnoreCase):
-                Console.WriteLine($"[terminal] {_node.Name} : script de Mesh Control exécuté en SYSTEM");
-                return "\x1b[32mMC-RDP:OK:1\x1b[0m\r\n" + (ps ? "" : "\r\n");
+            {
+                var enable = DecodedScript(args).Contains("-RDPON:", StringComparison.Ordinal);
+                Console.WriteLine($"[terminal] {_node.Name} : script de Mesh Control exécuté en SYSTEM"
+                                  + (enable ? " (activation du bureau à distance)" : " (retour de session)"));
+                return (enable ? "MC-RDPON:OK:3389\r\n" : "\x1b[32mMC-RDP:OK:1\x1b[0m\r\n") + (ps ? "" : "\r\n");
+            }
             case "hostname":
                 return _node.Name + "\r\n" + (ps ? "" : "\r\n");
             case "whoami":
@@ -666,4 +670,14 @@ public sealed class FakeShell
     private static string ToFsPath(string windowsPath) => windowsPath.Replace('\\', '/');
 
     private static string Trunc(string s, int n) => s.Length <= n ? s : s[..n];
+
+    /// <summary>Script passé à « powershell -EncodedCommand » (base64 d'UTF-16).</summary>
+    private static string DecodedScript(string args)
+    {
+        var parts = args.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var at = Array.FindIndex(parts, p => p.Equals("-EncodedCommand", StringComparison.OrdinalIgnoreCase));
+        if (at < 0 || at + 1 >= parts.Length) return "";
+        try { return System.Text.Encoding.Unicode.GetString(Convert.FromBase64String(parts[at + 1])); }
+        catch (FormatException) { return ""; }
+    }
 }

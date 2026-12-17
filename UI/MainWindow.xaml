@@ -141,6 +141,12 @@
                                                                Visibility="{Binding HasError, Mode=OneWay, Converter={StaticResource TunnelBoolToVisibility}}"/>
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Content="{Binding SaveGlyph, Mode=OneWay}" Style="{StaticResource ToolButton}"
+                                                            Padding="8,3" FontSize="12" Margin="0,0,5,0"
+                                                            Foreground="{StaticResource AccentBrush}"
+                                                            ToolTip="{Binding SaveTip, Mode=OneWay}"
+                                                            AutomationProperties.Name="{Binding SaveTip, Mode=OneWay}"
+                                                            Tag="{Binding}" Click="TunnelSave_Click"/>
                                                     <Button Content="{x:Static loc:Strings.Tunnel_Launch}" Style="{StaticResource ToolButton}"
                                                             Padding="9,3" FontSize="11" Margin="0,0,5,0"
                                                             Tag="{Binding}" Click="TunnelLaunch_Click"
@@ -849,6 +855,12 @@
                                                         Content="&#xF12B;" Tag="{Binding}"
                                                         CommandParameter="Files" Click="RowAction_Click"
                                                         ToolTip="{x:Static loc:Strings.Common_Files}"/>
+                                                <Button Style="{StaticResource RowActionButton}"
+                                                        Content="&#xE8AF;" Tag="{Binding}"
+                                                        CommandParameter="Rdp" Click="RowAction_Click"
+                                                        Visibility="{Binding RdpActionVisibility}"
+                                                        ToolTip="{x:Static loc:Strings.Tunnel_RdpButtonTip}"
+                                                        AutomationProperties.Name="{x:Static loc:Strings.Tunnel_RdpButtonTip}"/>
                                             </StackPanel>
                                             <Button Style="{StaticResource RowActionButton}"
                                                     Content="&#xE7E8;" Tag="{Binding}"
@@ -1001,6 +1013,12 @@
                                                         Content="&#xF12B;" Tag="{Binding}" Width="28" Height="26"
                                                         CommandParameter="Files" Click="RowAction_Click"
                                                         ToolTip="{x:Static loc:Strings.Common_Files}"/>
+                                                <Button Style="{StaticResource RowActionButton}"
+                                                        Content="&#xE8AF;" Tag="{Binding}" Width="28" Height="26"
+                                                        CommandParameter="Rdp" Click="RowAction_Click"
+                                                        Visibility="{Binding RdpActionVisibility}"
+                                                        ToolTip="{x:Static loc:Strings.Tunnel_RdpButtonTip}"
+                                                        AutomationProperties.Name="{x:Static loc:Strings.Tunnel_RdpButtonTip}"/>
                                             </StackPanel>
                                             <Button Style="{StaticResource RowActionButton}"
                                                     Content="&#xE7E8;" Tag="{Binding}" Width="28" Height="26"

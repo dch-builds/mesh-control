@@ -1039,6 +1039,9 @@ La session de bureau reprendra d'elle-même au retour de la machine.</value>
   <data name="Device_ActionProcessesDetail" xml:space="preserve">
     <value>Voir et arrêter les processus</value>
   </data>
+  <data name="Device_ActionRdpDetail" xml:space="preserve">
+    <value>Ouvre le tunnel RDP mémorisé et lance la connexion</value>
+  </data>
   <data name="Device_ActionRefused" xml:space="preserve">
     <value>Action refusée : {0}</value>
   </data>
@@ -1155,6 +1158,9 @@ La session de bureau reprendra d'elle-même au retour de la machine.</value>
   </data>
   <data name="Device_Keywords_Processes" xml:space="preserve">
     <value>processus taches tâches gestionnaire process kill</value>
+  </data>
+  <data name="Device_Keywords_Rdp" xml:space="preserve">
+    <value>rdp mstsc tunnel bureau à distance windows</value>
   </data>
   <data name="Device_Keywords_Rename" xml:space="preserve">
     <value>renommer nom changer modifier rename libelle libellé</value>
@@ -2153,6 +2159,9 @@ Utilisez le clic droit pour tenter un réveil (Wake-on-LAN).</value>
   <data name="Main_Name" xml:space="preserve">
     <value>Nom</value>
   </data>
+  <data name="Main_NewTunnelEllipsis" xml:space="preserve">
+    <value>Nouveau tunnel…</value>
+  </data>
   <data name="Main_NotifyWhenBack" xml:space="preserve">
     <value>Me prévenir à son retour</value>
   </data>
@@ -2245,6 +2254,9 @@ Utilisez le clic droit pour tenter un réveil (Wake-on-LAN).</value>
   </data>
   <data name="Main_TunnelEllipsis" xml:space="preserve">
     <value>Ouvrir un tunnel…</value>
+  </data>
+  <data name="Main_TunnelsMenu" xml:space="preserve">
+    <value>Tunnels</value>
   </data>
   <data name="Main_WakeOnLan" xml:space="preserve">
     <value>Réveiller (Wake-on-LAN)</value>
@@ -2476,6 +2488,12 @@ Sur « {1} ». Les processus seront terminés sans enregistrer leur travail.</va
   <data name="QuickCmd_DriveRoot" xml:space="preserve">
     <value>Racine du disque (C:\)</value>
   </data>
+  <data name="QuickCmd_EnableRdp" xml:space="preserve">
+    <value>Activer le bureau à distance (RDP)</value>
+  </data>
+  <data name="QuickCmd_EnableRdpNote" xml:space="preserve">
+    <value>Dans un shell administrateur : autorise les connexions et démarre le service. Le pare-feu n'est pas modifié : un tunnel de Mesh Control passe par l'agent, sur la machine même.</value>
+  </data>
   <data name="QuickCmd_ErrorsSinceBoot" xml:space="preserve">
     <value>Erreurs depuis le démarrage</value>
   </data>
@@ -2700,6 +2718,35 @@ Sur « {1} ». Les processus seront terminés sans enregistrer leur travail.</va
   </data>
   <data name="QuickSearch_WindowTitle" xml:space="preserve">
     <value>Recherche rapide</value>
+  </data>
+  <data name="Rdp_AlreadyEnabled" xml:space="preserve">
+    <value>Le bureau à distance est déjà actif sur {0} (port {1}) : la machine n'a pas répondu pour une autre raison. Réessayez dans un instant.</value>
+  </data>
+  <data name="Rdp_EnableConfirmDetail" xml:space="preserve">
+    <value>{0} ne répond pas sur le port RDP : le bureau à distance y est sans doute désactivé.
+
+Mesh Control peut l'activer (connexions autorisées, service démarré), puis relancer la connexion. Le pare-feu de la machine n'est pas modifié.</value>
+  </data>
+  <data name="Rdp_EnableConfirmTitle" xml:space="preserve">
+    <value>Activer le bureau à distance sur {0} ?</value>
+  </data>
+  <data name="Rdp_Enabled" xml:space="preserve">
+    <value>Bureau à distance activé sur {0}.</value>
+  </data>
+  <data name="Rdp_EnabledOtherPort" xml:space="preserve">
+    <value>Bureau à distance activé sur {0}, mais il écoute sur le port {1} : ouvrez un tunnel vers ce port.</value>
+  </data>
+  <data name="Rdp_EnableFailed" xml:space="preserve">
+    <value>Le bureau à distance n'a pas pu être activé sur {0}.</value>
+  </data>
+  <data name="Rdp_EnableNoReply" xml:space="preserve">
+    <value>Pas de réponse de {0} pour activer le bureau à distance. Vérifiez qu'elle est en ligne et que vous avez le droit d'y ouvrir un terminal.</value>
+  </data>
+  <data name="Rdp_Enabling" xml:space="preserve">
+    <value>Activation du bureau à distance sur {0}…</value>
+  </data>
+  <data name="Rdp_HomeEdition" xml:space="preserve">
+    <value>{0} tourne sous Windows Famille, qui n'accepte pas les connexions Bureau à distance.</value>
   </data>
   <data name="Servers_Add" xml:space="preserve">
     <value>Ajouter un serveur…</value>
@@ -3994,6 +4041,9 @@ Relancez l'application à la main.</value>
   <data name="Tunnel_Destination" xml:space="preserve">
     <value>Destination</value>
   </data>
+  <data name="Tunnel_ForgetTip" xml:space="preserve">
+    <value>Oublier ce tunnel (il reste ouvert)</value>
+  </data>
   <data name="Tunnel_Header" xml:space="preserve">
     <value>Tunnel vers {0}</value>
   </data>
@@ -4069,11 +4119,26 @@ Relancez l'application à la main.</value>
   <data name="Tunnel_PortInUse" xml:space="preserve">
     <value>Le port {0} est déjà utilisé sur ce poste. Choisissez-en un autre, ou laissez le champ vide.</value>
   </data>
+  <data name="Tunnel_PortLabel" xml:space="preserve">
+    <value>Port {0}</value>
+  </data>
+  <data name="Tunnel_RdpButtonTip" xml:space="preserve">
+    <value>Bureau à distance Windows (RDP), par le tunnel mémorisé</value>
+  </data>
   <data name="Tunnel_RdpWarning" xml:space="preserve">
     <value>Sur un Windows de poste de travail, une connexion RDP retire la session à l'écran de la machine. Le bureau à distance doit aussi être activé sur la machine.</value>
   </data>
   <data name="Tunnel_RelayFailed" xml:space="preserve">
     <value>Relais interrompu : {0}</value>
+  </data>
+  <data name="Tunnel_Remember" xml:space="preserve">
+    <value>Mémoriser pour cette machine</value>
+  </data>
+  <data name="Tunnel_RememberHint" xml:space="preserve">
+    <value>Il se rouvre ensuite d'un clic, depuis le menu de la machine.</value>
+  </data>
+  <data name="Tunnel_RememberTip" xml:space="preserve">
+    <value>Mémoriser ce tunnel pour cette machine</value>
   </data>
   <data name="Tunnel_RemotePort" xml:space="preserve">
     <value>Port distant</value>
@@ -4137,6 +4202,9 @@ Relancez l'application à la main.</value>
   </data>
   <data name="Tunnel_Traffic" xml:space="preserve">
     <value>↑ {0} · ↓ {1}</value>
+  </data>
+  <data name="Tunnel_Unanswered" xml:space="preserve">
+    <value>Pas de réponse de {0} (tunnel par {1}).</value>
   </data>
   <data name="Tunnel_WindowTitle" xml:space="preserve">
     <value>Ouvrir un tunnel</value>

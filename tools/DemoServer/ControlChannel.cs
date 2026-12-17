@@ -279,7 +279,8 @@ public sealed class ControlChannel
                 if (json.TryGetProperty("reply", out var reply) && reply.ValueKind == JsonValueKind.True
                     && Str(json, "responseid") is { } runResponseId)
                 {
-                    await SendAsync(new { action = "msg", type = "runcommands", result = "MC-RDP:OK:1\r\n", responseid = runResponseId });
+                    var enable = Str(json, "cmds")?.Contains("-RDPON:", StringComparison.Ordinal) == true;
+                    await SendAsync(new { action = "msg", type = "runcommands", result = enable ? "MC-RDPON:OK:3389\r\n" : "MC-RDP:OK:1\r\n", responseid = runResponseId });
                 }
                 break;
 

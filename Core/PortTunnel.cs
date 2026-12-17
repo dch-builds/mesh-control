@@ -88,6 +88,15 @@ public sealed class PortTunnel : IDisposable
     /// <summary>Rendre la session à l'écran de la machine quand RDP se termine.</summary>
     public bool RestoreConsole { get; init; }
 
+    /// <summary>Port local imposé à l'ouverture ; null pour le port proposé.</summary>
+    public int? RequestedLocalPort { get; init; }
+
+    /// <summary>
+    /// Délai de réponse au-delà duquel un serveur RDP est tenu pour absent : il
+    /// répond d'ordinaire à la demande de connexion en moins d'une seconde.
+    /// </summary>
+    private static readonly TimeSpan RdpAnswerDelay = TimeSpan.FromSeconds(8);
+
     public bool IsClosed => _cts.IsCancellationRequested;
     public int ActiveConnections => Volatile.Read(ref _activeConnections);
     public int TotalConnections => Volatile.Read(ref _totalConnections);
@@ -112,6 +121,16 @@ public sealed class PortTunnel : IDisposable
 
     /// <summary>Une connexion s'ouvre (true) ou se ferme (false). Hors du thread de l'interface.</summary>
     public event Action<PortTunnel, bool>? ConnectionChanged;
+
+    /// <summary>
+    /// RDP seulement : le client a parlé, la machine n'a rien répondu (port
+    /// fermé, bureau à distance désactivé). Levé avant la fin de la connexion,
+    /// hors du thread de l'interface.
+    /// </summary>
+    public event Action<PortTunnel>? Unanswered;
+
+    /// <summary>La dernière connexion terminée l'a été faute de réponse (voir <see cref="Unanswered"/>).</summary>
+    public bool LastConnectionUnanswered { get; private set; }
 
     /// <summary>
     /// Ouvre l'écoute locale. Le port souhaité est pris s'il est libre, sinon
@@ -191,6 +210,7 @@ public sealed class PortTunnel : IDisposable
         Changed?.Invoke(this);
 
         MeshWebSocket? relay = null;
+        bool unanswered = false;
         try
         {
             client.NoDelay = true;
@@ -204,10 +224,22 @@ public sealed class PortTunnel : IDisposable
 
             using var pumps = CancellationTokenSource.CreateLinkedTokenSource(ct);
             var stream = client.GetStream();
-            var up = PumpToRelayAsync(stream, relay, pumps.Token);
-            var down = PumpFromRelayAsync(relay, stream, pumps.Token);
-            await Task.WhenAny(up, down).ConfigureAwait(false);
+            var traffic = new ConnectionTraffic();
+            var up = PumpToRelayAsync(stream, relay, traffic, pumps.Token);
+            var down = PumpFromRelayAsync(relay, stream, traffic, pumps.Token);
+            var watch = Kind == TunnelKind.Rdp ? WatchAnswerAsync(traffic, pumps.Token) : Task.Delay(Timeout.Infinite, pumps.Token);
+            await Task.WhenAny(up, down, watch).ConfigureAwait(false);
             pumps.Cancel();
+
+            // Le relais de MeshCentral s'établit avant que l'agent tente le port :
+            // un port fermé donne un relais muet, ou refermé sans un octet.
+            unanswered = Kind == TunnelKind.Rdp && !ct.IsCancellationRequested
+                         && Interlocked.Read(ref traffic.Up) > 0 && Interlocked.Read(ref traffic.Down) == 0;
+            if (unanswered)
+            {
+                Log.Warning($"Tunnel {LocalAddress} : pas de réponse de {TargetAddress ?? "127.0.0.1"}:{RemotePort} sur {NodeName}");
+                Unanswered?.Invoke(this);
+            }
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
@@ -222,14 +254,47 @@ public sealed class PortTunnel : IDisposable
         {
             relay?.Dispose();
             try { client.Dispose(); } catch { }
+            LastConnectionUnanswered = unanswered;
             Interlocked.Decrement(ref _activeConnections);
             ConnectionChanged?.Invoke(this, false);
             Changed?.Invoke(this);
         }
     }
 
+    /// <summary>Octets d'une seule connexion, pour savoir si la machine a répondu.</summary>
+    private sealed class ConnectionTraffic
+    {
+        public long Up;
+        public long Down;
+        public long FirstUpTicks;
+    }
+
+    /// <summary>
+    /// Se termine si la machine ne répond pas dans le délai au premier envoi du
+    /// client ; sinon attend la fin de la connexion.
+    /// </summary>
+    private static async Task WatchAnswerAsync(ConnectionTraffic traffic, CancellationToken ct)
+    {
+        try
+        {
+            while (true)
+            {
+                await Task.Delay(250, ct).ConfigureAwait(false);
+                if (Interlocked.Read(ref traffic.Down) > 0)
+                {
+                    await Task.Delay(Timeout.Infinite, ct).ConfigureAwait(false);
+                    return;
+                }
+                var first = Interlocked.Read(ref traffic.FirstUpTicks);
+                if (first != 0 && Environment.TickCount64 - first > RdpAnswerDelay.TotalMilliseconds) return;
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
     /// <summary>Ce poste → machine : octets lus sur la socket locale.</summary>
-    private async Task PumpToRelayAsync(NetworkStream stream, MeshWebSocket relay, CancellationToken ct)
+    private async Task PumpToRelayAsync(NetworkStream stream, MeshWebSocket relay, ConnectionTraffic traffic,
+                                        CancellationToken ct)
     {
         var buffer = new byte[64 * 1024];
         try
@@ -240,13 +305,16 @@ public sealed class PortTunnel : IDisposable
                 if (read == 0) return;     // le programme local a fermé
                 await relay.SendAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
                 Interlocked.Add(ref _bytesSent, read);
+                Interlocked.CompareExchange(ref traffic.FirstUpTicks, Environment.TickCount64, 0);
+                Interlocked.Add(ref traffic.Up, read);
             }
         }
         catch { /* fermeture d'un côté ou de l'autre */ }
     }
 
     /// <summary>Machine → ce poste : trames binaires du relais, recopiées telles quelles.</summary>
-    private async Task PumpFromRelayAsync(MeshWebSocket relay, NetworkStream stream, CancellationToken ct)
+    private async Task PumpFromRelayAsync(MeshWebSocket relay, NetworkStream stream, ConnectionTraffic traffic,
+                                          CancellationToken ct)
     {
         try
         {
@@ -258,6 +326,7 @@ public sealed class PortTunnel : IDisposable
                 if (message is not WsMessage.Binary(var data) || data.Length == 0) continue;
                 await stream.WriteAsync(data, ct).ConfigureAwait(false);
                 Interlocked.Add(ref _bytesReceived, data.Length);
+                Interlocked.Add(ref traffic.Down, data.Length);
             }
         }
         catch { /* relais fermé : l'agent a perdu la cible, ou la session est finie */ }

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using MeshControl.Core;
 
@@ -29,7 +30,124 @@ public partial class MainWindow
             // le montrer ; un échec se signale même depuis la zone de notification.
             if (failed || IsVisible) ShowToast(message);
         });
+        TunnelManager.Shared.Unanswered += tunnel => Dispatcher.BeginInvoke(() => OnTunnelUnanswered(tunnel));
+
+        SavedTunnelStore.Attach(() => _settings.SavedTunnels, _settings.Save);
+        SavedTunnelStore.Changed += OnSavedTunnelsChanged;
         OnTunnelsChanged();
+    }
+
+    /// <summary>Étoiles du panneau et boutons RDP des lignes suivent les tunnels mémorisés.</summary>
+    private void OnSavedTunnelsChanged()
+    {
+        foreach (var row in _tunnelRows) row.Refresh();
+        // Lignes affichées, copies de la section Favoris comprises.
+        foreach (var row in DeviceList.Items.OfType<DeviceRow>()) row.RefreshSavedRdp();
+    }
+
+    // MARK: - Tunnels mémorisés
+
+    /// <summary>
+    /// Entrée « Ouvrir un tunnel… » du menu de la machine. Avec des tunnels
+    /// mémorisés, elle devient le sous-menu « Tunnels » : chacun d'eux, puis
+    /// « Nouveau tunnel… ».
+    /// </summary>
+    private void UpdateTunnelMenu(MeshNode? node, bool reachable)
+    {
+        MenuTunnel.Items.Clear();
+        var saved = node is null ? [] : SavedTunnelStore.For(node.Id);
+        if (node is null || saved.Count == 0)
+        {
+            MenuTunnel.Header = Strings.Main_TunnelEllipsis;
+            return;
+        }
+
+        MenuTunnel.Header = Strings.Main_TunnelsMenu;
+        foreach (var tunnel in saved)
+        {
+            var item = new MenuItem { Header = tunnel.Label, IsEnabled = reachable };
+            item.Click += (_, e) =>
+            {
+                e.Handled = true;      // pas de « Ouvrir un tunnel… » par remontée
+                UseSavedTunnel(node, tunnel);
+            };
+            MenuTunnel.Items.Add(item);
+        }
+        MenuTunnel.Items.Add(new Separator());
+        var add = new MenuItem { Header = Strings.Main_NewTunnelEllipsis };
+        add.Click += (_, e) =>
+        {
+            e.Handled = true;
+            OpenTunnelDialog(node);
+        };
+        MenuTunnel.Items.Add(add);
+    }
+
+    /// <summary>
+    /// Ouvre un tunnel mémorisé (ou reprend celui déjà ouvert) et lance son
+    /// programme : un clic suffit, sans boîte de réglages.
+    /// </summary>
+    private void UseSavedTunnel(MeshNode node, SavedTunnel saved)
+    {
+        if (_connection is not { } connection) return;
+        PortTunnel tunnel;
+        try
+        {
+            (tunnel, _) = TunnelManager.Shared.Use(connection, node, saved);
+        }
+        catch (Exception ex)
+        {
+            ShowToast(ex.Message);
+            return;
+        }
+        RememberRecent(node);
+
+        string? failure = TunnelLauncher.CanLaunch(tunnel.Kind) ? LaunchTunnel(tunnel) : null;
+        ShowToast(failure ?? string.Format(Strings.Tunnel_Opened, tunnel.NodeName, tunnel.LocalAddress));
+    }
+
+    private void TunnelSave_Click(object sender, RoutedEventArgs e)
+    {
+        if (TunnelRowOf(sender) is { } row) SavedTunnelStore.Toggle(row.Tunnel);
+    }
+
+    // MARK: - RDP sans réponse
+
+    /// <summary>
+    /// La machine n'a pas répondu au client RDP. Vers la machine elle-même, le
+    /// bureau à distance y est sans doute désactivé : on propose de l'activer,
+    /// puis on relance la connexion. Vers un appareil de son réseau, on le dit.
+    /// </summary>
+    private async void OnTunnelUnanswered(PortTunnel tunnel)
+    {
+        if (tunnel.IsClosed) return;
+        if (tunnel.TargetAddress is not null || !tunnel.NodeIsWindows)
+        {
+            ShowToast(string.Format(Strings.Tunnel_Unanswered, tunnel.TargetLabel, tunnel.NodeName));
+            return;
+        }
+
+        if (!IsVisible) RestoreMainWindow();
+        if (!Confirm(string.Format(Strings.Rdp_EnableConfirmTitle, tunnel.NodeName),
+                     string.Format(Strings.Rdp_EnableConfirmDetail, tunnel.NodeName))) return;
+
+        ShowToast(string.Format(Strings.Rdp_Enabling, tunnel.NodeName));
+        RdpEnableResult result;
+        try
+        {
+            result = await RdpSetup.EnableAsync(tunnel.Connection, tunnel.NodeId);
+        }
+        catch (Exception ex)
+        {
+            ShowToast(ex.Message);
+            return;
+        }
+        ShowToast(result.Message(tunnel.NodeName));
+
+        // Activé sur le port habituel : la connexion repart d'elle-même.
+        if (result is { Outcome: RdpEnableOutcome.Enabled, Port: 3389 } && !tunnel.IsClosed
+            && LaunchTunnel(tunnel) is { } failure)
+            ShowToast(failure);
     }
 
     /// <summary>La pastille, le panneau et la zone de notification suivent les tunnels.</summary>

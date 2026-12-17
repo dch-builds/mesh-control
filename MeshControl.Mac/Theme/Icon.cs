@@ -52,6 +52,7 @@ public enum IconKind
     ArrowRight,      // E72A
     ArrowLeft,       // E72B
     Computer,        // E7F8
+    Remote,          // E8AF : bureau à distance Windows (RDP)
     Error,           // E783
     Warning,         // E7BA
     Network,         // E968
@@ -196,6 +197,7 @@ public sealed class Icon : Control
         [IconKind.ArrowRight] = ("M 2,8 L 13.5,8 M 8.5,3 L 13.5,8 L 8.5,13", false),
         [IconKind.ArrowLeft] = ("M 14,8 L 2.5,8 M 7.5,3 L 2.5,8 L 7.5,13", false),
         [IconKind.Computer] = ("M 1.5,2.5 L 14.5,2.5 L 14.5,11 L 1.5,11 Z M 5,14 L 11,14 M 8,11 L 8,14", false),
+        [IconKind.Remote] = ("M 1.5,2.5 L 14.5,2.5 L 14.5,11 L 1.5,11 Z M 5,14 L 11,14 M 8,11 L 8,14 M 4.5,6.8 L 11,6.8 M 8.8,4.6 L 11,6.8 L 8.8,9", false),
         [IconKind.Error] = ("M 14.5,8 A 6.5,6.5 0 1 1 1.5,8 A 6.5,6.5 0 1 1 14.5,8 Z M 5.5,5.5 L 10.5,10.5 M 10.5,5.5 L 5.5,10.5", false),
         [IconKind.Warning] = ("M 8,1.5 L 15,14 L 1,14 Z M 8,6 L 8,9.5 M 8,11.5 L 8,12", false),
         [IconKind.Network] = ("M 14.5,8 A 6.5,6.5 0 1 1 1.5,8 A 6.5,6.5 0 1 1 14.5,8 Z M 1.5,8 L 14.5,8 M 8,1.5 C 4.5,5 4.5,11 8,14.5 M 8,1.5 C 11.5,5 11.5,11 8,14.5", false),

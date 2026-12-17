@@ -52,6 +52,9 @@ public sealed class MacSettings : ICertificatePinStore, IServerCatalogSettings
     public List<string> HiddenFolders { get; set; } = new();
     public double FolderPaneWidth { get; set; } = 238;
     public List<string> FavoriteNodeIds { get; set; } = new();
+
+    /// <summary>Tunnels mémorisés par machine (voir Core/SavedTunnel.cs).</summary>
+    public List<SavedTunnel> SavedTunnels { get; set; } = new();
     public List<string> RecentNodeIds { get; set; } = new();
 
     public bool IsFavorite(string nodeId) => FavoriteNodeIds.Contains(nodeId);
@@ -188,11 +191,19 @@ public sealed class MacSettings : ICertificatePinStore, IServerCatalogSettings
         target.RememberCredentials = RememberPassword;
         target.SelectedFolder = SelectedFolder;
         target.FavoriteNodeIds = new(FavoriteNodeIds);
+        target.SavedTunnels = SavedTunnels.Select(CloneTunnel).ToList();
         target.RecentNodeIds = new(RecentNodeIds);
         target.PinnedFolders = new(PinnedFolders);
         target.HiddenFolders = new(HiddenFolders);
         target.LoginTokenName = LoginTokenName;
     }
+
+    /// <summary>Copie d'un tunnel mémorisé : la fiche et l'état actif ne partagent rien.</summary>
+    private static SavedTunnel CloneTunnel(SavedTunnel s) => new()
+    {
+        NodeId = s.NodeId, Kind = s.Kind, TargetAddress = s.TargetAddress, RemotePort = s.RemotePort,
+        LocalPort = s.LocalPort, RestoreConsole = s.RestoreConsole, SshUser = s.SshUser,
+    };
 
     /// <summary>Fait de la fiche donnée l'état du serveur actif.</summary>
     public void LoadServer(SavedServer source)
@@ -203,6 +214,7 @@ public sealed class MacSettings : ICertificatePinStore, IServerCatalogSettings
         RememberPassword = source.RememberCredentials;
         SelectedFolder = source.SelectedFolder;
         FavoriteNodeIds = new(source.FavoriteNodeIds);
+        SavedTunnels = source.SavedTunnels.Select(CloneTunnel).ToList();
         RecentNodeIds = new(source.RecentNodeIds);
         PinnedFolders = new(source.PinnedFolders);
         HiddenFolders = new(source.HiddenFolders);

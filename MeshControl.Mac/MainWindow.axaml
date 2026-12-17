@@ -97,6 +97,9 @@
                                          Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                              <Button Content="{Binding SaveGlyph}" Classes="tool" Padding="8,3" FontSize="12" Margin="0,0,5,0"
+                                      Foreground="{DynamicResource AccentBrush}" ToolTip.Tip="{Binding SaveTip}"
+                                      AutomationProperties.Name="{Binding SaveTip}" Click="TunnelSave_Click" />
                               <Button Content="{x:Static loc:Strings.Tunnel_Launch}" Classes="tool" Padding="9,3" FontSize="11"
                                       Margin="0,0,5,0" IsVisible="{Binding CanLaunch}" Click="TunnelLaunch_Click" />
                               <Button Content="{x:Static loc:Strings.Tunnel_RestoreNow}" Classes="tool" Padding="9,3" FontSize="11"
@@ -509,6 +512,11 @@
                                         IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="{x:Static loc:Strings.Common_Files}">
                                   <local:Icon Kind="Folder" Size="12" />
                                 </Button>
+                                <Button Classes="rowAction" Tag="Rdp" Click="RowAction_Click"
+                                        IsVisible="{Binding RdpActionVisible}" ToolTip.Tip="{x:Static loc:Strings.Tunnel_RdpButtonTip}"
+                                        AutomationProperties.Name="{x:Static loc:Strings.Tunnel_RdpButtonTip}">
+                                  <local:Icon Kind="Remote" Size="12" />
+                                </Button>
                                 <Button Classes="rowAction" Tag="Wake" Click="RowAction_Click"
                                         IsVisible="{Binding WakeActionVisible}" ToolTip.Tip="{x:Static loc:Strings.Main_WakeOnLan}">
                                   <local:Icon Kind="Power" Size="12" />
@@ -600,6 +608,11 @@
                                 <Button Classes="rowAction" Tag="Files" Click="RowAction_Click" Width="28" Height="26"
                                         IsVisible="{Binding RemoteActionsVisible}" ToolTip.Tip="{x:Static loc:Strings.Common_Files}">
                                   <local:Icon Kind="Folder" Size="12" />
+                                </Button>
+                                <Button Classes="rowAction" Tag="Rdp" Click="RowAction_Click" Width="28" Height="26"
+                                        IsVisible="{Binding RdpActionVisible}" ToolTip.Tip="{x:Static loc:Strings.Tunnel_RdpButtonTip}"
+                                        AutomationProperties.Name="{x:Static loc:Strings.Tunnel_RdpButtonTip}">
+                                  <local:Icon Kind="Remote" Size="12" />
                                 </Button>
                                 <Button Classes="rowAction" Tag="Wake" Click="RowAction_Click" Width="28" Height="26"
                                         IsVisible="{Binding WakeActionVisible}" ToolTip.Tip="{x:Static loc:Strings.Main_WakeOnLan}">

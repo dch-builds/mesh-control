@@ -22,8 +22,12 @@ public static class TcpRelay
         }
         catch (Exception ex)
         {
-            // Comme l'agent : la cible ne répond pas, le relais se ferme.
-            Console.WriteLine($"[tunnel] {node.Name} → {host}:{tcpPort} injoignable ({ex.Message})");
+            // Comme MeshCentral : le relais est déjà annoncé (« c ») quand l'agent
+            // tente le port ; sur un refus, il reste ouvert et muet.
+            Console.WriteLine($"[tunnel] {node.Name} → {host}:{tcpPort} injoignable ({ex.Message}), relais muet");
+            await peer.SendTextAsync("c", ct);
+            try { while (await peer.ReceiveAsync(ct) is not null) { } }
+            catch { /* fermé par le client */ }
             await peer.CloseAsync();
             return;
         }

@@ -51,6 +51,15 @@ public sealed class TunnelManager
     public event Action<PortTunnel, string, bool>? ConsoleRestored;
 
     /// <summary>
+    /// Un tunnel RDP n'obtient aucune réponse de la machine (bureau à distance
+    /// désactivé, port fermé). Une fois par minute au plus pour un même tunnel :
+    /// le client RDP réessaie de lui-même. Levé hors du thread de l'interface.
+    /// </summary>
+    public event Action<PortTunnel>? Unanswered;
+
+    private readonly Dictionary<Guid, DateTime> _lastUnanswered = [];
+
+    /// <summary>
     /// Ouvre un tunnel. Le port local proposé est stable pour une même cible ;
     /// s'il est pris, le système en choisit un autre.
     /// </summary>
@@ -69,6 +78,7 @@ public sealed class TunnelManager
             RestoreConsole = restoreConsole && kind == TunnelKind.Rdp
                              && node.OsFamily == OSFamily.Windows
                              && string.IsNullOrWhiteSpace(targetAddress),
+            RequestedLocalPort = localPort,
         };
 
         // Un port local imposé doit être libre : pas de repli silencieux sur un
@@ -81,11 +91,38 @@ public sealed class TunnelManager
         }
 
         tunnel.Changed += _ => Changed?.Invoke();
+        tunnel.Unanswered += OnUnanswered;
         if (tunnel.RestoreConsole) tunnel.ConnectionChanged += OnRdpConnectionChanged;
 
         lock (_gate) _tunnels.Add(tunnel);
         Changed?.Invoke();
         return tunnel;
+    }
+
+    /// <summary>
+    /// Ouvre un tunnel mémorisé, ou reprend celui de la même cible s'il est déjà
+    /// ouvert : un second clic relance seulement le programme.
+    /// </summary>
+    public (PortTunnel Tunnel, bool Reused) Use(MeshServerConnection connection, MeshNode node, SavedTunnel saved)
+    {
+        lock (_gate)
+        {
+            var open = _tunnels.FirstOrDefault(t => !t.IsClosed && saved.Matches(t.NodeId, t.TargetAddress, t.RemotePort));
+            if (open is not null) return (open, true);
+        }
+        return (Open(connection, node, saved.Kind, saved.TargetAddress, saved.RemotePort, saved.LocalPort,
+                     saved.RestoreConsole, saved.SshUser), false);
+    }
+
+    private void OnUnanswered(PortTunnel tunnel)
+    {
+        lock (_gate)
+        {
+            if (!_tunnels.Contains(tunnel)) return;
+            if (_lastUnanswered.TryGetValue(tunnel.Id, out var last) && DateTime.UtcNow - last < TimeSpan.FromMinutes(1)) return;
+            _lastUnanswered[tunnel.Id] = DateTime.UtcNow;
+        }
+        Unanswered?.Invoke(tunnel);
     }
 
     /// <summary>
@@ -109,6 +146,7 @@ public sealed class TunnelManager
         lock (_gate)
         {
             _tunnels.Remove(tunnel);
+            _lastUnanswered.Remove(tunnel.Id);
             restore = EndRdpUse(tunnel);
         }
         if (restore) SafeRestoreAsync(tunnel).Forget();
@@ -129,6 +167,7 @@ public sealed class TunnelManager
             tunnels = _tunnels.ToList();
             restores = tunnels.Where(EndRdpUse).ToList();
             _tunnels.Clear();
+            _lastUnanswered.Clear();
         }
         foreach (var tunnel in tunnels) tunnel.Close();
         if (tunnels.Count > 0) Changed?.Invoke();
@@ -190,6 +229,14 @@ public sealed class TunnelManager
             }
 
             if (tunnel.ActiveConnections > 0 || !_rdpUses.TryGetValue(tunnel.Id, out var previous)) return;
+
+            // Connexion restée sans réponse : aucune session n'a été ouverte, rien
+            // à rendre (et pas de message « aucune session » pour rien).
+            if (tunnel.LastConnectionUnanswered)
+            {
+                _rdpUses.Remove(tunnel.Id);
+                return;
+            }
             previous?.Cancel();
             var cts = new CancellationTokenSource();
             _rdpUses[tunnel.Id] = cts;

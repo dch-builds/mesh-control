@@ -1390,6 +1390,7 @@ public partial class MainWindow : ChromeWindow
             case "Terminal": OpenTerminal(row.Node, TerminalWindow.Mode.Agent); break;
             case "Watch": SetWatched([row.Node], !row.IsWatched); break;
             case "Files": OpenFiles(row.Node); break;
+            case "Rdp": RunAction(row.Node, DeviceAction.Rdp); break;
             case "Wake": _ = RunPowerAsync(() => _connection!.WakeAsync(row.Node.Id),
                                            string.Format(Strings.QuickSearch_WakeSent, row.Name)); break;
         }
@@ -1713,6 +1714,7 @@ public partial class MainWindow : ChromeWindow
         MenuProcesses.IsEnabled = single && first!.RemoteActionsVisible;
         MenuOpenUrl.IsEnabled = single && first!.RemoteActionsVisible;
         MenuTunnel.IsEnabled = single && first!.RemoteActionsVisible;
+        UpdateTunnelMenu(single ? first!.Node : null, single && first!.RemoteActionsVisible);
         MenuInfo.IsEnabled = single;
         MenuSsh.IsEnabled = single && first!.IsOnline;
         MenuWake.IsEnabled = any && rows.Any(r => !r.IsOnline);
@@ -1899,6 +1901,8 @@ public partial class MainWindow : ChromeWindow
 
     private async void MenuTunnel_Click(object? sender, RoutedEventArgs e)
     {
+        // Clic remonté d'une entrée du sous-menu « Tunnels » : elle s'en est chargée.
+        if (!ReferenceEquals(e.Source, MenuTunnel)) return;
         if (SelectedRows.FirstOrDefault() is { } row) await OpenTunnelDialogAsync(row.Node);
     }
 

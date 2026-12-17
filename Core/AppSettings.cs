@@ -188,6 +188,9 @@ public sealed class AppSettings : IServerCatalogSettings
     /// <summary>Identifiants des machines épinglées en favoris.</summary>
     public List<string> FavoriteNodeIds { get; set; } = new();
 
+    /// <summary>Tunnels mémorisés par machine (voir <see cref="SavedTunnelStore"/>).</summary>
+    public List<SavedTunnel> SavedTunnels { get; set; } = new();
+
     /// <summary>
     /// Machines ouvertes récemment, de la plus récente à la plus ancienne.
     /// </summary>
@@ -342,6 +345,7 @@ public sealed class AppSettings : IServerCatalogSettings
 
         target.SelectedFolder = SelectedFolder;
         target.FavoriteNodeIds = new(FavoriteNodeIds);
+        target.SavedTunnels = SavedTunnels.Select(CloneTunnel).ToList();
         target.RecentNodeIds = new(RecentNodeIds);
         target.CollapsedGroups = new(CollapsedGroups);
         target.PinnedFolders = new(PinnedFolders);
@@ -355,6 +359,13 @@ public sealed class AppSettings : IServerCatalogSettings
         target.LoginTokenName = LoginTokenName;
     }
 
+    /// <summary>Copie d'un tunnel mémorisé : la fiche et l'état actif ne partagent rien.</summary>
+    private static SavedTunnel CloneTunnel(SavedTunnel s) => new()
+    {
+        NodeId = s.NodeId, Kind = s.Kind, TargetAddress = s.TargetAddress, RemotePort = s.RemotePort,
+        LocalPort = s.LocalPort, RestoreConsole = s.RestoreConsole, SshUser = s.SshUser,
+    };
+
     /// <summary>Fait de la fiche donnée l'état du serveur actif.</summary>
     public void LoadServer(SavedServer source)
     {
@@ -365,6 +376,7 @@ public sealed class AppSettings : IServerCatalogSettings
 
         SelectedFolder = source.SelectedFolder;
         FavoriteNodeIds = new(source.FavoriteNodeIds);
+        SavedTunnels = source.SavedTunnels.Select(CloneTunnel).ToList();
         RecentNodeIds = new(source.RecentNodeIds);
         CollapsedGroups = new(source.CollapsedGroups);
         PinnedFolders = new(source.PinnedFolders);

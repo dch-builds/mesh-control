@@ -35,6 +35,7 @@ public sealed class SavedServer
     public List<string> CollapsedGroups { get; set; } = new();
     public List<string> PinnedFolders { get; set; } = new();
     public List<string> HiddenFolders { get; set; } = new();
+    public List<SavedTunnel> SavedTunnels { get; set; } = new();
 
     // MARK: - Secrets (version Windows)
     //

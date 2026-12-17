@@ -149,6 +149,8 @@ public partial class MainWindow
             // Ces actions passent par l'agent installé sur la machine.
             DeviceAction.Desktop or DeviceAction.Terminal or DeviceAction.Files or DeviceAction.SendFiles
                 or DeviceAction.Processes or DeviceAction.OpenUrl or DeviceAction.Tunnel => reachable,
+            // Bouton RDP : seulement pour une machine dont le tunnel RDP est mémorisé.
+            DeviceAction.Rdp => reachable && SavedTunnelStore.RdpFor(node.Id) is not null,
             DeviceAction.Reboot or DeviceAction.Sleep or DeviceAction.PowerOff => reachable,
             // SSH passe par le serveur : l'agent n'est pas requis.
             DeviceAction.Ssh => node.IsOnline || _connection?.IsLocalDevice(node) == true,
@@ -193,6 +195,9 @@ public partial class MainWindow
             case DeviceAction.Tunnel:
                 RestoreMainWindow();
                 await OpenTunnelDialogAsync(node);
+                break;
+            case DeviceAction.Rdp:
+                if (SavedTunnelStore.RdpFor(node.Id) is { } rdp) await UseSavedTunnelAsync(node, rdp);
                 break;
             case DeviceAction.Wake:
                 await RunPowerAsync(() => connection.WakeAsync(node.Id), string.Format(Strings.QuickSearch_WakeSent, node.Name));

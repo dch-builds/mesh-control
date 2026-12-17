@@ -255,6 +255,13 @@ guides.
   Desktop (RDP), web, SSH or VNC: the right program starts by itself. Open
   tunnels are managed from the pill in the header. When you leave RDP, the session goes back to the machine's screen. Tunnels close when
   you switch servers or quit the application
+- Saved tunnels per machine (checkbox when opening, or the star in the panel):
+  they reopen in one click from the machine's "Tunnels" submenu or the
+  palette. A machine with a saved RDP tunnel gets an RDP button when you hover
+  its row. If the machine does not answer RDP, Mesh Control offers to enable
+  Remote Desktop (connections allowed, service started, firewall left closed),
+  then starts the connection again. The same command is in the terminal's
+  "Commands" menu
 - Rename a device (F2, context menu or palette): the name shown in MeshCentral
   changes for all users, the machine's network name stays the same
 - Temporary public share links, with embed code

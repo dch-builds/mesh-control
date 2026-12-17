@@ -31,6 +31,11 @@ public sealed class TunnelRow : INotifyPropertyChanged
     public string? Error { get; private set; }
     public bool HasError => Error is not null;
 
+    /// <summary>Tunnel mémorisé pour sa machine (étoile du panneau).</summary>
+    public bool IsSaved { get; private set; }
+    public string SaveGlyph => IsSaved ? "★" : "☆";
+    public string SaveTip => IsSaved ? Strings.Tunnel_ForgetTip : Strings.Tunnel_RememberTip;
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>Relit les compteurs du tunnel. À appeler sur le thread de l'interface.</summary>
@@ -45,6 +50,15 @@ public sealed class TunnelRow : INotifyPropertyChanged
             ? ""
             : string.Format(Strings.Tunnel_Traffic, FormatBytes(Tunnel.BytesSent), FormatBytes(Tunnel.BytesReceived));
         var error = Tunnel.LastError;
+
+        var saved = SavedTunnelStore.IsSaved(Tunnel);
+        if (saved != IsSaved)
+        {
+            IsSaved = saved;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSaved)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SaveGlyph)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SaveTip)));
+        }
 
         Set(ref _status, status, nameof(Status), v => Status = v);
         Set(ref _traffic, traffic, nameof(Traffic), v => Traffic = v);

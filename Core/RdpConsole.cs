@@ -57,7 +57,7 @@ public sealed record RdpRestoreResult(RdpRestoreOutcome Outcome, int? SessionId 
 public static class RdpConsole
 {
     /// <summary>Type de script « PowerShell » de l'action runcommands.</summary>
-    private const int PowerShellScript = 2;
+    internal const int PowerShellScript = 2;
 
     private static readonly TimeSpan ShellTimeout = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan ReplyTimeout = TimeSpan.FromSeconds(45);
@@ -70,7 +70,7 @@ public static class RdpConsole
         string? output = null;
         try
         {
-            output = await RunInAgentShellAsync(connection, nodeId, RestoreScript, ShellTimeout).ConfigureAwait(false);
+            output = await RunInAgentShellAsync(connection, nodeId, RestoreScript, HasResult, ShellTimeout).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -96,10 +96,11 @@ public static class RdpConsole
     /// <summary>
     /// Exécute le script dans un terminal d'administration de l'agent et renvoie
     /// la sortie dès qu'un résultat y figure (ou à la fermeture du terminal).
-    /// Null si rien n'est arrivé à temps.
+    /// Null si rien n'est arrivé à temps. Sert aussi à <see cref="RdpSetup"/>.
     /// </summary>
-    private static async Task<string?> RunInAgentShellAsync(MeshServerConnection connection, string nodeId,
-                                                           string script, TimeSpan timeout)
+    internal static async Task<string?> RunInAgentShellAsync(MeshServerConnection connection, string nodeId,
+                                                            string script, Func<string, bool> hasResult,
+                                                            TimeSpan timeout)
     {
         using var expiry = new CancellationTokenSource(timeout);
         using var socket = await connection.OpenTunnelAsync(nodeId, RelayProtocol.Terminal).ConfigureAwait(false);
@@ -149,7 +150,7 @@ public static class RdpConsole
                     }
                     lock (output) output.Append(text);
                     firstOutput.TrySetResult();
-                    if (HasResult(CleanOutput(Snapshot(output)))) return;
+                    if (hasResult(CleanOutput(Snapshot(output)))) return;
                 }
             }
             catch
@@ -170,7 +171,7 @@ public static class RdpConsole
         await receiving.ConfigureAwait(false);
         socket.Close();
         var cleaned = CleanOutput(Snapshot(output));
-        return HasResult(cleaned) ? cleaned : (cleaned.Length > 0 ? cleaned : null);
+        return hasResult(cleaned) ? cleaned : (cleaned.Length > 0 ? cleaned : null);
     }
 
     private static string Snapshot(StringBuilder output)
@@ -209,7 +210,7 @@ public static class RdpConsole
         };
     }
 
-    private static string Excerpt(string output)
+    internal static string Excerpt(string output)
     {
         var line = string.Join(" ", output.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
                                           .Where(l => !l.StartsWith("PS ", StringComparison.Ordinal)

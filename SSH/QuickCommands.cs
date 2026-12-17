@@ -130,6 +130,11 @@ internal static class QuickCommands
             new(Strings.QuickCmd_Dism, "DISM /Online /Cleanup-Image /RestoreHealth", Run: false,
                 Note: Strings.QuickCmd_DismNote),
             new(Strings.QuickCmd_GpUpdate, "gpupdate /force", Run: false),
+            // Connexions autorisées et service démarré ; pas de règle de pare-feu :
+            // un tunnel de Mesh Control arrive par l'agent, sur la machine même.
+            new(Strings.QuickCmd_EnableRdp,
+                P("Set-ItemProperty -Path 'HKLM:\\System\\CurrentControlSet\\Control\\Terminal Server' -Name fDenyTSConnections -Value 0; Start-Service TermService"),
+                Run: false, Note: Strings.QuickCmd_EnableRdpNote),
             null,
             new(Strings.QuickCmd_RestartSpooler,
                 W("net stop spooler && net start spooler", "Restart-Service Spooler -Force"), Run: false),

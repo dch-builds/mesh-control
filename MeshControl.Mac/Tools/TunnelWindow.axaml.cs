@@ -141,6 +141,7 @@ public partial class TunnelWindow : ChromeWindow
             return;
         }
 
+        if (RememberCheck.IsChecked == true) SavedTunnelStore.Remember(tunnel);
         Result = tunnel;
         LaunchRequested = LaunchCheck.IsVisible && LaunchCheck.IsChecked == true;
         Close();

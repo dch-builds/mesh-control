@@ -2570,6 +2570,7 @@ public partial class MainWindow : ChromeWindow
         MenuProcesses.IsEnabled = reachable;
         MenuOpenUrl.IsEnabled = reachable;
         MenuTunnel.IsEnabled = reachable;
+        UpdateTunnelMenu(node, reachable);
 
         MenuFavorite.IsEnabled = node is not null;
         MenuFavorite.Header = node is not null && _settings.IsFavorite(node.Id)
@@ -2602,6 +2603,9 @@ public partial class MainWindow : ChromeWindow
             DeviceAction.Desktop or DeviceAction.Terminal
                 or DeviceAction.Files or DeviceAction.SendFiles or DeviceAction.Processes
                 or DeviceAction.OpenUrl or DeviceAction.Tunnel => reachable,
+
+            // Bouton RDP : seulement pour une machine dont le tunnel RDP est mémorisé.
+            DeviceAction.Rdp => reachable && SavedTunnelStore.RdpFor(node.Id) is not null,
 
             DeviceAction.Reboot or DeviceAction.Sleep
                 or DeviceAction.PowerOff => reachable,
@@ -3148,6 +3152,10 @@ public partial class MainWindow : ChromeWindow
 
             case DeviceAction.Tunnel:
                 OpenTunnelDialog(node);
+                break;
+
+            case DeviceAction.Rdp:
+                if (SavedTunnelStore.RdpFor(node.Id) is { } rdp) UseSavedTunnel(node, rdp);
                 break;
 
             case DeviceAction.ToggleFavorite:

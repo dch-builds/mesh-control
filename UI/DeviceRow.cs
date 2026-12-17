@@ -110,6 +110,7 @@ public sealed class DeviceRow : INotifyPropertyChanged
             Notify(nameof(LastSeenLabel));
             // Les actions proposées au survol aussi : se connecter ou réveiller.
             Notify(nameof(RemoteActionsVisibility));
+            Notify(nameof(RdpActionVisibility));
             Notify(nameof(WakeActionVisibility));
             Notify(nameof(WatchIndicatorVisibility));
             Notify(nameof(StatusDotVisibility));
@@ -337,6 +338,14 @@ public sealed class DeviceRow : INotifyPropertyChanged
     /// <summary>Bureau, terminal et fichiers passent par l'agent : machine joignable requise.</summary>
     public Visibility RemoteActionsVisibility =>
         Node is { IsOnline: true, HasAgent: true } ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Un tunnel RDP vers la machine est mémorisé : bouton RDP au survol.</summary>
+    public Visibility RdpActionVisibility =>
+        Node is { IsOnline: true, HasAgent: true } && SavedTunnelStore.RdpFor(Node.Id) is not null
+            ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>La liste des tunnels mémorisés a changé.</summary>
+    public void RefreshSavedRdp() => Notify(nameof(RdpActionVisibility));
 
     /// <summary>Une machine éteinte n'a qu'une action utile : la réveiller.</summary>
     public Visibility WakeActionVisibility =>

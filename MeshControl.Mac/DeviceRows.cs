@@ -83,6 +83,7 @@ public sealed class DeviceRow : INotifyPropertyChanged
             Notify(nameof(IsOnline));
             Notify(nameof(IsOffline));
             Notify(nameof(RemoteActionsVisible));
+            Notify(nameof(RdpActionVisible));
             Notify(nameof(WakeActionVisible));
             Notify(nameof(WatchIndicatorVisible));
             Notify(nameof(StatusDotVisible));
@@ -254,6 +255,12 @@ public sealed class DeviceRow : INotifyPropertyChanged
     // MARK: - Actions au survol
 
     public bool RemoteActionsVisible => Node is { IsOnline: true, HasAgent: true };
+
+    /// <summary>Un tunnel RDP vers la machine est mémorisé : bouton RDP au survol.</summary>
+    public bool RdpActionVisible => RemoteActionsVisible && SavedTunnelStore.RdpFor(Node.Id) is not null;
+
+    /// <summary>La liste des tunnels mémorisés a changé.</summary>
+    public void RefreshSavedRdp() => Notify(nameof(RdpActionVisible));
     public bool WakeActionVisible => !IsOnline;
 
     // MARK: - Recherche rapide

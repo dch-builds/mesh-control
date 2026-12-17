@@ -272,6 +272,13 @@ et cas concrets pas à pas.
   seul. Les tunnels ouverts se gèrent depuis la pastille de l'en-tête. En
   quittant RDP, la session est rendue à l'écran de la machine. Les
   tunnels se ferment au changement de serveur et en quittant l'application
+- Tunnels mémorisés par machine (case à l'ouverture ou étoile dans le panneau) :
+  ils se rouvrent d'un clic depuis le sous-menu « Tunnels » de la machine ou la
+  palette. Une machine dont le tunnel RDP est mémorisé a un bouton RDP au
+  survol de sa ligne. Si la machine ne répond pas en RDP, Mesh Control propose
+  d'activer le bureau à distance (connexions autorisées, service démarré, sans
+  ouvrir le pare-feu), puis relance la connexion. La même commande figure dans
+  le menu « Commandes » du terminal
 - Renommage d'un appareil (F2, menu contextuel ou palette) : le nom affiché
   dans MeshCentral change pour tous les utilisateurs, le nom réseau de la
   machine reste le sien
