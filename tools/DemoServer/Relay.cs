@@ -27,6 +27,15 @@ public static class Relay
             return;
         }
 
+        // Redirection de port (nodeid + tcpport) : le serveur joue l'agent et
+        // se raccorde lui-même au port demandé, sur ce poste.
+        if (int.TryParse(query["tcpport"], out var tcpPort))
+        {
+            await TcpRelay.RunAsync(peer, node, user!, state, query["tcpaddr"].ToString(), tcpPort,
+                                    context.RequestAborted);
+            return;
+        }
+
         await peer.SendTextAsync("c");
 
         // Le client répond par le numéro de protocole, en texte.

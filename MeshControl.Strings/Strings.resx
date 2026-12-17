@@ -1060,6 +1060,12 @@ La session de bureau reprendra d'elle-même au retour de la machine.</value>
   <data name="Device_ActionSshDetail" xml:space="preserve">
     <value>Nécessite SSH activé sur le serveur</value>
   </data>
+  <data name="Device_ActionTunnel" xml:space="preserve">
+    <value>Ouvrir un tunnel</value>
+  </data>
+  <data name="Device_ActionTunnelDetail" xml:space="preserve">
+    <value>RDP, SSH, page web d'un appareil du réseau… par un port de ce poste</value>
+  </data>
   <data name="Device_ActionWakeDetail" xml:space="preserve">
     <value>Signal Wake-on-LAN</value>
   </data>
@@ -1173,6 +1179,9 @@ La session de bureau reprendra d'elle-même au retour de la machine.</value>
   </data>
   <data name="Device_Keywords_Terminal" xml:space="preserve">
     <value>terminal shell cmd powershell invite commande console</value>
+  </data>
+  <data name="Device_Keywords_Tunnel" xml:space="preserve">
+    <value>tunnel port redirection rdp mstsc bureau à distance windows web http https box routeur imprimante nas ssh vnc</value>
   </data>
   <data name="Device_Keywords_Wake" xml:space="preserve">
     <value>reveiller réveiller wake wol allumer demarrer démarrer</value>
@@ -2126,6 +2135,9 @@ Utilisez le clic droit pour tenter un réveil (Wake-on-LAN).</value>
   <data name="Main_MenuTerminalTooltip" xml:space="preserve">
     <value>Invite de commandes / PowerShell via l'agent</value>
   </data>
+  <data name="Main_MenuTunnelTooltip" xml:space="preserve">
+    <value>Relier un port de ce poste à un port de la machine ou de son réseau (RDP, page web, SSH…)</value>
+  </data>
   <data name="Main_MenuWatchTooltip" xml:space="preserve">
     <value>Notification Windows dès que la machine se reconnecte</value>
   </data>
@@ -2230,6 +2242,9 @@ Utilisez le clic droit pour tenter un réveil (Wake-on-LAN).</value>
   </data>
   <data name="Main_SystemInfoEllipsis" xml:space="preserve">
     <value>Informations système…</value>
+  </data>
+  <data name="Main_TunnelEllipsis" xml:space="preserve">
+    <value>Ouvrir un tunnel…</value>
   </data>
   <data name="Main_WakeOnLan" xml:space="preserve">
     <value>Réveiller (Wake-on-LAN)</value>
@@ -3951,6 +3966,162 @@ Relancez l'application à la main.</value>
   </data>
   <data name="Tray_TooltipReconnecting" xml:space="preserve">
     <value>Mesh Control — reconnexion en cours</value>
+  </data>
+  <data name="Tray_Tunnels" xml:space="preserve">
+    <value>Tunnels ({0})…</value>
+  </data>
+  <data name="Tunnel_AddressCaption" xml:space="preserve">
+    <value>Adresse vue depuis la machine (box, imprimante, NAS…)</value>
+  </data>
+  <data name="Tunnel_AddressCopied" xml:space="preserve">
+    <value>Adresse copiée : {0}</value>
+  </data>
+  <data name="Tunnel_AddressInvalid" xml:space="preserve">
+    <value>Adresse invalide.</value>
+  </data>
+  <data name="Tunnel_AddressRequired" xml:space="preserve">
+    <value>Indiquez l'adresse de l'appareil.</value>
+  </data>
+  <data name="Tunnel_CloseAll" xml:space="preserve">
+    <value>Tout fermer</value>
+  </data>
+  <data name="Tunnel_CopyAddress" xml:space="preserve">
+    <value>Copier l'adresse</value>
+  </data>
+  <data name="Tunnel_Destination" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="Tunnel_Header" xml:space="preserve">
+    <value>Tunnel vers {0}</value>
+  </data>
+  <data name="Tunnel_Intro" xml:space="preserve">
+    <value>Un port de ce poste mène, au travers du serveur MeshCentral, à un port de la machine ou d'un appareil de son réseau. Seul ce poste peut s'en servir.</value>
+  </data>
+  <data name="Tunnel_InvalidPort" xml:space="preserve">
+    <value>Port invalide : indiquez un nombre entre 1 et 65535.</value>
+  </data>
+  <data name="Tunnel_KindCustom" xml:space="preserve">
+    <value>Autre port</value>
+  </data>
+  <data name="Tunnel_KindHttp" xml:space="preserve">
+    <value>Page web (HTTP)</value>
+  </data>
+  <data name="Tunnel_KindHttps" xml:space="preserve">
+    <value>Page web sécurisée (HTTPS)</value>
+  </data>
+  <data name="Tunnel_KindRdp" xml:space="preserve">
+    <value>Bureau à distance Windows (RDP)</value>
+  </data>
+  <data name="Tunnel_KindSsh" xml:space="preserve">
+    <value>SSH</value>
+  </data>
+  <data name="Tunnel_KindVnc" xml:space="preserve">
+    <value>VNC</value>
+  </data>
+  <data name="Tunnel_Launch" xml:space="preserve">
+    <value>Lancer</value>
+  </data>
+  <data name="Tunnel_LaunchFailedCopied" xml:space="preserve">
+    <value>{0} L'adresse {1} a été copiée : collez-la dans votre logiciel.</value>
+  </data>
+  <data name="Tunnel_LaunchProgram" xml:space="preserve">
+    <value>Lancer le programme associé</value>
+  </data>
+  <data name="Tunnel_ListEmpty" xml:space="preserve">
+    <value>Aucun tunnel ouvert. Clic droit sur une machine, puis « Ouvrir un tunnel… ».</value>
+  </data>
+  <data name="Tunnel_ListenFailed" xml:space="preserve">
+    <value>Impossible d'ouvrir un port sur ce poste.</value>
+  </data>
+  <data name="Tunnel_ListHeader" xml:space="preserve">
+    <value>Tunnels ouverts</value>
+  </data>
+  <data name="Tunnel_ListIntro" xml:space="preserve">
+    <value>Les tunnels restent ouverts tant que l'application tourne, même cette fenêtre fermée.</value>
+  </data>
+  <data name="Tunnel_ListTitle" xml:space="preserve">
+    <value>Tunnels</value>
+  </data>
+  <data name="Tunnel_LocalPort" xml:space="preserve">
+    <value>Port sur ce poste</value>
+  </data>
+  <data name="Tunnel_LocalPortHint" xml:space="preserve">
+    <value>Vide : choisi automatiquement</value>
+  </data>
+  <data name="Tunnel_NoProgram" xml:space="preserve">
+    <value>Aucun programme de ce poste n'ouvre ce type d'adresse.</value>
+  </data>
+  <data name="Tunnel_Open" xml:space="preserve">
+    <value>Ouvrir le tunnel</value>
+  </data>
+  <data name="Tunnel_Pill_One" xml:space="preserve">
+    <value>{0} tunnel</value>
+  </data>
+  <data name="Tunnel_Pill_Other" xml:space="preserve">
+    <value>{0} tunnels</value>
+  </data>
+  <data name="Tunnel_PillTooltip" xml:space="preserve">
+    <value>Voir les tunnels ouverts</value>
+  </data>
+  <data name="Tunnel_PortInUse" xml:space="preserve">
+    <value>Le port {0} est déjà utilisé sur ce poste. Choisissez-en un autre, ou laissez le champ vide.</value>
+  </data>
+  <data name="Tunnel_RdpWarning" xml:space="preserve">
+    <value>Sur un Windows de poste de travail, une connexion RDP retire la session à l'écran de la machine. Le bureau à distance doit aussi être activé sur la machine.</value>
+  </data>
+  <data name="Tunnel_RelayFailed" xml:space="preserve">
+    <value>Relais interrompu : {0}</value>
+  </data>
+  <data name="Tunnel_RemotePort" xml:space="preserve">
+    <value>Port distant</value>
+  </data>
+  <data name="Tunnel_RestoreConsole" xml:space="preserve">
+    <value>Rendre la session à l'écran de la machine en quittant RDP</value>
+  </data>
+  <data name="Tunnel_RestoreConsoleTip" xml:space="preserve">
+    <value>La personne devant la machine retrouve sa session telle qu'elle était. Une session verrouillée au départ le reste : son utilisateur la retrouve avec son mot de passe.</value>
+  </data>
+  <data name="Tunnel_RestoreNow" xml:space="preserve">
+    <value>Rendre l'écran</value>
+  </data>
+  <data name="Tunnel_RestoreNowTip" xml:space="preserve">
+    <value>Rendre tout de suite la session à l'écran de la machine</value>
+  </data>
+  <data name="Tunnel_RestoreSent" xml:space="preserve">
+    <value>Demande envoyée : la session revient à l'écran de {0}.</value>
+  </data>
+  <data name="Tunnel_Service" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="Tunnel_SshUser" xml:space="preserve">
+    <value>Identifiant SSH (facultatif)</value>
+  </data>
+  <data name="Tunnel_SshUserInvalid" xml:space="preserve">
+    <value>Identifiant SSH invalide.</value>
+  </data>
+  <data name="Tunnel_StatusConnections_One" xml:space="preserve">
+    <value>{0} connexion en cours</value>
+  </data>
+  <data name="Tunnel_StatusConnections_Other" xml:space="preserve">
+    <value>{0} connexions en cours</value>
+  </data>
+  <data name="Tunnel_StatusWaiting" xml:space="preserve">
+    <value>En attente de connexion</value>
+  </data>
+  <data name="Tunnel_TargetMachine" xml:space="preserve">
+    <value>Cette machine</value>
+  </data>
+  <data name="Tunnel_TargetNetwork" xml:space="preserve">
+    <value>Un appareil de son réseau</value>
+  </data>
+  <data name="Tunnel_TargetUnreachable" xml:space="preserve">
+    <value>La machine n'a pas pu joindre {0} : vérifiez que le service est démarré et que vous avez le droit de contrôle à distance sur cette machine.</value>
+  </data>
+  <data name="Tunnel_Traffic" xml:space="preserve">
+    <value>↑ {0} · ↓ {1}</value>
+  </data>
+  <data name="Tunnel_WindowTitle" xml:space="preserve">
+    <value>Ouvrir un tunnel</value>
   </data>
   <data name="Update_Available" xml:space="preserve">
     <value>Mesh Control {0} est disponible</value>

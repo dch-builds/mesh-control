@@ -1055,6 +1055,12 @@ The desktop session will resume on its own when the machine is back.</value>
   <data name="Device_ActionSshDetail" xml:space="preserve">
     <value>Requires SSH to be enabled on the server</value>
   </data>
+  <data name="Device_ActionTunnel" xml:space="preserve">
+    <value>Open a tunnel</value>
+  </data>
+  <data name="Device_ActionTunnelDetail" xml:space="preserve">
+    <value>RDP, SSH, a network device's web page… through a port on this computer</value>
+  </data>
   <data name="Device_ActionWakeDetail" xml:space="preserve">
     <value>Wake-on-LAN signal</value>
   </data>
@@ -1168,6 +1174,9 @@ The desktop session will resume on its own when the machine is back.</value>
   </data>
   <data name="Device_Keywords_Terminal" xml:space="preserve">
     <value>terminal shell cmd powershell command prompt console</value>
+  </data>
+  <data name="Device_Keywords_Tunnel" xml:space="preserve">
+    <value>tunnel port forwarding rdp mstsc remote desktop windows web http https router printer nas ssh vnc</value>
   </data>
   <data name="Device_Keywords_Wake" xml:space="preserve">
     <value>wake up wol power on start</value>
@@ -2121,6 +2130,9 @@ Right-click to try to wake it up (Wake-on-LAN).</value>
   <data name="Main_MenuTerminalTooltip" xml:space="preserve">
     <value>Command prompt / PowerShell through the agent</value>
   </data>
+  <data name="Main_MenuTunnelTooltip" xml:space="preserve">
+    <value>Link a port on this computer to a port on the machine or its network (RDP, web page, SSH…)</value>
+  </data>
   <data name="Main_MenuWatchTooltip" xml:space="preserve">
     <value>Windows notification as soon as the machine reconnects</value>
   </data>
@@ -2225,6 +2237,9 @@ Right-click to try to wake it up (Wake-on-LAN).</value>
   </data>
   <data name="Main_SystemInfoEllipsis" xml:space="preserve">
     <value>System information…</value>
+  </data>
+  <data name="Main_TunnelEllipsis" xml:space="preserve">
+    <value>Open a tunnel…</value>
   </data>
   <data name="Main_WakeOnLan" xml:space="preserve">
     <value>Wake up (Wake-on-LAN)</value>
@@ -3946,6 +3961,162 @@ Start the application again manually.</value>
   </data>
   <data name="Tray_TooltipReconnecting" xml:space="preserve">
     <value>Mesh Control — reconnecting</value>
+  </data>
+  <data name="Tray_Tunnels" xml:space="preserve">
+    <value>Tunnels ({0})…</value>
+  </data>
+  <data name="Tunnel_AddressCaption" xml:space="preserve">
+    <value>Address as seen from the machine (router, printer, NAS…)</value>
+  </data>
+  <data name="Tunnel_AddressCopied" xml:space="preserve">
+    <value>Address copied: {0}</value>
+  </data>
+  <data name="Tunnel_AddressInvalid" xml:space="preserve">
+    <value>Invalid address.</value>
+  </data>
+  <data name="Tunnel_AddressRequired" xml:space="preserve">
+    <value>Enter the device's address.</value>
+  </data>
+  <data name="Tunnel_CloseAll" xml:space="preserve">
+    <value>Close all</value>
+  </data>
+  <data name="Tunnel_CopyAddress" xml:space="preserve">
+    <value>Copy address</value>
+  </data>
+  <data name="Tunnel_Destination" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="Tunnel_Header" xml:space="preserve">
+    <value>Tunnel to {0}</value>
+  </data>
+  <data name="Tunnel_Intro" xml:space="preserve">
+    <value>A port on this computer leads, through the MeshCentral server, to a port on the machine or on a device on its network. Only this computer can use it.</value>
+  </data>
+  <data name="Tunnel_InvalidPort" xml:space="preserve">
+    <value>Invalid port: enter a number between 1 and 65535.</value>
+  </data>
+  <data name="Tunnel_KindCustom" xml:space="preserve">
+    <value>Other port</value>
+  </data>
+  <data name="Tunnel_KindHttp" xml:space="preserve">
+    <value>Web page (HTTP)</value>
+  </data>
+  <data name="Tunnel_KindHttps" xml:space="preserve">
+    <value>Secure web page (HTTPS)</value>
+  </data>
+  <data name="Tunnel_KindRdp" xml:space="preserve">
+    <value>Windows Remote Desktop (RDP)</value>
+  </data>
+  <data name="Tunnel_KindSsh" xml:space="preserve">
+    <value>SSH</value>
+  </data>
+  <data name="Tunnel_KindVnc" xml:space="preserve">
+    <value>VNC</value>
+  </data>
+  <data name="Tunnel_Launch" xml:space="preserve">
+    <value>Launch</value>
+  </data>
+  <data name="Tunnel_LaunchFailedCopied" xml:space="preserve">
+    <value>{0} Address {1} was copied: paste it into your software.</value>
+  </data>
+  <data name="Tunnel_LaunchProgram" xml:space="preserve">
+    <value>Launch the matching program</value>
+  </data>
+  <data name="Tunnel_ListEmpty" xml:space="preserve">
+    <value>No open tunnels. Right-click a machine, then “Open a tunnel…”.</value>
+  </data>
+  <data name="Tunnel_ListenFailed" xml:space="preserve">
+    <value>Could not open a port on this computer.</value>
+  </data>
+  <data name="Tunnel_ListHeader" xml:space="preserve">
+    <value>Open tunnels</value>
+  </data>
+  <data name="Tunnel_ListIntro" xml:space="preserve">
+    <value>Tunnels stay open as long as the app is running, even with this window closed.</value>
+  </data>
+  <data name="Tunnel_ListTitle" xml:space="preserve">
+    <value>Tunnels</value>
+  </data>
+  <data name="Tunnel_LocalPort" xml:space="preserve">
+    <value>Port on this computer</value>
+  </data>
+  <data name="Tunnel_LocalPortHint" xml:space="preserve">
+    <value>Empty: chosen automatically</value>
+  </data>
+  <data name="Tunnel_NoProgram" xml:space="preserve">
+    <value>No program on this computer opens this kind of address.</value>
+  </data>
+  <data name="Tunnel_Open" xml:space="preserve">
+    <value>Open the tunnel</value>
+  </data>
+  <data name="Tunnel_Pill_One" xml:space="preserve">
+    <value>{0} tunnel</value>
+  </data>
+  <data name="Tunnel_Pill_Other" xml:space="preserve">
+    <value>{0} tunnels</value>
+  </data>
+  <data name="Tunnel_PillTooltip" xml:space="preserve">
+    <value>Show open tunnels</value>
+  </data>
+  <data name="Tunnel_PortInUse" xml:space="preserve">
+    <value>Port {0} is already in use on this computer. Choose another one, or leave the field empty.</value>
+  </data>
+  <data name="Tunnel_RdpWarning" xml:space="preserve">
+    <value>On a desktop edition of Windows, an RDP connection takes the session away from the machine's screen. Remote Desktop must also be enabled on the machine.</value>
+  </data>
+  <data name="Tunnel_RelayFailed" xml:space="preserve">
+    <value>Relay interrupted: {0}</value>
+  </data>
+  <data name="Tunnel_RemotePort" xml:space="preserve">
+    <value>Remote port</value>
+  </data>
+  <data name="Tunnel_RestoreConsole" xml:space="preserve">
+    <value>Give the session back to the machine's screen when leaving RDP</value>
+  </data>
+  <data name="Tunnel_RestoreConsoleTip" xml:space="preserve">
+    <value>The person at the machine gets their session back as it was. A session that was locked stays locked: its user gets it back with their password.</value>
+  </data>
+  <data name="Tunnel_RestoreNow" xml:space="preserve">
+    <value>Give screen back</value>
+  </data>
+  <data name="Tunnel_RestoreNowTip" xml:space="preserve">
+    <value>Give the session back to the machine's screen now</value>
+  </data>
+  <data name="Tunnel_RestoreSent" xml:space="preserve">
+    <value>Request sent: the session goes back to the screen of {0}.</value>
+  </data>
+  <data name="Tunnel_Service" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="Tunnel_SshUser" xml:space="preserve">
+    <value>SSH username (optional)</value>
+  </data>
+  <data name="Tunnel_SshUserInvalid" xml:space="preserve">
+    <value>Invalid SSH username.</value>
+  </data>
+  <data name="Tunnel_StatusConnections_One" xml:space="preserve">
+    <value>{0} active connection</value>
+  </data>
+  <data name="Tunnel_StatusConnections_Other" xml:space="preserve">
+    <value>{0} active connections</value>
+  </data>
+  <data name="Tunnel_StatusWaiting" xml:space="preserve">
+    <value>Waiting for a connection</value>
+  </data>
+  <data name="Tunnel_TargetMachine" xml:space="preserve">
+    <value>This machine</value>
+  </data>
+  <data name="Tunnel_TargetNetwork" xml:space="preserve">
+    <value>A device on its network</value>
+  </data>
+  <data name="Tunnel_TargetUnreachable" xml:space="preserve">
+    <value>The machine could not reach {0}: check that the service is running and that you have remote control rights on this machine.</value>
+  </data>
+  <data name="Tunnel_Traffic" xml:space="preserve">
+    <value>↑ {0} · ↓ {1}</value>
+  </data>
+  <data name="Tunnel_WindowTitle" xml:space="preserve">
+    <value>Open a tunnel</value>
   </data>
   <data name="Update_Available" xml:space="preserve">
     <value>Mesh Control {0} is available</value>

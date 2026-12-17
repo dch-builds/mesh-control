@@ -23,6 +23,7 @@ public sealed class TrayIcon : IDisposable
     public event Action? OpenRequested;
     public event Action? QuickSearchRequested;
     public event Action? ExitRequested;
+    public event Action? TunnelsRequested;
 
     /// <summary>Clic sur la dernière bulle de notification affichée.</summary>
     public event Action? BalloonClicked;
@@ -42,6 +43,7 @@ public sealed class TrayIcon : IDisposable
     private readonly HwndSource _window;
     private readonly ContextMenu _menu;
     private MenuItem? _serversItem;
+    private MenuItem? _tunnelsItem;
     private IntPtr _iconHandle;
     private string _tooltip = "Mesh Control";
     private bool _added;
@@ -100,6 +102,11 @@ public sealed class TrayIcon : IDisposable
         _serversItem = new MenuItem { Header = Strings.Servers_Menu, Visibility = Visibility.Collapsed };
         menu.Items.Add(_serversItem);
 
+        // Visible seulement quand des tunnels sont ouverts (voir ShowMenu).
+        _tunnelsItem = new MenuItem { Visibility = Visibility.Collapsed };
+        _tunnelsItem.Click += (_, _) => TunnelsRequested?.Invoke();
+        menu.Items.Add(_tunnelsItem);
+
         menu.Items.Add(new Separator());
 
         var exit = new MenuItem { Header = Strings.Tray_Quit };
@@ -117,6 +124,12 @@ public sealed class TrayIcon : IDisposable
         NativeMethods.SetForegroundWindow(_window.Handle);
 
         RefreshServerItems();
+        var tunnels = Core.TunnelManager.Shared.Count;
+        if (_tunnelsItem is not null)
+        {
+            _tunnelsItem.Header = string.Format(Strings.Tray_Tunnels, tunnels);
+            _tunnelsItem.Visibility = tunnels > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
         _menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
         _menu.IsOpen = true;
     }

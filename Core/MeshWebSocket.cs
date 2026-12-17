@@ -67,6 +67,13 @@ public sealed class MeshWebSocket : IDisposable
                      .ConfigureAwait(false);
     }
 
+    /// <summary>Tranche d'un tampon, envoyée sans copie (relais TCP).</summary>
+    public async Task SendAsync(ReadOnlyMemory<byte> data, CancellationToken ct = default)
+    {
+        await _socket.SendAsync(data, WebSocketMessageType.Binary, endOfMessage: true, ct)
+                     .ConfigureAwait(false);
+    }
+
     /// <summary>Texte déjà encodé en UTF-8 : évite un aller-retour par une chaîne.</summary>
     public async Task SendTextAsync(byte[] utf8, CancellationToken ct = default)
     {

@@ -1164,6 +1164,78 @@ public sealed class MeshServerConnection : IDisposable
         return relay;
     }
 
+    /// <summary>
+    /// Ouvre un relais TCP vers un port de la machine ou d'un appareil de son
+    /// réseau local (redirection de port, comme MeshCentral Router).
+    ///
+    /// Le client se présente avec nodeid + tcpport : c'est le serveur qui
+    /// demande lui-même à l'agent de se raccorder (meshrelay.js), puis il envoie
+    /// « c » (ou « cr » si la session est enregistrée) aux deux extrémités.
+    /// Ensuite, les octets TCP passent tels quels dans des trames binaires. Aucun
+    /// numéro de protocole n'est à envoyer. Droits requis : contrôle à distance
+    /// ou relais sur le groupe d'appareils.
+    /// </summary>
+    /// <param name="tcpAddress">
+    /// Adresse visée depuis la machine ; null pour la machine elle-même
+    /// (l'agent vise alors 127.0.0.1).
+    /// </param>
+    public async Task<MeshWebSocket> OpenTcpRelayAsync(string nodeId, int tcpPort, string? tcpAddress,
+                                                       CancellationToken ct = default)
+    {
+        try { return await OpenTcpRelayOnceAsync(nodeId, tcpPort, tcpAddress, ct).ConfigureAwait(false); }
+        catch (MeshException) when (!ct.IsCancellationRequested)
+        {
+            InvalidateCookies();
+            return await OpenTcpRelayOnceAsync(nodeId, tcpPort, tcpAddress, ct).ConfigureAwait(false);
+        }
+    }
+
+    private async Task<MeshWebSocket> OpenTcpRelayOnceAsync(string nodeId, int tcpPort, string? tcpAddress,
+                                                            CancellationToken ct)
+    {
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
+        var (auth, _) = await RelayCookiesAsync().ConfigureAwait(false);
+
+        var query = new Dictionary<string, string>
+        {
+            ["browser"] = "1",
+            ["nodeid"] = nodeId,
+            ["tcpport"] = tcpPort.ToString(),
+            ["auth"] = auth,
+        };
+        if (!string.IsNullOrWhiteSpace(tcpAddress)) query["tcpaddr"] = tcpAddress.Trim();
+
+        var url = Profile.WebSocketUri("meshrelay.ashx", query)
+                  ?? throw new MeshException(Strings.Conn_InvalidServerAddress);
+
+        var relay = new MeshWebSocket(url, null, Profile.AllowSelfSigned);
+        try
+        {
+            await relay.ConnectAsync(ct).ConfigureAwait(false);
+
+            // Le serveur attend l'agent jusqu'à 15 s avant d'abandonner.
+            using var watchdog = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            watchdog.CancelAfter(TimeSpan.FromSeconds(20));
+            while (true)
+            {
+                var message = await relay.ReceiveAsync(watchdog.Token).ConfigureAwait(false);
+                if (message is WsMessage.Text(var t) && (t == "c" || t == "cr")) break;
+            }
+            return relay;
+        }
+        catch (Exception ex)
+        {
+            relay.Dispose();
+            if (ct.IsCancellationRequested) throw new OperationCanceledException(ct);
+            Log.Warning($"Relais TCP {tcpAddress ?? "127.0.0.1"}:{tcpPort} vers {nodeId} : {ex.Message}");
+            // Relais refermé avant « c » : l'agent n'a pas pu joindre la cible
+            // (ou le serveur a refusé). Sinon, l'agent n'a jamais répondu.
+            throw new MeshException(ex is OperationCanceledException
+                ? Strings.Conn_DeviceConnectTimeout
+                : string.Format(Strings.Tunnel_TargetUnreachable, $"{tcpAddress ?? "127.0.0.1"}:{tcpPort}"));
+        }
+    }
+
     /// <summary>Ouvre le relais terminal SSH (endpoint distinct de meshrelay).</summary>
     public async Task<MeshWebSocket> OpenSshTunnelAsync(string nodeId)
     {
@@ -1359,6 +1431,26 @@ public sealed class MeshServerConnection : IDisposable
             type = windows ? 1 : 3,
             cmds = windows ? $"taskkill /F /PID {pid}" : $"kill -9 {pid}",
             runAsUser = 0,
+            reply = false,
+        });
+    }
+
+    /// <summary>
+    /// Exécute un script sur la machine par la fonction « Exécuter des
+    /// commandes » du serveur, sans attendre de réponse.
+    /// </summary>
+    /// <param name="type">1 = invite de commandes, 2 = PowerShell, 3 = shell Linux / macOS.</param>
+    /// <param name="runAsUser">0 = droits de l'agent (SYSTEM, root), 1 = utilisateur connecté si possible.</param>
+    public Task RunCommandsAsync(string nodeId, int type, string script, int runAsUser = 0)
+    {
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
+        return SendJsonAsync(new
+        {
+            action = "runcommands",
+            nodeids = new[] { nodeId },
+            type,
+            cmds = script,
+            runAsUser,
             reply = false,
         });
     }

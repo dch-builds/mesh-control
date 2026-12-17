@@ -1,0 +1,279 @@
+using System.Net;
+using System.Net.Sockets;
+
+namespace MeshControl.Core;
+
+/// <summary>Ce que l'on fait passer dans un tunnel : décide du port proposé et du programme lancé.</summary>
+public enum TunnelKind
+{
+    Rdp,
+    Http,
+    Https,
+    Ssh,
+    Vnc,
+    Custom,
+}
+
+/// <summary>Préréglage d'un tunnel : libellé, port distant habituel.</summary>
+public sealed record TunnelPreset(TunnelKind Kind, int DefaultPort, string Label)
+{
+    public static IReadOnlyList<TunnelPreset> All { get; } =
+    [
+        new(TunnelKind.Rdp, 3389, Strings.Tunnel_KindRdp),
+        new(TunnelKind.Http, 80, Strings.Tunnel_KindHttp),
+        new(TunnelKind.Https, 443, Strings.Tunnel_KindHttps),
+        new(TunnelKind.Ssh, 22, Strings.Tunnel_KindSsh),
+        new(TunnelKind.Vnc, 5900, Strings.Tunnel_KindVnc),
+        new(TunnelKind.Custom, 0, Strings.Tunnel_KindCustom),
+    ];
+
+    public static TunnelPreset For(TunnelKind kind) => All.First(p => p.Kind == kind);
+
+    public override string ToString() => Label;
+}
+
+/// <summary>
+/// Redirection d'un port de ce poste vers un port de la machine distante (ou
+/// d'un appareil de son réseau), au travers du relais MeshCentral.
+///
+/// Le tunnel écoute sur 127.0.0.1 seulement : un autre poste du réseau local
+/// ne doit pas pouvoir s'en servir pour atteindre le réseau d'un client.
+/// Chaque connexion TCP reçue ouvre son propre relais websocket : c'est ainsi
+/// que fonctionne le relais de MeshCentral (une paire de sockets par tunnel).
+/// </summary>
+public sealed class PortTunnel : IDisposable
+{
+    private readonly CancellationTokenSource _cts = new();
+    private TcpListener? _listener;
+    private int _activeConnections;
+    private long _bytesSent;
+    private long _bytesReceived;
+    private int _totalConnections;
+
+    public PortTunnel(MeshServerConnection connection, MeshNode node, TunnelKind kind,
+                      string? targetAddress, int remotePort)
+    {
+        _connection = connection;
+        NodeId = node.Id;
+        NodeName = node.Name;
+        NodeIsWindows = node.OsFamily == OSFamily.Windows;
+        Kind = kind;
+        TargetAddress = string.IsNullOrWhiteSpace(targetAddress) ? null : targetAddress.Trim();
+        RemotePort = remotePort;
+    }
+
+    public Guid Id { get; } = Guid.NewGuid();
+
+    /// <summary>Liaison au serveur ; remplacée si une reconnexion en crée une nouvelle.</summary>
+    public MeshServerConnection Connection
+    {
+        get => Volatile.Read(ref _connection);
+        internal set => Volatile.Write(ref _connection, value);
+    }
+    private MeshServerConnection _connection;
+    public string NodeId { get; }
+    public string NodeName { get; }
+    public bool NodeIsWindows { get; }
+    public TunnelKind Kind { get; }
+
+    /// <summary>Adresse visée depuis la machine ; null pour la machine elle-même.</summary>
+    public string? TargetAddress { get; }
+    public int RemotePort { get; }
+    public int LocalPort { get; private set; }
+    public DateTime OpenedAt { get; } = DateTime.Now;
+
+    /// <summary>Identifiant SSH sur la machine distante, repris à chaque lancement du client.</summary>
+    public string? SshUser { get; init; }
+
+    /// <summary>Rendre la session à l'écran de la machine quand RDP se termine.</summary>
+    public bool RestoreConsole { get; init; }
+
+    public bool IsClosed => _cts.IsCancellationRequested;
+    public int ActiveConnections => Volatile.Read(ref _activeConnections);
+    public int TotalConnections => Volatile.Read(ref _totalConnections);
+    public long BytesSent => Interlocked.Read(ref _bytesSent);
+    public long BytesReceived => Interlocked.Read(ref _bytesReceived);
+
+    /// <summary>Dernière erreur d'ouverture du relais (droits, machine injoignable…).</summary>
+    public string? LastError { get; private set; }
+
+    /// <summary>Adresse à donner au programme local.</summary>
+    public string LocalAddress => $"127.0.0.1:{LocalPort}";
+
+    /// <summary>Cible telle qu'on la montre : « machine:3389 » ou « 192.168.1.20:80 ».</summary>
+    public string TargetLabel => TargetAddress is { } address
+        ? $"{address}:{RemotePort}"
+        : $"{NodeName}:{RemotePort}";
+
+    public string KindLabel => TunnelPreset.For(Kind).Label;
+
+    /// <summary>Nombre de connexions ou erreur changés. Levé hors du thread de l'interface.</summary>
+    public event Action<PortTunnel>? Changed;
+
+    /// <summary>Une connexion s'ouvre (true) ou se ferme (false). Hors du thread de l'interface.</summary>
+    public event Action<PortTunnel, bool>? ConnectionChanged;
+
+    /// <summary>
+    /// Ouvre l'écoute locale. Le port souhaité est pris s'il est libre, sinon
+    /// le système en choisit un.
+    /// </summary>
+    public void Start(int preferredLocalPort)
+    {
+        _listener = TryListen(preferredLocalPort) ?? TryListen(0)
+                    ?? throw new MeshException(Strings.Tunnel_ListenFailed);
+        LocalPort = ((IPEndPoint)_listener.LocalEndpoint).Port;
+        Log.Info($"Tunnel ouvert : {LocalAddress} → {TargetAddress ?? "127.0.0.1"}:{RemotePort} sur {NodeName}");
+        AcceptLoopAsync(_listener, _cts.Token).Forget();
+    }
+
+    private static TcpListener? TryListen(int port)
+    {
+        if (port is < 0 or > 65535) return null;
+        var listener = new TcpListener(IPAddress.Loopback, port);
+        // Sous Windows, ExclusiveAddressUse empêche un autre programme de se
+        // greffer sur le même port.
+        listener.ExclusiveAddressUse = OperatingSystem.IsWindows();
+        try
+        {
+            listener.Start();
+            return listener;
+        }
+        catch (SocketException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Port local proposé : stable pour une même cible, pour qu'un favori du
+    /// navigateur ou des identifiants enregistrés par le client RDP restent
+    /// valables d'une fois sur l'autre.
+    /// </summary>
+    public static int SuggestedLocalPort(string nodeId, string? targetAddress, int remotePort)
+    {
+        // Hachage FNV-1a : string.GetHashCode change à chaque lancement.
+        uint hash = 2166136261;
+        foreach (var c in $"{nodeId}|{targetAddress}|{remotePort}")
+        {
+            hash ^= c;
+            hash *= 16777619;
+        }
+        return 40000 + (int)(hash % 10000);
+    }
+
+    private async Task AcceptLoopAsync(TcpListener listener, CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            TcpClient client;
+            try
+            {
+                client = await listener.AcceptTcpClientAsync(ct).ConfigureAwait(false);
+            }
+            catch (Exception) when (ct.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception ex)
+            {
+                Log.Warning($"Tunnel {LocalAddress} : écoute interrompue ({ex.Message})");
+                return;
+            }
+            HandleClientAsync(client, ct).Forget();
+        }
+    }
+
+    private async Task HandleClientAsync(TcpClient client, CancellationToken ct)
+    {
+        Interlocked.Increment(ref _activeConnections);
+        Interlocked.Increment(ref _totalConnections);
+        ConnectionChanged?.Invoke(this, true);
+        Changed?.Invoke(this);
+
+        MeshWebSocket? relay = null;
+        try
+        {
+            client.NoDelay = true;
+            relay = await Connection.OpenTcpRelayAsync(NodeId, RemotePort, TargetAddress, ct)
+                                     .ConfigureAwait(false);
+            if (LastError is not null)
+            {
+                LastError = null;
+                Changed?.Invoke(this);
+            }
+
+            using var pumps = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            var stream = client.GetStream();
+            var up = PumpToRelayAsync(stream, relay, pumps.Token);
+            var down = PumpFromRelayAsync(relay, stream, pumps.Token);
+            await Task.WhenAny(up, down).ConfigureAwait(false);
+            pumps.Cancel();
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            LastError = ex is MeshException ? ex.Message : string.Format(Strings.Tunnel_RelayFailed, ex.Message);
+            Log.Warning($"Tunnel {LocalAddress} : {ex.Message}");
+        }
+        catch
+        {
+            // Tunnel fermé pendant l'ouverture.
+        }
+        finally
+        {
+            relay?.Dispose();
+            try { client.Dispose(); } catch { }
+            Interlocked.Decrement(ref _activeConnections);
+            ConnectionChanged?.Invoke(this, false);
+            Changed?.Invoke(this);
+        }
+    }
+
+    /// <summary>Ce poste → machine : octets lus sur la socket locale.</summary>
+    private async Task PumpToRelayAsync(NetworkStream stream, MeshWebSocket relay, CancellationToken ct)
+    {
+        var buffer = new byte[64 * 1024];
+        try
+        {
+            while (true)
+            {
+                int read = await stream.ReadAsync(buffer, ct).ConfigureAwait(false);
+                if (read == 0) return;     // le programme local a fermé
+                await relay.SendAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
+                Interlocked.Add(ref _bytesSent, read);
+            }
+        }
+        catch { /* fermeture d'un côté ou de l'autre */ }
+    }
+
+    /// <summary>Machine → ce poste : trames binaires du relais, recopiées telles quelles.</summary>
+    private async Task PumpFromRelayAsync(MeshWebSocket relay, NetworkStream stream, CancellationToken ct)
+    {
+        try
+        {
+            while (true)
+            {
+                var message = await relay.ReceiveAsync(ct).ConfigureAwait(false);
+                // Les trames texte sont des messages de contrôle du serveur
+                // (ping de maintien) : elles ne font pas partie du flux TCP.
+                if (message is not WsMessage.Binary(var data) || data.Length == 0) continue;
+                await stream.WriteAsync(data, ct).ConfigureAwait(false);
+                Interlocked.Add(ref _bytesReceived, data.Length);
+            }
+        }
+        catch { /* relais fermé : l'agent a perdu la cible, ou la session est finie */ }
+    }
+
+    /// <summary>Ferme l'écoute et toutes les connexions en cours.</summary>
+    public void Close()
+    {
+        if (_cts.IsCancellationRequested) return;
+        try { _cts.Cancel(); } catch { }
+        try { _listener?.Stop(); } catch { }
+        Log.Info($"Tunnel fermé : {LocalAddress} → {TargetAddress ?? "127.0.0.1"}:{RemotePort} sur {NodeName}");
+        Changed?.Invoke(this);
+    }
+
+    // La source d'annulation n'est pas libérée : des connexions en cours de
+    // fermeture la consultent encore, et elle ne tient aucune ressource native.
+    public void Dispose() => Close();
+}

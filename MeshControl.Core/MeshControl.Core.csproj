@@ -34,6 +34,11 @@
     <Compile Include="..\Core\MeshServerConnection.cs" Link="Core\MeshServerConnection.cs" />
     <Compile Include="..\Core\MeshWebSocket.cs" Link="Core\MeshWebSocket.cs" />
     <Compile Include="..\Core\MultiSession.cs" Link="Core\MultiSession.cs" />
+    <Compile Include="..\Core\PortTunnel.cs" Link="Core\PortTunnel.cs" />
+    <Compile Include="..\Core\RdpConsole.cs" Link="Core\RdpConsole.cs" />
+    <Compile Include="..\Core\TunnelLauncher.cs" Link="Core\TunnelLauncher.cs" />
+    <Compile Include="..\Core\TunnelManager.cs" Link="Core\TunnelManager.cs" />
+    <Compile Include="..\Core\TunnelRow.cs" Link="Core\TunnelRow.cs" />
     <Compile Include="..\Core\SavedServer.cs" Link="Core\SavedServer.cs" />
     <Compile Include="..\Core\ServerProfile.cs" Link="Core\ServerProfile.cs" />
     <Compile Include="..\Core\TaskExtensions.cs" Link="Core\TaskExtensions.cs" />

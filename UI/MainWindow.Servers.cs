@@ -406,8 +406,9 @@ public partial class MainWindow
     // MARK: - Liaison
 
     /// <summary>Sessions ouvertes, pour prévenir avant de les fermer.</summary>
+    /// <summary>Sessions ouvertes, tunnels compris : tous reposent sur la liaison au serveur.</summary>
     private static int OpenSessionCount()
-        => Application.Current.Windows.OfType<Window>().Count(IsSessionWindow);
+        => Application.Current.Windows.OfType<Window>().Count(IsSessionWindow) + TunnelManager.Shared.Count;
 
     private static bool IsSessionWindow(Window w)
         => w is Desktop.DesktopWindow or Ssh.TerminalWindow or Ssh.SshWindow or Files.FilesWindow;
@@ -418,6 +419,14 @@ public partial class MainWindow
     /// coupe la liaison. Sans connexion, ces fenêtres ne pourraient plus rien
     /// faire et afficheraient des erreurs.
     /// </summary>
+    /// <summary>Ferme tous les tunnels, en laissant partir les retours de session RDP.</summary>
+    private static void CloseTunnels()
+    {
+        if (TunnelManager.Shared.Count == 0) return;
+        try { Task.Run(TunnelManager.Shared.CloseAllAsync).Wait(TimeSpan.FromSeconds(4)); }
+        catch (Exception ex) { Log.Warning($"Fermeture des tunnels : {ex.Message}"); }
+    }
+
     private void CloseConnection()
     {
         foreach (var window in Application.Current.Windows.OfType<Window>()
@@ -432,6 +441,10 @@ public partial class MainWindow
         // Sans cela, la boucle de reconnexion rétablirait la session que l'on
         // vient de fermer.
         StopReconnecting();
+
+        // Avant de couper la liaison : un tunnel RDP en cours doit pouvoir
+        // encore demander le retour de la session à l'écran de la machine.
+        CloseTunnels();
 
         if (_connection is not null)
         {

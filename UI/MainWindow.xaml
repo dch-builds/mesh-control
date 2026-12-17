@@ -68,6 +68,18 @@
             <!-- Actions discrètes en haut à droite -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
                         VerticalAlignment="Top">
+                <!-- Tunnels ouverts : visible seulement quand il y en a. -->
+                <Button x:Name="TunnelsPillButton" Style="{StaticResource ToolButton}"
+                        Visibility="Collapsed" Margin="0,0,8,0" Padding="10,5"
+                        Click="TunnelsPill_Click" ToolTip="{x:Static loc:Strings.Tunnel_PillTooltip}"
+                        AutomationProperties.AutomationId="TunnelsPill">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="⇄" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"
+                                   Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock x:Name="TunnelsPillText" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                    </StackPanel>
+                </Button>
                 <Button x:Name="RefreshButton" Style="{StaticResource ToolButton}"
                         Content="{x:Static loc:Strings.Common_Refresh}" Click="RefreshButton_Click"
                         Visibility="Collapsed" Margin="0,0,8,0"/>
@@ -629,6 +641,9 @@
                                 <MenuItem x:Name="MenuOpenUrl" Header="{x:Static loc:Strings.Main_OpenUrlEllipsis}"
                                           Click="MenuOpenUrl_Click"
                                           ToolTip="{x:Static loc:Strings.Main_MenuOpenUrlTooltip}"/>
+                                <MenuItem x:Name="MenuTunnel" Header="{x:Static loc:Strings.Main_TunnelEllipsis}"
+                                          Click="MenuTunnel_Click"
+                                          ToolTip="{x:Static loc:Strings.Main_MenuTunnelTooltip}"/>
                                 <Separator/>
                                 <MenuItem x:Name="MenuFavorite" Header="{x:Static loc:Strings.Main_AddToFavorites}"
                                           Click="MenuFavorite_Click"/>

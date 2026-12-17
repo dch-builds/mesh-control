@@ -110,6 +110,7 @@ public partial class MainWindow : ChromeWindow
             ReleaseResumeWatch();
             _hotkey?.Dispose();
             _tray?.Dispose();
+            CloseTunnels();
             _connection?.Disconnect();
             // ShutdownMode est OnExplicitShutdown : sans cet appel, le processus
             // resterait actif après la fermeture de la fenêtre principale.
@@ -141,6 +142,7 @@ public partial class MainWindow : ChromeWindow
         _tray.ServerItemsProvider = () => _settings.Servers.Count > 0
             ? BuildServerMenuItems(fromTray: true)
             : new List<object>();
+        _tray.TunnelsRequested += () => TunnelsWindow.ShowShared(IsVisible ? this : null);
         _tray.ExitRequested += () =>
         {
             _exiting = true;
@@ -148,6 +150,24 @@ public partial class MainWindow : ChromeWindow
         };
         UpdateTrayTooltip();
     }
+
+    // MARK: - Tunnels
+
+    /// <summary>La pastille de l'en-tête suit le nombre de tunnels ouverts.</summary>
+    private void SetupTunnelsPill()
+    {
+        TunnelManager.Shared.Changed += () => Dispatcher.BeginInvoke(UpdateTunnelsPill);
+        UpdateTunnelsPill();
+    }
+
+    private void UpdateTunnelsPill()
+    {
+        var count = TunnelManager.Shared.Count;
+        TunnelsPillButton.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        TunnelsPillText.Text = string.Format(count == 1 ? Strings.Tunnel_Pill_One : Strings.Tunnel_Pill_Other, count);
+    }
+
+    private void TunnelsPill_Click(object sender, RoutedEventArgs e) => TunnelsWindow.ShowShared(this);
 
     private void UpdateTrayTooltip()
     {
@@ -225,6 +245,7 @@ public partial class MainWindow : ChromeWindow
         SetupHotkey();
         SetupTray();
         SetupResumeWatch();
+        SetupTunnelsPill();
 
         if (startHidden) HideToTray();
 
@@ -2566,6 +2587,7 @@ public partial class MainWindow : ChromeWindow
         // Processus et ouverture d'URL passent par l'agent : machine joignable requise.
         MenuProcesses.IsEnabled = reachable;
         MenuOpenUrl.IsEnabled = reachable;
+        MenuTunnel.IsEnabled = reachable;
 
         MenuFavorite.IsEnabled = node is not null;
         MenuFavorite.Header = node is not null && _settings.IsFavorite(node.Id)
@@ -2597,7 +2619,7 @@ public partial class MainWindow : ChromeWindow
             // Ces quatre passent par l'agent installé sur la machine.
             DeviceAction.Desktop or DeviceAction.Terminal
                 or DeviceAction.Files or DeviceAction.SendFiles or DeviceAction.Processes
-                or DeviceAction.OpenUrl => reachable,
+                or DeviceAction.OpenUrl or DeviceAction.Tunnel => reachable,
 
             DeviceAction.Reboot or DeviceAction.Sleep
                 or DeviceAction.PowerOff => reachable,
@@ -2709,7 +2731,7 @@ public partial class MainWindow : ChromeWindow
     private IEnumerable<FrameworkElement> SingleOnlyMenuItems =>
     [
         MenuSsh, MenuToolsSeparator, MenuProcesses,
-        MenuOpenUrl, MenuShare, MenuRename, MenuInfo, MenuWebPage,
+        MenuOpenUrl, MenuTunnel, MenuShare, MenuRename, MenuInfo, MenuWebPage,
     ];
 
     /// <summary>Menu contextuel sur plusieurs machines : seules les actions groupées.</summary>
@@ -3142,6 +3164,10 @@ public partial class MainWindow : ChromeWindow
                 await OpenRemoteUrlAsync(node);
                 break;
 
+            case DeviceAction.Tunnel:
+                new TunnelWindow(_connection, node) { Owner = ActionOwner }.ShowDialog();
+                break;
+
             case DeviceAction.ToggleFavorite:
                 ToggleFavorite(node);
                 break;
@@ -3378,6 +3404,7 @@ public partial class MainWindow : ChromeWindow
     private void MenuPowerOff_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.PowerOff);
     private void MenuProcesses_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.Processes);
     private void MenuOpenUrl_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.OpenUrl);
+    private void MenuTunnel_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.Tunnel);
     private void MenuShare_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.Share);
     private void MenuRename_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.Rename);
     private void MenuCopyName_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.CopyName);

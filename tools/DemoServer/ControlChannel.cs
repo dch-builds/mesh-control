@@ -267,6 +267,9 @@ public sealed class ControlChannel
                 break;
 
             case "runcommands":
+                // Scripts de la machine (retour de session RDP…) : seulement signalés.
+                foreach (var node in NodesOf(json, "nodeids"))
+                    Console.WriteLine($"[commandes] {node.Name} : script de {(Str(json, "cmds") ?? "").Length} caractères (type {(json.TryGetProperty("type", out var scriptType) ? scriptType.ToString() : "?")})");
                 // Arrêt forcé d'un processus (taskkill /F /PID n, kill -9 n).
                 if (Str(json, "cmds") is { } cmds && int.TryParse(cmds.Split(' ')[^1], out var forcedPid))
                     foreach (var node in NodesOf(json, "nodeids"))

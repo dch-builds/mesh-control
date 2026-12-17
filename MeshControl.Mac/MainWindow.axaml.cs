@@ -57,7 +57,8 @@ public partial class MainWindow : ChromeWindow
     }
 
     /// <summary>Sessions ouvertes, pour prévenir avant de les fermer.</summary>
-    private int OpenSessionCount => _desktops.Count + _terminals.Count + _filesWindows.Count;
+    /// <summary>Tunnels compris : tous reposent sur la liaison au serveur.</summary>
+    private int OpenSessionCount => _desktops.Count + _terminals.Count + _filesWindows.Count + TunnelManager.Shared.Count;
 
     /// <summary>Touche de commande : Cmd sur Mac, Ctrl ailleurs.</summary>
     private static readonly KeyModifiers CommandKey =
@@ -96,6 +97,7 @@ public partial class MainWindow : ChromeWindow
         _initialized = true;
         SetupHotkey();
         SetupTray();
+        SetupTunnels();
         InitializeListExtras();
         Start();
 
@@ -420,8 +422,10 @@ public partial class MainWindow : ChromeWindow
 
             if (_connection != lost) { connection.Dispose(); return; }
 
-            // Les sessions ouvertes reposaient sur l'ancienne liaison.
+            // Les sessions ouvertes reposaient sur l'ancienne liaison. Les
+            // tunnels, eux, passent simplement sur la nouvelle.
             CloseSessions();
+            TunnelManager.Shared.Rebind(lost, connection);
             lost.DevicesChanged -= ScheduleListRefresh;
             lost.Dispose();
             connection.StateChanged += () => Dispatcher.UIThread.Post(() => OnConnectionStateChanged(connection));
@@ -440,6 +444,9 @@ public partial class MainWindow : ChromeWindow
         _connection = null;
         if (connection is null) return;
         CloseSessions();
+        // Avant de couper la liaison : un tunnel RDP en cours doit pouvoir
+        // encore demander le retour de la session à l'écran de la machine.
+        CloseTunnels();
         connection.DevicesChanged -= ScheduleListRefresh;
         try { connection.Disconnect(); } catch { }
         connection.Dispose();
@@ -1705,6 +1712,7 @@ public partial class MainWindow : ChromeWindow
         // Processus et ouverture d'URL passent par l'agent : machine joignable requise.
         MenuProcesses.IsEnabled = single && first!.RemoteActionsVisible;
         MenuOpenUrl.IsEnabled = single && first!.RemoteActionsVisible;
+        MenuTunnel.IsEnabled = single && first!.RemoteActionsVisible;
         MenuInfo.IsEnabled = single;
         MenuSsh.IsEnabled = single && first!.IsOnline;
         MenuWake.IsEnabled = any && rows.Any(r => !r.IsOnline);
@@ -1887,6 +1895,11 @@ public partial class MainWindow : ChromeWindow
     private void MenuInfo_Click(object? sender, RoutedEventArgs e)
     {
         if (SelectedRows.FirstOrDefault() is { } row) OpenSystemInfo(row.Node);
+    }
+
+    private async void MenuTunnel_Click(object? sender, RoutedEventArgs e)
+    {
+        if (SelectedRows.FirstOrDefault() is { } row) await OpenTunnelDialogAsync(row.Node);
     }
 
     private async void MenuOpenUrl_Click(object? sender, RoutedEventArgs e)
