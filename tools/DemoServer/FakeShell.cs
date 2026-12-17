@@ -258,6 +258,11 @@ public sealed class FakeShell
         {
             case "cls" or "clear":
                 return "\x1b[2J\x1b[H";
+            // Script de Mesh Control (retour de session RDP) : réponse d'une
+            // machine où la session 1 revient à l'écran.
+            case "powershell" or "powershell.exe" when _admin && args.Contains("-EncodedCommand", StringComparison.OrdinalIgnoreCase):
+                Console.WriteLine($"[terminal] {_node.Name} : script de Mesh Control exécuté en SYSTEM");
+                return "\x1b[32mMC-RDP:OK:1\x1b[0m\r\n" + (ps ? "" : "\r\n");
             case "hostname":
                 return _node.Name + "\r\n" + (ps ? "" : "\r\n");
             case "whoami":

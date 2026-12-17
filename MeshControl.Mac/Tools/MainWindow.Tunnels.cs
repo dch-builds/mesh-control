@@ -62,7 +62,7 @@ public partial class MainWindow
     private static void CloseTunnels()
     {
         if (TunnelManager.Shared.Count == 0) return;
-        try { Task.Run(TunnelManager.Shared.CloseAllAsync).Wait(TimeSpan.FromSeconds(4)); }
+        try { Task.Run(TunnelManager.Shared.CloseAllAsync).Wait(TimeSpan.FromSeconds(12)); }
         catch (Exception ex) { Log.Warning($"Fermeture des tunnels : {ex.Message}"); }
     }
 }

@@ -4098,7 +4098,7 @@ Start the application again manually.</value>
     <value>Giving the session back to the screen of {0}…</value>
   </data>
   <data name="Tunnel_RestoreSent" xml:space="preserve">
-    <value>Request sent to {0}, no answer from the machine. Its agent may still be running another command (a stuck PowerShell, for example): end that process from “Processes…”, or restart the agent.</value>
+    <value>Request sent to {0}, no answer from the machine. Check that it is online and that you are allowed to open a terminal on it.</value>
   </data>
   <data name="Tunnel_RestoreSeveral" xml:space="preserve">
     <value>Several sessions are open on {0}: none was sent back to the screen.</value>

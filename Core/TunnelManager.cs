@@ -116,8 +116,8 @@ public sealed class TunnelManager
 
     /// <summary>
     /// Ferme tous les tunnels (changement de serveur, déconnexion, sortie de
-    /// l'application) et attend un court instant que les retours de session
-    /// RDP soient partis.
+    /// l'application) et attend au plus 10 s que les retours de session RDP
+    /// aboutissent.
     /// </summary>
     public async Task CloseAllAsync()
     {
@@ -134,7 +134,7 @@ public sealed class TunnelManager
 
         if (restores.Count == 0) return;
         var sends = restores.Select(SafeRestoreAsync);
-        await Task.WhenAny(Task.WhenAll(sends), Task.Delay(TimeSpan.FromSeconds(3))).ConfigureAwait(false);
+        await Task.WhenAny(Task.WhenAll(sends), Task.Delay(TimeSpan.FromSeconds(10))).ConfigureAwait(false);
     }
 
     /// <summary>Rend tout de suite la session à l'écran (bouton de la liste des tunnels).</summary>
