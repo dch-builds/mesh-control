@@ -3985,6 +3985,9 @@ Relancez l'application à la main.</value>
   <data name="Tunnel_CloseAll" xml:space="preserve">
     <value>Tout fermer</value>
   </data>
+  <data name="Tunnel_CommandRefused" xml:space="preserve">
+    <value>Le serveur a refusé la commande : {0}</value>
+  </data>
   <data name="Tunnel_CopyAddress" xml:space="preserve">
     <value>Copier l'adresse</value>
   </data>
@@ -4079,7 +4082,16 @@ Relancez l'application à la main.</value>
     <value>Rendre la session à l'écran de la machine en quittant RDP</value>
   </data>
   <data name="Tunnel_RestoreConsoleTip" xml:space="preserve">
-    <value>La personne devant la machine retrouve sa session telle qu'elle était. Une session verrouillée au départ le reste : son utilisateur la retrouve avec son mot de passe.</value>
+    <value>Comme « tscon &lt;session&gt; /dest:console » : quelques secondes après la fermeture de RDP, la session ouverte revient sur l'écran de la machine, déverrouillée.</value>
+  </data>
+  <data name="Tunnel_RestoreDone" xml:space="preserve">
+    <value>La session {1} est revenue à l'écran de {0}.</value>
+  </data>
+  <data name="Tunnel_RestoreFailed" xml:space="preserve">
+    <value>tscon a échoué sur {0} (code {1}).</value>
+  </data>
+  <data name="Tunnel_RestoreNothing" xml:space="preserve">
+    <value>Aucune session à rendre à l'écran de {0} : elle y est déjà, ou personne n'est connecté.</value>
   </data>
   <data name="Tunnel_RestoreNow" xml:space="preserve">
     <value>Rendre l'écran</value>
@@ -4087,8 +4099,14 @@ Relancez l'application à la main.</value>
   <data name="Tunnel_RestoreNowTip" xml:space="preserve">
     <value>Rendre tout de suite la session à l'écran de la machine</value>
   </data>
+  <data name="Tunnel_RestoreSending" xml:space="preserve">
+    <value>Retour de la session à l'écran de {0}…</value>
+  </data>
   <data name="Tunnel_RestoreSent" xml:space="preserve">
-    <value>Demande envoyée : la session revient à l'écran de {0}.</value>
+    <value>Demande envoyée à {0}, sans réponse de la machine pour l'instant.</value>
+  </data>
+  <data name="Tunnel_RestoreSeveral" xml:space="preserve">
+    <value>Plusieurs sessions sont ouvertes sur {0} : aucune n'a été renvoyée à l'écran.</value>
   </data>
   <data name="Tunnel_Service" xml:space="preserve">
     <value>Service</value>

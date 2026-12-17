@@ -44,6 +44,12 @@ public sealed class TunnelManager
     public event Action? Changed;
 
     /// <summary>
+    /// Une session a été (ou non) rendue à l'écran après RDP, avec le message à
+    /// montrer. Levé hors du thread de l'interface.
+    /// </summary>
+    public event Action<PortTunnel, string>? ConsoleRestored;
+
+    /// <summary>
     /// Ouvre un tunnel. Le port local proposé est stable pour une même cible ;
     /// s'il est pris, le système en choisit un autre.
     /// </summary>
@@ -132,7 +138,7 @@ public sealed class TunnelManager
     }
 
     /// <summary>Rend tout de suite la session à l'écran (bouton de la liste des tunnels).</summary>
-    public Task RestoreConsoleNowAsync(PortTunnel tunnel)
+    public Task<RdpRestoreResult> RestoreConsoleNowAsync(PortTunnel tunnel)
     {
         lock (_gate) EndRdpUse(tunnel);
         return RdpConsole.RestoreAsync(tunnel.Connection, tunnel.NodeId);
@@ -149,15 +155,23 @@ public sealed class TunnelManager
         return true;
     }
 
-    private static async Task SafeRestoreAsync(PortTunnel tunnel)
+    private async Task SafeRestoreAsync(PortTunnel tunnel)
     {
-        try { await RdpConsole.RestoreAsync(tunnel.Connection, tunnel.NodeId).ConfigureAwait(false); }
-        catch (Exception ex) { Log.Warning($"RDP : retour de session non envoyé ({ex.Message})"); }
+        try
+        {
+            var result = await RdpConsole.RestoreAsync(tunnel.Connection, tunnel.NodeId).ConfigureAwait(false);
+            ConsoleRestored?.Invoke(tunnel, result.Message(tunnel.NodeName));
+        }
+        catch (Exception ex)
+        {
+            Log.Warning($"RDP : retour de session non envoyé ({ex.Message})");
+            ConsoleRestored?.Invoke(tunnel, ex.Message);
+        }
     }
 
     /// <summary>
-    /// Suit les connexions d'un tunnel RDP : la première relève la session à
-    /// l'écran, la fin de la dernière la rend après un court délai.
+    /// Suit les connexions d'un tunnel RDP : la fin de la dernière rend la
+    /// session à l'écran après un court délai.
     /// </summary>
     private void OnRdpConnectionChanged(PortTunnel tunnel, bool opened)
     {
@@ -167,34 +181,18 @@ public sealed class TunnelManager
 
             if (opened)
             {
-                if (_rdpUses.TryGetValue(tunnel.Id, out var pending))
-                {
-                    // Reconnexion du client avant le délai : rien à rendre.
-                    pending?.Cancel();
-                    _rdpUses[tunnel.Id] = null;
-                    return;
-                }
+                // Une reconnexion du client avant le délai annule le retour prévu.
+                if (_rdpUses.TryGetValue(tunnel.Id, out var pending)) pending?.Cancel();
                 _rdpUses[tunnel.Id] = null;
-            }
-            else
-            {
-                if (tunnel.ActiveConnections > 0 || !_rdpUses.TryGetValue(tunnel.Id, out var pending)) return;
-                pending?.Cancel();
-                var cts = new CancellationTokenSource();
-                _rdpUses[tunnel.Id] = cts;
-                RestoreAfterDelayAsync(tunnel, cts).Forget();
                 return;
             }
+
+            if (tunnel.ActiveConnections > 0 || !_rdpUses.TryGetValue(tunnel.Id, out var previous)) return;
+            previous?.Cancel();
+            var cts = new CancellationTokenSource();
+            _rdpUses[tunnel.Id] = cts;
+            RestoreAfterDelayAsync(tunnel, cts).Forget();
         }
-
-        // Première connexion : relever la session avant que RDP ne la prenne.
-        SafeSaveAsync(tunnel).Forget();
-    }
-
-    private static async Task SafeSaveAsync(PortTunnel tunnel)
-    {
-        try { await RdpConsole.SaveAsync(tunnel.Connection, tunnel.NodeId).ConfigureAwait(false); }
-        catch (Exception ex) { Log.Warning($"RDP : relevé de session non envoyé ({ex.Message})"); }
     }
 
     private async Task RestoreAfterDelayAsync(PortTunnel tunnel, CancellationTokenSource cts)

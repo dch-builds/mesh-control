@@ -274,6 +274,13 @@ public sealed class ControlChannel
                 if (Str(json, "cmds") is { } cmds && int.TryParse(cmds.Split(' ')[^1], out var forcedPid))
                     foreach (var node in NodesOf(json, "nodeids"))
                         _state.ProcessesOf(node).RemoveAll(p => p.Pid == forcedPid);
+                // Sortie demandée (retour de session RDP) : réponse d'agent, la
+                // session 1 revenant à l'écran.
+                if (json.TryGetProperty("reply", out var reply) && reply.ValueKind == JsonValueKind.True
+                    && Str(json, "responseid") is { } runResponseId)
+                {
+                    await SendAsync(new { action = "msg", type = "runcommands", result = "MC-RDP:OK:1\r\n", responseid = runResponseId });
+                }
                 break;
 
             case "createDeviceShareLink":

@@ -3980,6 +3980,9 @@ Start the application again manually.</value>
   <data name="Tunnel_CloseAll" xml:space="preserve">
     <value>Close all</value>
   </data>
+  <data name="Tunnel_CommandRefused" xml:space="preserve">
+    <value>The server refused the command: {0}</value>
+  </data>
   <data name="Tunnel_CopyAddress" xml:space="preserve">
     <value>Copy address</value>
   </data>
@@ -4074,7 +4077,16 @@ Start the application again manually.</value>
     <value>Give the session back to the machine's screen when leaving RDP</value>
   </data>
   <data name="Tunnel_RestoreConsoleTip" xml:space="preserve">
-    <value>The person at the machine gets their session back as it was. A session that was locked stays locked: its user gets it back with their password.</value>
+    <value>Like “tscon &lt;session&gt; /dest:console”: a few seconds after RDP closes, the open session goes back to the machine's screen, unlocked.</value>
+  </data>
+  <data name="Tunnel_RestoreDone" xml:space="preserve">
+    <value>Session {1} is back on the screen of {0}.</value>
+  </data>
+  <data name="Tunnel_RestoreFailed" xml:space="preserve">
+    <value>tscon failed on {0} (code {1}).</value>
+  </data>
+  <data name="Tunnel_RestoreNothing" xml:space="preserve">
+    <value>No session to give back to the screen of {0}: it is already there, or nobody is signed in.</value>
   </data>
   <data name="Tunnel_RestoreNow" xml:space="preserve">
     <value>Give screen back</value>
@@ -4082,8 +4094,14 @@ Start the application again manually.</value>
   <data name="Tunnel_RestoreNowTip" xml:space="preserve">
     <value>Give the session back to the machine's screen now</value>
   </data>
+  <data name="Tunnel_RestoreSending" xml:space="preserve">
+    <value>Giving the session back to the screen of {0}…</value>
+  </data>
   <data name="Tunnel_RestoreSent" xml:space="preserve">
-    <value>Request sent: the session goes back to the screen of {0}.</value>
+    <value>Request sent to {0}, no answer from the machine yet.</value>
+  </data>
+  <data name="Tunnel_RestoreSeveral" xml:space="preserve">
+    <value>Several sessions are open on {0}: none was sent back to the screen.</value>
   </data>
   <data name="Tunnel_Service" xml:space="preserve">
     <value>Service</value>

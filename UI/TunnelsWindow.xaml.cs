@@ -26,11 +26,13 @@ public partial class TunnelsWindow : ChromeWindow
         _timer.Tick += (_, _) => { foreach (var row in _rows) row.Refresh(); };
 
         TunnelManager.Shared.Changed += OnTunnelsChanged;
+        TunnelManager.Shared.ConsoleRestored += OnConsoleRestored;
         Loaded += (_, _) => { Rebuild(); _timer.Start(); };
         Closed += (_, _) =>
         {
             _timer.Stop();
             TunnelManager.Shared.Changed -= OnTunnelsChanged;
+            TunnelManager.Shared.ConsoleRestored -= OnConsoleRestored;
             if (ReferenceEquals(_shared, this)) _shared = null;
         };
     }
@@ -75,6 +77,9 @@ public partial class TunnelsWindow : ChromeWindow
 
     private void OnTunnelsChanged() => Dispatcher.BeginInvoke(Rebuild);
 
+    /// <summary>Résultat du retour de session à l'écran après RDP.</summary>
+    private void OnConsoleRestored(PortTunnel tunnel, string message) => Dispatcher.BeginInvoke(() => ShowNotice(message));
+
     /// <summary>Aligne les lignes sur la liste des tunnels, sans recréer celles qui restent.</summary>
     private void Rebuild()
     {
@@ -118,8 +123,9 @@ public partial class TunnelsWindow : ChromeWindow
         if (RowOf(sender) is not { } row) return;
         try
         {
-            await TunnelManager.Shared.RestoreConsoleNowAsync(row.Tunnel);
-            ShowNotice(string.Format(Strings.Tunnel_RestoreSent, row.Tunnel.NodeName));
+            ShowNotice(string.Format(Strings.Tunnel_RestoreSending, row.Tunnel.NodeName));
+            var result = await TunnelManager.Shared.RestoreConsoleNowAsync(row.Tunnel);
+            ShowNotice(result.Message(row.Tunnel.NodeName));
         }
         catch (Exception ex)
         {

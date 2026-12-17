@@ -1455,6 +1455,59 @@ public sealed class MeshServerConnection : IDisposable
         });
     }
 
+    /// <summary>
+    /// Exécute un script avec les droits de l'agent et renvoie ce qu'il a
+    /// écrit (sortie et erreurs), ou null si la machine n'a pas répondu à temps.
+    /// </summary>
+    /// <param name="type">1 = invite de commandes, 2 = PowerShell, 3 = shell Linux / macOS.</param>
+    public async Task<string?> RunCommandsWithReplyAsync(string nodeId, int type, string script, TimeSpan timeout)
+    {
+        if (State != ConnectionState.Connected) throw new MeshException(Strings.Conn_NotConnected);
+
+        var responseId = RandomHex(10);
+        using var expiry = new CancellationTokenSource(timeout);
+        try
+        {
+            var first = true;
+            while (true)
+            {
+                var tcs = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+                _pendingResponses[responseId] = tcs;
+                if (first)
+                {
+                    first = false;
+                    await SendJsonAsync(new
+                    {
+                        action = "runcommands",
+                        nodeids = new[] { nodeId },
+                        type,
+                        cmds = script,
+                        runAsUser = 0,
+                        reply = true,
+                        responseid = responseId,
+                    }).ConfigureAwait(false);
+                }
+
+                using var registration = expiry.Token.Register(() => tcs.TrySetCanceled());
+                JsonElement response;
+                try { response = await tcs.Task.ConfigureAwait(false); }
+                catch (OperationCanceledException) { return null; }
+
+                // Le serveur peut d'abord accuser réception ({ action: "runcommands",
+                // result: "OK" }) ; la sortie du script arrive ensuite dans un
+                // message { action: "msg", type: "runcommands", result }.
+                if (GetString(response, "action") == "msg") return GetString(response, "result") ?? "";
+                var result = GetString(response, "result");
+                if (result is not null && result != "OK")
+                    throw new MeshException(string.Format(Strings.Tunnel_CommandRefused, result));
+            }
+        }
+        finally
+        {
+            _pendingResponses.TryRemove(responseId, out _);
+        }
+    }
+
     /// <summary>Réponses console en attente (sysinfo, netinfo…).</summary>
     private TaskCompletionSource<string>? _consoleWaiter;
 
