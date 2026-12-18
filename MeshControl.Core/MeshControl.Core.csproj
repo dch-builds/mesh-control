@@ -34,6 +34,7 @@
     <Compile Include="..\Core\MeshServerConnection.cs" Link="Core\MeshServerConnection.cs" />
     <Compile Include="..\Core\MeshWebSocket.cs" Link="Core\MeshWebSocket.cs" />
     <Compile Include="..\Core\MultiSession.cs" Link="Core\MultiSession.cs" />
+    <Compile Include="..\Core\RdpCredentials.cs" Link="Core\RdpCredentials.cs" />
     <Compile Include="..\Core\PortTunnel.cs" Link="Core\PortTunnel.cs" />
     <Compile Include="..\Core\RdpConsole.cs" Link="Core\RdpConsole.cs" />
     <Compile Include="..\Core\RdpSetup.cs" Link="Core\RdpSetup.cs" />

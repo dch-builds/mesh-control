@@ -67,9 +67,12 @@ public static class TunnelLauncher
         // mémorisés pour cette adresse, propre à la machine (voir LocalHost).
         var content = new StringBuilder()
             .AppendLine($"full address:s:{tunnel.LocalAddress}")
-            .AppendLine("administrative session:i:0")
-            .ToString();
-        File.WriteAllText(path, content, Encoding.UTF8);
+            .AppendLine("administrative session:i:0");
+        // Première connexion à cette adresse : on pré-remplit le dernier compte
+        // utilisé pour un tunnel, au lieu d'une demande vide.
+        var user = OperatingSystem.IsWindows() ? RdpCredentials.SuggestedUser(tunnel.LocalHost) : null;
+        if (user is not null && !user.Any(char.IsControl)) content.AppendLine($"username:s:{user}");
+        File.WriteAllText(path, content.ToString(), Encoding.UTF8);
         return path;
     }
 
