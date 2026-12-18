@@ -78,10 +78,10 @@ panneau) se rouvre d'un clic, sans repasser par la boîte de réglages. S'il est
 déjà ouvert, c'est le même tunnel qui sert.
 
 Dans le menu d'une machine qui a des tunnels mémorisés, **Ouvrir un tunnel…**
-devient le sous-menu **Tunnels** : les tunnels mémorisés, puis **Nouveau
-tunnel…**.
+devient le sous-menu **Tunnels** : les tunnels mémorisés, **Nouveau tunnel…**,
+puis **Oublier**.
 
-![Menu de ACCUEIL-01, sous-menu Tunnels : Bureau à distance Windows (RDP), puis Nouveau tunnel…](images/fr/tunnel-menu.png)
+![Menu de ACCUEIL-01, sous-menu Tunnels : Bureau à distance Windows (RDP), Nouveau tunnel…, puis Oublier](images/fr/tunnel-menu.png)
 
 Une machine dont le bureau à distance est mémorisé a en plus un bouton
 **RDP** parmi ses actions au survol, et l'action **Bureau à distance Windows

@@ -77,10 +77,10 @@ panel) reopens in one click, without going through the dialog again. If it is
 already open, the same tunnel is used.
 
 In the menu of a machine that has remembered tunnels, **Open a tunnel…**
-becomes the **Tunnels** submenu: the remembered tunnels, then **New
-tunnel…**.
+becomes the **Tunnels** submenu: the remembered tunnels, **New tunnel…**,
+then **Forget**.
 
-![Menu of FRONTDESK-01, Tunnels submenu: Windows Remote Desktop (RDP), then New tunnel…](images/en/tunnel-menu.png)
+![Menu of FRONTDESK-01, Tunnels submenu: Windows Remote Desktop (RDP), New tunnel…, then Forget](images/en/tunnel-menu.png)
 
 A machine whose Remote Desktop tunnel is remembered also gets an **RDP**
 button among its hover actions, and the **Windows Remote Desktop (RDP)**

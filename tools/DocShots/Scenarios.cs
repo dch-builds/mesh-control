@@ -572,26 +572,40 @@ internal static class Scenarios
         {
             s.Ui.Front(s.Main);
             var row = s.DeviceRows("ACCUEIL-01")[^1];
-            Ui.Hover(row, 700);
             var tip = s.T.Key("Tunnel_RdpButtonTip");
-            var button = Ui.WaitFor(() => s.Main.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, tip))
-                .Cast<AutomationElement>()
-                .FirstOrDefault(b => !b.Current.IsOffscreen && b.Current.BoundingRectangle.Width > 0), "bouton RDP");
-            s.Save("tunnel-rdp-button", s.Main, popups: true, marks: [new Highlight(button, 1, Padding: 2)]);
+            AutomationElement? button = null;
+            // Survol refait une fois : un panneau qui se referme peut l'avaler.
+            for (var attempt = 0; attempt < 2 && button is null; attempt++)
+            {
+                Ui.MouseAway();
+                Ui.Hover(row, 700);
+                try
+                {
+                    button = Ui.WaitFor(() => s.Main.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, tip))
+                        .Cast<AutomationElement>()
+                        .FirstOrDefault(b => !b.Current.IsOffscreen && b.Current.BoundingRectangle.Width > 0), "bouton RDP", 4000);
+                }
+                catch (TimeoutException) when (attempt == 0) { }
+            }
+            s.Save("tunnel-rdp-button", s.Main, popups: true, marks: [new Highlight(button!, 1, Padding: 2)]);
             Ui.MouseAway();
         }),
 
-        new("tunnel-menu", "Sous-menu Tunnels d'une machine : tunnel mémorisé, puis Nouveau tunnel", s =>
+        new("tunnel-menu", "Sous-menu Tunnels d'une machine : tunnel mémorisé, Nouveau tunnel, Oublier", s =>
         {
             s.Ui.Front(s.Main);
-            var row = s.DeviceRows("ACCUEIL-01")[^1];
+            // La machine seule dans la liste, en tête : son long menu s'ouvre vers le bas.
+            Ui.SetText(s.Ui.Get(s.Main, "SearchBox"), s.Cast.Machine("ACCUEIL-01"));
+            Thread.Sleep(700);
+            var row = s.DeviceRows("ACCUEIL-01")[0];
             Ui.Select(row);
             Ui.Expand(MenuOf(s, row, "MenuTunnel"));
-            s.Ui.MenuItem(s.T.Key("Main_NewTunnelEllipsis"));
+            s.Ui.MenuItem(s.T.Key("Main_ForgetTunnelMenu"));
             Thread.Sleep(400);
             s.Save("tunnel-menu", s.Main, popups: true);
             Ui.Keys("{ESC}", 300);
             Ui.Keys("{ESC}", 300);
+            s.ClearSearch();
             CloseTunnels(s);
         }),
         // MARK: - Fichiers
@@ -1180,7 +1194,15 @@ internal static class Scenarios
     /// </summary>
     internal static int OpenTunnel(Shot s, string frenchMachine, string kindKey, bool remember)
     {
-        var w = s.OpenFromList(frenchMachine, "MenuTunnel");
+        // Clic droit refait une fois s'il se perd (voir MenuOf).
+        s.Ui.Front(s.Main);
+        var row = s.DeviceRow(frenchMachine);
+        Ui.Select(row);
+        var before = s.Ui.WindowHandles();
+        Ui.Invoke(MenuOf(s, row, "MenuTunnel"));
+        var w = s.Ui.NewWindow(before, "boîte de tunnel");
+        Thread.Sleep(800);
+        s.ClearSearch();
         s.Ui.ChooseInCombo(s.Ui.Get(w, "KindCombo"), s.T.Key(kindKey));
         Ui.SetToggle(s.Ui.Get(w, "LaunchCheck"), false);
         Ui.SetToggle(s.Ui.Get(w, "RememberCheck"), remember);
