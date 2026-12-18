@@ -13,10 +13,12 @@ le serveur et restent disponibles hors ligne.
 | **Réveiller (Wake-on-LAN)** | oui : c'est son rôle |
 | **Me prévenir à son retour** | n'apparaît que hors ligne |
 | **Redémarrer…**, **Mettre en veille…**, **Éteindre…** | non |
-| **Processus…**, **Ouvrir une URL…** | non |
+| **Processus…**, **Ouvrir une URL…**, **Ouvrir un tunnel…** | non |
 | **Partager un lien…** | oui |
 | **Informations système…** | oui, en partie |
 | **Ouvrir la page web…** | oui |
+
+**Ouvrir un tunnel…** a sa propre page : [Tunnels de ports](Tunnels-de-ports).
 
 ## Processus
 

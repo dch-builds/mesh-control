@@ -104,7 +104,7 @@ cmd, PowerShell, or Linux and macOS.
 | **Folders** | **User folder**, **Desktop**, **Downloads**, **Documents**, **Users (C:\Users)**; on Linux, **Home folder**, **Logs (/var/log)** |
 | **Information** | **Logged-in users**, **Disk space**, **Top processes by memory**, **Installed software**, **Recent system errors** |
 | **Network** | **Network configuration**, **Test Internet access (ping)**, **Test DNS resolution**, **Listening ports** |
-| **Maintenance** | **Check system files (SFC)**, **Restart the print spooler**, **Clear the print queue**, **Restart in 5 minutes**, **Cancel a scheduled shutdown** |
+| **Maintenance** | **Check system files (SFC)**, **Restart the print spooler**, **Clear the print queue**, **Restart in 5 minutes**, **Cancel a scheduled shutdown**, **Enable Remote Desktop (RDP)** |
 
 - A command followed by "…" is **only typed**: check it, then press Enter.
   This applies to anything that changes the machine.

@@ -106,7 +106,7 @@ ouvert : cmd, PowerShell, ou Linux et macOS.
 | **Dossiers** | **Dossier de l'utilisateur**, **Bureau**, **Téléchargements**, **Documents**, **Utilisateurs (C:\Users)** ; sous Linux, **Dossier personnel**, **Journaux (/var/log)** |
 | **Informations** | **Utilisateurs connectés**, **Espace disque**, **Processus les plus gourmands (mémoire)**, **Logiciels installés**, **Erreurs système récentes** |
 | **Réseau** | **Configuration réseau**, **Tester Internet (ping)**, **Tester la résolution DNS**, **Ports en écoute** |
-| **Maintenance** | **Vérifier les fichiers système (SFC)**, **Redémarrer le spouleur d'impression**, **Vider la file d'impression**, **Redémarrer dans 5 minutes**, **Annuler un arrêt programmé** |
+| **Maintenance** | **Vérifier les fichiers système (SFC)**, **Redémarrer le spouleur d'impression**, **Vider la file d'impression**, **Redémarrer dans 5 minutes**, **Annuler un arrêt programmé**, **Activer le bureau à distance (RDP)** |
 
 - Une commande suivie de « … » est **seulement tapée** : relisez-la, puis
   validez par Entrée. C'est le cas de tout ce qui modifie la machine.

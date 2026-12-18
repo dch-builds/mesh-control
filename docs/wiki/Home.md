@@ -26,6 +26,8 @@ claire de vos appareils.
 - [Fichiers et transferts](Fichiers-et-transferts)
 - [Outils de la machine](Outils-de-la-machine) : processus, informations
   système, partage, alimentation
+- [Tunnels de ports](Tunnels-de-ports) : RDP, interface web d'une box ou
+  d'une imprimante, SSH ou VNC avec vos propres logiciels
 
 ### Aller plus loin
 - [Recherche rapide et onglets](Recherche-rapide-et-onglets)
@@ -59,6 +61,8 @@ file transfer and power actions, from a clear list of your devices.
 - [Files and transfers](Files-and-transfers)
 - [Machine tools](Machine-tools): processes, system information, sharing,
   power
+- [Port tunnels](Port-tunnels): RDP, the web interface of a router or a
+  printer, SSH or VNC with your own software
 
 ### Going further
 - [Quick search and tabs](Quick-search-and-tabs)

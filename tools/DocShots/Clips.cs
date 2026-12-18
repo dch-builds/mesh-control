@@ -35,6 +35,8 @@ internal static class Clips
         new("send-multiple", "Envoi de fichiers à trois machines (dont une Linux), en parallèle", SendMultiple),
         new("multi-sessions", "Bureaux de cinq postes ouverts d'un coup, vue grille, puis onglets fermés ensemble", MultiSessions),
         new("clipboard", "Presse-papiers partagé avec le bureau distant, dans les deux sens", SharedClipboard),
+        new("port-tunnels", "Tunnel vers la page web d'une imprimante du réseau de la machine, puis panneau des tunnels", PortTunnels),
+        new("saved-tunnels", "Tunnel RDP mémorisé : bouton RDP au survol, sous-menu Tunnels, étoile du panneau", SavedTunnels),
         // En dernier : une autre instance de Mesh Control a pu être quittée entre-temps.
         new("quick-search", "Recherche rapide (Ctrl+Alt+W) : une machine, puis une action", QuickSearch),
     ];
@@ -42,6 +44,7 @@ internal static class Clips
     // Fenêtre principale pendant les animations : une taille qui garde le
     // texte lisible une fois réduite vers 980 px de large.
     private const int MainLeft = 400, MainTop = 170, MainWidth = 1120, MainHeight = 720;
+    private const int TunnelTop = 110, TunnelHeight = 860;
 
     // MARK: - Liste des machines
 
@@ -697,11 +700,147 @@ internal static class Clips
     // MARK: - Outils
 
     /// <summary>Fenêtre principale au premier plan, à la taille des animations.</summary>
-    private static AutomationElement PrepareMain(Shot s)
+    // MARK: - Tunnels de ports
+
+    private static void PortTunnels(Shot s, Film film)
+    {
+        // Fenêtre plus haute : le long menu de la machine tient dans le cadre.
+        var main = PrepareMain(s, TunnelTop, TunnelHeight);
+        Scenarios.CloseTunnels(s);
+        s.ClearSearch();
+        var rest = HeaderRest(main);
+        Gesture.Rest(rest);
+        var row = s.DeviceRows("COMPTA-02")[^1];
+        Thread.Sleep(400);
+
+        film.Roll(main);
+        Gesture.Hold(600);
+
+        // Menu de la machine, « Ouvrir un tunnel… ».
+        var w = OpenTunnelDialog(s, row);
+        Gesture.Hold(600);
+
+        // Page web, sur un appareil du réseau de la machine : une imprimante.
+        Choose(s, s.Ui.Get(w, "KindCombo"), s.T.Key("Tunnel_KindHttp"));
+        Choose(s, s.Ui.Get(w, "TargetCombo"), s.T.Key("Tunnel_TargetNetwork"));
+        Gesture.Click(s.Ui.Get(w, "TunnelAddress"), glideMs: 500);
+        Gesture.Type("192.0.2.40", 130);
+        Gesture.Hold(700);
+        // Rien ne doit s'ouvrir sur ce poste pendant le tournage : programme non lancé.
+        Gesture.Click(s.Ui.Get(w, "LaunchCheck"), glideMs: 500);
+        Gesture.Hold(300);
+        SubmitTunnel(s, w);
+
+        // Message d'ouverture, pastille de l'en-tête, puis le panneau.
+        Gesture.Glide(rest, 600);
+        Gesture.Hold(1600);
+        var pill = s.Ui.Get(main, "TunnelsPill");
+        Gesture.Click(pill, glideMs: 600);
+        var closeAll = s.Ui.InPopups("TunnelsCloseAllButton");
+        Gesture.Hold(2200);
+
+        // « Tout fermer » : la pastille disparaît, le GIF boucle.
+        Gesture.Click(closeAll, glideMs: 600);
+        Ui.WaitUntil(() => Ui.ById(main, "TunnelsPill") is not { Current.IsOffscreen: false }, "tunnels fermés", 4000);
+        Gesture.Glide(rest, 600);
+        Gesture.Hold(700);
+        film.Cut();
+    }
+
+    private static void SavedTunnels(Shot s, Film film)
+    {
+        // Fenêtre plus haute : le long menu de la machine tient dans le cadre.
+        var main = PrepareMain(s, TunnelTop, TunnelHeight);
+        Scenarios.CloseTunnels(s);
+        s.ClearSearch();
+        var rest = HeaderRest(main);
+        Gesture.Rest(rest);
+        var row = s.DeviceRows("COMPTA-02")[^1];
+        Thread.Sleep(400);
+
+        film.Roll(main);
+        Gesture.Hold(600);
+
+        // Bureau à distance (proposé d'office pour un poste Windows), mémorisé.
+        var w = OpenTunnelDialog(s, row);
+        Gesture.Hold(600);
+        Gesture.Click(s.Ui.Get(w, "RememberCheck"), glideMs: 600);
+        Gesture.Hold(400);
+        Gesture.Click(s.Ui.Get(w, "LaunchCheck"), glideMs: 450);
+        Gesture.Hold(300);
+        SubmitTunnel(s, w);
+        Gesture.Hold(900);
+
+        // Survol de la ligne : le bouton RDP est là.
+        // (Le curseur reste sur la ligne : l'info-bulle du bouton sortirait du cadre.)
+        var onRow = Gesture.At(row, 0.55, 0.5);
+        Gesture.Glide(onRow, 650);
+        var tip = s.T.Key("Tunnel_RdpButtonTip");
+        Ui.WaitFor(() => main.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, tip))
+            .Cast<AutomationElement>()
+            .FirstOrDefault(b => !b.Current.IsOffscreen && b.Current.BoundingRectangle.Width > 0), "bouton RDP");
+        Gesture.Hold(2000);
+
+        // Menu de la machine : le sous-menu « Tunnels » liste le tunnel mémorisé.
+        Gesture.RightClick(Gesture.OnName(row), glideMs: 600);
+        var tunnels = s.Ui.InPopups("MenuTunnel");
+        Gesture.Hold(400);
+        Gesture.Click(tunnels, glideMs: 550);
+        var saved = s.Ui.MenuItem(s.T.Key("Tunnel_KindRdp"));
+        Gesture.Glide(Gesture.At(saved), 600);
+        Gesture.Hold(1800);
+        Gesture.Press("{ESC}", null, 250);
+        Gesture.Press("{ESC}", null, 300);
+
+        // Panneau : l'étoile pleine oublie le tunnel, puis tout se ferme.
+        var pill = s.Ui.Get(main, "TunnelsPill");
+        Gesture.Click(pill, glideMs: 650);
+        var closeAll = s.Ui.InPopups("TunnelsCloseAllButton");
+        var star = s.Ui.InPopups(s.T.Key("Tunnel_ForgetTip"));
+        Gesture.Hold(900);
+        Gesture.Click(star, glideMs: 600);
+        Gesture.Hold(1200);
+        Gesture.Click(closeAll, glideMs: 550);
+        Ui.WaitUntil(() => Ui.ById(main, "TunnelsPill") is not { Current.IsOffscreen: false }, "tunnels fermés", 4000);
+        Gesture.Glide(rest, 600);
+        Gesture.Hold(700);
+        film.Cut();
+    }
+
+    /// <summary>Clic droit sur la ligne, « Ouvrir un tunnel… » : la boîte, filmée dès son ouverture.</summary>
+    private static AutomationElement OpenTunnelDialog(Shot s, AutomationElement row)
+    {
+        Gesture.RightClick(Gesture.OnName(row), glideMs: 650);
+        var item = s.Ui.InPopups("MenuTunnel");
+        Gesture.Hold(500);
+        var before = s.Ui.WindowHandles();
+        Gesture.Click(item, glideMs: 500);
+        return AutomationElement.FromHandle(FirstNewWindow(s, before, "boîte de tunnel"));
+    }
+
+    /// <summary>Choix dans une liste déroulante, à la souris.</summary>
+    private static void Choose(Shot s, AutomationElement combo, string label)
+    {
+        Gesture.Click(combo, glideMs: 550);
+        var item = Ui.WaitFor(() => combo.FindFirst(TreeScope.Descendants, new AndCondition(
+            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem),
+            new PropertyCondition(AutomationElement.NameProperty, label))), $"« {label} »");
+        Gesture.Hold(500);
+        Gesture.Click(item, glideMs: 450);
+        Gesture.Hold(500);
+    }
+
+    private static void SubmitTunnel(Shot s, AutomationElement w)
+    {
+        var handle = Ui.Handle(w);
+        Gesture.Click(s.Ui.Get(w, "OpenButton"), glideMs: 550);
+        Ui.WaitUntil(() => !Native.VisibleWindowsOf(s.Ui.ProcessId).Contains(handle), "boîte de tunnel fermée", 8000);
+    }
+    private static AutomationElement PrepareMain(Shot s, int top = MainTop, int height = MainHeight)
     {
         var main = s.Main;
         s.Ui.Front(main);
-        Ui.Place(main, MainLeft, MainTop, MainWidth, MainHeight);
+        Ui.Place(main, MainLeft, top, MainWidth, height);
         Thread.Sleep(700);
         return main;
     }

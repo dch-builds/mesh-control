@@ -68,6 +68,20 @@ follow each other.
 
 ![Remote desktop: a path pasted into a note on the machine, then a name copied there and pasted into the search](docs/media/en/clipboard.gif)
 
+**Your own software, through the server.** A tunnel links a port on this
+computer to the machine or to a device on its network: Windows Remote
+Desktop, the web interface of a router or a printer, SSH or VNC. Open tunnels
+are listed under the pill in the header.
+
+![Right-click on a machine, Open a tunnel, the web page of a printer at 192.0.2.40 on the machine's network, then the open tunnels panel](docs/media/en/port-tunnels.gif)
+
+**Remote Desktop in one click.** Remember a tunnel for a machine: it reopens
+from the Tunnels submenu, and an RDP button appears when you hover its row.
+When you leave RDP, the session goes back to the machine's screen; if Remote
+Desktop is turned off there, Mesh Control offers to turn it on.
+
+![Remembered RDP tunnel: RDP button on hover, Tunnels submenu, then the panel's star forgetting it](docs/media/en/saved-tunnels.gif)
+
 *Recorded on a demo server with entirely fictitious data.*
 
 ## Documentation

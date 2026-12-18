@@ -73,6 +73,20 @@ synchronisation (⇄), les deux côtés se suivent.
 
 ![Bureau à distance : un chemin collé dans une note de la machine, puis un nom copié là-bas et collé dans la recherche](docs/media/en/clipboard.gif)
 
+**Vos propres logiciels, au travers du serveur.** Un tunnel relie un port de ce
+poste à la machine ou à un appareil de son réseau : Bureau à distance Windows,
+interface web d'une box ou d'une imprimante, SSH ou VNC. Les tunnels ouverts
+se retrouvent sous la pastille de l'en-tête.
+
+![Clic droit sur une machine, Ouvrir un tunnel, page web d'une imprimante 192.0.2.40 du réseau de la machine, puis le panneau des tunnels ouverts](docs/media/en/port-tunnels.gif)
+
+**Le bureau à distance d'un clic.** Mémorisez un tunnel pour une machine : il
+se rouvre depuis le sous-menu Tunnels, et un bouton RDP apparaît au survol de
+sa ligne. En quittant RDP, la session est rendue à l'écran de la machine ; si
+le bureau à distance y est désactivé, Mesh Control propose de l'activer.
+
+![Tunnel RDP mémorisé : bouton RDP au survol de la ligne, sous-menu Tunnels, puis l'étoile du panneau qui l'oublie](docs/media/en/saved-tunnels.gif)
+
 *Animations de l'interface anglaise, enregistrées sur un serveur de
 démonstration aux données entièrement fictives.*
 

@@ -520,6 +520,80 @@ internal static class Scenarios
             ]);
         }),
 
+        // MARK: - Tunnels de ports
+
+        new("tunnel-dialog", "Ouvrir un tunnel : page web d'une imprimante du réseau de la machine", s =>
+        {
+            var w = s.OpenFromList("ACCUEIL-01", "MenuTunnel");
+            var kind = s.Ui.Get(w, "KindCombo");
+            s.Ui.ChooseInCombo(kind, s.T.Key("Tunnel_KindHttp"));
+            var target = s.Ui.Get(w, "TargetCombo");
+            s.Ui.ChooseInCombo(target, s.T.Key("Tunnel_TargetNetwork"));
+            var address = s.Ui.Get(w, "TunnelAddress");
+            Ui.SetText(address, "192.0.2.40");
+            var launch = s.Ui.Get(w, "LaunchCheck");
+            var remember = s.Ui.Get(w, "RememberCheck");
+            Ui.SetToggle(launch, true);
+            Ui.SetToggle(remember, true);
+            Ui.MouseAway();
+            Thread.Sleep(400);
+            s.Save("tunnel-dialog", w, marks:
+            [
+                new Highlight(kind, 1, Padding: 2),
+                new Highlight(target, 2, Padding: 2),
+                new Highlight(address, 3, Padding: 2),
+                new Highlight(s.Ui.Get(w, "TunnelLocalPort"), 4, Padding: 2),
+                new Highlight(launch, 5, Padding: 2),
+                new Highlight(remember, 6, Padding: 2),
+            ]);
+            Ui.Keys("{ESC}", 400);
+        }),
+
+        new("tunnel-panel", "Panneau des tunnels ouverts, sous la pastille de l'en-tête", s =>
+        {
+            s.Ui.CloseOtherWindows();
+            CloseTunnels(s);
+            // Page web du serveur de démonstration, jointe par le tunnel : du trafic s'affiche.
+            var web = OpenTunnel(s, "ACCUEIL-01", "Tunnel_KindHttps", remember: false);
+            OpenTunnel(s, "ACCUEIL-01", "Tunnel_KindRdp", remember: true);
+            FetchThrough(web);
+            s.Ui.Front(s.Main);
+            Ui.Invoke(s.Ui.Get(s.Main, "TunnelsPill"));
+            s.Ui.InPopups("TunnelsCloseAllButton");
+            Ui.MouseAway();
+            Thread.Sleep(1500);
+            s.Save("tunnel-panel", s.Main, popups: true);
+            // Panneau refermé par sa pastille : sinon il garde la souris.
+            Ui.Invoke(s.Ui.Get(s.Main, "TunnelsPill"));
+            Thread.Sleep(500);
+        }),
+
+        new("tunnel-rdp-button", "Bouton RDP au survol d'une machine dont le tunnel RDP est mémorisé", s =>
+        {
+            s.Ui.Front(s.Main);
+            var row = s.DeviceRows("ACCUEIL-01")[^1];
+            Ui.Hover(row, 700);
+            var tip = s.T.Key("Tunnel_RdpButtonTip");
+            var button = Ui.WaitFor(() => s.Main.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, tip))
+                .Cast<AutomationElement>()
+                .FirstOrDefault(b => !b.Current.IsOffscreen && b.Current.BoundingRectangle.Width > 0), "bouton RDP");
+            s.Save("tunnel-rdp-button", s.Main, popups: true, marks: [new Highlight(button, 1, Padding: 2)]);
+            Ui.MouseAway();
+        }),
+
+        new("tunnel-menu", "Sous-menu Tunnels d'une machine : tunnel mémorisé, puis Nouveau tunnel", s =>
+        {
+            s.Ui.Front(s.Main);
+            var row = s.DeviceRows("ACCUEIL-01")[^1];
+            Ui.Select(row);
+            Ui.Expand(MenuOf(s, row, "MenuTunnel"));
+            s.Ui.MenuItem(s.T.Key("Main_NewTunnelEllipsis"));
+            Thread.Sleep(400);
+            s.Save("tunnel-menu", s.Main, popups: true);
+            Ui.Keys("{ESC}", 300);
+            Ui.Keys("{ESC}", 300);
+            CloseTunnels(s);
+        }),
         // MARK: - Fichiers
 
         new("files", "Fichiers d'un serveur Windows", s =>
@@ -1096,5 +1170,79 @@ internal static class Scenarios
         if (SignedIn(s)) return;
         AskForCode(s);
         FinishTwoFactor(s);
+    }
+
+    // MARK: - Tunnels
+
+    /// <summary>
+    /// Ouvre un tunnel par la boîte « Ouvrir un tunnel… », sans lancer de
+    /// programme (rien ne doit s'ouvrir sur ce poste).
+    /// </summary>
+    internal static int OpenTunnel(Shot s, string frenchMachine, string kindKey, bool remember)
+    {
+        var w = s.OpenFromList(frenchMachine, "MenuTunnel");
+        s.Ui.ChooseInCombo(s.Ui.Get(w, "KindCombo"), s.T.Key(kindKey));
+        Ui.SetToggle(s.Ui.Get(w, "LaunchCheck"), false);
+        Ui.SetToggle(s.Ui.Get(w, "RememberCheck"), remember);
+        // Port local imposé, libre sur ce poste : le robot y fait passer ses requêtes.
+        var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        probe.Start();
+        var port = ((System.Net.IPEndPoint)probe.LocalEndpoint).Port;
+        probe.Stop();
+        Ui.SetText(s.Ui.Get(w, "TunnelLocalPort"), port.ToString());
+        var handle = Ui.Handle(w);
+        Ui.Invoke(s.Ui.Get(w, "OpenButton"));
+        Ui.WaitUntil(() => !Native.VisibleWindowsOf(s.Ui.ProcessId).Contains(handle), "boîte de tunnel fermée", 8000);
+        Thread.Sleep(600);
+        return port;
+    }
+
+    /// <summary>Deux pages demandées par le tunnel : le panneau affiche le trafic.</summary>
+    private static void FetchThrough(int localPort)
+    {
+        using var http = new System.Net.Http.HttpClient(new System.Net.Http.HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = (_, _, _, _) => true,
+        }) { Timeout = TimeSpan.FromSeconds(15) };
+        for (var i = 0; i < 2; i++)
+        {
+            try { http.GetStringAsync($"https://127.0.0.1:{localPort}/").GetAwaiter().GetResult(); }
+            catch (Exception ex) { Console.WriteLine($"    (page par le tunnel : {ex.Message})"); }
+        }
+    }
+
+    /// <summary>Tunnels oubliés et fermés : la scène suivante repart de zéro.</summary>
+    internal static void CloseTunnels(Shot s)
+    {
+        s.Ui.Front(s.Main);
+        if (Ui.ById(s.Main, "TunnelsPill") is not { } pill || pill.Current.IsOffscreen) return;
+        Ui.Invoke(pill);
+        var closeAll = s.Ui.InPopups("TunnelsCloseAllButton");
+        var forget = s.T.Key("Tunnel_ForgetTip");
+        for (var i = 0; i < 6; i++)
+        {
+            var star = AutomationElement.RootElement
+                .FindAll(TreeScope.Children, new PropertyCondition(AutomationElement.ProcessIdProperty, s.Ui.ProcessId))
+                .Cast<AutomationElement>()
+                .Select(w => w.FindFirst(TreeScope.Descendants, new AndCondition(
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
+                    new PropertyCondition(AutomationElement.NameProperty, forget))))
+                .FirstOrDefault(e => e is not null);
+            if (star is null) break;
+            Ui.Invoke(star);
+            Thread.Sleep(300);
+        }
+        Ui.Invoke(closeAll);
+        Thread.Sleep(800);
+    }
+    /// <summary>Entrée du menu contextuel d'une ligne ; un clic droit perdu est refait une fois.</summary>
+    internal static AutomationElement MenuOf(Shot s, AutomationElement row, string item)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            Ui.RightClick(row);
+            try { return s.Ui.InPopups(item); }
+            catch (TimeoutException) when (attempt == 0) { Ui.Keys("{ESC}", 300); }
+        }
     }
 }

@@ -13,10 +13,12 @@ available while it is offline.
 | **Wake up (Wake-on-LAN)** | yes: that is what it is for |
 | **Notify me when it is back** | only shown when offline |
 | **Restart…**, **Sleep…**, **Shut down…** | no |
-| **Processes…**, **Open a URL…** | no |
+| **Processes…**, **Open a URL…**, **Open a tunnel…** | no |
 | **Share a link…** | yes |
 | **System information…** | yes, partly |
 | **Open the web page…** | yes |
+
+**Open a tunnel…** has its own page: [Port tunnels](Port-tunnels).
 
 ## Processes
 
