@@ -2108,6 +2108,9 @@ Utilisez le clic droit pour tenter un réveil (Wake-on-LAN).</value>
   <data name="Main_FolderWatchOffline" xml:space="preserve">
     <value>Me prévenir du retour des machines hors ligne ({0})</value>
   </data>
+  <data name="Main_ForgetTunnelMenu" xml:space="preserve">
+    <value>Oublier</value>
+  </data>
   <data name="Main_GroupHeaderTooltip" xml:space="preserve">
     <value>Replier ou déplier ce dossier</value>
   </data>
@@ -4043,6 +4046,9 @@ Relancez l'application à la main.</value>
   </data>
   <data name="Tunnel_ForgetTip" xml:space="preserve">
     <value>Oublier ce tunnel (il reste ouvert)</value>
+  </data>
+  <data name="Tunnel_Forgotten" xml:space="preserve">
+    <value>Tunnel oublié pour {1} : {0}</value>
   </data>
   <data name="Tunnel_Header" xml:space="preserve">
     <value>Tunnel vers {0}</value>

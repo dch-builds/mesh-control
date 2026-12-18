@@ -1902,7 +1902,8 @@ public partial class MainWindow : ChromeWindow
     private async void MenuTunnel_Click(object? sender, RoutedEventArgs e)
     {
         // Clic remonté d'une entrée du sous-menu « Tunnels » : elle s'en est chargée.
-        if (!ReferenceEquals(e.Source, MenuTunnel)) return;
+        // En sous-menu « Tunnels », l'entrée elle-même n'ouvre rien.
+        if (!ReferenceEquals(e.Source, MenuTunnel) || MenuTunnel.Items.Count > 0) return;
         if (SelectedRows.FirstOrDefault() is { } row) await OpenTunnelDialogAsync(row.Node);
     }
 

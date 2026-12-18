@@ -4,8 +4,9 @@ propres logiciels comme si vous étiez sur place : la Connexion Bureau à
 distance de Windows, votre navigateur pour l'interface d'une box, d'une
 imprimante ou d'un NAS, votre client SSH ou VNC.
 
-Le port s'ouvre sur 127.0.0.1 seulement : seul ce poste peut s'en servir, pas
-les autres machines de votre réseau.
+Le port s'ouvre sur une adresse locale seulement (127.0.0.1, ou une adresse
+127.x propre à la machine pour le bureau à distance sous Windows) : seul ce
+poste peut s'en servir, pas les autres machines de votre réseau.
 
 ## Ouvrir un tunnel
 
@@ -88,6 +89,10 @@ Une machine dont le bureau à distance est mémorisé a en plus un bouton
 
 ![Ligne de ACCUEIL-01 au survol : le bouton RDP, numéroté 1, après Bureau, Terminal et Fichiers](images/fr/tunnel-rdp-button.png)
 
+Pour oublier un tunnel mémorisé, sans l'ouvrir : **Tunnels** › **Oublier** ›
+le tunnel, dans le menu de la machine (même hors ligne). L'étoile pleine ★ du
+panneau fait de même pour un tunnel ouvert.
+
 Les tunnels mémorisés sont propres à chaque serveur enregistré.
 
 ## Bureau à distance Windows (RDP)
@@ -99,6 +104,12 @@ de la machine en quittant RDP** (cochée par défaut), Mesh Control la rend à
 l'écran, déverrouillée, quelques secondes après la fermeture de RDP, comme
 `tscon <session> /dest:console`. Rien n'est à faire sur la machine. Le bouton
 **Rendre l'écran** du panneau le fait à la demande.
+
+**Mot de passe mémorisé.** Cochez **Mémoriser mes informations** dans la
+fenêtre d'identification de Windows : les connexions suivantes ne le
+demandent plus. Sous Windows, le tunnel RDP de chaque machine écoute sur une
+adresse locale qui lui est propre (par exemple 127.89.209.240), toujours la
+même : chaque machine garde donc ses propres identifiants.
 
 **Bureau à distance désactivé.** Si la machine ne répond pas au client RDP,
 Mesh Control propose d'activer le bureau à distance : connexions autorisées et

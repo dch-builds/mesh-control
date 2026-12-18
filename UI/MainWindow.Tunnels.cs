@@ -74,13 +74,29 @@ public partial class MainWindow
             MenuTunnel.Items.Add(item);
         }
         MenuTunnel.Items.Add(new Separator());
-        var add = new MenuItem { Header = Strings.Main_NewTunnelEllipsis };
+        var add = new MenuItem { Header = Strings.Main_NewTunnelEllipsis, IsEnabled = reachable };
         add.Click += (_, e) =>
         {
             e.Handled = true;
             OpenTunnelDialog(node);
         };
         MenuTunnel.Items.Add(add);
+
+        // « Oublier » : retire un tunnel mémorisé sans l'ouvrir, même hors ligne.
+        var forget = new MenuItem { Header = Strings.Main_ForgetTunnelMenu };
+        foreach (var tunnel in saved)
+        {
+            var item = new MenuItem { Header = tunnel.Label };
+            item.Click += (_, e) =>
+            {
+                e.Handled = true;
+                SavedTunnelStore.Forget(tunnel);
+                ShowToast(string.Format(Strings.Tunnel_Forgotten, tunnel.Label, node.Name));
+            };
+            forget.Items.Add(item);
+        }
+        MenuTunnel.Items.Add(forget);
+        MenuTunnel.IsEnabled = true;
     }
 
     /// <summary>

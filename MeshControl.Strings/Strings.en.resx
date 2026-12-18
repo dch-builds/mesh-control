@@ -2103,6 +2103,9 @@ Right-click to try to wake it up (Wake-on-LAN).</value>
   <data name="Main_FolderWatchOffline" xml:space="preserve">
     <value>Notify me when offline machines are back ({0})</value>
   </data>
+  <data name="Main_ForgetTunnelMenu" xml:space="preserve">
+    <value>Forget</value>
+  </data>
   <data name="Main_GroupHeaderTooltip" xml:space="preserve">
     <value>Collapse or expand this folder</value>
   </data>
@@ -4038,6 +4041,9 @@ Start the application again manually.</value>
   </data>
   <data name="Tunnel_ForgetTip" xml:space="preserve">
     <value>Forget this tunnel (it stays open)</value>
+  </data>
+  <data name="Tunnel_Forgotten" xml:space="preserve">
+    <value>Tunnel forgotten for {1}: {0}</value>
   </data>
   <data name="Tunnel_Header" xml:space="preserve">
     <value>Tunnel to {0}</value>

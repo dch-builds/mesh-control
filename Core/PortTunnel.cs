@@ -36,8 +36,10 @@ public sealed record TunnelPreset(TunnelKind Kind, int DefaultPort, string Label
 /// Redirection d'un port de ce poste vers un port de la machine distante (ou
 /// d'un appareil de son réseau), au travers du relais MeshCentral.
 ///
-/// Le tunnel écoute sur 127.0.0.1 seulement : un autre poste du réseau local
-/// ne doit pas pouvoir s'en servir pour atteindre le réseau d'un client.
+/// Le tunnel écoute sur une adresse de bouclage seulement (127.0.0.1, ou une
+/// adresse 127.x propre à la machine pour RDP sous Windows) : un autre poste
+/// du réseau local ne doit pas pouvoir s'en servir pour atteindre le réseau
+/// d'un client.
 /// Chaque connexion TCP reçue ouvre son propre relais websocket : c'est ainsi
 /// que fonctionne le relais de MeshCentral (une paire de sockets par tunnel).
 /// </summary>
@@ -60,6 +62,9 @@ public sealed class PortTunnel : IDisposable
         Kind = kind;
         TargetAddress = string.IsNullOrWhiteSpace(targetAddress) ? null : targetAddress.Trim();
         RemotePort = remotePort;
+        LocalHost = kind == TunnelKind.Rdp && OperatingSystem.IsWindows()
+            ? LoopbackFor(node.Id, TargetAddress)
+            : "127.0.0.1";
     }
 
     public Guid Id { get; } = Guid.NewGuid();
@@ -106,8 +111,15 @@ public sealed class PortTunnel : IDisposable
     /// <summary>Dernière erreur d'ouverture du relais (droits, machine injoignable…).</summary>
     public string? LastError { get; private set; }
 
+    /// <summary>
+    /// Adresse d'écoute sur ce poste. Pour RDP sous Windows, une adresse 127.x
+    /// propre à la cible : le client RDP range les identifiants mémorisés sous
+    /// « TERMSRV/<adresse> », et chaque machine garde ainsi les siens.
+    /// </summary>
+    public string LocalHost { get; private set; }
+
     /// <summary>Adresse à donner au programme local.</summary>
-    public string LocalAddress => $"127.0.0.1:{LocalPort}";
+    public string LocalAddress => $"{LocalHost}:{LocalPort}";
 
     /// <summary>Cible telle qu'on la montre : « machine:3389 » ou « 192.168.1.20:80 ».</summary>
     public string TargetLabel => TargetAddress is { } address
@@ -138,17 +150,24 @@ public sealed class PortTunnel : IDisposable
     /// </summary>
     public void Start(int preferredLocalPort)
     {
-        _listener = TryListen(preferredLocalPort) ?? TryListen(0)
-                    ?? throw new MeshException(Strings.Tunnel_ListenFailed);
+        _listener = TryListen(LocalHost, preferredLocalPort) ?? TryListen(LocalHost, 0);
+        if (_listener is null && LocalHost != "127.0.0.1")
+        {
+            // Adresse 127.x refusée par le système : repli sur l'adresse habituelle.
+            Log.Warning($"Tunnel : écoute impossible sur {LocalHost}, repli sur 127.0.0.1");
+            LocalHost = "127.0.0.1";
+            _listener = TryListen(LocalHost, preferredLocalPort) ?? TryListen(LocalHost, 0);
+        }
+        if (_listener is null) throw new MeshException(Strings.Tunnel_ListenFailed);
         LocalPort = ((IPEndPoint)_listener.LocalEndpoint).Port;
         Log.Info($"Tunnel ouvert : {LocalAddress} → {TargetAddress ?? "127.0.0.1"}:{RemotePort} sur {NodeName}");
         AcceptLoopAsync(_listener, _cts.Token).Forget();
     }
 
-    private static TcpListener? TryListen(int port)
+    private static TcpListener? TryListen(string host, int port)
     {
         if (port is < 0 or > 65535) return null;
-        var listener = new TcpListener(IPAddress.Loopback, port);
+        var listener = new TcpListener(IPAddress.Parse(host), port);
         // Sous Windows, ExclusiveAddressUse empêche un autre programme de se
         // greffer sur le même port.
         listener.ExclusiveAddressUse = OperatingSystem.IsWindows();
@@ -178,6 +197,26 @@ public sealed class PortTunnel : IDisposable
             hash *= 16777619;
         }
         return 40000 + (int)(hash % 10000);
+    }
+
+    /// <summary>
+    /// Adresse de bouclage stable pour une cible : 127.a.b.c, tirée du même
+    /// hachage que le port proposé. Toute adresse 127.x mène à ce poste sous
+    /// Windows, sans réglage (macOS n'a que 127.0.0.1).
+    /// </summary>
+    public static string LoopbackFor(string nodeId, string? targetAddress)
+    {
+        uint hash = 2166136261;
+        foreach (var c in $"{nodeId}|{targetAddress}")
+        {
+            hash ^= c;
+            hash *= 16777619;
+        }
+        // Ni .0 ni .255, ni 127.0.0.x : rien qui ressemble à l'adresse habituelle.
+        var a = 1 + (int)(hash % 254);
+        var b = (int)(hash / 254 % 256);
+        var c2 = 1 + (int)(hash / 254 / 256 % 254);
+        return $"127.{a}.{b}.{c2}";
     }
 
     private async Task AcceptLoopAsync(TcpListener listener, CancellationToken ct)

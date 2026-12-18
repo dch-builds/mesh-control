@@ -3394,7 +3394,12 @@ public partial class MainWindow : ChromeWindow
     private void MenuPowerOff_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.PowerOff);
     private void MenuProcesses_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.Processes);
     private void MenuOpenUrl_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.OpenUrl);
-    private void MenuTunnel_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.Tunnel);
+    private void MenuTunnel_Click(object sender, RoutedEventArgs e)
+    {
+        // Clic venu du sous-menu « Tunnels » : son entrée s'en est chargée.
+        if (!ReferenceEquals(e.OriginalSource, MenuTunnel) || MenuTunnel.Items.Count > 0) return;
+        RunSelected(DeviceAction.Tunnel);
+    }
     private void MenuShare_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.Share);
     private void MenuRename_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.Rename);
     private void MenuCopyName_Click(object sender, RoutedEventArgs e) => RunSelected(DeviceAction.CopyName);

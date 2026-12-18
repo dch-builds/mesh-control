@@ -107,6 +107,12 @@ public static class SavedTunnelStore
             Commit($"Tunnel oublié : {tunnel.TargetLabel} sur {tunnel.NodeName}");
     }
 
+    /// <summary>Oublie un tunnel mémorisé, ouvert ou non (menu de la machine).</summary>
+    public static void Forget(SavedTunnel saved)
+    {
+        if (List.Remove(saved)) Commit($"Tunnel oublié : {saved.Label} ({saved.NodeId})");
+    }
+
     /// <summary>Mémorise ou oublie ; renvoie le nouvel état.</summary>
     public static bool Toggle(PortTunnel tunnel)
     {

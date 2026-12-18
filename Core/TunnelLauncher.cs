@@ -24,20 +24,19 @@ public static class TunnelLauncher
     /// </summary>
     public static void Launch(PortTunnel tunnel)
     {
-        var port = tunnel.LocalPort;
         switch (tunnel.Kind)
         {
             case TunnelKind.Rdp:
                 OpenWithSystem(WriteRdpFile(tunnel));
                 break;
             case TunnelKind.Http:
-                OpenWithSystem($"http://127.0.0.1:{port}/");
+                OpenWithSystem($"http://{tunnel.LocalAddress}/");
                 break;
             case TunnelKind.Https:
-                OpenWithSystem($"https://127.0.0.1:{port}/");
+                OpenWithSystem($"https://{tunnel.LocalAddress}/");
                 break;
             case TunnelKind.Vnc:
-                OpenWithSystem($"vnc://127.0.0.1:{port}");
+                OpenWithSystem($"vnc://{tunnel.LocalAddress}");
                 break;
             case TunnelKind.Ssh:
                 LaunchSsh(tunnel, tunnel.SshUser);
@@ -64,9 +63,10 @@ public static class TunnelLauncher
         if (name.Length == 0) name = "RDP";
         var path = Path.Combine(folder, name + ".rdp");
 
+        // Pas de « prompt for credentials » : le client reprend les identifiants
+        // mémorisés pour cette adresse, propre à la machine (voir LocalHost).
         var content = new StringBuilder()
-            .AppendLine($"full address:s:127.0.0.1:{tunnel.LocalPort}")
-            .AppendLine("prompt for credentials:i:1")
+            .AppendLine($"full address:s:{tunnel.LocalAddress}")
             .AppendLine("administrative session:i:0")
             .ToString();
         File.WriteAllText(path, content, Encoding.UTF8);
@@ -81,7 +81,7 @@ public static class TunnelLauncher
         // le même port local peut mener à une autre machine plus tard, et ssh
         // crierait alors à l'usurpation.
         var alias = $"meshcontrol-{PortTunnel.SuggestedLocalPort(tunnel.NodeId, tunnel.TargetAddress, tunnel.RemotePort)}";
-        var target = string.IsNullOrEmpty(sshUser) ? "127.0.0.1" : $"{sshUser}@127.0.0.1";
+        var target = string.IsNullOrEmpty(sshUser) ? tunnel.LocalHost : $"{sshUser}@{tunnel.LocalHost}";
         var arguments = $"-p {tunnel.LocalPort} -o HostKeyAlias={alias} {target}";
 
         if (OperatingSystem.IsMacOS())
