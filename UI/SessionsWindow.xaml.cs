@@ -368,7 +368,10 @@ public partial class SessionsWindow : ChromeWindow
         // en plus « Fermer l'onglet » par-dessus. Seul l'en-tête le propose.
         if (!IsInTabHeader(e.OriginalSource as DependencyObject, tab))
         {
-            e.Handled = true;
+            // Mais l'événement remonte du contenu : le marquer traité empêche
+            // aussi le contenu d'ouvrir son propre menu (liste de fichiers,
+            // terminal…). On ne l'arrête que si rien, sous l'onglet, n'en a un.
+            if (!HasOwnContextMenu(e.OriginalSource as DependencyObject)) e.Handled = true;
             return;
         }
 
@@ -398,16 +401,38 @@ public partial class SessionsWindow : ChromeWindow
     /// </summary>
     private bool IsInTabHeader(DependencyObject? source, TabItem tab)
     {
-        for (var current = source; current is not null;
-             current = current is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D
-                 ? System.Windows.Media.VisualTreeHelper.GetParent(current)
-                 : LogicalTreeHelper.GetParent(current))
+        for (var current = source; current is not null; current = ParentOf(current))
         {
             if (ReferenceEquals(current, tab)) return true;
             if (ReferenceEquals(current, Tabs)) return false;
         }
         return false;
     }
+
+    /// <summary>
+    /// Vrai si l'élément cliqué, ou l'un de ses parents dans le contenu de
+    /// l'onglet, porte son propre menu contextuel : c'est lui qui doit s'ouvrir.
+    /// </summary>
+    private bool HasOwnContextMenu(DependencyObject? source)
+    {
+        for (var current = source; current is not null; current = ParentOf(current))
+        {
+            if (ReferenceEquals(current, Tabs)) return false;
+            var menu = current switch
+            {
+                FrameworkElement element => element.ContextMenu,
+                FrameworkContentElement element => element.ContextMenu,
+                _ => null,
+            };
+            if (menu is not null && ContextMenuService.GetIsEnabled(current)) return true;
+        }
+        return false;
+    }
+
+    private static DependencyObject? ParentOf(DependencyObject current)
+        => current is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D
+            ? System.Windows.Media.VisualTreeHelper.GetParent(current)
+            : LogicalTreeHelper.GetParent(current);
 
     // MARK: - Fermeture d'onglet
 
