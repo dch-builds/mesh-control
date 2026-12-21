@@ -3,7 +3,7 @@
                    xmlns:local="using:MeshControl.Mac"
                    xmlns:loc="using:MeshControl"
                    x:Class="MeshControl.Mac.UpdateWindow"
-                   Width="480" SizeToContent="Height" CanResize="False"
+                   Width="540" SizeToContent="Height" CanResize="False"
                    WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
 
   <!-- Portage de UI/UpdateWindow.xaml (version Windows). -->
@@ -15,12 +15,20 @@
                  Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,0,0,4" />
       <TextBlock x:Name="VersionText" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,14" />
 
-      <!-- Notes de version : hauteur bornée, la release peut être longue -->
-      <Border x:Name="NotesBox" Classes="card" Padding="12" Margin="0,0,0,14" IsVisible="False">
-        <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto">
-          <TextBlock x:Name="NotesText" Classes="caption" TextWrapping="Wrap" />
+      <!-- Nouveautés, lues sur la page de la release : hauteur bornée, elles
+           peuvent couvrir plusieurs versions. -->
+      <TextBlock Text="{x:Static loc:Strings.Update_WhatsNew}" FontSize="12.5" FontWeight="SemiBold"
+                 Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" />
+      <Border x:Name="NotesBox" Classes="card" Padding="14,12" Margin="0,0,0,8">
+        <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+          <StackPanel x:Name="NotesPanel">
+            <TextBlock Classes="caption" Text="{x:Static loc:Strings.Update_LoadingNotes}" />
+          </StackPanel>
         </ScrollViewer>
       </Border>
+      <TextBlock x:Name="ReleasePageLink" Text="{x:Static loc:Strings.Update_ViewOnGitHub}" FontSize="12"
+                 Foreground="{DynamicResource AccentBrush}" TextDecorations="Underline" Cursor="Hand"
+                 HorizontalAlignment="Left" Margin="0,0,0,14" PointerPressed="ReleasePageLink_PointerPressed" />
 
       <!-- Progression du téléchargement -->
       <StackPanel x:Name="ProgressPanel" IsVisible="False" Margin="0,0,0,14">
