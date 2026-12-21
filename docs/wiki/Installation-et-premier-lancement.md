@@ -219,8 +219,16 @@ barre des menus**. L'icône se trouve alors dans la barre des menus.
 Les repères 3 à 5 sont décrits dans [Réglages](Réglages#diagnostic).
 
 Quand une version est disponible, la fenêtre « Mesh Control … est disponible »
-s'ouvre. Elle indique la version installée, la taille du téléchargement et,
-s'il y en a, les nouveautés.
+s'ouvre. Elle indique la version installée et la taille du téléchargement.
+
+Sous **Nouveautés**, elle montre ce qu'apporte la nouvelle version, dans la
+langue de l'application. Si vous avez manqué plusieurs versions, chacune a ses
+nouveautés sous son numéro, de la plus récente à la plus ancienne. Les liens
+s'ouvrent dans le navigateur, et **▶ Voir l'animation** montre la fonction en
+images. **Voir les notes de version sur GitHub** ouvre la page complète de la
+version. Si GitHub ne répond pas, seul ce lien reste. L'affichage des
+nouveautés existe depuis la version 1.5.3 : une version plus ancienne ne les
+montre pas avant d'installer la suivante.
 
 - **Installer maintenant** : télécharge la mise à jour, ferme l'application et
   la relance. Seules les différences avec votre version sont téléchargées.

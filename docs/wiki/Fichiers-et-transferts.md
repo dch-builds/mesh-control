@@ -125,12 +125,13 @@ Vous pouvez aussi glisser des éléments d'un volet à l'autre. Au-dessus du
 volet de votre poste, les fichiers de la machine affichent le message
 **Déposer pour télécharger**.
 
-## Nouveau dossier, renommer, supprimer
+## Nouveau dossier, renommer, copier, supprimer
 
 ![Menu contextuel du dossier Comptabilité de SRV-FICHIERS](images/fr/files-menu.png)
 
 Le clic droit sur un dossier propose **Ouvrir**, **Télécharger…**,
-**Renommer…**, **Supprimer…** et **Copier le chemin**.
+**Couper**, **Copier**, **Coller**, **Renommer…**, **Supprimer…** et
+**Copier le chemin**.
 
 - Pour créer un dossier, cliquez sur **Nouveau dossier**, tapez son nom, puis
   cliquez sur **Créer**. Il est créé dans le dossier affiché.
@@ -144,6 +145,40 @@ Le clic droit sur un dossier propose **Ouvrir**, **Télécharger…**,
   **Copier le chemin**.
 
 La liste est relue après chaque opération.
+
+### Couper, copier et coller sur la machine
+
+Les fichiers et les dossiers se copient ou se déplacent d'un dossier à l'autre
+de la machine, sans passer par votre poste.
+
+1. Sélectionnez un ou plusieurs éléments, puis faites un clic droit >
+   **Copier** (Ctrl+C) ou **Couper** (Ctrl+X). La barre d'état confirme, par
+   exemple **2 éléments copiés**.
+2. Ouvrez le dossier de destination.
+3. Faites un clic droit > **Coller** (Ctrl+V). Avec plusieurs éléments, le menu
+   affiche **Coller 2 éléments**.
+
+- **Copier** garde les originaux : vous pouvez coller la même copie dans
+  plusieurs dossiers.
+- **Couper** déplace les éléments. Après le collage, il ne reste plus rien à
+  coller.
+- Les dossiers sont copiés ou déplacés avec tout leur contenu, y compris d'un
+  lecteur à l'autre.
+- Coller une copie dans son dossier d'origine crée un double :
+  `Budget - Copie.xlsx`, puis `Budget - Copie (2).xlsx`.
+- Si des éléments du même nom existent déjà, Mesh Control demande avant de
+  les remplacer : les fichiers du même nom sont écrasés, et les dossiers du
+  même nom complétés.
+- Un dossier ne peut pas être collé dans lui-même ni dans l'un de ses
+  sous-dossiers. Des éléments coupés ne peuvent pas être recollés dans leur
+  propre dossier.
+- Si certains éléments n'ont pas pu être collés, Mesh Control les liste. Après
+  un **Couper**, seuls ceux-là restent à coller.
+
+Ce que vous coupez ou copiez reste propre à la fenêtre **Fichiers** : on ne
+colle pas d'une machine à l'autre. Pour cela, téléchargez les fichiers, puis
+envoyez-les sur l'autre machine. Lecteurs et racine **Cet ordinateur** ne se
+copient pas.
 
 ## Envoyer à plusieurs appareils
 

@@ -129,10 +129,14 @@ Any keystroke brings the view back to the bottom of the scrollback. See
 | Enter or double-click | Open the folder; on a file on the machine, download it |
 | Backspace | Parent folder |
 | Del | Delete the selection on the machine, after confirmation |
+| Ctrl+X | Cut the selection on the machine |
+| Ctrl+C | Copy the selection on the machine |
+| Ctrl+V | Paste into the folder shown on the machine |
 | F5 | Refresh |
 
-In the pane for this computer, Enter opens a file with its application, and Del
-does nothing. See [Files and transfers](Files-and-transfers).
+In the pane for this computer, Enter opens a file with its application, and
+Del, Ctrl+X, Ctrl+C and Ctrl+V do nothing. See
+[Files and transfers](Files-and-transfers).
 
 ## Processes
 
@@ -157,7 +161,8 @@ The macOS version keeps these shortcuts, with a few equivalents:
   takes a range and ⌘click adds or removes a tab;
 - terminal: ⌘C copies, ⌘V pastes, ⌘F searches, ⌘K clears the screen, ⌃⌘F
   toggles full screen, ⌘+, ⌘− and ⌘0 set the text size. ⌃C always interrupts
-  the command.
+  the command;
+- files: ⌘X, ⌘C and ⌘V cut, copy and paste on the machine.
 
 ## See also
 

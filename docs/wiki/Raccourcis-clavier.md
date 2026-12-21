@@ -129,10 +129,14 @@ Toute frappe ramène la vue en bas de l'historique. Voir
 | Entrée ou double-clic | Ouvrir le dossier ; sur un fichier de la machine, le télécharger |
 | Retour arrière | Dossier parent |
 | Suppr | Supprimer la sélection sur la machine, après confirmation |
+| Ctrl+X | Couper la sélection sur la machine |
+| Ctrl+C | Copier la sélection sur la machine |
+| Ctrl+V | Coller dans le dossier affiché de la machine |
 | F5 | Actualiser |
 
 Dans le volet de ce poste, Entrée ouvre un fichier avec son application, et
-Suppr n'agit pas. Voir [Fichiers et transferts](Fichiers-et-transferts).
+Suppr, Ctrl+X, Ctrl+C et Ctrl+V n'agissent pas. Voir
+[Fichiers et transferts](Fichiers-et-transferts).
 
 ## Processus
 
@@ -158,7 +162,8 @@ La version macOS reprend ces raccourcis, avec quelques équivalents :
   retire un onglet ;
 - terminal : ⌘C copie, ⌘V colle, ⌘F recherche, ⌘K efface l'écran, ⌃⌘F passe
   en plein écran, ⌘+, ⌘− et ⌘0 règlent la taille du texte. ⌃C interrompt
-  toujours la commande.
+  toujours la commande ;
+- fichiers : ⌘X, ⌘C et ⌘V coupent, copient et collent sur la machine.
 
 ## Voir aussi
 

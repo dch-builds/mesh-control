@@ -216,8 +216,15 @@ then in the menu bar.
 Markers 3 to 5 are described in [Settings](Settings#diagnostics).
 
 When a version is available, the "Mesh Control … is available" window opens.
-It shows the installed version, the download size and, when there are any, the
-release notes.
+It shows the installed version and the download size.
+
+Under **What's new**, it shows what the new version brings, in the
+application's language. If you skipped several versions, each one's changes
+are listed under its number, newest first. Links open in the browser, and
+**▶ Watch the animation** shows the feature in motion. **View the release
+notes on GitHub** opens the version's full page. If GitHub doesn't answer, only
+that link remains. What's new has been shown since version 1.5.3: an older
+version doesn't show it before installing the next one.
 
 - **Install now**: downloads the update, closes the application and restarts
   it. Only the differences with your version are downloaded. Your open

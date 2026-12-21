@@ -120,12 +120,12 @@ Dual pane shows your computer on the left and the machine on the right.
 You can also drag items from one pane to the other. Over your computer's pane,
 the machine's files show the message **Drop to download**.
 
-## New folder, rename, delete
+## New folder, rename, copy, delete
 
 ![Context menu of the Accounting folder on SRV-FILES](images/en/files-menu.png)
 
-Right-clicking a folder offers **Open**, **Download…**, **Rename…**,
-**Delete…** and **Copy path**.
+Right-clicking a folder offers **Open**, **Download…**, **Cut**, **Copy**,
+**Paste**, **Rename…**, **Delete…** and **Copy path**.
 
 - To create a folder, click **New folder**, type its name, then click
   **Create**. It is created in the folder shown.
@@ -137,6 +137,36 @@ Right-clicking a folder offers **Open**, **Download…**, **Rename…**,
 - To copy the full path of an item, right-click it, then click **Copy path**.
 
 The list is read again after each operation.
+
+### Cut, copy and paste on the machine
+
+Files and folders can be copied or moved from one folder of the machine to
+another, without going through your computer.
+
+1. Select one or more items, then right-click > **Copy** (Ctrl+C) or **Cut**
+   (Ctrl+X). The status bar confirms, for example **2 items copied**.
+2. Open the destination folder.
+3. Right-click > **Paste** (Ctrl+V). With several items, the menu shows
+   **Paste 2 items**.
+
+- **Copy** keeps the originals: you can paste the same copy into several
+  folders.
+- **Cut** moves the items. After pasting, there is nothing left to paste.
+- Folders are copied or moved with all their contents, including from one
+  drive to another.
+- Pasting a copy into its original folder creates a duplicate:
+  `Budget - Copy.xlsx`, then `Budget - Copy (2).xlsx`.
+- If items with the same name already exist, Mesh Control asks before
+  replacing them: files with the same name are overwritten, and folders with
+  the same name merged.
+- A folder can't be pasted into itself or into one of its subfolders. Cut
+  items can't be pasted back into their own folder.
+- If some items could not be pasted, Mesh Control lists them. After a **Cut**,
+  only those remain to be pasted.
+
+What you cut or copy stays within the **Files** window: you can't paste from
+one machine to another. For that, download the files, then upload them to the
+other machine. Drives and the **This PC** root can't be copied.
 
 ## Send to multiple devices
 
