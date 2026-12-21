@@ -46,6 +46,10 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         TitleText.Text = node.Name;
         RemotePaneTitleText.Text = node.Name;
         LocalMenuReveal.Header = OperatingSystem.IsMacOS() ? Strings.Files_RevealInFinder : Strings.Files_RevealInExplorer;
+        // Raccourcis affichés dans le menu : ⌘ sur Mac, Ctrl ailleurs.
+        MenuCut.InputGesture = new KeyGesture(Key.X, CommandKey);
+        MenuCopy.InputGesture = new KeyGesture(Key.C, CommandKey);
+        MenuPaste.InputGesture = new KeyGesture(Key.V, CommandKey);
         SetStatus(Strings.Files_Connecting, "#EFEFF4", "#8A8A8E");
         ShowEmptyState(IconKind.Folder, Strings.Files_ConnectingToMachine, "", loading: true);
         TransferList.ItemsSource = _transfers;
@@ -74,6 +78,7 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         Closed += (_, _) =>
         {
             CancelQueue();
+            _pasteCancellation.Cancel();
             _session.Stop();
         };
     }
@@ -198,8 +203,20 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
                 e.Handled = true;
                 await _session.ListAsync();
                 break;
+            case Key.X or Key.C when e.KeyModifiers == CommandKey:
+                e.Handled = true;
+                SetRemoteClipboard(cut: e.Key == Key.X);
+                break;
+            case Key.V when e.KeyModifiers == CommandKey:
+                e.Handled = true;
+                await PasteAsync();
+                break;
         }
     }
+
+    /// <summary>Touche de commande : Cmd sur Mac, Ctrl ailleurs.</summary>
+    private static readonly KeyModifiers CommandKey =
+        OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
 
     private async Task OpenSelectionAsync()
     {
@@ -1168,7 +1185,121 @@ public partial class FilesWindow : ChromeWindow, ISessionWindow
         MenuRename.IsEnabled = count == 1;
         MenuDelete.IsEnabled = count >= 1;
         MenuCopyPath.IsEnabled = count == 1;
+
+        var clippable = ClippableSelection().Count > 0;
+        MenuCut.IsEnabled = clippable;
+        MenuCopy.IsEnabled = clippable;
+        MenuPaste.IsEnabled = CanPaste();
+        MenuPaste.Header = _remoteClipboard is { Items.Count: > 1 } clip
+            ? string.Format(Strings.Files_PasteItems, clip.Items.Count)
+            : Strings.Common_Paste;
     }
+
+    // MARK: - Couper, copier, coller
+
+    /// <summary>
+    /// Éléments coupés ou copiés, à coller dans un autre dossier de la même
+    /// machine. Propre à la fenêtre : la machine n'est pas la même ailleurs.
+    /// </summary>
+    private RemoteClipboard? _remoteClipboard;
+    private bool _pasting;
+    private readonly CancellationTokenSource _pasteCancellation = new();
+
+    /// <summary>Sélection qui peut être coupée ou copiée : ni lecteur, ni racine « Cet ordinateur ».</summary>
+    private List<FileRow> ClippableSelection()
+        => CanUploadHereSilently()
+            ? SelectedRows.Where(r => r.Entry.Kind != FileKind.Drive).ToList()
+            : [];
+
+    private bool CanPaste()
+        => _remoteClipboard is not null && !_pasting
+           && _session.State == FilesSessionState.Ready && CanUploadHereSilently();
+
+    private void MenuCut_Click(object? sender, RoutedEventArgs e) => SetRemoteClipboard(cut: true);
+    private void MenuCopy_Click(object? sender, RoutedEventArgs e) => SetRemoteClipboard(cut: false);
+    private async void MenuPaste_Click(object? sender, RoutedEventArgs e) => await PasteAsync();
+
+    private void SetRemoteClipboard(bool cut)
+    {
+        var rows = ClippableSelection();
+        if (rows.Count == 0) return;
+
+        _remoteClipboard = new RemoteClipboard(_session.CurrentPath, rows.Select(r => r.Entry).ToList(), cut);
+        SetStatus(cut ? Plural(rows.Count, Strings.Files_CutCount_One, Strings.Files_CutCount_Other)
+                      : Plural(rows.Count, Strings.Files_CopiedCount_One, Strings.Files_CopiedCount_Other),
+                  "#E8F2FE", "#0A84FF");
+    }
+
+    /// <summary>
+    /// Colle le presse-papiers dans le dossier affiché, après confirmation si
+    /// des éléments du même nom y sont déjà.
+    /// </summary>
+    private async Task PasteAsync()
+    {
+        if (_remoteClipboard is not { } clip || _pasting) return;
+        if (_session.State != FilesSessionState.Ready || !await CanUploadHereAsync()) return;
+
+        var destination = _session.CurrentPath;
+        if (RemotePaste.Refusal(_session, clip, destination) is { } refusal)
+        {
+            await InformAsync(refusal);
+            return;
+        }
+
+        var conflicts = RemotePaste.Conflicts(_session, clip, destination, _session.Entries);
+        if (conflicts.Count > 0)
+        {
+            var question = conflicts.Count == 1
+                ? string.Format(Strings.Files_PasteReplace_One, conflicts[0].Name)
+                : string.Format(Strings.Files_PasteReplace_Other, conflicts.Count);
+            if (!await Dialogs.ConfirmAsync(Host, question, Strings.Files_PasteReplaceDetail, Strings.Files_Replace))
+                return;
+        }
+
+        _pasting = true;
+        SetStatus(Strings.Files_Pasting, "#E8F2FE", "#0A84FF");
+        PasteResult result;
+        try
+        {
+            result = await RemotePaste.PasteAsync(_session, clip, destination, _pasteCancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            Log.Warning($"Collage dans {destination} : {ex.Message}", "Fichiers");
+            SetStatus(Strings.Transfer_PreparationInterrupted, "#FFF4E5", "#B25E09");
+            await InformAsync(ex.Message);
+            return;
+        }
+        finally
+        {
+            _pasting = false;
+        }
+
+        // Un élément coupé n'est plus à sa place : seul ce qui a échoué reste
+        // à coller. Une copie peut, elle, se coller encore ailleurs.
+        if (clip.Cut)
+            _remoteClipboard = result.Failed.Count == 0 ? null
+                : clip with { Items = clip.Items.Where(i => result.Failed.Contains(i.Name)).ToList() };
+
+        if (_session.State == FilesSessionState.Ready && _session.CurrentPath == destination)
+            await _session.ListAsync();
+
+        if (result.Failed.Count > 0)
+        {
+            Log.Warning($"Collage dans {destination} : {result.Failed.Count} élément(s) non collé(s)", "Fichiers");
+            SetStatus(Plural(result.Failed.Count, Strings.Files_PasteFailedCount_One, Strings.Files_PasteFailedCount_Other),
+                      "#FFF4E5", "#B25E09");
+            await InformAsync(string.Format(Strings.Files_PasteFailed, FailedList(result.Failed)));
+        }
+    }
+
+    /// <summary>Noms des éléments non collés, à la ligne ; les dix premiers seulement.</summary>
+    private static string FailedList(IReadOnlyList<string> names)
+        => string.Join("\n", names.Take(10).Select(n => "• " + n)) + (names.Count > 10 ? "\n…" : "");
 }
 
 /// <summary>

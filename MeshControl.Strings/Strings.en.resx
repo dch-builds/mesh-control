@@ -1390,6 +1390,18 @@ Right-click to try to wake it up (Wake-on-LAN).</value>
   <data name="Files_ConnectionEnded" xml:space="preserve">
     <value>The connection to the machine has ended.</value>
   </data>
+  <data name="Files_CopiedCount_One" xml:space="preserve">
+    <value>1 item copied</value>
+  </data>
+  <data name="Files_CopiedCount_Other" xml:space="preserve">
+    <value>{0} items copied</value>
+  </data>
+  <data name="Files_CopyName" xml:space="preserve">
+    <value>{0} - Copy</value>
+  </data>
+  <data name="Files_CopyNameNumbered" xml:space="preserve">
+    <value>{0} - Copy ({1})</value>
+  </data>
   <data name="Files_CopyPath" xml:space="preserve">
     <value>Copy path</value>
   </data>
@@ -1398,6 +1410,15 @@ Right-click to try to wake it up (Wake-on-LAN).</value>
   </data>
   <data name="Files_CreateFolderIfMissing" xml:space="preserve">
     <value>Create the folder if it does not exist</value>
+  </data>
+  <data name="Files_Cut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="Files_CutCount_One" xml:space="preserve">
+    <value>1 item cut</value>
+  </data>
+  <data name="Files_CutCount_Other" xml:space="preserve">
+    <value>{0} items cut</value>
   </data>
   <data name="Files_DeleteEllipsis" xml:space="preserve">
     <value>Delete…</value>
@@ -1630,6 +1651,37 @@ Right-click to try to wake it up (Wake-on-LAN).</value>
   <data name="Files_PartialSuccess_Other" xml:space="preserve">
     <value>{0} succeeded, {1} to retry</value>
   </data>
+  <data name="Files_PasteAlreadyHere" xml:space="preserve">
+    <value>These items are already in this folder.</value>
+  </data>
+  <data name="Files_PasteFailed" xml:space="preserve">
+    <value>These items could not be pasted:
+{0}</value>
+  </data>
+  <data name="Files_PasteFailedCount_One" xml:space="preserve">
+    <value>1 item not pasted</value>
+  </data>
+  <data name="Files_PasteFailedCount_Other" xml:space="preserve">
+    <value>{0} items not pasted</value>
+  </data>
+  <data name="Files_PasteIntoItself" xml:space="preserve">
+    <value>A folder can't be pasted into itself.</value>
+  </data>
+  <data name="Files_PasteItems" xml:space="preserve">
+    <value>Paste {0} items</value>
+  </data>
+  <data name="Files_PasteReplace_One" xml:space="preserve">
+    <value>“{0}” already exists in this folder. Replace it?</value>
+  </data>
+  <data name="Files_PasteReplace_Other" xml:space="preserve">
+    <value>{0} items already exist in this folder. Replace them?</value>
+  </data>
+  <data name="Files_PasteReplaceDetail" xml:space="preserve">
+    <value>Files with the same name will be overwritten, and folders with the same name merged.</value>
+  </data>
+  <data name="Files_Pasting" xml:space="preserve">
+    <value>Pasting…</value>
+  </data>
   <data name="Files_Preparing" xml:space="preserve">
     <value>Preparing…</value>
   </data>
@@ -1650,6 +1702,9 @@ Right-click to try to wake it up (Wake-on-LAN).</value>
   </data>
   <data name="Files_RenamePrompt" xml:space="preserve">
     <value>New name for “{0}”:</value>
+  </data>
+  <data name="Files_Replace" xml:space="preserve">
+    <value>Replace</value>
   </data>
   <data name="Files_ReplaceExistingHint" xml:space="preserve">
     <value>An existing file with the same name is replaced.</value>

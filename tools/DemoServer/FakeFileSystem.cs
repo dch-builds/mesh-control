@@ -67,6 +67,26 @@ public sealed class FakeFileSystem
         return node;
     }
 
+    /// <summary>
+    /// Dossier parent et nom final d'un chemin qui peut contenir « .. », comme
+    /// le résout le système : null si le parent n'existe pas.
+    /// </summary>
+    public (FsEntry Parent, string Name)? ResolveParent(string? path)
+    {
+        var parts = new List<string>();
+        foreach (var part in Split(path))
+        {
+            if (part == ".") continue;
+            if (part == "..") { if (parts.Count > 0) parts.RemoveAt(parts.Count - 1); continue; }
+            parts.Add(part);
+        }
+        // Sous Windows, il faut au moins un lecteur et un nom.
+        if (parts.Count < (IsWindows ? 2 : 1)) return null;
+
+        var parent = Resolve(string.Join("/", parts.Take(parts.Count - 1)));
+        return parent is null ? null : (parent, parts[^1]);
+    }
+
     /// <summary>Crée les dossiers manquants d'un chemin complet (mkdir).</summary>
     public void MakeDirectories(string? path)
     {

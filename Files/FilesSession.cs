@@ -312,8 +312,14 @@ public sealed class FilesSession : IDisposable
     /// Lit un dossier sans toucher à la liste affichée.
     /// </summary>
     /// <returns>Son contenu, ou null si le dossier n'existe pas ou n'est pas lisible.</returns>
+    /// <param name="timeout">
+    /// Délai de réponse ; 20 s par défaut. Plus long quand la lecture sert à
+    /// attendre la fin d'une copie : l'agent traite les commandes dans l'ordre,
+    /// et ne répond qu'une fois les fichiers copiés.
+    /// </param>
     public async Task<IReadOnlyList<FileEntry>?> ListDirectoryAsync(string path,
-                                                                   CancellationToken ct = default)
+                                                                   CancellationToken ct = default,
+                                                                   TimeSpan? timeout = null)
     {
         if (State != FilesSessionState.Ready)
             throw new MeshException(CloseReason ?? Strings.Files_SessionNotOpen);
@@ -327,9 +333,9 @@ public sealed class FilesSession : IDisposable
         {
             await SendJsonAsync(new { action = "ls", reqid, path }).ConfigureAwait(false);
 
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(ProbeTimeout);
-            using (timeout.Token.Register(() => probe.TrySetCanceled()))
+            using var expiry = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            expiry.CancelAfter(timeout ?? ProbeTimeout);
+            using (expiry.Token.Register(() => probe.TrySetCanceled()))
             {
                 return await probe.Task.ConfigureAwait(false);
             }
@@ -351,16 +357,17 @@ public sealed class FilesSession : IDisposable
     /// tient lieu : l'agent traite les commandes d'un tunnel dans l'ordre, la
     /// réponse au « ls » arrive donc après la création, et dit si elle a réussi.
     /// </summary>
-    public async Task EnsureDirectoryAsync(string path, CancellationToken ct = default)
+    public async Task EnsureDirectoryAsync(string path, CancellationToken ct = default,
+                                           TimeSpan? timeout = null)
     {
         if (IsRootPath(path)) return;
-        if (await ListDirectoryAsync(path, ct).ConfigureAwait(false) is not null) return;
+        if (await ListDirectoryAsync(path, ct, timeout).ConfigureAwait(false) is not null) return;
 
-        if (ParentPath(path) is { } parent) await EnsureDirectoryAsync(parent, ct).ConfigureAwait(false);
+        if (ParentPath(path) is { } parent) await EnsureDirectoryAsync(parent, ct, timeout).ConfigureAwait(false);
 
         await SendJsonAsync(new { action = "mkdir", reqid = NextRequestId(), path }).ConfigureAwait(false);
 
-        if (await ListDirectoryAsync(path, ct).ConfigureAwait(false) is null)
+        if (await ListDirectoryAsync(path, ct, timeout).ConfigureAwait(false) is null)
             throw new MeshException(string.Format(Strings.Files_FolderCreateFailed, path));
     }
 
@@ -397,22 +404,61 @@ public sealed class FilesSession : IDisposable
     }
 
     public Task DeleteAsync(IEnumerable<string> names, bool recursive)
+        => DeleteAsync(CurrentPath, names, recursive);
+
+    /// <summary>Supprime des éléments d'un dossier donné, pas forcément celui affiché.</summary>
+    public Task DeleteAsync(string directory, IEnumerable<string> names, bool recursive)
         => SendJsonAsync(new
         {
             action = "rm",
             reqid = NextRequestId(),
-            path = CurrentPath,
+            path = directory,
             delfiles = names.ToArray(),
             rec = recursive,
         });
 
-    public Task RenameAsync(string oldName, string newName)
+    public Task RenameAsync(string oldName, string newName) => RenameAsync(CurrentPath, oldName, newName);
+
+    /// <summary>
+    /// Renomme un élément d'un dossier donné. L'agent colle le nouveau nom au
+    /// dossier : un nom relatif (« ../autre/nom ») déplace donc l'élément.
+    /// </summary>
+    public Task RenameAsync(string directory, string oldName, string newName)
         => SendJsonAsync(new
         {
             action = "rename",
-            path = CurrentPath,
+            path = directory,
             oldname = oldName,
             newname = newName,
+        });
+
+    /// <summary>
+    /// Copie des fichiers d'un dossier à l'autre, sous le même nom. L'agent ne
+    /// copie que des fichiers (pas de dossier), écrase une destination
+    /// existante, et ne répond rien : on relit le dossier pour savoir.
+    /// </summary>
+    public Task CopyFilesAsync(string sourceDirectory, IEnumerable<string> names, string destinationDirectory)
+        => SendJsonAsync(new
+        {
+            action = "copy",
+            reqid = NextRequestId(),
+            scpath = sourceDirectory,
+            dspath = destinationDirectory,
+            names = names.ToArray(),
+        });
+
+    /// <summary>
+    /// Déplace des fichiers : l'agent copie, puis efface l'original si la copie
+    /// a réussi. Mêmes limites que <see cref="CopyFilesAsync"/>.
+    /// </summary>
+    public Task MoveFilesAsync(string sourceDirectory, IEnumerable<string> names, string destinationDirectory)
+        => SendJsonAsync(new
+        {
+            action = "move",
+            reqid = NextRequestId(),
+            scpath = sourceDirectory,
+            dspath = destinationDirectory,
+            names = names.ToArray(),
         });
 
     /// <summary>

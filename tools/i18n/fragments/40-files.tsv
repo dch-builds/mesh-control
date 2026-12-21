@@ -218,3 +218,21 @@ Transfer_Waiting	En attente	Waiting
 Transfer_FilesReceived_One	Fichier reçu	File received
 Transfer_FilesReceived_Other	{0} fichiers reçus	{0} files received
 Transfer_AlreadyReceived	{0} sur {1} déjà reçus	{0} of {1} already received
+Files_Cut	Couper	Cut
+Files_CopiedCount_One	1 élément copié	1 item copied
+Files_CopiedCount_Other	{0} éléments copiés	{0} items copied
+Files_CutCount_One	1 élément coupé	1 item cut
+Files_CutCount_Other	{0} éléments coupés	{0} items cut
+Files_PasteItems	Coller {0} éléments	Paste {0} items
+Files_Pasting	Collage en cours…	Pasting…
+Files_PasteAlreadyHere	Ces éléments sont déjà dans ce dossier.	These items are already in this folder.
+Files_PasteIntoItself	Impossible de coller un dossier dans lui-même.	A folder can't be pasted into itself.
+Files_PasteReplace_One	« {0} » existe déjà dans ce dossier. Le remplacer ?	“{0}” already exists in this folder. Replace it?
+Files_PasteReplace_Other	{0} éléments existent déjà dans ce dossier. Les remplacer ?	{0} items already exist in this folder. Replace them?
+Files_PasteReplaceDetail	Les fichiers du même nom seront écrasés et les dossiers du même nom complétés.	Files with the same name will be overwritten, and folders with the same name merged.
+Files_Replace	Remplacer	Replace
+Files_PasteFailed	Ces éléments n'ont pas pu être collés :\n{0}	These items could not be pasted:\n{0}
+Files_PasteFailedCount_One	1 élément non collé	1 item not pasted
+Files_PasteFailedCount_Other	{0} éléments non collés	{0} items not pasted
+Files_CopyName	{0} - Copie	{0} - Copy
+Files_CopyNameNumbered	{0} - Copie ({1})	{0} - Copy ({1})

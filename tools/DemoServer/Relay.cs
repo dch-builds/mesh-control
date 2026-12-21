@@ -455,9 +455,33 @@ public sealed class FilesSimulation(WsPeer peer, FakeFileSystem fs)
                 break;
 
             case "rename":
-                if (fs.Resolve(path)?.Child(Str(json, "oldname") ?? "") is { } entry
-                    && Str(json, "newname") is { Length: > 0 } newName)
-                    entry.Name = newName;
+                // Comme l'agent : le nouveau nom est collé au dossier, et un nom
+                // relatif (« ../autre/nom ») déplace l'élément. Échoue si la
+                // destination existe déjà.
+                if (fs.Resolve(path) is { } from && from.Child(Str(json, "oldname") ?? "") is { } entry
+                    && Str(json, "newname") is { Length: > 0 } newName
+                    && fs.ResolveParent(path + "/" + newName) is ({ } to, var leaf)
+                    && to.Child(leaf) is null)
+                {
+                    from.Children.Remove(entry);
+                    entry.Name = leaf;
+                    to.Children.Add(entry);
+                }
+                break;
+
+            case "copy" or "move":
+                // Comme l'agent : des fichiers seulement (un dossier échoue sans
+                // bruit), une destination existante est écrasée, aucune réponse.
+                if (fs.Resolve(Str(json, "scpath")) is { } fromDir && fs.Resolve(Str(json, "dspath")) is { } toDir
+                    && json.TryGetProperty("names", out var names) && fromDir != toDir)
+                    foreach (var name in names.EnumerateArray().Select(e => e.GetString() ?? ""))
+                    {
+                        if (fromDir.Child(name) is not { IsDirectory: false } file) continue;
+                        if (toDir.Child(name) is { IsDirectory: true }) continue;
+                        toDir.Children.RemoveAll(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
+                        toDir.Children.Add(new FsEntry(file.Name, false, file.Size, file.Modified));
+                        if (action == "move") fromDir.Children.Remove(file);
+                    }
                 break;
 
             case "upload":

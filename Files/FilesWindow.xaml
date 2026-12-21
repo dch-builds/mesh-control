@@ -592,6 +592,13 @@
                                         <MenuItem x:Name="MenuDownload" Header="{x:Static loc:Strings.Files_DownloadEllipsis}"
                                                   Click="Download_Click"/>
                                         <Separator/>
+                                        <MenuItem x:Name="MenuCut" Header="{x:Static loc:Strings.Files_Cut}"
+                                                  InputGestureText="Ctrl+X" Click="MenuCut_Click"/>
+                                        <MenuItem x:Name="MenuCopy" Header="{x:Static loc:Strings.Common_Copy}"
+                                                  InputGestureText="Ctrl+C" Click="MenuCopy_Click"/>
+                                        <MenuItem x:Name="MenuPaste" Header="{x:Static loc:Strings.Common_Paste}"
+                                                  InputGestureText="Ctrl+V" Click="MenuPaste_Click"/>
+                                        <Separator/>
                                         <MenuItem x:Name="MenuRename" Header="{x:Static loc:Strings.Files_RenameEllipsis}"
                                                   Click="MenuRename_Click"/>
                                         <MenuItem x:Name="MenuDelete" Header="{x:Static loc:Strings.Files_DeleteEllipsis}"

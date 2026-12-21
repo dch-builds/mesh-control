@@ -1395,6 +1395,18 @@ Utilisez le clic droit pour tenter un réveil (Wake-on-LAN).</value>
   <data name="Files_ConnectionEnded" xml:space="preserve">
     <value>La connexion à la machine a pris fin.</value>
   </data>
+  <data name="Files_CopiedCount_One" xml:space="preserve">
+    <value>1 élément copié</value>
+  </data>
+  <data name="Files_CopiedCount_Other" xml:space="preserve">
+    <value>{0} éléments copiés</value>
+  </data>
+  <data name="Files_CopyName" xml:space="preserve">
+    <value>{0} - Copie</value>
+  </data>
+  <data name="Files_CopyNameNumbered" xml:space="preserve">
+    <value>{0} - Copie ({1})</value>
+  </data>
   <data name="Files_CopyPath" xml:space="preserve">
     <value>Copier le chemin</value>
   </data>
@@ -1403,6 +1415,15 @@ Utilisez le clic droit pour tenter un réveil (Wake-on-LAN).</value>
   </data>
   <data name="Files_CreateFolderIfMissing" xml:space="preserve">
     <value>Créer le dossier s'il n'existe pas</value>
+  </data>
+  <data name="Files_Cut" xml:space="preserve">
+    <value>Couper</value>
+  </data>
+  <data name="Files_CutCount_One" xml:space="preserve">
+    <value>1 élément coupé</value>
+  </data>
+  <data name="Files_CutCount_Other" xml:space="preserve">
+    <value>{0} éléments coupés</value>
   </data>
   <data name="Files_DeleteEllipsis" xml:space="preserve">
     <value>Supprimer…</value>
@@ -1635,6 +1656,37 @@ Utilisez le clic droit pour tenter un réveil (Wake-on-LAN).</value>
   <data name="Files_PartialSuccess_Other" xml:space="preserve">
     <value>{0} réussis, {1} à reprendre</value>
   </data>
+  <data name="Files_PasteAlreadyHere" xml:space="preserve">
+    <value>Ces éléments sont déjà dans ce dossier.</value>
+  </data>
+  <data name="Files_PasteFailed" xml:space="preserve">
+    <value>Ces éléments n'ont pas pu être collés :
+{0}</value>
+  </data>
+  <data name="Files_PasteFailedCount_One" xml:space="preserve">
+    <value>1 élément non collé</value>
+  </data>
+  <data name="Files_PasteFailedCount_Other" xml:space="preserve">
+    <value>{0} éléments non collés</value>
+  </data>
+  <data name="Files_PasteIntoItself" xml:space="preserve">
+    <value>Impossible de coller un dossier dans lui-même.</value>
+  </data>
+  <data name="Files_PasteItems" xml:space="preserve">
+    <value>Coller {0} éléments</value>
+  </data>
+  <data name="Files_PasteReplace_One" xml:space="preserve">
+    <value>« {0} » existe déjà dans ce dossier. Le remplacer ?</value>
+  </data>
+  <data name="Files_PasteReplace_Other" xml:space="preserve">
+    <value>{0} éléments existent déjà dans ce dossier. Les remplacer ?</value>
+  </data>
+  <data name="Files_PasteReplaceDetail" xml:space="preserve">
+    <value>Les fichiers du même nom seront écrasés et les dossiers du même nom complétés.</value>
+  </data>
+  <data name="Files_Pasting" xml:space="preserve">
+    <value>Collage en cours…</value>
+  </data>
   <data name="Files_Preparing" xml:space="preserve">
     <value>Préparation…</value>
   </data>
@@ -1655,6 +1707,9 @@ Utilisez le clic droit pour tenter un réveil (Wake-on-LAN).</value>
   </data>
   <data name="Files_RenamePrompt" xml:space="preserve">
     <value>Nouveau nom de « {0} » :</value>
+  </data>
+  <data name="Files_Replace" xml:space="preserve">
+    <value>Remplacer</value>
   </data>
   <data name="Files_ReplaceExistingHint" xml:space="preserve">
     <value>Un fichier du même nom déjà présent est remplacé.</value>

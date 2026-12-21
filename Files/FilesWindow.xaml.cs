@@ -86,6 +86,7 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
             // Un lot en cours doit s'arrêter avec la fenêtre : plus rien n'en
             // afficherait la progression, et la session va se fermer.
             CancelQueue();
+            _pasteCancellation.Cancel();
             _session.Stop();
         };
     }
@@ -199,6 +200,14 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
             case Key.F5:
                 e.Handled = true;
                 await _session.ListAsync();
+                break;
+            case Key.X or Key.C when Keyboard.Modifiers == ModifierKeys.Control:
+                e.Handled = true;
+                SetRemoteClipboard(cut: e.Key == Key.X);
+                break;
+            case Key.V when Keyboard.Modifiers == ModifierKeys.Control:
+                e.Handled = true;
+                await PasteAsync();
                 break;
         }
     }
@@ -1378,5 +1387,121 @@ public partial class FilesWindow : MeshControl.UI.ChromeWindow, MeshControl.UI.I
         MenuRename.IsEnabled = count == 1;
         MenuDelete.IsEnabled = count >= 1;
         MenuCopyPath.IsEnabled = count == 1;
+
+        var clippable = ClippableSelection().Count > 0;
+        MenuCut.IsEnabled = clippable;
+        MenuCopy.IsEnabled = clippable;
+        MenuPaste.IsEnabled = CanPaste();
+        MenuPaste.Header = _remoteClipboard is { Items.Count: > 1 } clip
+            ? string.Format(Strings.Files_PasteItems, clip.Items.Count)
+            : Strings.Common_Paste;
     }
+
+    // MARK: - Couper, copier, coller
+
+    /// <summary>
+    /// Éléments coupés ou copiés, à coller dans un autre dossier de la même
+    /// machine. Propre à la fenêtre : la machine n'est pas la même ailleurs.
+    /// </summary>
+    private RemoteClipboard? _remoteClipboard;
+    private bool _pasting;
+    private readonly CancellationTokenSource _pasteCancellation = new();
+
+    /// <summary>Sélection qui peut être coupée ou copiée : ni lecteur, ni racine « Cet ordinateur ».</summary>
+    private List<FileRow> ClippableSelection()
+        => CanUploadHereSilently()
+            ? SelectedRows.Where(r => r.Entry.Kind != FileKind.Drive).ToList()
+            : [];
+
+    private bool CanPaste()
+        => _remoteClipboard is not null && !_pasting
+           && _session.State == FilesSessionState.Ready && CanUploadHereSilently();
+
+    private void MenuCut_Click(object sender, RoutedEventArgs e) => SetRemoteClipboard(cut: true);
+    private void MenuCopy_Click(object sender, RoutedEventArgs e) => SetRemoteClipboard(cut: false);
+    private async void MenuPaste_Click(object sender, RoutedEventArgs e) => await PasteAsync();
+
+    private void SetRemoteClipboard(bool cut)
+    {
+        var rows = ClippableSelection();
+        if (rows.Count == 0) return;
+
+        _remoteClipboard = new RemoteClipboard(_session.CurrentPath, rows.Select(r => r.Entry).ToList(), cut);
+        SetStatus(cut ? Plural(rows.Count, Strings.Files_CutCount_One, Strings.Files_CutCount_Other)
+                      : Plural(rows.Count, Strings.Files_CopiedCount_One, Strings.Files_CopiedCount_Other),
+                  "#E8F2FE", "#0A84FF");
+    }
+
+    /// <summary>
+    /// Colle le presse-papiers dans le dossier affiché, après confirmation si
+    /// des éléments du même nom y sont déjà.
+    /// </summary>
+    private async Task PasteAsync()
+    {
+        if (_remoteClipboard is not { } clip || _pasting) return;
+        if (_session.State != FilesSessionState.Ready || !CanUploadHere()) return;
+
+        var destination = _session.CurrentPath;
+        if (RemotePaste.Refusal(_session, clip, destination) is { } refusal)
+        {
+            MessageBox.Show(refusal, "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var conflicts = RemotePaste.Conflicts(_session, clip, destination, _session.Entries);
+        if (conflicts.Count > 0)
+        {
+            var question = conflicts.Count == 1
+                ? string.Format(Strings.Files_PasteReplace_One, conflicts[0].Name)
+                : string.Format(Strings.Files_PasteReplace_Other, conflicts.Count);
+            if (MessageBox.Show(Strings.Files_PasteReplaceDetail, question,
+                    MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
+                return;
+        }
+
+        _pasting = true;
+        SetStatus(Strings.Files_Pasting, "#E8F2FE", "#0A84FF");
+        PasteResult result;
+        try
+        {
+            result = await RemotePaste.PasteAsync(_session, clip, destination, _pasteCancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            Log.Warning($"Collage dans {destination} : {ex.Message}", "Fichiers");
+            SetStatus(Strings.Transfer_PreparationInterrupted, "#FFF4E5", "#B25E09");
+            MessageBox.Show(ex.Message, "Mesh Control", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        finally
+        {
+            _pasting = false;
+        }
+
+        // Un élément coupé n'est plus à sa place : seul ce qui a échoué reste
+        // à coller. Une copie peut, elle, se coller encore ailleurs.
+        if (clip.Cut)
+            _remoteClipboard = result.Failed.Count == 0 ? null
+                : clip with { Items = clip.Items.Where(i => result.Failed.Contains(i.Name)).ToList() };
+
+        if (_session.State == FilesSessionState.Ready && _session.CurrentPath == destination)
+            await _session.ListAsync();
+
+        if (result.Failed.Count > 0)
+        {
+            Log.Warning($"Collage dans {destination} : {result.Failed.Count} élément(s) non collé(s)", "Fichiers");
+            SetStatus(Plural(result.Failed.Count, Strings.Files_PasteFailedCount_One, Strings.Files_PasteFailedCount_Other),
+                      "#FFF4E5", "#B25E09");
+            MessageBox.Show(string.Format(Strings.Files_PasteFailed, FailedList(result.Failed)), "Mesh Control",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    /// <summary>Noms des éléments non collés, à la ligne ; les dix premiers seulement.</summary>
+    private static string FailedList(IReadOnlyList<string> names)
+        => string.Join("\n", names.Take(10).Select(n => "• " + n)) + (names.Count > 10 ? "\n…" : "");
 }
