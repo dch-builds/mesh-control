@@ -223,3 +223,8 @@ Model_LastSeenMonths_One	il y a {0} mois	{0} month ago
 Model_LastSeenMonths_Other	il y a {0} mois	{0} months ago
 Model_LastSeenYears_One	il y a {0} an(s)	{0} year ago
 Model_LastSeenYears_Other	il y a {0} an(s)	{0} years ago
+Update_WhatsNew	Nouveautés	What's new
+Update_LoadingNotes	Chargement des nouveautés…	Loading what's new…
+Update_ViewOnGitHub	Voir les notes de version sur GitHub	View the release notes on GitHub
+Update_VersionHeading	Version {0}	Version {0}
+Update_ViewAnimation	▶ Voir l'animation	▶ Watch the animation

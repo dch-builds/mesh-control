@@ -4234,6 +4234,9 @@ Start the application again manually.</value>
   <data name="Update_Later" xml:space="preserve">
     <value>Later</value>
   </data>
+  <data name="Update_LoadingNotes" xml:space="preserve">
+    <value>Loading what's new…</value>
+  </data>
   <data name="Update_NotInstalled" xml:space="preserve">
     <value>Updates are only offered on an installed version.</value>
   </data>
@@ -4246,8 +4249,20 @@ Start the application again manually.</value>
   <data name="Update_UpToDate" xml:space="preserve">
     <value>Mesh Control {0} is up to date.</value>
   </data>
+  <data name="Update_VersionHeading" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
   <data name="Update_VersionInfo" xml:space="preserve">
     <value>Installed version: {0}  ·  {1} download</value>
+  </data>
+  <data name="Update_ViewAnimation" xml:space="preserve">
+    <value>▶ Watch the animation</value>
+  </data>
+  <data name="Update_ViewOnGitHub" xml:space="preserve">
+    <value>View the release notes on GitHub</value>
+  </data>
+  <data name="Update_WhatsNew" xml:space="preserve">
+    <value>What's new</value>
   </data>
   <data name="Update_WindowTitle" xml:space="preserve">
     <value>Update — Mesh Control</value>

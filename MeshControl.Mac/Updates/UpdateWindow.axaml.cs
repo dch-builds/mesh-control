@@ -1,4 +1,9 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using MeshControl.Core;
 using Velopack;
 
@@ -24,18 +29,126 @@ public partial class UpdateWindow : ChromeWindow
         VersionText.Text = string.Format(Strings.Update_VersionInfo, UpdateService.CurrentVersion,
                                          FormatSize(UpdateService.DownloadSize(update)));
 
-        var notes = UpdateService.Notes(update);
-        if (!string.IsNullOrWhiteSpace(notes))
-        {
-            NotesText.Text = notes.Trim();
-            NotesBox.IsVisible = true;
-        }
-
+        Opened += async (_, _) => await LoadNotesAsync();
         // Fermeture pendant le téléchargement : on annule proprement.
         Closing += (_, _) =>
         {
             if (_cts is { IsCancellationRequested: false }) _cts.Cancel();
+            _notesCts.Cancel();
         };
+    }
+
+    // MARK: - Nouveautés
+
+    private readonly CancellationTokenSource _notesCts = new();
+
+    /// <summary>
+    /// Nouveautés de chaque version depuis celle installée. Sans réponse de
+    /// GitHub, les notes du paquet s'il y en a, sinon le seul lien vers la page.
+    /// </summary>
+    private async Task LoadNotesAsync()
+    {
+        var target = Version.TryParse(UpdateService.TargetVersion(_update), out var v) ? v : UpdateService.CurrentVersion;
+        IReadOnlyList<ReleaseNote> notes;
+        try { notes = await ReleaseNotes.FetchAsync(UpdateService.CurrentVersion, target, _notesCts.Token); }
+        catch (OperationCanceledException) { return; }
+
+        if (notes.Count == 0 && UpdateService.Notes(_update) is { Length: > 0 } packaged)
+            notes = [new ReleaseNote(target, ReleaseNotes.Parse(packaged),
+                                     ReleaseNotes.PageUrl(UpdateService.TargetVersion(_update)))];
+
+        NotesPanel.Children.Clear();
+        if (notes.Count == 0)
+        {
+            NotesBox.IsVisible = false;
+            return;
+        }
+
+        foreach (var note in notes)
+        {
+            // Plusieurs versions d'un coup : chacune sous son numéro.
+            if (notes.Count > 1)
+                NotesPanel.Children.Add(Block(new NoteBlock(NoteBlockKind.Heading, 1,
+                    [new NoteSpan(string.Format(Strings.Update_VersionHeading, note.Version))]), NotesPanel.Children.Count == 0));
+            foreach (var block in note.Blocks)
+                NotesPanel.Children.Add(Block(block, NotesPanel.Children.Count == 0));
+        }
+    }
+
+    /// <summary>Un bloc des notes : titre, puce en retrait, ou paragraphe.</summary>
+    private Control Block(NoteBlock block, bool first)
+    {
+        var text = new TextBlock
+        {
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = 12.5,
+            Foreground = Palette.Resource("TextPrimaryBrush"),
+            Inlines = new InlineCollection(),
+        };
+        foreach (var span in block.Spans) text.Inlines.Add(Inline(span));
+
+        if (block.Kind == NoteBlockKind.Heading)
+        {
+            text.FontWeight = FontWeight.SemiBold;
+            text.FontSize = block.Level <= 1 ? 14 : 13;
+            text.Margin = new Thickness(0, first ? 0 : block.Level <= 1 ? 14 : 10, 0, 4);
+            return text;
+        }
+        if (block.Kind == NoteBlockKind.Paragraph)
+        {
+            text.Margin = new Thickness(0, 3, 0, 3);
+            return text;
+        }
+
+        var bullet = new Grid { Margin = new Thickness(block.Level * 16, 2, 0, 2), ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+        bullet.Children.Add(new TextBlock
+        {
+            Text = block.Level == 0 ? "•" : "◦",
+            FontSize = 12.5,
+            Foreground = Palette.Resource("TextSecondaryBrush"),
+            Margin = new Thickness(0, 0, 8, 0),
+        });
+        Grid.SetColumn(text, 1);
+        bullet.Children.Add(text);
+        return bullet;
+    }
+
+    private Inline Inline(NoteSpan span)
+    {
+        if (span.Link is { } url)
+        {
+            // Avalonia n'a pas de lien en ligne : un petit texte cliquable, posé dans le fil du texte.
+            var link = new TextBlock
+            {
+                Text = span.Text,
+                FontSize = 12.5,
+                FontWeight = span.Bold ? FontWeight.SemiBold : FontWeight.Normal,
+                Foreground = Palette.Resource("AccentBrush"),
+                TextDecorations = TextDecorations.Underline,
+                Cursor = new Cursor(StandardCursorType.Hand),
+            };
+            ToolTip.SetTip(link, url);
+            link.PointerPressed += async (_, _) => await OpenInBrowserAsync(url);
+            return new InlineUIContainer(link);
+        }
+
+        var run = new Run(span.Text);
+        if (span.Bold) run.FontWeight = FontWeight.SemiBold;
+        if (span.Code)
+        {
+            run.FontFamily = new FontFamily("Menlo, Consolas, monospace");
+            run.Background = Palette.Resource("SubtleFillBrush");
+        }
+        return run;
+    }
+
+    private async void ReleasePageLink_PointerPressed(object? sender, PointerPressedEventArgs e)
+        => await OpenInBrowserAsync(ReleaseNotes.PageUrl(UpdateService.TargetVersion(_update)));
+
+    private async Task OpenInBrowserAsync(string url)
+    {
+        try { await Launcher.LaunchUriAsync(new Uri(url)); }
+        catch (Exception ex) { Log.Warning($"Ouverture de {url} impossible : {ex.Message}", "Mise à jour"); }
     }
 
     /// <summary>Un paquet delta pèse souvent moins d'un mégaoctet : pas de « 0 Mo ».</summary>

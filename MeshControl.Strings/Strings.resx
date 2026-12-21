@@ -4239,6 +4239,9 @@ Relancez l'application à la main.</value>
   <data name="Update_Later" xml:space="preserve">
     <value>Plus tard</value>
   </data>
+  <data name="Update_LoadingNotes" xml:space="preserve">
+    <value>Chargement des nouveautés…</value>
+  </data>
   <data name="Update_NotInstalled" xml:space="preserve">
     <value>Les mises à jour ne sont proposées que sur une version installée.</value>
   </data>
@@ -4251,8 +4254,20 @@ Relancez l'application à la main.</value>
   <data name="Update_UpToDate" xml:space="preserve">
     <value>Mesh Control {0} est à jour.</value>
   </data>
+  <data name="Update_VersionHeading" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
   <data name="Update_VersionInfo" xml:space="preserve">
     <value>Version installée : {0}  ·  Téléchargement de {1}</value>
+  </data>
+  <data name="Update_ViewAnimation" xml:space="preserve">
+    <value>▶ Voir l'animation</value>
+  </data>
+  <data name="Update_ViewOnGitHub" xml:space="preserve">
+    <value>Voir les notes de version sur GitHub</value>
+  </data>
+  <data name="Update_WhatsNew" xml:space="preserve">
+    <value>Nouveautés</value>
   </data>
   <data name="Update_WindowTitle" xml:space="preserve">
     <value>Mise à jour — Mesh Control</value>
